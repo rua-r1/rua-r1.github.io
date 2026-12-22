@@ -167,7 +167,7 @@ h1 span, .intro-word span { color: var(--accent); letter-spacing: -.018em }
 .shot .open { position: absolute; z-index: 1; bottom: 21px; right: 20px; width: 20px; height: 20px; opacity: 0 }
 .shot[data-depth="0"] .open { opacity: 1 }
 .shot::before { position: absolute; content: ""; height: 3px; bottom: 0; left: 0; width: 100%; background: #e6b2fc; z-index: 1; transform: scaleX(var(--played,0)); transform-origin: left; transition: transform .23s linear }
-.reel-controls, .pages, .browse { display: flex; align-items: center; justify-content: center; gap: 22px }
+.reel-controls, .browse { display: flex; align-items: center; justify-content: center; gap: 22px }
 .reel-controls { position: relative; margin: clamp(17px,2.4vh,38px) auto 0; width: fit-content; gap: 19px }
 .reel-controls .round { width: 36px; height: 36px; background: transparent; border-color: #d9cede }
 .reel-controls svg { width: 17px; height: 17px }
@@ -243,16 +243,16 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 /* Paper content */
 .chapter { border-top: 1px solid var(--line); padding: clamp(74px,7.4vw,120px) 0 }
 #method, #cases, #citation { background: var(--panel) }
-.label, .meta, #time, #position, #page, #count { font: 13px/1.55 var(--mono); color: var(--muted) }
+.label, .meta, #time, #position, #count { font: 13px/1.55 var(--mono); color: var(--muted) }
 .label, .meta { text-transform: uppercase; letter-spacing: .11em }
 .label { color: var(--accent); margin-bottom: 19px; display: flex; gap: 12px; align-items: center }
 .label::before { content: ""; height: 2px; width: 27px; background: var(--accent) }
 h2 { color: var(--dark); font-size: clamp(40px,4vw,66px); letter-spacing: -.055em }
 h3 { font-size: 25px; letter-spacing: -.035em }
-.intro, .pillars p, .events p, .summary p, #instruction { color: var(--muted); line-height: 1.7; text-wrap: pretty }
+.intro, .pillars p, .events p, #instruction { color: var(--muted); line-height: 1.7; text-wrap: pretty }
 .intro { margin-top: 18px; max-width: 760px; font-size: clamp(16px,1.3vw,19px) }
 .trace-story, .result-layout { margin-top: clamp(35px,3.6vw,58px) }
-.trace, .result-layout { display: grid; align-items: center }
+.trace { display: grid; align-items: center }
 #step-caption { min-height: 3.4em }
 .step-actions { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
 .step-actions span { display: none; font-size: 12px; color: var(--muted) }
@@ -302,40 +302,115 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 #moments button::before { transition: background .2s, box-shadow .2s }
 .pillars p { margin-top: 15px; font-size: 15px }
 
-/* Simulation results */
-.result-layout { grid-template-columns: 29% 1fr; gap: 7%; align-items: start }
-.summary { padding-top: 28px }
 .model { white-space: nowrap }
 .stat { width: fit-content; padding-right: .09em; letter-spacing: -.05em; font: 600 clamp(68px,7vw,104px)/1 var(--display) }
 .stat b { font-weight: inherit }
 .stat span { font-size: .65em; margin-left: 3px }
-.summary h3 { margin: 14px 0 }
-.summary strong { color: var(--ink); font-weight: 550 }
-.summary .meta { margin-top: 24px }
-.legend, .legend strong, .filters, .switch { display: flex; align-items: center }
-.legend { flex-wrap: wrap; gap: 12px 24px; margin-bottom: 24px }
-.legend strong { font-weight: 550; font-size: 15px; gap: 10px }
-.legend strong::before, .legend .select::before { content: ""; width: 10px; height: 10px; background: var(--accent); border-radius: 3px }
-.legend .select::before { background: var(--teal); position: absolute; left: 15px; pointer-events: none }
 .select { position: relative; height: 42px }
 .select select { height: 100%; appearance: none; padding: 0 40px 0 17px; font-weight: 500; font-size: 14px; border-radius: inherit; width: 100% }
-.legend .select select { padding-left: 34px }
 .select option { background: white; color: var(--ink) }
 .select svg { position: absolute; right: 14px; height: 15px; width: 15px; pointer-events: none }
-.score { display: grid; align-items: center; grid-template-columns: 120px 1fr; border-top: 1px solid var(--line); padding: 16px 0; font-size: 14px; font-weight: 550 }
-.measure { display: flex; align-items: center; gap: 10px; padding-right: 42px; height: 19px; font: 13px var(--mono); color: var(--accent) }
-.measure + .measure { color: var(--teal) }
-.measure i { width: var(--score); transition: width .7s cubic-bezier(.22,.74,.26,1); height: 9px; border-radius: 2px; background: var(--accent); flex: none }
-.measure + .measure i { background: var(--teal) }
 .text-btn { color: var(--accent); margin: 8px 0; padding: 4px 0 }
 .text-btn:hover { color: var(--dark); text-decoration: underline }
 .text-btn svg { width: 16px; height: 16px }
 .text-btn[aria-expanded="true"] svg { transform: rotate(180deg) }
-#score-note { font-size: 13px; color: var(--muted); margin-top: 9px }
 
-/* Rollout gallery */
-.filters { scroll-margin-top: 24px; margin: 36px 0 24px; gap: 25px }
+/* Table 2 means across four benchmarks and per-benchmark differences */
+.result-layout { scroll-margin-top: 26px }
+.score-heading, .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px }
+.score-heading h3 { font-size: clamp(19px,1.6vw,24px) }
+.score-heading .meta { flex: none; font-size: 12px }
+.means { margin: 19px 0 22px; padding: 20px 2.5% 25px; display: grid; grid-template-columns: minmax(0,1fr) 15% .7fr 15% minmax(0,1fr); align-items: center; text-align: center; border-radius: 21px; background: linear-gradient(107deg,#f5ebf7,#fbf9fc 38%,#fbfafc 53%,#eff8f7); border: 1px solid #ede6ef; font-variant-numeric: tabular-nums }
+.mean { min-width: 0; color: var(--accent) }
+.mean.peer { color: var(--teal) }
+.model-name, .difference span { color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; font-size: 15px; font-weight: 600; line-height: 1.25 }
+.peer .model-name { position: relative; padding: 5px 10px; gap: 8px; border-radius: 20px; max-width: 100%; border: 1px solid #c6dfdc; background: #ffffffab; transition: background .2s, border-color .2s }
+.peer .model-name:hover { background: white; border-color: var(--teal) }
+.peer .model-name:focus-within { outline: 2px solid var(--teal); outline-offset: 3px }
+.peer .model-name svg { width: 14px; height: 14px }
+#baseline { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 15px }
+.means strong { display: block; font: 600 clamp(52px,5.1vw,76px)/1 var(--display); letter-spacing: -.06em; margin-top: 8px; white-space: nowrap }
+.means b { font-weight: inherit }
+.means small { font-size: .52em; margin-left: .06em; font-weight: 500; letter-spacing: -.05em }
+.difference span { color: var(--muted); font-size: 14px; font-weight: 500 }
+.difference strong { font-size: clamp(34px,3.5vw,49px); line-height: 1.44 }
+.signal { width: 100%; height: 90px; margin-top: 18px; stroke: var(--accent); stroke-width: .82px; opacity: .44 }
+.signal:nth-of-type(2) { transform: scaleX(-1); stroke: var(--teal) }
+.point, .diamond { width: 10px; height: 10px; flex: none; display: inline-block; border-radius: 50%; background: var(--accent) }
+.diamond { height: 9px; width: 9px; transform: rotate(45deg); border-radius: 1px; background: var(--teal) }
+.score-grid { display: grid; grid-template-columns: 20% minmax(0,1fr) 9% 9% 8%; align-items: center; text-align: right; font-variant-numeric: tabular-nums }
+.score-head { color: var(--muted); font-weight: 500; font-size: 13px; padding: 8px 0 11px }
+.score-head > span:first-child { text-align: left }
+.score-head i { margin-right: 4px; vertical-align: 1px; height: 8px; width: 8px }
+.axis, .plot { position: relative; min-width: 0; margin: 0 clamp(18px,2vw,32px) }
+.axis { font: 12px var(--mono); display: flex; justify-content: space-between; color: var(--secondary) }
+.axis span { width: 0; display: flex; justify-content: center }
+.score { min-height: 67px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 550; transition: background .25s }
+.score:last-child { border-bottom: 1px solid var(--line) }
+.score button { display: flex; gap: clamp(10px,1.2vw,17px); align-items: center; font-size: 15px; font-weight: 550; text-align: left; padding-block: 10px }
+.score button span { position: relative; color: white; flex: none; overflow: hidden; border-radius: 8px; background: #190f24 }
+.score button img { width: 65px; height: 43px; object-fit: cover; opacity: .78; transition: scale .45s, opacity .3s }
+.score button svg { position: absolute; inset: 0; width: 15px; height: 15px; margin: auto; filter: drop-shadow(0 1px 3px #211425b3); transition: scale .25s }
+.score:hover, .score:focus-within { background: #faf7fb }
+.score button:hover, .score button:focus-visible { color: var(--accent) }
+.score button:hover img { scale: 1.09; opacity: .62 }
+.score button:hover svg { scale: 1.24 }
+.plot { display: grid; align-items: center; align-self: stretch; background: linear-gradient(90deg, #e6deeb 1px, transparent 1px) 0 0/20% 100%; box-shadow: 1px 0 #e6deeb }
+.plot::before { content: ""; position: absolute; width: 100%; height: 1px; background: #e1d7e6 }
+.plot svg { position: relative; overflow: visible; width: 100%; height: 32px; stroke: white; stroke-width: 1.5 }
+.plot circle { fill: var(--accent) }
+.plot path { fill: var(--teal) }
+.plot line { stroke: #9771a6; stroke-width: 3 }
+.our-score { color: var(--accent) }
+.peer-score { color: var(--teal) }
+.gap { font: 600 15px var(--mono) }
+.unreported .plot line, .unreported .plot path { display: none }
+.unreported .peer-score, .unreported .gap { color: var(--secondary) }
+.chart-footer { margin-top: 9px }
+#score-note { font-size: 13px; color: var(--muted) }
+
+/* Keep each benchmark on a single filmstrip. Preserve clip proportions so the grippers stay in frame. */
+@media (min-width: 841px) {
+  .gallery-heading { display: flex; justify-content: space-between; align-items: center; gap: 28px }
+  .gallery-heading .intro { margin: 0; width: 48%; font-size: 16px }
+  #results, #demos { padding-top: clamp(58px,5vw,82px) }
+}
+.filters, .switch, .drag-cue { display: flex; align-items: center }
+.filters { position: sticky; top: var(--bar); z-index: 3; gap: 23px; padding: 17px 0; margin-top: 16px; background: #ffffffef; backdrop-filter: blur(16px); border-bottom: 1px solid var(--line) }
 #count { margin-left: auto }
+.drag-cue { color: var(--accent); gap: 10px; border-left: 1px solid var(--line); padding-left: 23px; font-size: 13px; font-weight: 550 }
+.drag-cue svg { width: 26px; height: 18px }
+#gallery, .filmstrip, .clip { scroll-margin-top: 77px }
+.filmstrip { display: grid; grid-template-columns: 19.5% minmax(0,1fr); align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line) }
+.strip-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-right: 16px }
+.strip-info .meta { font-size: 12px; color: var(--accent); letter-spacing: .1em; margin-bottom: 5px }
+.strip-info .meta svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px }
+.strip-info h3 { font-size: clamp(22px,2vw,28px); letter-spacing: -.045em }
+.strip-count { font-size: 14px; color: var(--muted) }
+.strip-info input { margin: 15px 0 0; width: min(80%,148px); height: 26px; appearance: none; background: repeating-linear-gradient(90deg,#c8b9cf 0 1px,transparent 1px 6px) left center / 100% 8px no-repeat; cursor: ew-resize }
+.strip-info input::-webkit-slider-thumb { appearance: none; width: max(18px, var(--portion,29%)); height: 11px; border-radius: 3px; background: var(--accent); transition: scale .2s }
+.strip-info input::-moz-range-thumb { width: max(18px, var(--portion,29%)); height: 11px; border: 0; border-radius: 3px; background: var(--accent) }
+.strip-info input:hover::-webkit-slider-thumb { scale: 1 1.35 }
+.strip { --height: clamp(165px,14.8vw,212px); --start: 0px; --end: 0px; height: var(--height); display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: none; mask-image: linear-gradient(90deg,transparent,#000 var(--start),#000 calc(100% - var(--end)), transparent); user-select: none }
+.strip::-webkit-scrollbar { display: none }
+.strip.has-left { --start: 30px }
+.strip.has-right { --end: 64px }
+.clip { display: flex; flex: none; position: relative; height: 100%; border-radius: 13px; overflow: hidden; isolation: isolate; color: white; background: #1c1224; cursor: grab; text-align: left }
+.clip:focus-visible { outline: 3px solid white; outline-offset: -5px }
+.strip.dragging, .strip.dragging .clip { cursor: grabbing }
+.clip > * { pointer-events: none }
+.clip img { width: auto; height: 100%; max-width: none; object-fit: cover }
+.clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #110d15 }
+.clip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg,#100a1626,transparent 30%,transparent 45%,#100819d6); box-shadow: inset 0 0 0 1px #1c12240d; transition: opacity .28s }
+.clip::before { content: ""; position: absolute; bottom: 0; width: 100%; height: 3px; background: #eeb7ff; z-index: 2; transform: scaleX(var(--played,0)); transform-origin: left }
+.clip time, .annot { position: absolute; top: 11px; right: 11px; font: 12px/1.3 var(--mono); z-index: 1; padding: 4px 7px; background: #130b1bb3; border-radius: 6px; backdrop-filter: blur(9px); transition: opacity .22s }
+.annot { display: inline-flex; gap: 5px; align-items: center; right: auto; left: 11px; font: 520 11px/1.4 Inter,sans-serif }
+.annot svg { height: 13px; width: 13px }
+.clip-title { position: absolute; inset: auto 13px 15px; display: flex; align-items: center; gap: 9px; z-index: 1; transition: opacity .28s, translate .28s; text-shadow: 0 1px 4px #130b1b73 }
+.clip-title svg { width: 15px; height: 15px; filter: drop-shadow(0 1px 2px #130b1b66) }
+.clip-title b { font-size: clamp(14px,1.1vw,16px); line-height: 1.25; font-weight: 550; letter-spacing: -.015em; text-wrap: pretty }
+.clip:has(video)::after, .clip:has(video) time, .clip:has(video) .annot, .clip:has(video) .clip-title { opacity: 0 }
+.clip:has(video) .clip-title { translate: 0 8px }
 .switch { cursor: pointer; font-size: 14px; gap: 10px; position: relative }
 .switch input { opacity: 0; position: absolute }
 .switch span { height: 21px; width: 37px; border-radius: 12px; background: #868191; transition: background .18s }
@@ -343,21 +418,7 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 4px }
 .switch input:checked + span { background: var(--accent) }
 .switch input:checked + span::before { transform: translateX(16px) }
-#gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 32px 22px }
-.tile { display: flex; flex-direction: column; text-align: left; border-radius: 14px }
-.still { display: block; position: relative; width: 100%; aspect-ratio: 1.64; overflow: hidden; border-radius: 14px; background: var(--panel); isolation: isolate }
-.still::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: inherit; pointer-events: none }
-.still video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -1 }
-.still:has(video) svg { opacity: 0 }
-.still img { width: 100%; height: 100%; object-fit: cover; position: absolute; z-index: -1; transition: transform .45s }
-.tile:hover img { transform: scale(1.055) }
-.still time, .still .annot { position: absolute; bottom: 12px; right: 12px; font: 12px var(--mono); color: white; background: #080914c9; padding: 4px 7px; border-radius: 5px }
-.still .annot { bottom: auto; right: auto; left: 12px; top: 12px; padding: 4px 8px; font: 500 11px Inter,sans-serif }
-.still svg { width: 43px; height: 43px; padding: 11px; border-radius: 100%; color: white; background: #0b0b19b0; border: 1px solid #ffffff5e; backdrop-filter: blur(10px); position: absolute; top: 50%; left: 50%; margin: -22px; transition: background .2s }
-.tile:hover .still svg { background: #660874d9 }
-.tile .meta { margin-top: 13px; font-size: 11.5px; letter-spacing: .065em; color: var(--accent) }
-.tile b { font-size: 17px; letter-spacing: -.022em; font-weight: 550; margin-top: 3px; line-height: 1.4 }
-.pages { margin-top: 42px }
+
 /* Keep the formatted citation separate from the text copied to the clipboard. */
 #citation h2 { max-width: 980px; font-size: clamp(27px,2.7vw,40px); line-height: 1.22; text-wrap: pretty; letter-spacing: -.035em }
 .cite-author { margin-top: 23px; color: var(--ink); font-weight: 600; font-size: 18px }
@@ -571,16 +632,26 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .entered .jobs, .entered .ink { stroke-dasharray: 175; animation: draw 1s .2s ease both }
   .entered .jobs:nth-child(3) { animation-duration: 1.8s }
   .entered .jobs:nth-child(4) { animation-delay: .65s }
-  .plot:not(.entered) .measure i { width: 0 }
-  .score:nth-child(2) i { transition-delay: .07s }
-  .score:nth-child(3) i { transition-delay: .14s }
-  .score:nth-child(4) i { transition-delay: .21s }
-  .score:nth-child(n+5):not([hidden]) { animation: arrive .4s ease-out }
+  .entered .signal path { stroke-dasharray: 1; animation: connect 1s .05s ease-in-out backwards }
+  .entered .score { animation: arrive .45s var(--delay,0s) ease-out backwards }
+  .entered .score:nth-child(2) { --delay: .07s }
+  .entered .score:nth-child(3) { --delay: .14s }
+  .entered .score:nth-child(4) { --delay: .21s }
+  .clip { transition: transform .3s cubic-bezier(.23,.7,.25,1) }
+  .strip.dragging .clip { transform: scale(.976) }
+  .clip:has(video)::before { transition: transform .2s linear }
+  .entered .clip { animation: roll-in .65s cubic-bezier(.17,.71,.25,1) calc(var(--order)*65ms) backwards }
+  @keyframes roll-in { from { opacity: 0; translate: 36px 0; scale: .965 } }
+  .entered .strip-info input { animation: grow .7s .12s ease backwards; transform-origin: left }
+  .filters.entered .drag-cue svg { animation: hint 1.25s .65s ease-in-out 2 }
+  @keyframes hint { 30% { translate: -5px 0 } 66% { translate: 4px 0 } }
+  .filmstrip:target .strip-info h3 { animation: highlight-reel 1.5s .4s ease backwards }
+  @keyframes highlight-reel { 45% { color: var(--accent); translate: 6px 0 } }
   .physical.entered li { animation: arrive .48s ease-out backwards }
   .physical.entered li:nth-child(2) { animation-delay: .12s }
   .physical.entered li:nth-child(3) { animation-delay: .24s }
   .physical.entered li:nth-child(4) { animation-delay: .36s }
-  #mask:not([hidden]), .still video { animation: fade .28s ease-out }
+  #mask:not([hidden]), .clip video { animation: fade .28s ease-out }
   #copy.copied svg { animation: settle .22s ease-out }
   dialog[open]:not(#intro)::backdrop { animation: fade .38s ease-out }
   #viewer[open] .viewer-caption { animation: arrive .42s .12s ease-out backwards }
@@ -591,9 +662,6 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .film-cover:hover img { filter: saturate(1.13) }
   .training-sims button img { transition: translate .32s, box-shadow .32s }
   .training-sims button:hover img { translate: 0 -5px; box-shadow: 0 6px 18px -6px #4b055760 }
-  .tile:hover b { color: var(--accent) }
-  .tile .meta { transition: translate .28s }
-  .tile:hover .meta { translate: 3px 0 }
   #waves { animation: drift 15s ease-in-out infinite alternate }
   @keyframes drift { from { transform: translateY(-2%) scaleY(.94) } to { transform: translateY(4%) scaleY(1.1) } }
 }
@@ -632,10 +700,11 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   #moments { margin-top: 0 }
   .pillars { gap: 3% }
   .pillars h3 { font-size: 21px }
-  .result-layout { gap: 4%; grid-template-columns: 30% 1fr }
-  .score { grid-template-columns: 111px 1fr; font-size: 13px }
-  #gallery { gap: 24px 16px }
-  .tile b { font-size: 15px }
+  .means { grid-template-columns: minmax(0,1fr) 10% .74fr 10% minmax(0,1fr) }
+  .score-grid { grid-template-columns: 22% minmax(0,1fr) 11% 11% 8% }
+  .score button { font-size: 14px }
+  .score button img { width: 53px; height: 38px }
+  .filmstrip { grid-template-columns: 21% minmax(0,1fr) }
 }
 @media (max-width: 840px) {
   .nav-actions { min-width: 0 }
@@ -736,34 +805,38 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .label { font-size: 12px; margin-bottom: 14px }
   h2 { font-size: clamp(34px,7.8vw,46px); letter-spacing: -.045em }
   h3 { font-size: 22px }
-  .trace, .result-layout, .pillars { grid-template-columns: 1fr; gap: 28px }
+  .trace, .pillars { grid-template-columns: 1fr; gap: 28px }
   .events h3 { font-size: 26px; margin: 8px 0 }
   .pillars { padding-top: 34px; margin-top: 30px }
   .pillars p { margin-top: 7px }
-  .summary { padding-top: 0 }
-  .summary .meta { display: none }
-  .summary h3 { margin: 7px 0 }
   .stat { font-size: 64px }
-  .legend { gap: 12px; justify-content: space-between; margin-bottom: 14px }
-  .legend strong { font-size: 13px; gap: 6px }
   .select { height: 38px }
   .select select { font-size: 13px; padding-right: 30px; padding-left: 13px }
   .select svg { right: 10px }
-  .legend .select { max-width: 62% }
-  .legend .select::before { left: 10px }
-  .legend .select select { padding-left: 26px }
-  .score { grid-template-columns: 104px 1fr; padding: 10px 0 }
-  .measure { font-size: 12px; padding-right: 36px; gap: 6px }
-  .filters { flex-wrap: wrap; gap: 10px 17px; margin: 22px 0 14px }
-  .switch { font-size: 13px; gap: 6px }
-  #gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 12px }
-  .still { border-radius: 10px; aspect-ratio: 1.35 }
-  .still .annot { top: 7px; left: 7px; font-size: 9px; padding: 3px 5px }
-  .still time { font-size: 10px; padding: 3px; bottom: 6px; right: 6px }
-  .still svg { width: 32px; height: 32px; margin: -16px; padding: 7px }
-  .tile .meta { font-size: 10px; letter-spacing: .022em; margin-top: 9px }
-  .tile b { font-size: 14px }
-  .pages { margin-top: 22px }
+  .score-heading { gap: 12px }
+  .score-heading .meta { font-size: 10px }
+  .means { margin: 15px 0; padding: 15px 1% 18px; border-radius: 15px; grid-template-columns: minmax(0,1fr) 7% .76fr 7% minmax(0,1fr) }
+  .model-name, .difference span { min-height: 31px; font-size: 13px; gap: 7px }
+  .peer .model-name { padding: 4px 8px; gap: 6px }
+  .means strong { font-size: clamp(37px,6vw,52px) }
+  .difference strong { font-size: clamp(25px,4.5vw,36px) }
+  .score-grid { grid-template-columns: 24% minmax(0,1fr) 12% 12% 9% }
+  .score { min-height: 61px; font-size: 14px }
+  .score button { font-size: 13px; gap: 8px }
+  .score button img { width: 42px; height: 33px }
+  .score-head, .axis { font-size: 11px }
+  .gap { font-size: 14px }
+  .filters { gap: 15px; padding-block: 12px; margin-top: 10px }
+  .switch { font-size: 13px; gap: 7px }
+  .drag-cue { font-size: 12px; padding-left: 16px }
+  .filmstrip { display: block; padding: 19px 0 }
+  .strip-info { flex-direction: row; align-items: center; gap: 13px; padding: 0; margin-bottom: 13px }
+  .strip-info .meta { font-size: 10px; margin: 0 }
+  .strip-info input { width: 105px; margin: 0 0 0 auto }
+  .strip-count { font-size: 13px }
+  .strip { --height: clamp(162px,26vw,193px); gap: 9px }
+  .strip.has-right { --end: 30px }
+  #gallery, .filmstrip, .clip { scroll-margin-top: 64px }
   .cite-inst { font-size: 14px }
   .cite-tools { padding-top: 14px; margin-top: 23px }
   .bibtex summary { font-size: 14px; min-height: 36px }
@@ -778,6 +851,38 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .viewer-head { padding: 10px 14px }
   .viewer-head .meta { font-size: 10px }
   .video-modes button { font-size: 12px; padding: 5px 9px }
+}
+@media (max-width: 680px) {
+  .means { grid-template-columns: 34% 28% 38%; align-items: end }
+  .signal { display: none }
+  .mean, .difference { display: flex; align-items: center; flex-direction: column; justify-content: end }
+  .mean strong, .difference strong { display: flex; align-items: baseline; justify-content: center; height: clamp(34px,8.9vw,46px); line-height: 1.1 }
+  .mean strong { font-size: clamp(30px,8.5vw,46px) }
+  .difference strong { font-size: clamp(22px,6.4vw,35px); line-height: 1.45; gap: 3px }
+  .peer .model-name, .model-name, .difference span { gap: 5px; min-height: 30px; font-size: clamp(11px,2.9vw,13px) }
+  .peer .model-name { padding: 4px 6px }
+  .peer .model-name svg { width: 12px }
+  .point, .diamond { width: 7px; height: 7px }
+  .score-heading h3 { font-size: 17px }
+  .score-grid { grid-template-columns: minmax(0,1fr) 18% 19% 15%; row-gap: 0 }
+  .score-head { padding: 7px 0 }
+  .axis { display: none }
+  .score-head i { height: 6px; width: 6px; margin-right: 1px }
+  .score { padding: 10px 0 5px; min-height: 0 }
+  .score button { padding: 0; font-size: 13px }
+  .score button span { border-radius: 6px }
+  .score button img { width: 37px; height: 28px }
+  .score button svg { width: 12px; height: 12px }
+  .plot { grid-row: 2; grid-column: 1 / -1; margin: 3px 8px 0 }
+  .chart-footer { flex-wrap: wrap; gap: 0 }
+  .chart-footer .text-btn { margin-bottom: 0 }
+  .results-table { margin-top: 20px }
+  #score-note { font-size: 12px }
+  .drag-cue { display: none }
+  .strip-info { gap: 10px }
+  .strip-info h3 { font-size: 20px }
+  .strip-info input { width: 22% }
+  .strip-count { font-size: 12px }
 }
 @media (max-width: 540px) {
   .hero-lead { padding-top: 30px }
@@ -801,12 +906,25 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .zoom-tools .round { width: 31px; height: 31px }
   .actions { width: min(100%,330px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr }
   .actions .btn { font-weight: 550 }
-  #count { margin-left: 0; width: 100%; font-size: 12px }
+  #count { display: none }
+  .filters { justify-content: space-between; gap: 5px }
+  .strip-info .meta { letter-spacing: .04em }
+  .clip-title { inset: auto 10px 12px; gap: 5px }
+  .clip-title b { font-size: 13px }
+  .clip-title svg { width: 13px; height: 13px }
+  .clip time, .annot { top: 8px; font-size: 10px; right: 8px; padding: 3px 5px }
+  .annot { right: auto; left: 8px; gap: 3px }
   .actions { column-gap: 6px }
   .actions .btn { padding: 0 8px; font-size: 12px; gap: 5px; height: 37px }
   .actions svg, .actions img { width: 15px; height: 15px }
 }
 @media (max-width: 374px) {
+  .score-head { font-size: 10px }
+  .score button { font-size: 12px }
+  .score-head i, .score-heading .meta, .score button span, .strip-count { display: none }
+  .score, .gap { font-size: 13px }
+  .filters select, .switch { font-size: 12px }
+  .peer .model-name .diamond { display: none }
   .bibtex summary, #copy { font-size: 12px }
   #copy { min-width: 104px; padding: 0 8px }
   .training-track { font-size: 11px }

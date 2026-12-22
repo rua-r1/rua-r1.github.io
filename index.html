@@ -265,32 +265,42 @@
       <div class="container">
         <div class="label">03 &nbsp;/&nbsp; Results</div>
         <h2>Generalization across simulators</h2>
-        <p class="intro">RUA-R1 achieves 89.0% success on LIBERO and 88.3% on LIBERO-PRO, where it encounters unseen changes to object appearance, spatial layouts, language, and task goals.</p>
+        <p class="intro">RUA-R1 succeeds on 89.0% of LIBERO trials and 88.3% of LIBERO-PRO trials, despite changes to objects, layouts, instructions, and goals.</p>
         <div class="result-layout">
-          <div class="summary">
-            <div class="stat"><b>80.0</b><span>%</span></div>
-            <h3>Mean success on four benchmarks</h3>
-            <p>RUA-R1 scores <strong>9.7 percentage points</strong> above Lento 1.0 across LIBERO, LIBERO-PRO, RoboLab-120, and RoboTwin 2.0.</p>
-            <div class="meta">Paper &nbsp; / &nbsp; Table 2</div>
+          <div class="score-heading">
+            <h3>Mean success across four benchmarks</h3>
+            <span class="meta">Table 2</span>
           </div>
-          <div class="plot">
-            <div class="legend">
-              <strong>RUA-R1</strong>
-              <label class="select">
-                <select id="baseline" aria-label="Compare RUA-R1 with">
-                  <option value="lento">Lento 1.0</option>
-                  <option value="stage1">RUA-R1 (Stage 1)</option>
-                  <option value="base">Qwen3.8-27B + Harness</option>
-                  <option value="pear">PEAR-27B</option>
-                  <option value="pyr">PyRUA-Coder 1.0</option>
-                  <option value="astra">GPT-6 Astra</option>
-                </select>
-                <svg><use href="#down"/></svg>
-              </label>
+          <div class="means">
+            <div class="mean">
+              <span class="model-name"><i class="point"></i>RUA-R1</span>
+              <strong><b id="our-mean">80.0</b><small>%</small></strong>
             </div>
-            <div id="bars" aria-live="polite"></div>
-            <button class="text-btn" id="all-scores" aria-expanded="false" aria-controls="bars">Show all 9 benchmarks<svg><use href="#down"/></svg></button>
-            <p id="score-note">Success rate (%) on the four shared manipulation benchmarks.</p>
+            <svg class="signal" viewBox="0 0 180 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="difference">
+              <span>Difference</span>
+              <strong><b id="mean-gap">+9.7</b> <small title="percentage points">pp</small></strong>
+            </div>
+            <svg class="signal" viewBox="0 0 180 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="mean peer">
+              <label class="model-name">
+                <i class="diamond"></i><span id="peer-name"></span><svg><use href="#down"/></svg>
+                <select id="baseline" aria-label="Compare RUA-R1 with"></select>
+              </label>
+              <strong><b id="peer-mean">70.3</b><small>%</small></strong>
+            </div>
+          </div>
+          <div class="score-grid score-head">
+            <span>Benchmark</span>
+            <span class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></span>
+            <span><i class="point"></i> RUA-R1</span>
+            <span><i class="diamond"></i> Baseline</span>
+            <span>Gap</span>
+          </div>
+          <div id="scores" aria-live="polite"></div>
+          <div class="chart-footer">
+            <p id="score-note"></p>
+            <button class="text-btn" id="all-scores" aria-expanded="false" aria-controls="scores"></button>
           </div>
         </div>
         <details class="results-table">
@@ -390,19 +400,17 @@
     <section id="demos" class="chapter">
       <div class="container">
         <div class="label">05 &nbsp;/&nbsp; Demos</div>
-        <h2>Rollout gallery</h2>
-        <p class="intro">Explore 90 selected successes across nine benchmarks. Each benchmark includes one annotated replay with the agent’s observations and actions.</p>
+        <div class="gallery-heading">
+          <h2>Rollout gallery</h2>
+          <p class="intro">Explore 90 successful rollouts across nine benchmarks. Annotated replays show what the agent saw and did.</p>
+        </div>
         <div class="filters">
           <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
           <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
           <span id="count" aria-live="polite"></span>
+          <span class="drag-cue"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10h28M8 4l-6 6 6 6m16-12 6 6-6 6"/></svg>Drag to explore</span>
         </div>
         <div id="gallery"></div>
-        <div class="pages">
-          <button class="round prev" aria-label="Previous page"><svg><use href="#left"/></svg></button>
-          <span id="page"></span>
-          <button class="round next" aria-label="Next page"><svg><use href="#right"/></svg></button>
-        </div>
       </div>
     </section>
     <section id="citation" class="chapter">

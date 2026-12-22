@@ -418,34 +418,93 @@ const scores = {
   pyr:    [88.5, 80.6, 61.2, 57.1, 34.1],
   astra:  [94.0, 93.0, 77.9, 78.0, 39.5, 92.0, 80.5, 54.3, 63.0]
 };
-const allScores = $('#all-scores');
-// Reuse the bars so a model change animates from the previous scores.
-const scoreRows = Object.values(names).map((name,i) => {
+// Both views use the four-benchmark mean from the paper, even when all nine benchmarks are visible.
+const rows = [
+  ['GPT-6 Astra', 'astra', 85.7],
+  ['Lento 1.0', 'lento', 70.3],
+  ['PyRUA-Coder 1.0', 'pyr', 71.9],
+  ['Qwen3.8-27B (Bare-EEF)', 'bare', 4.1],
+  ['PEAR-27B', 'pear', 48.1],
+  ['Qwen3.8-27B + Harness', 'base', 19.9],
+  ['RUA-R1 (Stage 1)', 'stage1', 64.4],
+  ['RUA-R1 (Stage 2)', 'ours', 80.0]
+];
+const allScores = $('#all-scores'), baseline = $('#baseline');
+for (const [label, key] of rows) {
+  if (key !== 'ours') baseline.add(new Option(label, key));
+}
+baseline.value = 'lento';
+const means = Object.fromEntries(rows.map(([,key,mean]) => [key,mean]));
+const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
+for (const wave of $$('.signal')) {
+  for (let n = -12; n <= 12; n++) {
+    wave.insertAdjacentHTML('beforeend', '<path pathLength="1" d="M0 50 C44 ' + (48+n*2.5) +
+      ' 46 ' + (39-n*6) + ' 90 50 S139 ' + (50+n*3.5) + ' 180 50"/>');
+  }
+}
+const scoreRows = Object.entries(names).map(([key, name], i) => {
+  const ep = featured.find(item => item.env === key);
   const el = document.createElement('div');
-  el.className = 'score';
-  const bar = '<div class="measure"><i></i><span></span></div>';
-  el.innerHTML = '<span>' + name + (i === 7 ? '*' : '') + '</span><div>' + bar + bar + '</div>';
-  $('#bars').append(el);
-  return el;
+  el.className = 'score-grid score';
+  el.innerHTML = '<button data-benchmark="' + key + '" aria-label="Watch ' + name + ' rollouts">' +
+    '<span><img loading="lazy" alt="" src="' + poster(ep) + '">' + icon('play') + '</span>' +
+    name + (key === 'robopaint' ? '*' : '') + '</button>' +
+    '<div class="plot"><svg aria-hidden="true"><line/><path d="M0 -7 7 0 0 7 -7 0Z"/><circle r="6.5"/></svg></div>' +
+    '<span class="our-score">' + scores.ours[i].toFixed(1) + '</span><span class="peer-score"></span><span class="gap"></span>';
+  $('#scores').append(el);
+  return { el, line: el.querySelector('line'), mark: el.querySelector('path'), dot: el.querySelector('circle') };
 });
-function drawResults() {
+
+// Separate nearby markers vertically to preserve their exact positions on the shared 0 to 100 scale.
+function placeMarkers({line, mark, dot}, a, b) {
+  const dy = b == null ? 0 : Math.max(0, Math.min(8, (4.7 - Math.abs(a-b)) * 3));
+  dot.setAttribute('cx', a + '%');
+  dot.setAttribute('cy', 16 - dy);
+  if (b == null) return;
+  mark.style.transform = 'translate(' + b + '%, ' + (16+dy) + 'px)';
+  line.setAttribute('x1', a + '%');
+  line.setAttribute('x2', b + '%');
+  line.setAttribute('y1', 16 - dy);
+  line.setAttribute('y2', 16 + dy);
+}
+let lastModel = 'lento', plotFrame;
+function drawResults(animate = false, entering = false) {
   const expanded = allScores.getAttribute('aria-expanded') === 'true';
-  const base = scores[$('#baseline').value];
-  scoreRows.forEach((row, i) => {
-    row.hidden = !expanded && i >= 4;
-    row.querySelectorAll('.measure').forEach((bar, j) => {
-      const value = j ? base[i] : scores.ours[i];
-      bar.style.setProperty('--score', (value || 0) + '%');
-      bar.lastElementChild.textContent = value == null ? '—' : value.toFixed(1);
-    });
+  const key = baseline.value, other = scores[key], prev = scores[lastModel];
+  const mean = means[key], oldMean = means[lastModel];
+  lastModel = key;
+  $('#peer-name').textContent = baseline.selectedOptions[0].text;
+  scoreRows.forEach(({el}, i) => {
+    el.hidden = !expanded && i >= 4;
+    const reported = other[i] != null;
+    el.classList.toggle('unreported', !reported);
+    el.querySelector('.peer-score').textContent = reported ? other[i].toFixed(1) : '—';
+    el.querySelector('.gap').textContent = reported ? signed(scores.ours[i] - other[i]) : '—';
   });
   allScores.innerHTML = (expanded ? 'Show 4 shared benchmarks' : 'Show all 9 benchmarks') + icon('down');
-  $('#score-note').textContent = expanded
-    ? 'Scores are success rates (%) except for *RoboPaint, which measures visual similarity from 0 to 100.' +
-      (base.length < 9 ? ' A dash indicates an unreported score.' : '')
-    : 'Success rate (%) on the four shared manipulation benchmarks.';
+  $('#score-note').textContent = 'Success rate (%). ' + (expanded
+    ? '*RoboPaint uses visual similarity (0–100).' + (other.length < 9 ? ' A dash means no score was reported.' : '')
+    : 'Select a benchmark to watch its rollouts.');
+
+  cancelAnimationFrame(plotFrame);
+  const start = performance.now();
+  function frame(now) {
+    const t = reduced || !animate ? 1 : 1 - Math.pow(1 - Math.min(1, Math.max(0,(now-start)/660)), 3);
+    const ours = means.ours * (entering ? t : 1);
+    const peer = entering ? mean * t : oldMean + (mean-oldMean)*t;
+    $('#our-mean').textContent = ours.toFixed(1);
+    $('#peer-mean').textContent = peer.toFixed(1);
+    $('#mean-gap').textContent = signed(ours-peer);
+    scoreRows.forEach((row,i) => {
+      if (row.el.hidden) return;
+      const a = scores.ours[i], b = other[i], old = prev[i] ?? a;
+      placeMarkers(row, entering ? a*t : a, b == null ? null : entering ? b*t : old+(b-old)*t);
+    });
+    if (t < 1) plotFrame = requestAnimationFrame(frame);
+  }
+  frame(start);
 }
-$('#baseline').onchange = drawResults;
+baseline.onchange = () => drawResults(true);
 allScores.onclick = () => {
   allScores.setAttribute('aria-expanded', String(allScores.getAttribute('aria-expanded') !== 'true'));
   drawResults();
@@ -546,7 +605,8 @@ const entrance = new IntersectionObserver(entries => {
     if (!isIntersecting) continue;
     entrance.unobserve(target);
     target.classList.add('entered');
-    if (target.matches('.findings div, .stat')) countUp(target.querySelector('dd, b'));
+    if (target.matches('.findings div')) countUp(target.querySelector('dd'));
+    if (target.matches('.result-layout')) drawResults(true, true);
     if (target.matches('.comparison')) revealPainting();
   }
 }, {rootMargin: '0px 0px -4% 0px'});
@@ -558,27 +618,34 @@ function onArrival(nodes) {
 // Share one gallery preview player. Release it on pointer or focus exit, dialog open or tab change.
 const preview = document.createElement('video');
 preview.muted = preview.playsInline = true;
-preview.onended = endPreview;
+preview.loop = true;
+preview.ontimeupdate = () => {
+  if (preview.duration) preview.parentElement?.style.setProperty('--played', preview.currentTime / preview.duration);
+};
 const hoverObserver = new IntersectionObserver(([item]) => {
   if (!item.isIntersecting) endPreview();
 });
+let previewTimer;
 function endPreview() {
+  clearTimeout(previewTimer);
   if (!preview.parentElement) return;
   hoverObserver.disconnect();
   preview.pause();
+  preview.parentElement.style.removeProperty('--played');
   preview.remove();
   preview.removeAttribute('src');
   preview.load();
 }
-function previewCard(card, ep) {
-  if (paused || document.hidden || $('dialog[open]')) return;
-  const still = card.querySelector('.still');
-  if (preview.parentElement === still) return;
+function previewClip(card, ep) {
   endPreview();
-  preview.src = file(ep, annotated.checked ? 'annotated' : 'clips');
-  still.append(preview);
-  hoverObserver.observe(preview);
-  preview.play().catch(err => { if (err.name !== 'AbortError') endPreview(); });
+  // Skip video requests when the pointer moves quickly across the filmstrip.
+  previewTimer = setTimeout(() => {
+    if (paused || document.hidden || $('dialog[open]') || card.closest('.dragging')) return;
+    preview.src = file(ep, annotated.checked ? 'annotated' : 'clips');
+    card.append(preview);
+    hoverObserver.observe(preview);
+    preview.play().catch(err => { if (err.name !== 'AbortError') endPreview(); });
+  }, 160);
 }
 
 // Use short titles in the gallery and show the full task prompt in the viewer.
@@ -595,50 +662,123 @@ const titles = {
 };
 const title = ep => titles[ep.env][Number(ep.number)-1];
 const benchmark = $('#benchmark'), annotated = $('#annotations');
-for (const [key, name] of Object.entries(names)) benchmark.add(new Option(name, key));
-const perPage = 9;
-let page = 0, filtered = [];
-function showGallery(reset = false) {
-  endPreview();
-  for (const card of $$('.tile')) entrance.unobserve(card);
-  if (reset) page = 0;
-  filtered = episodes.filter(ep => (benchmark.value === 'all' || ep.env === benchmark.value)
-    && (!annotated.checked || ep.annotatedDuration));
-  // Interleave clips so the first page includes one example per benchmark.
-  if (benchmark.value === 'all') filtered.sort((a,b) => a.number - b.number);
-  const start = page * perPage;
-  const list = filtered.slice(start, start + perPage);
-  const pages = Math.ceil(filtered.length / perPage);
-  $('#count').textContent = (pages > 1 ? (start+1) + '–' + (start+list.length) + ' of ' : '')
-    + filtered.length + (filtered.length === 1 ? ' rollout' : ' rollouts');
-  $('#gallery').replaceChildren(...list.map((ep,i) => {
-    const card = document.createElement('button');
-    card.className = 'tile';
-    const duration = Math.round(annotated.checked ? ep.annotatedDuration : ep.duration);
-    card.innerHTML = '<span class="still"><img loading="lazy" alt="" src="' + poster(ep) + '">' +
-      icon('play') + '<time>' + Math.floor(duration/60) + ':' + pad(duration%60) + '</time>' +
-      (ep.annotatedDuration ? '<span class="annot">With annotations</span>' : '') +
-      '</span><span class="meta">' + names[ep.env] + ' &nbsp;/&nbsp; ' + ep.number +
-      '</span><b>' + title(ep) + '</b>';
-    card.style.setProperty('--order', i % 3);
-    card.onpointerenter = e => { if (e.pointerType === 'mouse') previewCard(card, ep); };
-    card.onfocus = () => { if (card.matches(':focus-visible')) previewCard(card, ep); };
-    card.onpointerleave = card.onblur = () => { if (card.contains(preview)) endPreview(); };
-    card.onclick = () => openViewer(filtered, start+i, annotated.checked ? 'annotated' : 'clips', card.firstChild);
-    return card;
-  }));
-  onArrival($$('.tile'));
-  $('.pages').hidden = pages === 1;
-  $('.pages .prev').disabled = page === 0;
-  $('.pages .next').disabled = page === pages-1;
-  $('#page').textContent = (page+1) + ' / ' + pages;
+const reelOrder = ['robodojo','robolab','robopaint','robouniverse','libero','liberopro','robotwin','maniskill','metaworld'];
+for (const env of reelOrder) benchmark.add(new Option(names[env], env));
+
+// Keep native touch and trackpad scrolling. Capture the mouse release after a drag to avoid opening a clip.
+function syncStrip(strip) {
+  const max = strip.scrollWidth - strip.clientWidth;
+  const range = strip.parentElement.querySelector('input');
+  range.value = max > 0 ? strip.scrollLeft / max * 1000 : 0;
+  strip.classList.toggle('has-left', strip.scrollLeft > 2);
+  strip.classList.toggle('has-right', strip.scrollLeft < max - 2);
 }
-benchmark.onchange = annotated.onchange = () => showGallery(true);
-arrows('.pages', step => {
-  page += step;
-  showGallery();
-  $('.filters').scrollIntoView({block: 'start'});
+const stripObserver = new ResizeObserver(entries => {
+  for (const {target} of entries) {
+    target.parentElement.style.setProperty('--portion', target.clientWidth/target.scrollWidth * 100 + '%');
+    syncStrip(target);
+  }
 });
+function wireStrip(strip, range) {
+  let drag;
+  stripObserver.observe(strip);
+  strip.onscroll = () => syncStrip(strip);
+  range.oninput = () => {
+    strip.scrollLeft = range.value / 1000 * (strip.scrollWidth - strip.clientWidth);
+  };
+  strip.onpointerdown = e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = {start:e.clientX, x:e.clientX, t:e.timeStamp, speed:0, left:strip.scrollLeft};
+  };
+  strip.onpointermove = e => {
+    if (!drag) return;
+    if (!strip.hasPointerCapture(e.pointerId)) {
+      if (Math.abs(drag.start - e.clientX) < 5) return;
+      endPreview();
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add('dragging');
+    }
+    drag.speed = (drag.x - e.clientX) / Math.max(8, e.timeStamp - drag.t);
+    drag.x = e.clientX;
+    drag.t = e.timeStamp;
+    strip.scrollLeft = drag.left + drag.start - e.clientX;
+  };
+  strip.onpointerup = e => {
+    if (drag && !reduced && e.timeStamp - drag.t < 80) {
+      strip.scrollBy({left:Math.max(-360, Math.min(360, drag.speed*120)), behavior:'smooth'});
+    }
+    drag = null;
+    strip.classList.remove('dragging');
+  };
+  strip.onpointerleave = strip.onpointercancel = () => {
+    drag = null;
+    strip.classList.remove('dragging');
+  };
+  strip.onkeydown = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const next = e.key === 'ArrowRight' ? e.target.nextElementSibling : e.target.previousElementSibling;
+    next?.focus();
+  };
+}
+function filmstrip(env, items) {
+  const notes = annotated.checked;
+  const label = env ? names[env] : 'Annotated';
+  const row = document.createElement('section');
+  row.className = 'filmstrip';
+  row.id = 'rollouts-' + (env || 'annotated');
+  row.setAttribute('aria-label', label + ' rollouts');
+  row.innerHTML = '<div class="strip-info"><span class="meta">' +
+    (notes ? icon('layers') + ' Agent traces' : 'Reel ' + pad(reelOrder.indexOf(env)+1)) + '</span>' +
+    '<h3>' + label + '</h3><span class="strip-count">' + items.length + (items.length === 1 ? ' replay' : ' rollouts') + '</span>' +
+    '<input type="range" min="0" max="1000" value="0" aria-label="Scroll ' + label + ' rollouts"></div>' +
+    '<div class="strip"></div>';
+  const strip = row.querySelector('.strip'), range = row.querySelector('input');
+  items.forEach((ep,i) => {
+    const card = document.createElement('button');
+    const duration = Math.round(notes ? ep.annotatedDuration : ep.duration);
+    card.className = 'clip';
+    card.style.setProperty('--order', Math.min(i,4));
+    card.setAttribute('aria-label', 'Play ' + names[ep.env] + ' ' + ep.number + ' · ' + title(ep) +
+      (ep.annotatedDuration ? ' · Annotated replay available' : ''));
+    card.innerHTML = '<img loading="lazy" width="640" height="' + ep.thumbHeight + '" draggable="false" alt="" src="' + poster(ep) + '">' +
+      (ep.annotatedDuration ? '<span class="annot">' + icon('layers') + (env ? 'Annotated' : names[ep.env]) + '</span>' : '') +
+      '<time>' + Math.floor(duration/60) + ':' + pad(duration%60) + '</time>' +
+      '<span class="clip-title">' + icon('play') + '<b>' + title(ep) + '</b></span>';
+    card.onpointerenter = e => { if (e.pointerType === 'mouse' && !e.buttons) previewClip(card, ep); };
+    card.onfocus = () => { if (card.matches(':focus-visible')) previewClip(card, ep); };
+    card.onpointerleave = card.onblur = endPreview;
+    card.onclick = () => openViewer(items, i, notes ? 'annotated' : 'clips', card);
+    strip.append(card);
+  });
+  range.hidden = items.length === 1;
+  if (!range.hidden) wireStrip(strip, range);
+  return row;
+}
+function showGallery() {
+  endPreview();
+  for (const row of $$('.filmstrip')) {
+    entrance.unobserve(row);
+    stripObserver.unobserve(row.querySelector('.strip'));
+  }
+  const groups = benchmark.value === 'all' ? reelOrder : [benchmark.value];
+  const items = groups.map(key => episodes.filter(ep => ep.env === key && (!annotated.checked || ep.annotatedDuration)));
+  // Each benchmark has one annotated example, so combine them into a single filmstrip.
+  const list = items.flat();
+  const strips = annotated.checked && groups.length > 1
+    ? [filmstrip(null,list)] : groups.map((key,i) => filmstrip(key,items[i]));
+  const total = list.length;
+  $('#count').textContent = total + (total === 1 ? ' rollout' : ' rollouts');
+  $('.drag-cue').hidden = total === 1;
+  $('#gallery').replaceChildren(...strips);
+  onArrival(strips);
+}
+benchmark.onchange = annotated.onchange = () => {
+  const top = $('#demos').getBoundingClientRect().top;
+  showGallery();
+  if (location.hash.startsWith('#rollouts-')) history.replaceState(null,'','#demos');
+  if (top < 0) $('#gallery').scrollIntoView({behavior:'instant'});
+};
 showGallery();
 
 // Full-screen playback and canvas comparison
@@ -906,28 +1046,20 @@ training.forEach((key, i) => {
 });
 for (const b of $$('[data-benchmark]')) {
   b.onclick = () => {
-    benchmark.value = b.dataset.benchmark;
-    annotated.checked = false;
-    showGallery(true);
-    location.hash = 'demos';
-    $('#demos').scrollIntoView();
+    if (benchmark.value !== 'all' || annotated.checked) {
+      benchmark.value = 'all';
+      annotated.checked = false;
+      showGallery();
+    }
+    const row = $('#rollouts-' + b.dataset.benchmark);
+    if (location.hash !== '#' + row.id) location.hash = row.id;
+    row.scrollIntoView();
   };
 }
 for (const b of $$('[data-episode]')) {
   b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
 
-// The table and bars share the same scores and the four-benchmark mean from the paper.
-const rows = [
-  ['GPT-6 Astra', 'astra', 85.7],
-  ['Lento 1.0', 'lento', 70.3],
-  ['PyRUA-Coder 1.0', 'pyr', 71.9],
-  ['Qwen3.8-27B (Bare-EEF)', 'bare', 4.1],
-  ['PEAR-27B', 'pear', 48.1],
-  ['Qwen3.8-27B + Harness', 'base', 19.9],
-  ['RUA-R1 (Stage 1)', 'stage1', 64.4],
-  ['RUA-R1 (Stage 2)', 'ours', 80.0]
-];
 $('.results-table thead').innerHTML = '<tr>' + ['Model', 'Average', ...Object.values(names)]
   .map(label => '<th scope="col">' + label + '</th>').join('') + '</tr>';
 $('.results-table tbody').innerHTML = rows.map(([name, key, mean]) => {
@@ -943,7 +1075,7 @@ function observeSections() {
   onArrival($$(`
     #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings div,
     .paper-figure, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
-    .training-track, .stages article, .training-sims button, .summary .stat, .plot, .results-table,
+    .training-track, .stages article, .training-sims button, .result-layout, .results-table,
     #scaling h3, .scale-layout, .case-feature, .art-study, .comparison, .physical, .filters,
     .cite-author, .cite-inst, .cite-tools
   `));
