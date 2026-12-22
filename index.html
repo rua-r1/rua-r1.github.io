@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080910">
+  <meta name="theme-color" content="#F7F5F8">
   <title>RUA-R1 | Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agent</title>
   <meta name="description" content="RUA-R1 learns robot manipulation through online reinforcement learning in seven simulators. Explore the method, results, and 90 recorded rollouts.">
   <link rel="icon" href="assets/mark.svg">
@@ -28,40 +28,58 @@
     <symbol id="look" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   </svg>
-  <a class="skip" href="#method">Skip to the research</a>
+  <dialog id="intro" aria-label="RUA-R1 introduction">
+    <canvas id="opening-waves" aria-hidden="true"></canvas>
+    <div class="intro-word">RUA<span>-R1</span></div>
+    <form method="dialog"><button class="skip-intro">Skip intro <svg><use href="#right"/></svg></button></form>
+    <div id="intro-progress"></div>
+  </dialog>
+  <script>
+    // Open the intro before parsing the navigation and page content to prevent a flash on reload.
+    const intro = document.getElementById('intro');
+    document.getElementById('intro-progress').onanimationend = () => intro.close();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) intro.showModal();
+  </script>
+  <a class="skip" href="#overview">Skip to the research</a>
   <header>
     <div class="navbar">
-      <a aria-label="RUA-R1 home" class="brand" href="#overview"><img src="assets/mark.svg" alt="">RUA-R1</a>
+      <a aria-label="RUA-R1 home" class="brand" href="#home"><img src="assets/mark.svg" alt="">RUA-R1</a>
       <nav id="navigation" aria-label="Main">
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
+        <a href="#cases">Case studies</a>
         <a href="#demos">Demos</a>
         <a href="#citation">Citation</a>
       </nav>
       <div class="nav-actions">
-        <details id="code">
-          <summary class="btn"><svg><use href="#github"/></svg>GitHub<svg class="small"><use href="#down"/></svg></summary>
-          <div class="source-menu">
-            <a href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener">RLinf <svg><use href="#out"/></svg></a>
-            <a href="https://github.com/RLinf/RPent" target="_blank" rel="noopener">RPent <svg><use href="#out"/></svg></a>
-          </div>
-        </details>
+        <a id="paper" class="btn primary" hidden href="local/RUA_R1.pdf" target="_blank" rel="noopener"><svg><use href="#pdf"/></svg>Read paper<svg class="small"><use href="#out"/></svg></a>
         <button id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
   </header>
   <main>
-    <section id="overview" class="hero" aria-labelledby="title">
+    <section id="home" class="hero" aria-labelledby="title">
       <canvas id="waves" aria-hidden="true"></canvas>
       <div class="hero-copy">
         <h1 id="title">RUA<span>-R1</span></h1>
         <p class="subtitle">Scaling Reinforcement Learning across<br class="desk"> Heterogeneous Simulators for Robot-Use Agent</p>
-        <div class="byline"><strong>RUA-R1 Team</strong><span>Tsinghua University</span><span>Striding AI</span><span>Infinigence</span></div>
+        <div class="byline">
+          <strong>RUA-R1 Team</strong>
+          <span><sup>1</sup>Tsinghua University</span>
+          <span><sup>2</sup>Striding AI</span>
+          <span><sup>3</sup>Infinigence</span>
+        </div>
+        <div class="institutions" role="group" aria-label="Affiliations">
+          <img src="assets/institutions/logo_tsinghua.png" alt="Tsinghua University" width="255" height="255">
+          <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" width="1633" height="388">
+          <img src="assets/institutions/logo_infinigence.png" alt="Infinigence" width="556" height="335">
+        </div>
         <div class="actions">
-          <a id="paper" class="btn primary" hidden href="local/RUA_R1.pdf" target="_blank" rel="noopener"><svg><use href="#pdf"/></svg>Read paper<svg class="small"><use href="#out"/></svg></a>
-          <a class="btn" href="#demos"><svg><use href="#play"/></svg>Watch demos</a>
-          <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener"><img src="assets/huggingface.png" alt="">Hugging Face<svg class="small"><use href="#out"/></svg></a>
+          <a class="btn" href="https://rua-r1.github.io" target="_blank" rel="noopener" title="Project website · rua-r1.github.io"><svg viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg>Project<svg class="small"><use href="#out"/></svg></a>
+          <a class="btn" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener" title="Training code · RLinf/RLinf"><svg><use href="#github"/></svg>RLinf<svg class="small"><use href="#out"/></svg></a>
+          <a class="btn" href="https://github.com/RLinf/RPent" target="_blank" rel="noopener" title="Robot interaction code · RLinf/RPent"><svg><use href="#github"/></svg>RPent<svg class="small"><use href="#out"/></svg></a>
+          <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf models on Hugging Face"><img src="assets/huggingface.png" alt="">Hugging Face<svg class="small"><use href="#out"/></svg></a>
         </div>
       </div>
       <div id="showcase" role="region" aria-roledescription="carousel" aria-label="Featured simulation rollouts">
@@ -74,11 +92,37 @@
         </div>
       </div>
     </section>
+    <section id="overview" class="chapter">
+      <div class="container">
+        <div class="label">01 &nbsp;/&nbsp; Overview</div>
+        <h2>Learning from seven simulators</h2>
+        <p class="intro">Can a vision-language model learn to control different robots without watching a single demonstration? RUA-R1 learns by acting in simulation, checking the outcome, and adjusting its next move. We test whether those skills carry over to new objects, tasks, and an eighth simulator, RoboUniverse.</p>
+        <details class="abstract">
+          <summary>Read the abstract <svg><use href="#down"/></svg></summary>
+          <p>Specialist vision-language-action (VLA) models execute motor commands at low latency within narrow training distributions, yet struggle to generalize when layouts, objects, or task instructions shift. Robot-use agents (RUAs) exhibit strong open-world generalization, but remain largely tied to proprietary models such as GPT-6 Astra that are closed-source and incur high inference latency. Existing open-weight RUAs adopt supervised fine-tuning (SFT), yet face a scarcity of high-quality thinking trajectories and limited generalization in out-of-distribution (OOD) scenarios. Training open-weight RUAs directly via pure reinforcement learning (RL) suffers from severe cold-start reward starvation and high multi-turn latency, while single-simulator RL overfits to fixed scene priors. Therefore, we investigate whether a general-purpose vision-language model can acquire generalizable, low-latency physical manipulation purely by scaling online RL across heterogeneous simulators without any trajectory demonstrations.</p>
+          <p>To tackle these challenges, we propose three core designs. First, RUA-Harness unifies eight heterogeneous simulators and eleven robot morphologies, 3D spatial perception, reasoning-driven planning, and physical actuation into a native robot-interaction interface. It further accelerates closed-loop inference through minimal 3D geometric perception, action chunking, and dynamic context scheduling. Second, DAGPO (<em>Decoupled Asynchronous Group Policy Optimization</em>) formulates embodied interaction as joint policy learning over dual decision spaces spanning Active Information Acquisition and Chunked Physical Actuation. It pairs decoupled off-policy correction with a progressive two-stage RL curriculum. Third, RUA-Infra enables scalable multi-environment RL training across heterogeneous simulators with large GPU memory disparities and a 34× episode runtime skew, combining dynamic batch balancing, hybrid GPU placement that collocates actor and rollout engines while disaggregating simulator pools, and non-blocking asynchronous flow control.</p>
+          <p>Building on these three pillars, we introduce <strong>RUA-R1</strong>, a generalist robot-use agent trained purely via asynchronous online RL without any SFT demonstrations. RUA-Harness lifts zero-shot Qwen3.8-27B cold-start success by over 8×, enabling efficient RL training while substantially reducing per-turn reasoning latency. RUA-R1 achieves state-of-the-art performance among open-weight RUAs, surpassing prior open-weight SOTA Lento 1.0 by 9.7% on average across shared manipulation benchmarks. Scaling heterogeneous online RL yields strong OOD generalization across unseen perturbations and simulators, limiting the drop from LIBERO (89.0%) to zero-shot LIBERO-PRO (88.3%) to 0.67%. Unlike SFT, which erodes general world knowledge, heterogeneous RL preserves and improves performance across unseen general multimodal and reasoning benchmarks. Finally, RUA-R1 transfers zero-shot to physical single- and dual-arm robots, achieving strong results on fine-grained manipulation, long-horizon working-memory tasks, and bimanual coordination while markedly reducing inference latency.</p>
+        </details>
+        <dl class="findings">
+          <div><dt>Demonstration trajectories</dt><dd>0</dd></div>
+          <div><dt>Robot morphologies</dt><dd>11</dd></div>
+          <div><dt>Simulation benchmarks</dt><dd>9</dd></div>
+          <div><dt>H100 GPU-hours</dt><dd>11,000</dd></div>
+        </dl>
+        <figure class="paper-figure">
+          <button class="expand" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
+            <img loading="lazy" src="assets/figures/overview.png" width="3000" height="1886" alt="Training environments, zero-shot evaluation, compute and token use, model comparisons, and the learning curves for both training stages.">
+            <span><svg><use href="#more"/></svg></span>
+          </button>
+          <figcaption><b>Figure 1</b> Overview of RUA-R1</figcaption>
+        </figure>
+      </div>
+    </section>
     <section id="method" class="chapter">
       <div class="container">
-        <div class="label">01 &nbsp;/&nbsp; Method</div>
+        <div class="label">02 &nbsp;/&nbsp; Method</div>
         <h2>Learning through interaction</h2>
-        <p class="intro">RUA-R1 learns to manipulate objects by trying tasks in seven simulators. We train <span class="model">Qwen3.8-27B</span> with online reinforcement learning, without any demonstration trajectories.</p>
+        <p class="intro">Starting from <span class="model">Qwen3.8-27B</span>, RUA-R1 learns when to inspect the scene and when to move. In this RoboDojo task the right arm uses a ruler to line up three blocks. The agent checks their positions after each push.</p>
         <div class="trace">
           <div class="scope">
             <div class="footage">
@@ -104,11 +148,30 @@
           <article><svg viewBox="0 0 24 24"><path d="M3 19h5v-5h6V9h7M3 12 13 2M6 2h7v7"/></svg><h3>DAGPO</h3><p>Decoupled Asynchronous Group Policy Optimization teaches the agent when to look and when to act. Training starts in five simulators and adds two bimanual environments after 65 updates.</p></article>
           <article><svg><use href="#layers"/></svg><h3>RUA-Infra</h3><p>Episode runtimes vary by a factor of 34. Separate simulator pools and asynchronous scheduling let fast environments keep working while longer tasks finish.</p></article>
         </div>
+        <div class="figure-set" data-figures="harness training">
+          <h3>From perception to policy updates</h3>
+        </div>
+        <div class="curriculum">
+          <h3>Two stages of online training</h3>
+          <div class="stages">
+            <article>
+              <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
+              <h4>Learn to locate and move objects</h4>
+              <p>The agent starts with five simulators. It learns how image coordinates relate to physical positions as it grasps, stacks, and paints.</p>
+            </article>
+            <article>
+              <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
+              <h4>Coordinate two arms</h4>
+              <p>RoboTwin 2.0 and RoboDojo join the original five. The sampler favors tasks near the edge of the agent’s current ability.</p>
+            </article>
+          </div>
+          <div class="training-sims" aria-label="Browse rollouts by training simulator"></div>
+        </div>
       </div>
     </section>
     <section id="results" class="chapter">
       <div class="container">
-        <div class="label">02 &nbsp;/&nbsp; Results</div>
+        <div class="label">03 &nbsp;/&nbsp; Results</div>
         <h2>Generalization across simulators</h2>
         <p class="intro">RUA-R1 achieves 89.0% success on LIBERO and 88.3% on LIBERO-PRO, where it encounters unseen changes to object appearance, spatial layouts, language, and task goals.</p>
         <div class="result-layout">
@@ -138,11 +201,74 @@
             <p id="score-note">Success rate (%) on the four shared manipulation benchmarks.</p>
           </div>
         </div>
+        <details class="results-table">
+          <summary>Compare all eight models and configurations <svg><use href="#down"/></svg></summary>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Simulation scores">
+            <table><caption>Table 2 &nbsp; · &nbsp; Simulation results across nine benchmarks</caption>
+              <thead></thead><tbody></tbody>
+            </table>
+          </div>
+          <p>The average covers the first four benchmarks. Scores are success rates (%) except for RoboPaint, which measures visual similarity on a 0–100 scale. A dash means the paper reports no score. Asterisks mark evaluations using PEAR’s native 256k context workflow.</p>
+        </details>
+        <div class="figure-set" data-figures="transfer scaling robustness efficiency reasoning recovery">
+          <h3>What changes as training scales?</h3>
+        </div>
+      </div>
+    </section>
+    <section id="cases" class="chapter">
+      <div class="container">
+        <div class="label">04 &nbsp;/&nbsp; Case studies</div>
+        <h2>How the agent adapts</h2>
+        <div class="case-feature">
+          <div>
+            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; Bimanual manipulation</div>
+            <h3>Putting a phone on a stand</h3>
+            <p>With the stand near the limit of the arm’s reach, a straight downward approach falls short. RUA-R1 moves to an intermediate position and tilts the wrist forward 45° to seat the phone.</p>
+            <p>RUA-R1 completes all five held-out trials of this task. The base model completes none. Figure 10 compares one run from each model.</p>
+            <div class="case-actions">
+              <button class="btn primary" data-episode="robotwin-08"><svg><use href="#play"/></svg>Watch a rollout</button>
+              <button class="text-btn" id="open-phone">View Figure 10 <svg><use href="#more"/></svg></button>
+            </div>
+          </div>
+          <button class="case-video" data-episode="robotwin-08" aria-label="Play phone placement rollout">
+            <img src="media/stills/robotwin-08.webp" width="640" height="480" loading="lazy" alt="Dual-arm robot moving a phone to a stand">
+            <svg><use href="#play"/></svg>
+          </button>
+        </div>
+        <div class="art-study">
+          <div class="meta">RoboPaint &nbsp; / &nbsp; Continuous strokes</div>
+          <h3>Painting from an unfamiliar image</h3>
+          <p>The robot plans up to 16 brush waypoints at a time. Between strokes it checks the canvas against the reference before choosing its next color and path.</p>
+          <figure class="paintings">
+            <div class="paint-pairs">
+              <strong>Reference</strong>
+              <button class="expand" aria-label="Enlarge reference · Nested hexagons"><img loading="lazy" src="assets/figures/robopaint/ref_1.png" width="1024" height="725" alt="Reference · Nested hexagons"></button>
+              <button class="expand" aria-label="Enlarge reference · Chinese characters"><img loading="lazy" src="assets/figures/robopaint/ref_2.png" width="1024" height="725" alt="Reference · Chinese characters"></button>
+              <button class="expand" aria-label="Enlarge reference · Robot face"><img loading="lazy" src="assets/figures/robopaint/ref_3.png" width="1024" height="725" alt="Reference · Robot face"></button>
+              <button class="expand" aria-label="Enlarge reference · Ice cream cone"><img loading="lazy" src="assets/figures/robopaint/ref_4.png" width="1024" height="725" alt="Reference · Ice cream cone"></button>
+              <button class="expand" aria-label="Enlarge reference · Magnifying glass"><img loading="lazy" src="assets/figures/robopaint/ref_5.png" width="1024" height="725" alt="Reference · Magnifying glass"></button>
+              <strong>RUA-R1</strong>
+              <button class="expand" aria-label="Enlarge robot painting · Nested hexagons"><img loading="lazy" src="assets/figures/robopaint/rua_1.png" width="1024" height="725" alt="RUA-R1 · Nested hexagons"></button>
+              <button class="expand" aria-label="Enlarge robot painting · Chinese characters"><img loading="lazy" src="assets/figures/robopaint/rua_2.png" width="1024" height="725" alt="RUA-R1 · Chinese characters"></button>
+              <button class="expand" aria-label="Enlarge robot painting · Robot face"><img loading="lazy" src="assets/figures/robopaint/rua_3.png" width="1024" height="725" alt="RUA-R1 · Robot face"></button>
+              <button class="expand" aria-label="Enlarge robot painting · Ice cream cone"><img loading="lazy" src="assets/figures/robopaint/rua_4.png" width="1024" height="725" alt="RUA-R1 · Ice cream cone"></button>
+              <button class="expand" aria-label="Enlarge robot painting · Magnifying glass"><img loading="lazy" src="assets/figures/robopaint/rua_5.png" width="1024" height="725" alt="RUA-R1 · Magnifying glass"></button>
+            </div>
+            <figcaption><b>Figure 11</b> Five unseen references and the robot’s completed paintings</figcaption>
+          </figure>
+          <button class="text-btn" data-benchmark="robopaint">Explore painting videos <svg><use href="#right"/></svg></button>
+        </div>
+        <div class="physical">
+          <div class="meta">Physical evaluation</div>
+          <h3>From simulation to hardware</h3>
+          <p>The evaluation protocol covers four physical workstations. The team tests object handling, two-arm coordination, and recovery when the camera or an object moves. Physical success rates and latency measurements are pending.</p>
+          <ul><li>Single-arm Franka FR3</li><li>Dual-arm Franka</li><li>Bimanual ARX X5</li><li>Bimanual YAM</li></ul>
+        </div>
       </div>
     </section>
     <section id="demos" class="chapter">
       <div class="container">
-        <div class="label">03 &nbsp;/&nbsp; Demos</div>
+        <div class="label">05 &nbsp;/&nbsp; Demos</div>
         <h2>Rollout gallery</h2>
         <p class="intro">Explore 90 selected successes across nine benchmarks. Each benchmark includes one annotated replay with the agent’s observations and actions.</p>
         <div class="filters">
@@ -160,7 +286,7 @@
     </section>
     <section id="citation" class="chapter">
       <div class="container">
-        <div class="label">04 &nbsp;/&nbsp; Citation</div>
+        <div class="label">06 &nbsp;/&nbsp; Citation</div>
         <div class="cite-head">
           <h2>Cite RUA-R1</h2>
           <button class="btn" id="copy"><svg><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
@@ -168,16 +294,31 @@
         <pre><code id="bib">@misc{ruar1,
   title = {{RUA-R1}: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agent},
   author = {{RUA-R1 Team}},
-  howpublished = {Technical report}
+  howpublished = {Technical report},
+  url = {<a href="https://rua-r1.github.io" target="_blank" rel="noopener">https://rua-r1.github.io</a>}
 }</code></pre>
       </div>
     </section>
   </main>
   <footer class="container">
-    <a class="brand" href="#overview"><img src="assets/mark.svg" alt="">RUA-R1</a>
+    <a class="brand" href="#home"><img src="assets/mark.svg" alt="">RUA-R1</a>
     <span>Tsinghua University &nbsp; · &nbsp; Striding AI &nbsp; · &nbsp; Infinigence</span>
-    <a class="top" href="#overview">Back to top<svg><use href="#right"/></svg></a>
+    <button id="replay" class="text-btn"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg>Replay intro</button>
+    <a class="top" href="#home">Back to top<svg><use href="#right"/></svg></a>
   </footer>
+
+  <dialog id="figure-viewer" aria-labelledby="figure-name">
+    <div class="viewer-head">
+      <strong id="figure-name"></strong>
+      <div class="zoom-tools">
+        <button class="round" id="smaller" aria-label="Zoom out">−</button>
+        <button class="btn" id="fit">Fit</button>
+        <button class="round" id="larger" aria-label="Zoom in">+</button>
+        <button class="round" id="close-figure" aria-label="Close figure" autofocus><svg><use href="#x"/></svg></button>
+      </div>
+    </div>
+    <div id="paper-image" tabindex="0"><img alt=""></div>
+  </dialog>
 
   <dialog aria-labelledby="player-title" id="viewer">
     <div class="viewer-head">
