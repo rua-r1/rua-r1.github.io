@@ -30,9 +30,36 @@
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   </svg>
-  <dialog id="intro" aria-label="RUA-R1 introduction">
-    <div class="intro-art" aria-hidden="true"><canvas id="arm"></canvas></div>
-    <div class="intro-word">RUA<span>-R1</span></div>
+  <dialog id="intro" aria-label="RUA-R1 trains in five, then seven simulators and transfers to real robots." autofocus>
+    <div class="intro-stage" aria-hidden="true">
+      <div class="sim-scenes">
+        <figure class="second-stage"><img src="media/stills/robotwin-06.webp" alt=""><figcaption>RoboTwin 2.0</figcaption></figure>
+        <figure><img src="media/stills/libero-04.webp" alt=""><figcaption>LIBERO</figcaption></figure>
+        <figure><img src="media/stills/robopaint-04.webp" alt=""><figcaption>RoboPaint</figcaption></figure>
+        <figure><img src="media/stills/metaworld-01.webp" alt=""><figcaption>Meta-World</figcaption></figure>
+        <figure><img src="media/stills/robolab-01.webp" alt=""><figcaption>RoboLab-120</figcaption></figure>
+        <figure><img src="media/stills/maniskill-03.webp" alt=""><figcaption>ManiSkill 3</figcaption></figure>
+        <figure class="second-stage"><img src="media/stills/robodojo-01.webp" alt=""><figcaption>RoboDojo</figcaption></figure>
+      </div>
+      <div class="sim-count">
+        <div><span><b>5</b><b>7</b></span>simulators</div>
+        <span class="step-range"><span>Steps 1–65</span><span>Steps 66–200</span></span>
+      </div>
+      <div class="intro-art">
+        <canvas id="arm"></canvas>
+        <div class="target-lock"></div>
+      </div>
+      <div class="intro-heading">
+        <div class="intro-word">RUA<span>-R1</span></div>
+        <p>One policy across seven simulators</p>
+      </div>
+      <div class="real-scenes">
+        <figure><img src="media/intro/arx-x5.png" alt=""><figcaption>ARX X5</figcaption></figure>
+        <figure class="block-scene"><img src="media/intro/franka-fr3.png" alt=""><figcaption>Franka FR3</figcaption></figure>
+        <figure><img src="media/intro/yam.png" alt=""><figcaption>YAM</figcaption></figure>
+      </div>
+      <div class="real-caption">Zero-shot transfer to real robots</div>
+    </div>
     <form method="dialog"><button class="skip-intro">Skip intro <svg><use href="#right"/></svg></button></form>
     <div id="intro-progress"></div>
   </dialog>

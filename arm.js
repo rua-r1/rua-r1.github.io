@@ -4,6 +4,11 @@
   const hero = document.querySelector('.arm-art');
   const opening = document.querySelector('.intro-art');
   const progress = document.querySelector('#intro-progress');
+  const sources = Array.from(intro.querySelectorAll('.sim-scenes figure'));
+  const matchShot = intro.querySelector('.block-scene');
+  const lock = intro.querySelector('.target-lock');
+  const origins = new Float32Array(14);
+  let shiftX=0, shiftY=0, targetX=0, targetY=0, gold=0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = canvas.getContext('webgl', {alpha: true, antialias: false, premultipliedAlpha: true});
   const {PI, cos, sin, hypot, atan2, acos} = Math;
@@ -89,22 +94,22 @@
 
   // Solve the planar two-link arm with inverse kinematics. Keep the block on the table until the gripper closes.
   const transforms = new Float32Array(7*4);
-  function pose(close, lift) {
-    const x=-1.95+.18*lift, y=2.17+.99*lift;
+  function pose(close, lift, approach=0) {
+    const x=-1.95+.18*lift, y=2.17+.99*lift+approach;
     const dx=x-1.25, dy=y-1.3, d=hypot(dx,dy);
     const a=atan2(dy,dx)-acos((upper*upper+d*d-fore*fore)/(2*upper*d));
     const ex=1.25+upper*cos(a), ey=1.3+upper*sin(a);
     const b=atan2(y-ey,x-ex), spread=.445+.18*(1-close);
     transforms.set([1.25,0,1,0, 1.25,1.3,cos(a),sin(a), ex,ey,cos(b),sin(b),
-      x,y,1,0, x-spread,y,1,0, x+spread,y,1,0, x,y-1.82,1,0]);
+      x,y,1,0, x-spread,y,1,0, x+spread,y,1,0, x,.35+.99*lift,1,0]);
   }
 
   const vertex = `
     attribute vec4 point, normal;
     attribute float seed;
     uniform vec4 joint[7];
-    uniform vec2 viewport, view;
-    uniform float zoom, form, clock;
+    uniform vec2 viewport, view, pan, origin[7];
+    uniform float zoom, form, clock, gold;
     varying vec4 ink;
     void main() {
       vec4 j = joint[int(point.w)];
@@ -115,22 +120,36 @@
       mat3 camera = mat3(u, v*s, -v*c, 0., c, s, v, -u*s, u*c);
       p = camera * (p-vec3(.12,2.08,0.));
       n = camera * n;
-      // Seven particle streams converge on the model from different heights.
-      float lane = floor(seed*7.) - 3.;
-      float t = fract(seed*738.2);
-      float m = smoothstep(.0, .62, form - t*.22 - point.w*.024);
-      float x = fract(seed*293.17)*10.-5.;
-      vec3 start = vec3(x, (.41*lane + 1.18*sin(x*.84 + lane*.32 + clock*1.6)) * (.34+abs(x)*.24), t);
-      start.y += (t-.5)*.13;
-      p = mix(start,p,m);
       float size = zoom * 14. / (14.-p.z);
-      gl_Position = vec4(p.xy * size * 2. / viewport, -p.z*.09, 1.);
+      vec2 pixel = p.xy * size + pan;
+      float t = fract(seed*738.2);
+      float m = 1.;
+      float trail = 0.;
+      // Particles follow curves from the seven on-screen frames to their assigned joint surfaces.
+      if (form < 1.) {
+        float lane = floor(seed*7.);
+        float f = clamp((form - t*.42 - point.w*.012)/.50,0.,1.);
+        float u = smoothstep(.0,.68,f);
+        float w = fract(seed*293.17)-.5;
+        w *= .19 + 3.24*w*w;
+        vec2 a = origin[int(lane)] + zoom*vec2(w*.65, (fract(seed*319.1)-.5)*.25);
+        vec2 b = vec2(a.x*.82, -zoom*(2.65 + w*.4));
+        vec2 c = vec2(zoom*sin(lane)*.48, .26*zoom);
+        vec2 path = mix(mix(a,b,u),mix(b,c,u),u);
+        path.x += zoom*sin(6.*u + lane + clock*1.7)*u*.42;
+        path.y += zoom*sin(7.*u + w + lane*.4)*u*.45;
+        m = smoothstep(.45,1.,f);
+        pixel = mix(path,pixel,m);
+        trail = smoothstep(0.,.1,f)*(.18+.54*t);
+      }
+      gl_Position = vec4(pixel * 2. / viewport, -p.z*.09, 1.);
       float lambert = dot(n,normalize(vec3(-.45,.8,.5)))*.5+.5;
       vec3 purple = vec3(.32,.022,.385);
       vec3 lit = mix(vec3(.21,.025,.315),vec3(.85,.59,.91),lambert);
       if (normal.w == 1.) lit = mix(vec3(.105,.045,.20),purple,lambert);
       if (normal.w == 2.) lit = mix(vec3(.24,.02,.43),vec3(.65,.12,.78),lambert);
       if (normal.w == 3.) lit = mix(vec3(.32,.015,.44),vec3(.87,.27,.82),lambert);
+      if (normal.w == 3.) lit = mix(lit,mix(vec3(.68,.31,.02),vec3(1.,.83,.13),lambert),gold);
       float visibility = smoothstep(-.17,.22,n.z);
       float edge = pow(1.-abs(n.z),3.);
       lit = mix(lit,purple,.38*edge);
@@ -138,8 +157,8 @@
       if (normal.w == 3.) weight = 1.52;
       float alpha = visibility*(.71+.28*t);
       if(normal.w==4.) { alpha=.46; weight=.71; }
-      ink = vec4(mix(purple,lit,m),mix(.4*t,alpha,m));
-      gl_PointSize = max(1.,size * .041 * (.75+.4*t) * mix(.42,weight,m));
+      ink = vec4(mix(vec3(.41,.08,.52),lit,m),mix(trail,alpha,m));
+      gl_PointSize = max(1.,size * .041 * (.75+.4*t) * mix(.55,weight,m));
     }
   `;
   const fragment = `
@@ -172,6 +191,7 @@
     const uniform = name => gl.getUniformLocation(program,name);
     const camera=uniform('view'), clock=uniform('clock'), form=uniform('form'), joint=uniform('joint[0]');
     const zoom=uniform('zoom'), viewport=uniform('viewport');
+    const pan=uniform('pan'), origin=uniform('origin[0]'), amber=uniform('gold');
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA, gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -180,6 +200,9 @@
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(viewport,canvas.width,canvas.height);
       gl.uniform2f(camera,yaw,pitch);
+      gl.uniform2f(pan,shiftX,shiftY);
+      gl.uniform1f(amber,gold);
+      if (assembly < 1) gl.uniform2fv(origin,origins);
       gl.uniform1f(zoom,scale);
       gl.uniform1f(form,assembly);
       gl.uniform1f(clock,t);
@@ -199,8 +222,16 @@
       const x=points[i]*c-points[i+1]*s+transforms[o]-.12;
       const y=points[i]*s+points[i+1]*c+transforms[o+1]-2.08;
       const z=points[i+2], size=scale*(points[i+7] === 0 ? .018 : .032);
-      pen.fillStyle=colors[points[i+7]];
-      pen.fillRect(w/2+scale*(x*cos(yaw)+z*sin(yaw)),h/2-scale*(y*cos(pitch)-(z*cos(yaw)-x*sin(yaw))*sin(pitch)),size,size);
+      let px=scale*(x*cos(yaw)+z*sin(yaw))+shiftX;
+      let py=scale*(y*cos(pitch)-(z*cos(yaw)-x*sin(yaw))*sin(pitch))+shiftY;
+      if (assembly<1) {
+        const k=Math.floor(points[i+8]*7)*2;
+        const u=ease((assembly-(points[i+8]*519.1%1)*.4)/.6);
+        px=origins[k]*(1-u)+px*u;
+        py=origins[k+1]*(1-u)+py*u-scale*4*u*(1-u);
+      }
+      pen.fillStyle=points[i+7]===3 && gold>.5 ? '#dc9b13' : colors[points[i+7]];
+      pen.fillRect(w/2+px,h/2-py,size,size);
     }
   };
 
@@ -212,35 +243,70 @@
   function run(now) {
     frame=0;
     if (document.hidden || (!intro.open && !active)) return;
-    const openingTime = progress.getAnimations()[0]?.currentTime;
-    const t = intro.open ? (openingTime || 0)/1000 : now/1000;
     const moving = intro.open || !reduce.matches;
     if (moving) frame=requestAnimationFrame(run);
     if (moving && now-last<30) return;
     last=now;
+    const openingTime = intro.open ? progress.getAnimations()[0] : null;
+    const phase = openingTime?.effect.getComputedTiming().progress ?? 0;
+    const t = (intro.open ? openingTime?.currentTime || 0 : now)/1000;
     yaw += (pointerX-yaw)*.12;
     pitch += (pointerY-pitch)*.12;
-    const assembly = intro.open ? Math.max(0,Math.min(1,(t-.18)/.84)) : 1;
-    let close=1, lift=1;
+    const assembly = intro.open ? Math.max(0,Math.min(1,(phase-.214)/.242)) : 1;
+    let close=1, lift=1, approach=0;
+    const w=canvas.width, h=canvas.height;
+    let scale=Math.min(w/6.7,h/5.35);
+    let angle = moving ? .34+yaw*.24+.085*sin(t*.85) : .34;
+    let tilt = .19+pitch*.13;
+    shiftX=shiftY=gold=0;
     if (intro.open) {
-      close=ease((t-.93)/.41);
-      lift=ease((t-1.36)/.81);
+      // Skip point-cloud updates during the two static shots.
+      if (phase<.20 || phase>.72) return;
+      approach=.63*(1-ease((phase-.426)/.078));
+      close=ease((phase-.50)/.048);
+      lift=ease((phase-.548)/.124);
+      gold=ease((phase-.51)/.065);
+      angle=-.58+1.04*ease((phase-.315)/.22)-.35*lift;
+      tilt=.32-.16*ease((phase-.39)/.24);
+      scale=Math.min(w*(.91-.29*lift),h*(1.11-.1*lift))/6.7;
     } else if (moving) {
       const elapsed = replay ? ((now-replay)/1000)%9 : t%9-5.9;
       close=1-ease((elapsed-.86)/.32)+ease((elapsed-1.54)/.47);
       lift=1-ease(elapsed/.82)+ease((elapsed-2.04)/.83);
     }
-    const angle = moving ? .34+yaw*.24+.085*sin(t*.85)-.55*(1-assembly) : .34;
-    pose(close,lift);
-    paint(t,assembly,angle,.19+pitch*.13,Math.min(canvas.width/6.7,canvas.height/5.35));
+    pose(close,lift,approach);
+    if (intro.open) {
+      // Match the shader's camera to align the lifted block with the yellow block in the Franka photo.
+      const x=transforms[24]-.12, y=transforms[25]-2.08;
+      const z=y*sin(tilt)-x*sin(angle)*cos(tilt);
+      const k=gl ? scale*14/(14-z) : scale;
+      const px=k*x*cos(angle), py=k*(x*sin(angle)*sin(tilt)+y*cos(tilt));
+      const pan=ease((phase-.55)/.13);
+      shiftX=(targetX-px)*pan;
+      shiftY=(targetY-py)*pan;
+      lock.style.left=(50+(px+shiftX)/w*100)+'%';
+      lock.style.top=(50-(py+shiftY)/h*100)+'%';
+      lock.style.fontSize=(k*1.24/w*100)+'vw';
+    }
+    paint(t,assembly,angle,tilt,scale);
   }
   function requestDraw() {
     if (!frame) frame=requestAnimationFrame(run);
   }
   const resize = new ResizeObserver(() => {
-    const dpr=Math.min(devicePixelRatio,2);
-    canvas.width=Math.round(canvas.clientWidth*dpr);
-    canvas.height=Math.round(canvas.clientHeight*dpr);
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr=Math.min(devicePixelRatio,2,2400/Math.max(w,h));
+    canvas.width=Math.round(w*dpr);
+    canvas.height=Math.round(h*dpr);
+    if (intro.open) {
+      sources.forEach((scene,i)=>{
+        origins[2*i]=(scene.offsetLeft+scene.offsetWidth/2-w/2)*dpr;
+        origins[2*i+1]=(h/2-scene.offsetTop-scene.offsetWidth*.88)*dpr;
+      });
+      targetX=(matchShot.offsetLeft+matchShot.offsetWidth*.507-w/2)*dpr;
+      targetY=(h/2-matchShot.offsetTop-matchShot.offsetWidth*.29)*dpr;
+    }
     requestDraw();
   });
   resize.observe(canvas);
