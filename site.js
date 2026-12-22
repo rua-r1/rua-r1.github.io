@@ -5,7 +5,8 @@ const icon = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const viewer = $('#viewer');
 const trace = $('#trace-video');
-const film = $('#film video');
+const film = $('#film > video');
+const filmPreview = $('#film-preview');
 const phone = $('#phone-preview');
 const wrap = (index, length) => (index + length) % length;
 const pad = n => String(n).padStart(2, '0');
@@ -45,13 +46,14 @@ document.addEventListener('click', e => {
 const navLinks = $$('nav a');
 function showSection() {
   const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
-  const active = bottom ? navLinks.at(-1) : navLinks.filter(a => $(a.hash).getBoundingClientRect().top <= innerHeight * .32).at(-1) || navLinks[0];
+  const active = bottom ? navLinks.at(-1) : navLinks.filter(a => $(a.hash).getBoundingClientRect().top <= innerHeight * .32).at(-1);
   for (const link of navLinks) {
     if (link === active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
 }
 window.addEventListener('scroll', showSection, { passive: true });
+window.addEventListener('resize', showSection);
 showSection();
 
 // Redraw the curves on resize and keep the center clear for the paper title.
@@ -126,7 +128,7 @@ const shots = featured.map((ep, i) => {
 });
 
 // Pause offscreen previews and give the main video and open dialogs priority.
-let phoneVisible = false, traceVisible = false, guideShown = false;
+let sampleVisible = false, phoneVisible = false, traceVisible = false, guideShown = false;
 function updateMotion() {
   const blocked = document.hidden || !!$('dialog[open]');
   if (blocked) {
@@ -136,6 +138,10 @@ function updateMotion() {
     endPreview();
   }
   const autoplay = !blocked && !paused && film.paused;
+  if (sampleVisible && autoplay && hoverShot == null && !film.hasAttribute('src')) {
+    if (!filmPreview.hasAttribute('src')) filmPreview.src = file({id: filmPreview.parentElement.dataset.episode});
+    filmPreview.play().catch(() => {});
+  } else filmPreview.pause();
   if (phoneVisible && autoplay) {
     if (!phone.hasAttribute('src')) phone.src = 'media/clips/robotwin-08.mp4#t=58,67.5';
     if (phone.currentTime < 67.4) phone.play().catch(() => {});
@@ -395,6 +401,7 @@ const mediaObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     const el = entry.target, inView = entry.isIntersecting;
     if (el === reel) visible = inView;
+    if (el === filmPreview) sampleVisible = entry.intersectionRatio >= .4;
     if (el === phone) phoneVisible = entry.intersectionRatio >= .4;
     if (el === trace) {
       traceVisible = entry.intersectionRatio >= .4;
@@ -405,7 +412,7 @@ const mediaObserver = new IntersectionObserver(entries => {
   }
   updateMotion();
 }, {threshold: [0, .4], rootMargin: '-65px 0px 0px'});
-for (const el of [reel, phone, trace, film]) mediaObserver.observe(el);
+for (const el of [reel, phone, trace, film, filmPreview]) mediaObserver.observe(el);
 
 // Table 2 follows the key order in names. Missing entries indicate that the paper reports no comparable score.
 const scores = {
@@ -442,6 +449,81 @@ for (const wave of $$('.signal')) {
       ' 46 ' + (39-n*6) + ' 90 50 S139 ' + (50+n*3.5) + ' 180 50"/>');
   }
 }
+// The table and dot plot share the same data. Sorting only moves rows and always puts missing scores last.
+const tableScroll = $('.table-scroll');
+const tableBody = tableScroll.querySelector('tbody');
+const tableHead = tableScroll.querySelector('thead').insertRow();
+tableHead.innerHTML = '<th scope="col">Model</th>';
+const columns = ['Average', ...Object.values(names)];
+$('.table-link').onclick = () => { $('#model-results').open = true; };
+const modelRows = rows.map(([name, key, mean]) => {
+  const row = tableBody.insertRow();
+  row.dataset.model = key;
+  const model = '<span>' + name.replace(/ (\(.+\)|\+ Harness)$/, ' <span class="variant">$1</span>') + '</span>';
+  const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
+    '<button aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
+  const values = [mean, ...scores[key]];
+  row.innerHTML = '<th scope="row">' + label + '</th>';
+  if (key !== 'ours') row.querySelector('button').onclick = () => {
+    baseline.value = key;
+    drawResults(true);
+  };
+  for (let i = 0; i < columns.length; i++) {
+    const cell = row.insertCell();
+    const star = ['pear','bare'].includes(key) && [2,4,6,7,8,9].includes(i);
+    if (values[i] == null) {
+      cell.textContent = '—';
+      cell.className = 'missing';
+    } else {
+      cell.innerHTML = values[i].toFixed(1) + (star ? '<sup>*</sup>' : '');
+    }
+  }
+  return {row, values};
+});
+columns.forEach((name, i) => {
+  const th = document.createElement('th');
+  th.scope = 'col';
+  th.innerHTML = '<button title="Sort by ' + name + '">' + name.replace('RoboUniverse','Robo<wbr>Universe') + '</button>';
+  tableHead.append(th);
+  th.firstChild.onclick = () => {
+    const current = th.getAttribute('aria-sort');
+    const order = current === 'descending' ? 'ascending' : current === 'ascending' ? null : 'descending';
+    tableHead.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
+    const sorted = modelRows.slice();
+    for (const cell of Array.from(tableHead.cells).slice(1)) cell.firstChild.title = 'Sort by ' + cell.textContent;
+    if (order) th.firstChild.title = order === 'descending' ? 'Sort lowest first' : 'Restore paper order';
+    if (order) {
+      th.setAttribute('aria-sort', order);
+      sorted.sort((a,b) => {
+        const x = a.values[i], y = b.values[i];
+        if (x == null || y == null) return Number(x == null) - Number(y == null);
+        return order === 'descending' ? y - x : x - y;
+      });
+    }
+    tableBody.replaceChildren(...sorted.map(item => item.row));
+    if (!reduced) tableBody.animate([{opacity: .45}, {opacity: 1}], {duration: 240});
+  };
+});
+
+// Keep model names visible on small screens. Use measured column widths for swipes and arrow controls.
+const columnControls = $('.column-controls');
+const [backColumn, nextColumn] = columnControls.querySelectorAll('button');
+function syncColumns() {
+  const max = tableScroll.scrollWidth - tableScroll.clientWidth;
+  columnControls.hidden = max < 2;
+  backColumn.disabled = tableScroll.scrollLeft < 2;
+  nextColumn.disabled = tableScroll.scrollLeft > max - 2;
+}
+function shiftColumns(direction) {
+  const width = tableHead.cells[1].getBoundingClientRect().width;
+  const visible = tableScroll.clientWidth - tableHead.cells[0].offsetWidth;
+  tableScroll.scrollBy({left: direction * width * Math.max(1, Math.round(visible / width)), behavior: reduced ? 'instant' : 'smooth'});
+}
+backColumn.onclick = () => shiftColumns(-1);
+nextColumn.onclick = () => shiftColumns(1);
+tableScroll.onscroll = syncColumns;
+new ResizeObserver(syncColumns).observe(tableScroll);
+
 const scoreRows = Object.entries(names).map(([key, name], i) => {
   const ep = featured.find(item => item.env === key);
   const el = document.createElement('div');
@@ -473,6 +555,11 @@ function drawResults(animate = false, entering = false) {
   const key = baseline.value, other = scores[key], prev = scores[lastModel];
   const mean = means[key], oldMean = means[lastModel];
   lastModel = key;
+  for (const {row} of modelRows) {
+    const active = row.dataset.model === key;
+    row.classList.toggle('selected', active);
+    row.querySelector('button')?.setAttribute('aria-pressed', String(active));
+  }
   $('#peer-name').textContent = baseline.selectedOptions[0].text;
   scoreRows.forEach(({el}, i) => {
     el.hidden = !expanded && i >= 4;
@@ -554,13 +641,17 @@ function selectConfig(i) {
   score.textContent = value;
   $('#scale-label').textContent = series[metric][0];
   $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
+  const delta = series[metric][1][i] - series[metric][1][0];
+  $('#scale-delta').textContent = i ? signed(delta) + ' pp vs. one simulator' : 'Single-simulator reference';
   $('#curve-rule').style.left = marks[i].style.left;
 }
 function changeMetric(i) {
   metric=i;
   const from=lastValues, to=series[i][1], start=performance.now();
   $$('#measures button').forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
-  marks.forEach((b,k) => b.setAttribute('aria-label', configs[k].n + ' training simulators, ' + to[k].toFixed(1) + '% success'));
+  marks.forEach((b,k) => {
+    b.setAttribute('aria-label', configs[k].n + (k ? ' simulators, ' : ' simulator, ') + to[k].toFixed(1) + '% success');
+  });
   selectConfig(chosen);
   cancelAnimationFrame(chartFrame);
   function draw(now) {
@@ -569,6 +660,7 @@ function changeMetric(i) {
     const path = 'M' + lastValues.map((v,k) => {
       const y=(100-v)*4;
       marks[k].firstChild.style.top = y/2.4 + '%';
+      marks[k].firstChild.dataset.score = v.toFixed(1);
       return (configs[k].n-1)*100 + ',' + y;
     }).join(' L');
     $('#trend').setAttribute('d',path);
@@ -661,15 +753,20 @@ const titles = {
   robouniverse: ['Turn a stove knob','Nest the metal cups','Scrub the yellow tray','Remove the pot lid','Tip over the orange can','Clear the white ball','Fold a shirt','Pass a cube between grippers','Zip the bag','Plate a green pepper']
 };
 const title = ep => titles[ep.env][Number(ep.number)-1];
-const benchmark = $('#benchmark'), annotated = $('#annotations');
+const benchmark = $('#benchmark'), annotated = $('#annotations'), taskQuery = $('#task-query');
 const reelOrder = ['robodojo','robolab','robopaint','robouniverse','libero','liberopro','robotwin','maniskill','metaworld'];
 for (const env of reelOrder) benchmark.add(new Option(names[env], env));
 
 // Keep native touch and trackpad scrolling. Capture the mouse release after a drag to avoid opening a clip.
 function syncStrip(strip) {
   const max = strip.scrollWidth - strip.clientWidth;
-  const range = strip.parentElement.querySelector('input');
+  const controls = strip.parentElement.querySelector('.strip-controls');
+  controls.hidden = max < 2;
+  controls.firstElementChild.disabled = strip.scrollLeft < 2;
+  controls.lastElementChild.disabled = strip.scrollLeft > max - 2;
+  const range = controls.querySelector('input');
   range.value = max > 0 ? strip.scrollLeft / max * 1000 : 0;
+  range.setAttribute('aria-valuetext', Math.round(range.value / 10) + '%');
   strip.classList.toggle('has-left', strip.scrollLeft > 2);
   strip.classList.toggle('has-right', strip.scrollLeft < max - 2);
 }
@@ -683,6 +780,12 @@ function wireStrip(strip, range) {
   let drag;
   stripObserver.observe(strip);
   strip.onscroll = () => syncStrip(strip);
+  const advance = direction => {
+    const stride = strip.children[1].offsetLeft - strip.firstElementChild.offsetLeft;
+    strip.scrollBy({left: direction * stride, behavior: reduced ? 'instant' : 'smooth'});
+  };
+  range.previousElementSibling.onclick = () => advance(-1);
+  range.nextElementSibling.onclick = () => advance(1);
   range.oninput = () => {
     strip.scrollLeft = range.value / 1000 * (strip.scrollWidth - strip.clientWidth);
   };
@@ -731,7 +834,9 @@ function filmstrip(env, items) {
   row.innerHTML = '<div class="strip-info"><span class="meta">' +
     (notes ? icon('layers') + ' Agent traces' : 'Reel ' + pad(reelOrder.indexOf(env)+1)) + '</span>' +
     '<h3>' + label + '</h3><span class="strip-count">' + items.length + (items.length === 1 ? ' replay' : ' rollouts') + '</span>' +
-    '<input type="range" min="0" max="1000" value="0" aria-label="Scroll ' + label + ' rollouts"></div>' +
+    '<div class="strip-controls"><button class="round" aria-label="Scroll ' + label + ' left">' + icon('left') + '</button>' +
+    '<input type="range" min="0" max="1000" value="0" step="10" aria-label="Scroll ' + label + ' rollouts">' +
+    '<button class="round" aria-label="Scroll ' + label + ' right">' + icon('right') + '</button></div></div>' +
     '<div class="strip"></div>';
   const strip = row.querySelector('.strip'), range = row.querySelector('input');
   items.forEach((ep,i) => {
@@ -751,8 +856,8 @@ function filmstrip(env, items) {
     card.onclick = () => openViewer(items, i, notes ? 'annotated' : 'clips', card);
     strip.append(card);
   });
-  range.hidden = items.length === 1;
-  if (!range.hidden) wireStrip(strip, range);
+  range.parentElement.hidden = items.length === 1;
+  if (items.length > 1) wireStrip(strip, range);
   return row;
 }
 function showGallery() {
@@ -762,18 +867,35 @@ function showGallery() {
     stripObserver.unobserve(row.querySelector('.strip'));
   }
   const groups = benchmark.value === 'all' ? reelOrder : [benchmark.value];
-  const items = groups.map(key => episodes.filter(ep => ep.env === key && (!annotated.checked || ep.annotatedDuration)));
+  const terms = taskQuery.value.toLowerCase().trim().split(/\s+/);
+  const matches = episodes.filter(ep => {
+    if (annotated.checked && !ep.annotatedDuration) return false;
+    const text = [title(ep), ep.prompt, names[ep.env], ep.id].join(' ').toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+  const items = groups.map(key => matches.filter(ep => ep.env === key));
   // Each benchmark has one annotated example, so combine them into a single filmstrip.
   const list = items.flat();
-  const strips = annotated.checked && groups.length > 1
-    ? [filmstrip(null,list)] : groups.map((key,i) => filmstrip(key,items[i]));
+  const strips = annotated.checked && groups.length > 1 && list.length
+    ? [filmstrip(null,list)] : groups.flatMap((key,i) => items[i].length ? [filmstrip(key,items[i])] : []);
   const total = list.length;
   $('#count').textContent = total + (total === 1 ? ' rollout' : ' rollouts');
-  $('.drag-cue').hidden = total === 1;
+  $('#no-rollouts').hidden = total > 0;
   $('#gallery').replaceChildren(...strips);
-  onArrival(strips);
+  if (!taskQuery.value) onArrival(strips);
 }
-benchmark.onchange = annotated.onchange = () => {
+function resetGallery() {
+  benchmark.value = 'all';
+  annotated.checked = false;
+  taskQuery.value = '';
+  showGallery();
+}
+$('.reel-heading a').onclick = resetGallery;
+$('#reset-gallery').onclick = () => {
+  resetGallery();
+  taskQuery.focus({preventScroll: true});
+};
+benchmark.onchange = annotated.onchange = taskQuery.oninput = () => {
   const top = $('#demos').getBoundingClientRect().top;
   showGallery();
   if (location.hash.startsWith('#rollouts-')) history.replaceState(null,'','#demos');
@@ -950,20 +1072,66 @@ for (const panel of $$('.figure-set')) {
 const figureViewer = $('#figure-viewer');
 const viewport = $('#paper-image');
 const full = $('#paper-image img');
+const regions = $('#figure-regions'), info = $('#region-info');
+const regionNotes = {
+  Training: ['From five simulators to seven', 'The first 65 updates cover single-arm manipulation and painting. RoboTwin 2.0 and RoboDojo join at step 66, adding tasks that require two arms.'],
+  Method: ['How the agent learns', 'RUA-Harness turns observations into 3D targets and groups actions into short sequences. DAGPO trains the policy while RUA-Infra runs the simulators asynchronously.'],
+  Hardware: ['The same policy on real robots', 'After training in simulation, the agent controls Franka FR3, ARX X5 and YAM robots without further training. Examples include placing a block, hanging a mug and stacking blocks.']
+};
 let zoom = 1;
-function setZoom(value) {
-  const x = (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
-  const y = (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
+function setZoom(value, region) {
+  if (!full.naturalWidth) return;
+  const x = region ? Number(region.dataset.x) : (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
+  const y = region ? Number(region.dataset.y || .326) : (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
+  const maxHeight = parseFloat(getComputedStyle(viewport).maxHeight);
+  const ratio = full.naturalWidth / full.naturalHeight;
+  const available = $('#figure-stage').clientWidth;
+  const fitWidth = Math.min(available, maxHeight * ratio);
+  // Locate the three upper panels of Figure 1 in image coordinates and keep the lower chart row visible.
+  const panel = region && !region.dataset.y;
+  info.hidden = !panel;
+  viewport.style.width = '';
+  viewport.style.height = '';
+  if (region) {
+    let width = available * (available < 690 ? 2.46 : 1);
+    if (panel) {
+      const [heading, note] = regionNotes[region.textContent];
+      info.querySelector('.meta').textContent = 'Figure 1  /  ' + region.textContent;
+      info.querySelector('h3').textContent = heading;
+      info.querySelector('p').textContent = note;
+      width = Math.min(available * (info.offsetWidth ? 1.6 : 3), maxHeight * ratio / .652);
+      viewport.style.width = width / 3 + 'px';
+    }
+    viewport.style.height = width / ratio * (panel ? .652 : .346) + 'px';
+    value = width / fitWidth;
+  }
   zoom = Math.max(1, Math.min(6, value));
-  const fitWidth = Math.min(viewport.clientWidth, viewport.clientHeight * full.naturalWidth / full.naturalHeight);
   full.style.width = fitWidth * zoom + 'px';
   viewport.scrollLeft = x * viewport.scrollWidth - viewport.clientWidth/2;
   viewport.scrollTop = y * viewport.scrollHeight - viewport.clientHeight/2;
+  viewport.classList.toggle('zoomed', zoom > 1 && !panel);
+  for (const button of regions.children) button.setAttribute('aria-pressed', String(button === region));
   $('#smaller').disabled = zoom === 1;
   $('#larger').disabled = zoom === 6;
 }
+for (const button of regions.children) button.onclick = () => setZoom(1, button);
+$('#inspect-overview').onclick = () => $('#overview .expand').click();
+viewport.onpointerdown = e => {
+  if (!viewport.classList.contains('zoomed') || e.pointerType !== 'mouse' || e.button !== 0) return;
+  const {scrollLeft,scrollTop} = viewport;
+  viewport.setPointerCapture(e.pointerId);
+  viewport.onpointermove = move => {
+    viewport.scrollLeft = scrollLeft + e.clientX - move.clientX;
+    if (!regions.querySelector('[aria-pressed=true]')) viewport.scrollTop = scrollTop + e.clientY - move.clientY;
+  };
+};
+viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
 function openFigure(src, title, origin) {
   $('#figure-name').textContent = title;
+  regions.hidden = !origin.closest('#overview');
+  info.hidden = true;
+  viewport.style.width = viewport.style.height = '';
+  figureViewer.classList.toggle('photo-view', !!origin.closest('.hardware-shots'));
   full.onload = () => setZoom(1);
   full.style.width = '100%';
   full.src = src;
@@ -974,7 +1142,7 @@ function openFigure(src, title, origin) {
   updateMotion();
 }
 window.addEventListener('resize', () => {
-  if (figureViewer.open && full.naturalHeight) setZoom(zoom);
+  if (figureViewer.open && full.naturalHeight) setZoom(zoom, regions.querySelector('[aria-pressed="true"]'));
 });
 for (const b of $$('.expand')) {
   b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
@@ -1046,10 +1214,8 @@ training.forEach((key, i) => {
 });
 for (const b of $$('[data-benchmark]')) {
   b.onclick = () => {
-    if (benchmark.value !== 'all' || annotated.checked) {
-      benchmark.value = 'all';
-      annotated.checked = false;
-      showGallery();
+    if (benchmark.value !== 'all' || annotated.checked || taskQuery.value) {
+      resetGallery();
     }
     const row = $('#rollouts-' + b.dataset.benchmark);
     if (location.hash !== '#' + row.id) location.hash = row.id;
@@ -1059,17 +1225,6 @@ for (const b of $$('[data-benchmark]')) {
 for (const b of $$('[data-episode]')) {
   b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
-
-$('.results-table thead').innerHTML = '<tr>' + ['Model', 'Average', ...Object.values(names)]
-  .map(label => '<th scope="col">' + label + '</th>').join('') + '</tr>';
-$('.results-table tbody').innerHTML = rows.map(([name, key, mean]) => {
-  const cells = Object.keys(names).map((env,i) => {
-    const value = scores[key][i];
-    const star = ['pear','bare'].includes(key) && [1,3,5,6,7,8].includes(i);
-    return '<td>' + (value == null ? '—' : value.toFixed(1) + (star ? '*' : '')) + '</td>';
-  });
-  return '<tr><th scope="row">' + name + '</th><td>' + mean.toFixed(1) + '</td>' + cells.join('') + '</tr>';
-}).join('');
 
 function observeSections() {
   onArrival($$(`

@@ -136,18 +136,21 @@
         <div class="arm-art">
           <button class="grasp round" aria-label="Replay the animated grasp" title="Replay grasp"><svg><use href="#restart"/></svg></button>
         </div>
+        <a href="#film" class="scroll-cue" aria-label="Explore featured rollouts"><svg><use href="#down"/></svg></a>
       </div>
       <div id="film" class="container">
         <!-- Once the main video is ready, add src="media/project.mp4" to the video element below. -->
         <video controls playsinline preload="metadata" aria-label="RUA-R1 project film"></video>
         <figure class="film-cover">
-          <img src="media/stills/robodojo-07.webp" width="640" height="480" fetchpriority="high" alt="Two robot arms above a workbench in the RoboDojo simulator">
+          <button class="film-sample" data-episode="robodojo-07" aria-label="Watch the 10-second RoboDojo simulation">
+            <video id="film-preview" poster="media/stills/robodojo-07.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+            <span><svg><use href="#play"/></svg> RoboDojo sample &nbsp; 0:10</span>
+          </button>
           <figcaption>
             <span class="film-meta"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg> Project film <span>3 min</span></span>
             <strong>Seven simulators.<br>One policy.</strong>
             <span class="coming">Coming soon</span>
           </figcaption>
-          <span class="focus-frame" aria-hidden="true"></span>
         </figure>
       </div>
       <div id="showcase" role="region" aria-roledescription="carousel" aria-label="Featured simulation rollouts">
@@ -170,7 +173,7 @@
         <div class="overview-lead">
           <div>
             <h2>Learning from seven simulators</h2>
-            <p class="intro">Can a vision-language model learn to control different robots without watching a single demonstration? RUA-R1 learns by acting in simulation, checking the outcome, and adjusting its next move. We test whether those skills carry over to new objects, tasks, and an eighth simulator, RoboUniverse.</p>
+            <p class="intro">RUA-R1 learns to control robots through trial and error in seven simulators, without human demonstrations. It achieves <a href="#comparison">80.0% mean success</a> across four shared benchmarks. We also test it in RoboUniverse, a simulator it never saw during training.</p>
           </div>
           <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
             <div class="inputs" aria-hidden="true"></div>
@@ -201,7 +204,7 @@
             <img loading="lazy" src="assets/figures/overview.png" width="3840" height="2160" alt="RUA-R1 trains in seven simulators using RUA-Harness, DAGPO and RUA-Infra. Two training curves, real-world robot tasks and five evaluation charts show how it learns and transfers.">
             <span><svg><use href="#more"/></svg></span>
           </button>
-          <figcaption><b>Figure 1</b> Overview of RUA-R1</figcaption>
+          <figcaption><b>Figure 1</b> Overview of RUA-R1 <button id="inspect-overview" class="text-btn">Explore details <svg><use href="#more"/></svg></button></figcaption>
         </figure>
       </div>
     </section>
@@ -299,10 +302,10 @@
         <div class="label">03 &nbsp;/&nbsp; Results</div>
         <h2>Generalization across simulators</h2>
         <p class="intro">RUA-R1 succeeds on 89.0% of LIBERO trials and 88.3% of LIBERO-PRO trials, despite changes to objects, layouts, instructions, and goals.</p>
-        <div class="result-layout">
+        <div class="result-layout" id="comparison">
           <div class="score-heading">
             <h3>Mean success across four benchmarks</h3>
-            <span class="meta">Table 2</span>
+            <a class="meta table-link" href="#model-results">Table 2 <svg><use href="#down"/></svg></a>
           </div>
           <div class="means">
             <div class="mean">
@@ -336,14 +339,24 @@
             <button class="text-btn" id="all-scores" aria-expanded="false" aria-controls="scores"></button>
           </div>
         </div>
-        <details class="results-table" open>
+        <details class="results-table" id="model-results" open>
           <summary>Compare all eight models and configurations <svg><use href="#down"/></svg></summary>
+          <div class="table-tools">
+            <p>Choose a model to update the <a href="#comparison">comparison plot</a>. Select a score column to sort.</p>
+            <div class="column-controls" hidden>
+              <button class="round" aria-label="Earlier score columns"><svg><use href="#left"/></svg></button>
+              <button class="round" aria-label="Later score columns"><svg><use href="#right"/></svg></button>
+            </div>
+          </div>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Simulation scores">
-            <table><caption>Table 2 &nbsp; · &nbsp; Simulation results across nine benchmarks</caption>
+            <table aria-label="Table 2. Simulation results across nine benchmarks" aria-describedby="table-notes">
               <thead></thead><tbody></tbody>
             </table>
           </div>
-          <p>The average covers the first four benchmarks. Scores are success rates (%) except for RoboPaint, which measures visual similarity on a 0–100 scale. A dash means the paper reports no score. Asterisks mark evaluations using PEAR’s native 256k context workflow.</p>
+          <div id="table-notes">
+            <p><strong>Average</strong> uses LIBERO, LIBERO-PRO, RoboLab-120 and RoboTwin 2.0. Scores measure success (%) except for RoboPaint, which measures visual similarity (0–100).</p>
+            <p><b>—</b> Not reported <span><b>*</b> PEAR’s native 256k context workflow</span></p>
+          </div>
         </details>
         <div id="scaling">
           <div class="meta">Table 3 &nbsp; / &nbsp; Training configurations</div>
@@ -354,6 +367,7 @@
               <p id="scale-label"></p>
               <div class="stat"><b id="scale-score"></b><span>%</span></div>
               <p id="scale-training"></p>
+              <p id="scale-delta"></p>
             </div>
             <div class="chart-area">
               <div id="curve" role="group" aria-label="Choose a training configuration">
@@ -373,7 +387,7 @@
               <div class="axis-label">Training simulators</div>
             </div>
           </div>
-          <p class="scale-note">Each point represents a separate training run. Select a point to see its update count. The average covers LIBERO, LIBERO-PRO, RoboLab-120, and RoboTwin 2.0.</p>
+          <p class="scale-note">Each point represents a separate training run. Select one to see its update count. Both the number of simulators and the training budget vary across runs.</p>
         </div>
         <div class="figure-set" data-figures="transfer scaling robustness efficiency reasoning recovery">
           <h3>Transfer, efficiency, and recovery</h3>
@@ -425,8 +439,31 @@
         <div class="physical">
           <div class="meta">Physical evaluation</div>
           <h3>From simulation to hardware</h3>
-          <p>The evaluation protocol covers four physical workstations. The team tests object handling, two-arm coordination, and recovery when the camera or an object moves. Physical success rates and latency measurements are pending.</p>
-          <ul><li>Single-arm Franka FR3</li><li>Dual-arm Franka</li><li>Bimanual ARX X5</li><li>Bimanual YAM</li></ul>
+          <p>We deploy the same policy on four real workstations without additional training. The tests cover single- and dual-arm Franka FR3 setups, bimanual ARX X5 and bimanual YAM. The three examples below come from Figure 1.</p>
+          <div class="hardware-shots">
+            <figure>
+              <button class="expand" aria-label="Enlarge Franka FR3 · Place a block">
+                <img loading="lazy" width="423" height="288" src="media/intro/franka-fr3.png" alt="A Franka gripper places a yellow block on a green plate.">
+                <span><svg><use href="#more"/></svg></span>
+              </button>
+              <figcaption><b>Franka FR3</b>Place a block</figcaption>
+            </figure>
+            <figure>
+              <button class="expand" aria-label="Enlarge ARX X5 · Hang a mug">
+                <img loading="lazy" width="423" height="288" src="media/intro/arx-x5.png" alt="An ARX X5 holds a glass mug next to a wooden mug rack.">
+                <span><svg><use href="#more"/></svg></span>
+              </button>
+              <figcaption><b>ARX X5</b>Hang a mug</figcaption>
+            </figure>
+            <figure>
+              <button class="expand" aria-label="Enlarge YAM · Stack blocks">
+                <img loading="lazy" width="642" height="289" src="media/intro/yam.png" alt="A YAM gripper places a yellow block on a tower of colored blocks.">
+                <span><svg><use href="#more"/></svg></span>
+              </button>
+              <figcaption><b>YAM</b>Stack blocks</figcaption>
+            </figure>
+          </div>
+          <p class="hardware-note">Full success rates and latency measurements for the four workstations are pending.</p>
         </div>
       </div>
     </section>
@@ -438,12 +475,20 @@
           <p class="intro">Explore 90 successful rollouts across nine benchmarks. Annotated replays show what the agent saw and did.</p>
         </div>
         <div class="filters">
+          <label class="task-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 5 5"/></svg>
+            <input id="task-query" type="search" aria-label="Search rollout tasks and instructions" placeholder="Search tasks" autocomplete="off">
+          </label>
           <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
           <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
           <span id="count" aria-live="polite"></span>
           <span class="drag-cue"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10h28M8 4l-6 6 6 6m16-12 6 6-6 6"/></svg>Drag to explore</span>
         </div>
         <div id="gallery"></div>
+        <div id="no-rollouts" hidden>
+          <p>No rollouts match these filters.</p>
+          <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>
+        </div>
       </div>
     </section>
     <section id="citation" class="chapter">
@@ -483,7 +528,21 @@
         <button class="round" id="close-figure" aria-label="Close figure" autofocus><svg><use href="#x"/></svg></button>
       </div>
     </div>
-    <div id="paper-image" tabindex="0"><img alt=""></div>
+    <div class="figure-tabs" id="figure-regions" role="group" aria-label="Enlarge a part of Figure 1" hidden>
+      <button data-x=".167">Training</button>
+      <button data-x=".50">Method</button>
+      <button data-x=".833">Hardware</button>
+      <button data-x=".21" data-y=".83">Results</button>
+    </div>
+    <div id="figure-stage">
+      <div id="paper-image" tabindex="0"><img alt="" draggable="false"></div>
+      <div id="region-info" aria-live="polite" hidden>
+        <div class="meta"></div>
+        <h3></h3>
+        <p></p>
+      </div>
+    </div>
+    <p class="pan-hint">Swipe to view all five charts</p>
   </dialog>
 
   <dialog aria-labelledby="player-title" id="viewer">
