@@ -67,6 +67,12 @@
     // Open the intro before parsing the navigation and page content to prevent a flash on reload.
     const intro = document.getElementById('intro');
     document.getElementById('intro-progress').onanimationend = () => intro.close();
+    // Override scroll restoration before revealing the home page, but preserve direct links to sections.
+    intro.addEventListener('beforetoggle', event => {
+      if (event.newState === 'closed' && (!location.hash || location.hash === '#home')) {
+        window.scrollTo({top: 0, behavior: 'instant'});
+      }
+    });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) intro.showModal();
   </script>
   <a class="skip" href="#overview">Skip to the research</a>
@@ -128,7 +134,7 @@
           </div>
         </div>
         <div class="arm-art">
-          <button class="grasp" aria-label="Replay the animated grasp"><svg><use href="#restart"/></svg> Replay grasp</button>
+          <button class="grasp round" aria-label="Replay the animated grasp" title="Replay grasp"><svg><use href="#restart"/></svg></button>
         </div>
       </div>
       <div id="film" class="container">
