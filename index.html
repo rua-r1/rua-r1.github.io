@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="episodes.js"></script>
   <script defer src="site.js"></script>
+  <script defer src="arm.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -30,7 +31,7 @@
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   </svg>
   <dialog id="intro" aria-label="RUA-R1 introduction">
-    <canvas id="opening-waves" aria-hidden="true"></canvas>
+    <div class="intro-art" aria-hidden="true"><canvas id="arm"></canvas></div>
     <div class="intro-word">RUA<span>-R1</span></div>
     <form method="dialog"><button class="skip-intro">Skip intro <svg><use href="#right"/></svg></button></form>
     <div id="intro-progress"></div>
@@ -58,29 +59,35 @@
         <button id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
+    <div id="reading-progress" aria-hidden="true"></div>
   </header>
   <main>
     <section id="home" class="hero" aria-labelledby="title">
-      <canvas id="waves" aria-hidden="true"></canvas>
-      <div class="hero-copy">
-        <h1 id="title">RUA<span>-R1</span></h1>
-        <p class="subtitle">Scaling Reinforcement Learning across<br class="desk"> Heterogeneous Simulators for Robot-Use Agent</p>
-        <div class="byline">
-          <strong>RUA-R1 Team</strong>
-          <span><sup>1</sup>Tsinghua University</span>
-          <span><sup>2</sup>Striding AI</span>
-          <span><sup>3</sup>Infinigence</span>
+      <div class="hero-lead">
+        <canvas id="waves" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <h1 id="title">RUA<span>-R1</span></h1>
+          <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agent</span></p>
+          <div class="byline">
+            <strong>RUA-R1 Team</strong>
+            <span><sup>1</sup>Tsinghua University</span>
+            <span><sup>2</sup>Striding AI</span>
+            <span><sup>3</sup>Infinigence</span>
+          </div>
+          <div class="institutions" role="group" aria-label="Affiliations">
+            <img src="assets/institutions/logo_tsinghua.png" alt="Tsinghua University" width="255" height="255">
+            <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" width="1633" height="388">
+            <img src="assets/institutions/logo_infinigence.png" alt="Infinigence" width="556" height="335">
+          </div>
+          <div class="actions">
+            <a class="btn" href="https://rua-r1.github.io" target="_blank" rel="noopener" title="Project website · rua-r1.github.io"><svg viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg>Project<svg class="small"><use href="#out"/></svg></a>
+            <a class="btn" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener" title="Training code · RLinf/RLinf"><svg><use href="#github"/></svg>RLinf<svg class="small"><use href="#out"/></svg></a>
+            <a class="btn" href="https://github.com/RLinf/RPent" target="_blank" rel="noopener" title="Robot interaction code · RLinf/RPent"><svg><use href="#github"/></svg>RPent<svg class="small"><use href="#out"/></svg></a>
+            <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf models on Hugging Face"><img src="assets/huggingface.png" alt="">Hugging Face<svg class="small"><use href="#out"/></svg></a>
+          </div>
         </div>
-        <div class="institutions" role="group" aria-label="Affiliations">
-          <img src="assets/institutions/logo_tsinghua.png" alt="Tsinghua University" width="255" height="255">
-          <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" width="1633" height="388">
-          <img src="assets/institutions/logo_infinigence.png" alt="Infinigence" width="556" height="335">
-        </div>
-        <div class="actions">
-          <a class="btn" href="https://rua-r1.github.io" target="_blank" rel="noopener" title="Project website · rua-r1.github.io"><svg viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg>Project<svg class="small"><use href="#out"/></svg></a>
-          <a class="btn" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener" title="Training code · RLinf/RLinf"><svg><use href="#github"/></svg>RLinf<svg class="small"><use href="#out"/></svg></a>
-          <a class="btn" href="https://github.com/RLinf/RPent" target="_blank" rel="noopener" title="Robot interaction code · RLinf/RPent"><svg><use href="#github"/></svg>RPent<svg class="small"><use href="#out"/></svg></a>
-          <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf models on Hugging Face"><img src="assets/huggingface.png" alt="">Hugging Face<svg class="small"><use href="#out"/></svg></a>
+        <div class="arm-art">
+          <button class="grasp" aria-label="Replay the animated grasp"><svg><use href="#restart"/></svg> Replay grasp</button>
         </div>
       </div>
       <div id="film" class="container">
@@ -97,6 +104,10 @@
         </figure>
       </div>
       <div id="showcase" role="region" aria-roledescription="carousel" aria-label="Featured simulation rollouts">
+        <div class="reel-heading container">
+          <span class="label">Featured rollouts</span>
+          <a class="text-btn" href="#demos">Explore all 90 <svg><use href="#right"/></svg></a>
+        </div>
         <div class="reel"></div>
         <div class="reel-controls">
           <button class="round prev" aria-label="Previous benchmark"><svg><use href="#left"/></svg></button>
@@ -152,25 +163,31 @@
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <h2>Learning through interaction</h2>
         <p class="intro">Starting from <span class="model">Qwen3.8-27B</span>, RUA-R1 learns when to inspect the scene and when to move. In this RoboDojo task the right arm uses a ruler to line up three blocks. The agent checks their positions after each push.</p>
-        <div class="trace">
-          <div class="scope">
-            <div class="footage">
-              <video id="trace-video" muted playsinline preload="none" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
-              <img id="mask" hidden alt="">
-              <button class="tag" id="masks" aria-pressed="true"><svg><use href="#layers"/></svg>Mask</button>
+        <div class="trace-story">
+          <div class="trace">
+            <div class="scope">
+              <div class="footage">
+                <video id="trace-video" muted playsinline preload="none" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
+                <img id="mask" hidden alt="">
+                <button class="tag" id="masks" aria-pressed="true"><svg><use href="#layers"/></svg>Mask</button>
+              </div>
+              <div class="timeline">
+                <button id="run" aria-label="Play rollout"><svg><use href="#play"/></svg></button>
+                <input type="range" min="0" max="254" value="0" aria-label="Video frame" id="scrub">
+                <output for="scrub" id="time">0.00 / 8.50 s</output>
+              </div>
             </div>
-            <div class="timeline">
-              <button id="run" aria-label="Play rollout"><svg><use href="#play"/></svg></button>
-              <input type="range" min="0" max="254" value="0" aria-label="Video frame" id="scrub">
-              <output for="scrub" id="time">0.00 / 8.50 s</output>
+            <div class="events">
+              <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
+              <h3>Align three blocks</h3>
+              <p id="step-caption"></p>
+              <div class="step-track" aria-hidden="true"><i></i></div>
+              <div id="moments" role="group" aria-label="Inspect an observation"></div>
+              <div class="step-actions">
+                <button id="guide" class="text-btn"><svg><use href="#restart"/></svg>Replay steps</button>
+                <span>Scroll through steps <svg><use href="#down"/></svg></span>
+              </div>
             </div>
-          </div>
-          <div class="events">
-            <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
-            <h3>Align three blocks</h3>
-            <p>Select an observation to inspect the segmentation masks at that frame.</p>
-            <div id="moments"></div>
-            <button id="guide" class="text-btn"><svg><use href="#restart"/></svg>Replay steps</button>
           </div>
         </div>
         <div class="pillars">
@@ -271,8 +288,38 @@
           </div>
           <p>The average covers the first four benchmarks. Scores are success rates (%) except for RoboPaint, which measures visual similarity on a 0–100 scale. A dash means the paper reports no score. Asterisks mark evaluations using PEAR’s native 256k context workflow.</p>
         </details>
+        <div id="scaling">
+          <div class="meta">Table 3 &nbsp; / &nbsp; Training configurations</div>
+          <h3>What changes as we add simulators?</h3>
+          <div class="figure-tabs" id="measures" role="group" aria-label="Select a success metric"></div>
+          <div class="scale-layout">
+            <div class="scale-summary" aria-live="polite" aria-atomic="true">
+              <p id="scale-label"></p>
+              <div class="stat"><b id="scale-score"></b><span>%</span></div>
+              <p id="scale-training"></p>
+            </div>
+            <div class="chart-area">
+              <div id="curve" role="group" aria-label="Choose a training configuration">
+                <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+                      <stop stop-color="#660874" stop-opacity=".22"/>
+                      <stop offset="1" stop-color="#660874" stop-opacity=".015"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 0H600 M0 60H600 M0 120H600 M0 180H600 M0 240H600" class="grid-lines"/>
+                  <path id="area-fill" fill="url(#wash)" stroke="none"/>
+                  <path id="trend" pathLength="1" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <div id="curve-rule"></div>
+              </div>
+              <div class="axis-label">Training simulators</div>
+            </div>
+          </div>
+          <p class="scale-note">Each point represents a separate training run. Select a point to see its update count. The average covers LIBERO, LIBERO-PRO, RoboLab-120, and RoboTwin 2.0.</p>
+        </div>
         <div class="figure-set" data-figures="transfer scaling robustness efficiency reasoning recovery">
-          <h3>What changes as training scales?</h3>
+          <h3>Transfer, efficiency, and recovery</h3>
         </div>
       </div>
     </section>

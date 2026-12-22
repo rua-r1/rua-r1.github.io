@@ -90,19 +90,19 @@ function drawWaves(canvas) {
 }
 const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
 waveObserver.observe($('#waves'));
-waveObserver.observe($('#opening-waves'));
+
 
 // Show one clip per benchmark. Only the center clip plays automatically.
 const featured = ['robouniverse-03','robodojo-01','robopaint-04','libero-05','robotwin-06',
   'liberopro-09','maniskill-03','robolab-01','metaworld-01'].map(id => episodes.find(e => e.id === id));
-let current = 0, paused = reduced, visible = false;
+let current = 0, paused = reduced, visible = false, hoverShot = null, dragStart = null;
 const reel = $('.reel');
 const shots = featured.map((ep, i) => {
   const shot = document.createElement('button');
   shot.className = 'shot';
   shot.innerHTML = '<video muted playsinline preload="none" poster="' + poster(ep) + '"></video>' +
     '<span class="scene-name">' + names[ep.env] + '</span><svg class="open"><use href="#more"/></svg>';
-  shot.onclick = () => i === current ? openViewer(featured, i) : focusShot(i);
+  shot.onclick = () => i === current ? openViewer(featured, i, 'clips', shot) : focusShot(i);
   reel.append(shot);
   const dot = document.createElement('button');
   dot.setAttribute('aria-label', 'Preview ' + names[ep.env]);
@@ -112,6 +112,15 @@ const shots = featured.map((ep, i) => {
   video.muted = true;
   video.onended = () => {
     if (current === i && !paused) focusShot(i + 1);
+    else if (hoverShot === i) { hoverShot = null; updateMotion(); }
+  };
+  video.ontimeupdate = () => {
+    shot.style.setProperty('--played', video.duration ? video.currentTime / video.duration : 0);
+  };
+  shot.onpointerenter = e => {
+    if (e.pointerType !== 'mouse' || dragStart != null) return;
+    hoverShot = i;
+    updateMotion();
   };
   return { shot, video, dot };
 });
@@ -131,12 +140,12 @@ function updateMotion() {
     if (!phone.hasAttribute('src')) phone.src = 'media/clips/robotwin-08.mp4#t=58,67.5';
     if (phone.currentTime < 67.4) phone.play().catch(() => {});
   } else phone.pause();
-  if (traceVisible && trace.readyState >= 2 && !guideShown && autoplay) startGuide();
+  if (!scrollStory.matches && traceVisible && trace.readyState >= 2 && !guideShown && autoplay) startGuide();
   const motion = $('#motion');
   motion.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews');
   motion.innerHTML = icon(paused ? 'play' : 'pause');
   shots.forEach(({video}, i) => {
-    if (i === current && visible && autoplay) {
+    if (i === (hoverShot ?? current) && visible && autoplay && dragStart == null) {
       if (!video.hasAttribute('src')) video.src = file(featured[i]);
       video.play().catch(err => {
         if (err.name === 'NotAllowedError') {
@@ -149,6 +158,7 @@ function updateMotion() {
 }
 
 function focusShot(index) {
+  hoverShot = null;
   current = wrap(index, featured.length);
   shots.forEach(({shot, video, dot}, i) => {
     const offset = wrap(i - current + 4, featured.length) - 4;
@@ -173,12 +183,37 @@ function arrows(root, step) {
 }
 arrows('#showcase', step => focusShot(current + step));
 $('#motion').onclick = () => { paused = !paused; updateMotion(); };
-let touchStart = 0;
-reel.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; }, {passive: true});
-reel.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - touchStart;
-  if (Math.abs(dx) > 40) focusShot(current - Math.sign(dx));
-}, {passive: true});
+// Handle horizontal drags inside the gallery and leave vertical scrolling to the browser.
+let dragDelta = 0;
+reel.onpointerleave = () => { hoverShot = null; updateMotion(); };
+reel.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  dragStart = e.clientX;
+  dragDelta = 0;
+};
+reel.onpointermove = e => {
+  if (dragStart == null || !e.isPrimary) return;
+  dragDelta = e.clientX - dragStart;
+  if (!reel.classList.contains('dragging')) {
+    if (Math.abs(dragDelta) < 7) return;
+    reel.setPointerCapture(e.pointerId);
+    reel.classList.add('dragging');
+    updateMotion();
+  }
+  const limit = shots[0].shot.clientWidth;
+  reel.style.setProperty('--drag', Math.max(-limit,Math.min(limit,dragDelta)) + 'px');
+};
+function releaseReel(event) {
+  if (dragStart == null) return;
+  dragStart = null;
+  if (!reel.classList.contains('dragging')) return;
+  reel.classList.remove('dragging');
+  reel.style.removeProperty('--drag');
+  if (event.type === 'pointerup' && Math.abs(dragDelta)>38) focusShot(current - Math.sign(dragDelta));
+  else updateMotion();
+}
+window.addEventListener('pointerup', releaseReel);
+reel.onpointercancel = releaseReel;
 film.onplay = film.onpause = updateMotion;
 document.addEventListener('visibilitychange', updateMotion);
 intro.addEventListener('close', updateMotion);
@@ -192,14 +227,17 @@ $('#replay').onclick = () => {
 
 // Only these five control frames have observed masks. Show each mask on its exact frame when seeking.
 const moments = [
-  [0, 'Locate the blocks and ruler'],
-  [67, 'Check the first push'],
-  [86, 'Measure the block positions'],
-  [140, 'Locate the ruler again'],
-  [220, 'Inspect the final alignment']
+  [0, 'Locate the blocks and ruler', 'Three pink blocks sit at different distances from the ruler. The colored masks mark the objects.'],
+  [67, 'Check the first push', 'The right gripper turns the ruler diagonally and brings its edge up to the blocks.'],
+  [86, 'Measure the block positions', 'The robot looks again to see how far each block sits from the straight edge.'],
+  [140, 'Locate the ruler again', 'As the gripper changes position, the agent checks the ruler before the next push.'],
+  [220, 'Inspect the final alignment', 'The robot makes a final observation after pushing the three blocks into a row.']
 ];
 const scrub = $('#scrub'), mask = $('#mask'), masks = $('#masks');
 const fps = 30;
+const scrollStory = matchMedia('(min-width: 841px) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
+const story = $('.trace-story'), sequence = $('.trace'), caption = $('#step-caption');
+let lastStep = -1, scrollStep = -1, scrollSeek = 0;
 const momentButtons = moments.map(([frame, title]) => {
   const b = document.createElement('button');
   b.innerHTML = '<span>' + (frame / fps).toFixed(2) + ' s</span>' + title;
@@ -212,6 +250,12 @@ function showFrame() {
   scrub.value = frame;
   $('#time').textContent = trace.currentTime.toFixed(2) + ' / 8.50 s';
   const index = moments.findLastIndex(([f]) => f <= frame);
+  if (index !== lastStep) {
+    lastStep = index;
+    caption.textContent = moments[index][2];
+    $('.step-track').style.setProperty('--step', (index+1)/moments.length);
+    if (!reduced) caption.animate([{opacity: .22, translate: '0 6px'}, {opacity: 1, translate:'0 0'}], {duration: 340});
+  }
   momentButtons.forEach((button, i) => {
     if (i === index) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
@@ -223,6 +267,7 @@ function showFrame() {
 const guide = $('#guide');
 let guiding = false, step = 0, hold = 0, checkFrame = 0;
 function stopGuide() {
+  cancelAnimationFrame(scrollSeek);
   if (!guiding) return;
   guiding = false;
   clearTimeout(hold);
@@ -234,12 +279,19 @@ function pauseAt(n) {
   mask.hidden = true;
   trace.currentTime = (n + .1) / fps;
 }
+function showObservation() {
+  if (trace.getBoundingClientRect().bottom < 110) {
+    sequence.scrollIntoView({block:'start',behavior:'instant'});
+  }
+}
 function seekFrame(n) {
+  showObservation();
   guideShown = true;
   stopGuide();
   pauseAt(n);
 }
 function startGuide() {
+  cancelAnimationFrame(scrollSeek);
   guideShown = guiding = true;
   step = 0;
   guide.innerHTML = icon('pause') + 'Stop walkthrough';
@@ -265,7 +317,10 @@ guide.onclick = () => {
   if (guiding) {
     stopGuide();
     trace.pause();
-  } else startGuide();
+  } else {
+    showObservation();
+    startGuide();
+  }
 };
 function toggleTrace() {
   guideShown = true;
@@ -294,7 +349,48 @@ masks.onclick = () => {
   else showFrame();
 };
 trace.ontimeupdate = showFrame;
-trace.onloadeddata = () => { showFrame(); updateMotion(); };
+trace.onloadeddata = () => { showFrame(); updateMotion(); scrollEffects(); };
+showFrame();
+
+// Use native scrolling for the pinned view. Play through intermediate frames and stop at the exact mask frame.
+function followStep(i) {
+  scrollStep = i;
+  stopGuide();
+  trace.pause();
+  const from = trace.currentTime * fps, to = moments[i][0], start = performance.now();
+  if (Math.abs(from-to) < 1) return pauseAt(to);
+  function advance(now) {
+    const p = Math.min(1,Math.max(0,(now-start)/440));
+    const frame = Math.round(from+(to-from)*p*(2-p));
+    if (frame === to) return pauseAt(to);
+    if (!trace.seeking && frame !== Number(scrub.value)) pauseAt(frame);
+    scrollSeek = requestAnimationFrame(advance);
+  }
+  scrollSeek = requestAnimationFrame(advance);
+}
+const movie = $('#film'), reading = $('#reading-progress');
+function scrollEffects() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  const y = movie.getBoundingClientRect().top;
+  const area = story.getBoundingClientRect();
+  const range = area.height - sequence.offsetHeight;
+  const top = scrollStory.matches ? parseFloat(getComputedStyle(sequence).top) : 0;
+  reading.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / total)) + ')';
+  if (!reduced && y < innerHeight && y > -innerHeight) {
+    const q = Math.min(1,Math.max(0, (y/innerHeight - .25)/.68));
+    movie.style.setProperty('--screen', 1 - .16*q);
+    movie.style.setProperty('--trim', (innerWidth<700?3:8)*q + '%');
+  }
+  if (range < 1 || !scrollStory.matches || !trace.readyState || document.querySelector('dialog[open]')) return;
+  if (area.bottom < 0 || area.top > innerHeight) { scrollStep = -1; return; }
+  const position = Math.min(1,Math.max(0,(top - area.top)/range));
+  const i = Math.round(position * (moments.length-1));
+  if (i !== scrollStep && !guiding) followStep(i);
+}
+window.addEventListener('scroll', scrollEffects, {passive:true});
+window.addEventListener('resize', scrollEffects);
+intro.addEventListener('close',scrollEffects);
+scrollEffects();
 const mediaObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     const el = entry.target, inView = entry.isIntersecting;
@@ -356,7 +452,81 @@ allScores.onclick = () => {
 };
 drawResults();
 
-// Animate each section once on entry. Keep the final text values throughout the visual transition.
+// Plot the four independent runs in Table 3 by simulator count, keeping the same vertical scale across metrics.
+const configs = [{n:1, updates:65}, {n:2, updates:65}, {n:5, updates:78}, {n:7, updates:200}];
+const series = [
+  ['Four-benchmark average', [67.3,68.6,71.4,80.0]],
+  ['LIBERO-PRO', [79.0,83.1,80.5,88.3]],
+  ['RoboLab-120', [59.6,62.5,70.4,66.7]],
+  ['RoboTwin 2.0', [49.0,47.0,53.0,75.9]]
+];
+const curve = $('#curve');
+let metric = 0, chosen = 3, lastValues = series[0][1], chartFrame;
+for (const tick of [40,55,70,85,100]) {
+  const label = document.createElement('span');
+  label.textContent = tick + '%';
+  label.style.bottom = (tick-40)/.6 + '%';
+  curve.append(label);
+}
+const marks = configs.map(({n},i) => {
+  const b = document.createElement('button');
+  b.innerHTML = '<i></i><span>' + n + '</span>';
+  b.style.left = (n-1)/.06 + '%';
+  b.onclick = () => selectConfig(i);
+  b.onpointerenter = e => { if (e.pointerType === 'mouse') selectConfig(i); };
+  b.onkeydown = e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.stopPropagation();
+    e.preventDefault();
+    const next=wrap(i+(e.key==='ArrowRight'?1:-1),configs.length);
+    selectConfig(next);
+    marks[next].focus();
+  };
+  curve.append(b);
+  return b;
+});
+function selectConfig(i) {
+  const {n,updates} = configs[i];
+  chosen = i;
+  marks.forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
+  const value = series[metric][1][i].toFixed(1);
+  const score = $('#scale-score');
+  if (score.textContent !== value && !reduced) score.animate([{opacity:.25, translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
+  score.textContent = value;
+  $('#scale-label').textContent = series[metric][0];
+  $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
+  $('#curve-rule').style.left = marks[i].style.left;
+}
+function changeMetric(i) {
+  metric=i;
+  const from=lastValues, to=series[i][1], start=performance.now();
+  $$('#measures button').forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
+  marks.forEach((b,k) => b.setAttribute('aria-label', configs[k].n + ' training simulators, ' + to[k].toFixed(1) + '% success'));
+  selectConfig(chosen);
+  cancelAnimationFrame(chartFrame);
+  function draw(now) {
+    const t=reduced || from===to ? 1 : 1-(1-Math.min(1,Math.max(0,(now-start)/470)))**3;
+    lastValues=from.map((v,k) => v+(to[k]-v)*t);
+    const path = 'M' + lastValues.map((v,k) => {
+      const y=(100-v)*4;
+      marks[k].firstChild.style.top = y/2.4 + '%';
+      return (configs[k].n-1)*100 + ',' + y;
+    }).join(' L');
+    $('#trend').setAttribute('d',path);
+    $('#area-fill').setAttribute('d',path+' L600,240 H0 Z');
+    if(t<1) chartFrame=requestAnimationFrame(draw);
+  }
+  draw(start);
+}
+series.forEach(([name],i) => {
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>changeMetric(i);
+  $('#measures').append(b);
+});
+changeMetric(0);
+
+// Animate each section once on entry and finish at the reported values.
 function countUp(node) {
   const text = node.textContent;
   const target = Number(text.replace(',', ''));
@@ -454,7 +624,7 @@ function showGallery(reset = false) {
     card.onpointerenter = e => { if (e.pointerType === 'mouse') previewCard(card, ep); };
     card.onfocus = () => { if (card.matches(':focus-visible')) previewCard(card, ep); };
     card.onpointerleave = card.onblur = () => { if (card.contains(preview)) endPreview(); };
-    card.onclick = () => openViewer(filtered, start+i, annotated.checked ? 'annotated' : 'clips');
+    card.onclick = () => openViewer(filtered, start+i, annotated.checked ? 'annotated' : 'clips', card.firstChild);
     return card;
   }));
   onArrival($$('.tile'));
@@ -511,13 +681,26 @@ function loadEpisode(i) {
   setMode(mode);
   viewer.scrollTop = 0;
 }
-function openViewer(items, i, tab = 'clips') {
+// Start the opening animation at the thumbnail's position and size.
+function expandMedia(dialog, origin) {
+  if (reduced || !origin) return;
+  const a = origin.getBoundingClientRect(), b = dialog.getBoundingClientRect();
+  const dx = a.left + a.width/2 - b.left - b.width/2;
+  const dy = a.top + a.height/2 - b.top - b.height/2;
+  const scale = Math.min(.89, Math.max(.22,a.width/b.width));
+  dialog.animate([
+    { transform: 'translate('+dx+'px,'+dy+'px) scale('+scale+')', opacity: .25 },
+    { transform: 'none', opacity: 1 }
+  ], {duration: 430, easing: 'cubic-bezier(.2,.76,.17,1)'});
+}
+function openViewer(items, i, tab = 'clips', origin) {
   queue = items;
   mode = tab;
   trace.pause();
   viewer.showModal();
   updateMotion();
   loadEpisode(i);
+  expandMedia(viewer,origin);
 }
 arrows('#viewer', step => loadEpisode(index+step));
 $('.close').onclick = () => viewer.close();
@@ -639,7 +822,7 @@ function setZoom(value) {
   $('#smaller').disabled = zoom === 1;
   $('#larger').disabled = zoom === 6;
 }
-function openFigure(src, title) {
+function openFigure(src, title, origin) {
   $('#figure-name').textContent = title;
   full.onload = () => setZoom(1);
   full.style.width = '100%';
@@ -647,15 +830,16 @@ function openFigure(src, title) {
   full.alt = title;
   trace.pause();
   figureViewer.showModal();
+  expandMedia(figureViewer, origin);
   updateMotion();
 }
 window.addEventListener('resize', () => {
   if (figureViewer.open && full.naturalHeight) setZoom(zoom);
 });
 for (const b of $$('.expand')) {
-  b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''));
+  b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
 }
-$('#open-phone').onclick = () => openFigure('assets/figures/phone.png', 'Figure 10 · Phone placement on RoboTwin 2.0');
+$('#open-phone').onclick = () => openFigure('assets/figures/phone.png', 'Figure 10 · Phone placement on RoboTwin 2.0', $('#open-phone'));
 $('#larger').onclick = () => setZoom(zoom + 1);
 $('#smaller').onclick = () => setZoom(zoom - 1);
 $('#fit').onclick = () => setZoom(1);
@@ -702,7 +886,7 @@ paintings.forEach((name, i) => {
 for (const btn of $$('[data-enlarge]')) {
   btn.onclick = () => {
     const image = document.getElementById(btn.dataset.enlarge);
-    openFigure(image.src, image.alt);
+    openFigure(image.src, image.alt, split);
   };
 }
 
@@ -730,7 +914,7 @@ for (const b of $$('[data-benchmark]')) {
   };
 }
 for (const b of $$('[data-episode]')) {
-  b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0);
+  b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
 
 // The table and bars share the same scores and the four-benchmark mean from the paper.
@@ -756,7 +940,13 @@ $('.results-table tbody').innerHTML = rows.map(([name, key, mean]) => {
 }).join('');
 
 function observeSections() {
-  onArrival($$('.label, .transfer, .chapter h2, .chapter .intro, .abstract, .findings div, .paper-figure, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3, .training-track, .stages article, .training-sims button, .stat, .plot, .results-table, .case-feature, .art-study, .comparison, .physical, .filters, .cite-author, .cite-inst, .cite-tools, #showcase'));
+  onArrival($$(`
+    #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings div,
+    .paper-figure, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
+    .training-track, .stages article, .training-sims button, .summary .stat, .plot, .results-table,
+    #scaling h3, .scale-layout, .case-feature, .art-study, .comparison, .physical, .filters,
+    .cite-author, .cite-inst, .cite-tools
+  `));
 }
 if (intro.open) intro.addEventListener('close', observeSections, {once: true});
 else observeSections();
