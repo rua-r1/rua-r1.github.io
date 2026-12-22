@@ -487,6 +487,8 @@ details[open] summary svg { transform: rotate(180deg) }
 .paper-figure img { width: 100%; height: auto; max-height: 670px; object-fit: contain }
 .expand span { display: grid; place-items: center; position: absolute; top: 9px; right: 9px; background: #fffc; color: var(--accent); width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 10px #4b055711 }
 .expand:hover, .expand:hover span { border-color: var(--accent) }
+#overview .expand { overflow: visible }
+#overview .expand span { top: clamp(8px,2.2vw,28px); right: 0; translate: 20% -100% }
 #method .paper-figure img { aspect-ratio: auto 2150 / 716 }
 #results .paper-figure img { aspect-ratio: auto 2150 / 976 }
 .paper-figure figcaption, .paintings figcaption { text-align: center; margin-top: 16px; color: var(--muted); font-size: 14px }
