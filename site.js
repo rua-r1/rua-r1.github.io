@@ -5,6 +5,8 @@ const icon = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const viewer = $('#viewer');
 const trace = $('#trace-video');
+const film = $('#film video');
+const phone = $('#phone-preview');
 const wrap = (index, length) => (index + length) % length;
 const pad = n => String(n).padStart(2, '0');
 const file = (episode, mode = 'clips') => 'media/' + mode + '/' + episode.id + '.mp4';
@@ -114,12 +116,27 @@ const shots = featured.map((ep, i) => {
   return { shot, video, dot };
 });
 
+// Pause offscreen previews and give the main video and open dialogs priority.
+let phoneVisible = false, traceVisible = false, guideShown = false;
 function updateMotion() {
+  const blocked = document.hidden || !!$('dialog[open]');
+  if (blocked) {
+    film.pause();
+    trace.pause();
+    stopGuide();
+    endPreview();
+  }
+  const autoplay = !blocked && !paused && film.paused;
+  if (phoneVisible && autoplay) {
+    if (!phone.hasAttribute('src')) phone.src = 'media/clips/robotwin-08.mp4#t=58,67.5';
+    if (phone.currentTime < 67.4) phone.play().catch(() => {});
+  } else phone.pause();
+  if (traceVisible && trace.readyState >= 2 && !guideShown && autoplay) startGuide();
   const motion = $('#motion');
   motion.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews');
   motion.innerHTML = icon(paused ? 'play' : 'pause');
   shots.forEach(({video}, i) => {
-    if (i === current && visible && !document.querySelector("dialog[open]") && !document.hidden && !paused) {
+    if (i === current && visible && autoplay) {
       if (!video.hasAttribute('src')) video.src = file(featured[i]);
       video.play().catch(err => {
         if (err.name === 'NotAllowedError') {
@@ -162,10 +179,7 @@ reel.addEventListener('touchend', e => {
   const dx = e.changedTouches[0].clientX - touchStart;
   if (Math.abs(dx) > 40) focusShot(current - Math.sign(dx));
 }, {passive: true});
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
-  updateMotion();
-}).observe(reel);
+film.onplay = film.onpause = updateMotion;
 document.addEventListener('visibilitychange', updateMotion);
 intro.addEventListener('close', updateMotion);
 $('#replay').onclick = () => {
@@ -175,7 +189,6 @@ $('#replay').onclick = () => {
   intro.showModal();
   updateMotion();
 };
-focusShot(0);
 
 // Only these five control frames have observed masks. Show each mask on its exact frame when seeking.
 const moments = [
@@ -206,15 +219,60 @@ function showFrame() {
   mask.hidden = trace.seeking || !trace.paused || masks.getAttribute('aria-pressed') === 'false' || frame !== moments[index][0] || trace.readyState < 2;
   if (!mask.hidden) mask.src = 'media/vision/f' + String(frame).padStart(4,'0') + '.png';
 }
-function seekFrame(n) {
+// Pause the guided demo on annotated frames. Continuous playback hides the overlays and allows manual control.
+const guide = $('#guide');
+let guiding = false, step = 0, hold = 0, checkFrame = 0;
+function stopGuide() {
+  if (!guiding) return;
+  guiding = false;
+  clearTimeout(hold);
+  cancelAnimationFrame(checkFrame);
+  guide.innerHTML = icon('restart') + 'Replay steps';
+}
+function pauseAt(n) {
   trace.pause();
   mask.hidden = true;
   trace.currentTime = (n + .1) / fps;
 }
+function seekFrame(n) {
+  guideShown = true;
+  stopGuide();
+  pauseAt(n);
+}
+function startGuide() {
+  guideShown = guiding = true;
+  step = 0;
+  guide.innerHTML = icon('pause') + 'Stop walkthrough';
+  masks.setAttribute('aria-pressed', 'true');
+  trace.playbackRate = 1;
+  pauseAt(0);
+}
+trace.onseeked = () => {
+  showFrame();
+  if (!guiding) return;
+  if (step === moments.length - 1) return stopGuide();
+  const next = moments[step + 1][0];
+  function advance() {
+    if (!guiding) return;
+    if (trace.currentTime * fps >= next - .5) {
+      step++;
+      pauseAt(next);
+    } else checkFrame = requestAnimationFrame(advance);
+  }
+  hold = setTimeout(() => trace.play().then(advance).catch(stopGuide), 950);
+};
+guide.onclick = () => {
+  if (guiding) {
+    stopGuide();
+    trace.pause();
+  } else startGuide();
+};
 function toggleTrace() {
+  guideShown = true;
+  stopGuide();
   if (trace.paused) {
     trace.playbackRate = .7;
-    trace.play();
+    trace.play().catch(() => {});
   } else trace.pause();
 }
 $('#run').onclick = toggleTrace;
@@ -228,18 +286,30 @@ for (const event of ['play','pause']) {
 }
 scrub.oninput = () => seekFrame(Number(scrub.value));
 masks.onclick = () => {
+  guideShown = true;
+  stopGuide();
   const enable = masks.getAttribute('aria-pressed') !== 'true';
   masks.setAttribute('aria-pressed', String(enable));
   if (enable) seekFrame(moments.findLast(([f]) => f <= Number(scrub.value))[0]);
   else showFrame();
 };
-trace.onloadeddata = trace.onseeked = trace.ontimeupdate = showFrame;
-const loadTrace = new IntersectionObserver(([entry]) => {
-  if (entry.isIntersecting) {
-    if (!trace.readyState) trace.preload = 'auto';
-  } else trace.pause();
-}, { rootMargin: '80px' });
-loadTrace.observe(trace);
+trace.ontimeupdate = showFrame;
+trace.onloadeddata = () => { showFrame(); updateMotion(); };
+const mediaObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const el = entry.target, inView = entry.isIntersecting;
+    if (el === reel) visible = inView;
+    if (el === phone) phoneVisible = entry.intersectionRatio >= .4;
+    if (el === trace) {
+      traceVisible = entry.intersectionRatio >= .4;
+      if (inView && !trace.readyState) trace.preload = 'auto';
+      if (!inView) { stopGuide(); trace.pause(); }
+    }
+    if (el === film && !inView) film.pause();
+  }
+  updateMotion();
+}, {threshold: [0, .4], rootMargin: '-65px 0px 0px'});
+for (const el of [reel, phone, trace, film]) mediaObserver.observe(el);
 
 // Table 2 follows the key order in names. Missing entries indicate that the paper reports no comparable score.
 const scores = {
@@ -253,14 +323,26 @@ const scores = {
   astra:  [94.0, 93.0, 77.9, 78.0, 39.5, 92.0, 80.5, 54.3, 63.0]
 };
 const allScores = $('#all-scores');
+// Reuse the bars so a model change animates from the previous scores.
+const scoreRows = Object.values(names).map((name,i) => {
+  const el = document.createElement('div');
+  el.className = 'score';
+  const bar = '<div class="measure"><i></i><span></span></div>';
+  el.innerHTML = '<span>' + name + (i === 7 ? '*' : '') + '</span><div>' + bar + bar + '</div>';
+  $('#bars').append(el);
+  return el;
+});
 function drawResults() {
   const expanded = allScores.getAttribute('aria-expanded') === 'true';
   const base = scores[$('#baseline').value];
-  const measure = v => '<div class="measure"><i style="width:' + (v || 0) + '%"></i>' +
-    (v == null ? '—' : v.toFixed(1)) + '</div>';
-  $('#bars').innerHTML = Object.values(names).slice(0, expanded ? 9 : 4).map((name,i) =>
-    '<div class="score"><span>' + name + (i === 7 ? '*' : '') + '</span><div>' +
-    measure(scores.ours[i]) + measure(base[i]) + '</div></div>').join('');
+  scoreRows.forEach((row, i) => {
+    row.hidden = !expanded && i >= 4;
+    row.querySelectorAll('.measure').forEach((bar, j) => {
+      const value = j ? base[i] : scores.ours[i];
+      bar.style.setProperty('--score', (value || 0) + '%');
+      bar.lastElementChild.textContent = value == null ? '—' : value.toFixed(1);
+    });
+  });
   allScores.innerHTML = (expanded ? 'Show 4 shared benchmarks' : 'Show all 9 benchmarks') + icon('down');
   $('#score-note').textContent = expanded
     ? 'Scores are success rates (%) except for *RoboPaint, which measures visual similarity from 0 to 100.' +
@@ -273,6 +355,61 @@ allScores.onclick = () => {
   drawResults();
 };
 drawResults();
+
+// Animate each section once on entry. Keep the final text values throughout the visual transition.
+function countUp(node) {
+  const text = node.textContent;
+  const target = Number(text.replace(',', ''));
+  if (!target) return;
+  const digits = text.includes('.') ? 1 : 0;
+  const format = new Intl.NumberFormat('en-US', {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, Math.max(0, (now - start) / 850));
+    node.textContent = t < 1 ? format.format(target * (1 - (1 - t) ** 3)) : text;
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+const entrance = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    entrance.unobserve(target);
+    target.classList.add('entered');
+    if (target.matches('.findings div, .stat')) countUp(target.querySelector('dd, b'));
+    if (target.matches('.comparison')) revealPainting();
+  }
+}, {rootMargin: '0px 0px -4% 0px'});
+function onArrival(nodes) {
+  if (reduced) return;
+  for (const node of nodes) entrance.observe(node);
+}
+
+// Share one gallery preview player. Release it on pointer or focus exit, dialog open or tab change.
+const preview = document.createElement('video');
+preview.muted = preview.playsInline = true;
+preview.onended = endPreview;
+const hoverObserver = new IntersectionObserver(([item]) => {
+  if (!item.isIntersecting) endPreview();
+});
+function endPreview() {
+  if (!preview.parentElement) return;
+  hoverObserver.disconnect();
+  preview.pause();
+  preview.remove();
+  preview.removeAttribute('src');
+  preview.load();
+}
+function previewCard(card, ep) {
+  if (paused || document.hidden || $('dialog[open]')) return;
+  const still = card.querySelector('.still');
+  if (preview.parentElement === still) return;
+  endPreview();
+  preview.src = file(ep, annotated.checked ? 'annotated' : 'clips');
+  still.append(preview);
+  hoverObserver.observe(preview);
+  preview.play().catch(err => { if (err.name !== 'AbortError') endPreview(); });
+}
 
 // Use short titles in the gallery and show the full task prompt in the viewer.
 const titles = {
@@ -292,6 +429,8 @@ for (const [key, name] of Object.entries(names)) benchmark.add(new Option(name, 
 const perPage = 9;
 let page = 0, filtered = [];
 function showGallery(reset = false) {
+  endPreview();
+  for (const card of $$('.tile')) entrance.unobserve(card);
   if (reset) page = 0;
   filtered = episodes.filter(ep => (benchmark.value === 'all' || ep.env === benchmark.value)
     && (!annotated.checked || ep.annotatedDuration));
@@ -311,9 +450,14 @@ function showGallery(reset = false) {
       (ep.annotatedDuration ? '<span class="annot">With annotations</span>' : '') +
       '</span><span class="meta">' + names[ep.env] + ' &nbsp;/&nbsp; ' + ep.number +
       '</span><b>' + title(ep) + '</b>';
+    card.style.setProperty('--order', i % 3);
+    card.onpointerenter = e => { if (e.pointerType === 'mouse') previewCard(card, ep); };
+    card.onfocus = () => { if (card.matches(':focus-visible')) previewCard(card, ep); };
+    card.onpointerleave = card.onblur = () => { if (card.contains(preview)) endPreview(); };
     card.onclick = () => openViewer(filtered, start+i, annotated.checked ? 'annotated' : 'clips');
     return card;
   }));
+  onArrival($$('.tile'));
   $('.pages').hidden = pages === 1;
   $('.pages .prev').disabled = page === 0;
   $('.pages .next').disabled = page === pages-1;
@@ -400,17 +544,34 @@ document.addEventListener('keydown', event => {
   else if (!viewer.open && visible) focusShot(current + step);
 });
 
+let copyTimer;
 $('#copy').onclick = async () => {
   const text = $('#bib');
   const status = $('#copy span');
+  let copied = false;
   try {
     await navigator.clipboard.writeText(text.textContent);
-    status.textContent = 'Copied';
+    copied = true;
   } catch {
+    const details = $('.bibtex');
+    const wasOpen = details.open;
+    details.open = true;
     window.getSelection().selectAllChildren(text);
-    status.textContent = document.execCommand('copy') ? 'Copied' : 'Text selected';
+    copied = document.execCommand('copy');
+    if (copied) {
+      window.getSelection().removeAllRanges();
+      details.open = wasOpen;
+    }
   }
-  setTimeout(() => { status.textContent = 'Copy BibTeX'; }, 1800);
+  $('#copy').classList.toggle('copied', copied);
+  $('#copy use').setAttribute('href', copied ? '#tick' : '#copy-icon');
+  status.textContent = copied ? 'Copied' : 'Text selected';
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    $('#copy use').setAttribute('href', '#copy-icon');
+    $('#copy').classList.remove('copied');
+    status.textContent = 'Copy BibTeX';
+  }, 1800);
 };
 
 // Use the paper's figure numbers and captions. Load only the exported figures.
@@ -448,6 +609,9 @@ for (const panel of $$('.figure-set')) {
       const [number, , title, description] = figures[key];
       buttons.forEach(option => option.setAttribute('aria-pressed', String(b === option)));
       const image = panel.querySelector('img');
+      if (image.hasAttribute('src') && !reduced) {
+        image.onload = () => image.animate([{ opacity: .25, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+      }
       image.src = 'assets/figures/' + key + '.png';
       image.alt = title;
       panel.querySelector('.expand').setAttribute('aria-label', 'Enlarge Figure ' + number + ' · ' + title);
@@ -499,14 +663,63 @@ $('#close-figure').onclick = () => figureViewer.close();
 figureViewer.onclick = e => { if (e.target === figureViewer) figureViewer.close(); };
 figureViewer.onclose = updateMotion;
 
-for (const key of ['libero','robolab','maniskill','metaworld','robopaint','robotwin','robodojo']) {
+// Pair the originals and paintings by their Figure 11 indices and display them without interpolation.
+const split = $('.comparison');
+const wipe = $('#wipe');
+let comparisonMotion;
+function revealPainting() {
+  comparisonMotion?.cancel();
+  wipe.value = 50;
+  split.style.setProperty('--split', '50%');
+  if (!reduced) comparisonMotion = split.animate(
+    {'--split': ['96%', '15%', '50%']},
+    { duration: 1600, easing: 'ease-in-out' }
+  );
+}
+wipe.oninput = () => {
+  comparisonMotion?.cancel();
+  split.style.setProperty('--split', wipe.value + '%');
+};
+const paintings = ['Nested hexagons', 'Chinese characters', 'Robot face', 'Ice cream cone', 'Magnifying glass'];
+paintings.forEach((name, i) => {
+  const choice = document.createElement('button');
+  const path = 'assets/figures/robopaint/';
+  choice.title = name;
+  choice.setAttribute('aria-pressed', String(i === 2));
+  choice.innerHTML = '<img width="1024" height="725" loading="lazy" alt="' + name + '" src="' + path + 'ref_' + (i+1) + '.png">';
+  choice.onclick = () => {
+    for (const b of $$('.paint-options button')) b.setAttribute('aria-pressed', String(b === choice));
+    const ref = $('#paint-reference'), result = $('#paint-result');
+    ref.alt = 'Reference · ' + name;
+    result.alt = 'RUA-R1 · ' + name;
+    ref.src = choice.firstChild.src;
+    result.src = path + 'rua_' + (i+1) + '.png';
+    $('#paint-name').textContent = name;
+    revealPainting();
+  };
+  $('.paint-options').append(choice);
+});
+for (const btn of $$('[data-enlarge]')) {
+  btn.onclick = () => {
+    const image = document.getElementById(btn.dataset.enlarge);
+    openFigure(image.src, image.alt);
+  };
+}
+
+// Use the same seven inputs as the training list. RoboUniverse is the held-out simulator.
+const training = ['libero','robolab','maniskill','metaworld','robopaint','robotwin','robodojo'];
+training.forEach((key, i) => {
   const b = document.createElement('button');
   const image = featured.find(ep => ep.env === key);
   b.dataset.benchmark = key;
   b.innerHTML = '<img loading="lazy" src="' + poster(image) + '" alt=""><span>' + names[key] + '</span>';
   b.title = 'Watch ' + names[key] + ' rollouts';
   $('.training-sims').append(b);
-}
+  $('.inputs').append(b.firstChild.cloneNode());
+  const y = 15 + i * 30;
+  $('.paths svg').insertAdjacentHTML('beforeend',
+    '<path pathLength="1" d="M0 ' + y + ' C47 ' + y + ' 40 105 80 105"/>');
+});
 for (const b of $$('[data-benchmark]')) {
   b.onclick = () => {
     benchmark.value = b.dataset.benchmark;
@@ -541,3 +754,10 @@ $('.results-table tbody').innerHTML = rows.map(([name, key, mean]) => {
   });
   return '<tr><th scope="row">' + name + '</th><td>' + mean.toFixed(1) + '</td>' + cells.join('') + '</tr>';
 }).join('');
+
+function observeSections() {
+  onArrival($$('.label, .transfer, .chapter h2, .chapter .intro, .abstract, .findings div, .paper-figure, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3, .training-track, .stages article, .training-sims button, .stat, .plot, .results-table, .case-feature, .art-study, .comparison, .physical, .filters, .cite-author, .cite-inst, .cite-tools, #showcase'));
+}
+if (intro.open) intro.addEventListener('close', observeSections, {once: true});
+else observeSections();
+focusShot(0);

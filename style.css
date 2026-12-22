@@ -65,7 +65,7 @@ summary::-webkit-details-marker { display: none }
 
 /* Hero */
 .hero { position: relative; isolation: isolate; overflow: clip; text-align: center; padding: clamp(35px,4.9vh,80px) 0 clamp(42px,5.8vh,90px); background: linear-gradient(180deg,#fff 0%,var(--hero) 51%,white 96%) }
-#waves { width: 100%; height: 70%; position: absolute; top: 2%; left: 0; z-index: -1; pointer-events: none; opacity: .55 }
+#waves { width: 100%; height: min(68vh,670px); position: absolute; top: 1%; left: 0; z-index: -1; pointer-events: none; opacity: .55 }
 .hero-copy { max-width: 1000px; margin: auto; padding: 0 16px }
 h1 { font-size: clamp(86px,min(9.5vw,13.7vh),160px); font-weight: 700; letter-spacing: -.048em; line-height: .95; color: var(--ink); padding-right: .06em }
 h1 span, .intro-word span { color: var(--accent); letter-spacing: -.014em }
@@ -83,6 +83,29 @@ h1 span, .intro-word span { color: var(--accent); letter-spacing: -.014em }
 .actions .btn:hover { transform: translateY(-2px) }
 .actions img { width: 20px; height: 20px }
 .actions .small { width: 13px; height: 13px; color: var(--accent); margin-left: 2px }
+/* Main video and real-world previews */
+#film {
+  width: min(900px,85%,105vh); aspect-ratio: 16/9; position: relative; isolation: isolate;
+  margin-top: clamp(30px,4vh,58px); overflow: hidden; border-radius: clamp(14px,1.6vw,24px);
+  background: #24102c; box-shadow: 0 18px 38px -18px #37093857; text-align: left;
+}
+#film video { height: 100%; width: 100% }
+#film video:not([src]), #film video[src] + figure { display: none }
+.film-cover, .film-cover img, .film-cover::after { position: absolute; inset: 0; height: 100%; width: 100% }
+.film-cover img { object-fit: cover; object-position: 50% 36% }
+.film-cover::after { content: ""; background: linear-gradient(93deg, #1a092bec 0%, #2b0b42a8 38%, #34053916 75%), linear-gradient(0deg,#220b37a3,transparent 45%) }
+.film-cover figcaption { position: absolute; z-index: 1; color: white; left: 7%; top: 0; height: 100%; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: start }
+.film-meta { display: flex; align-items: center; gap: .85em; color: #f6e8fc; letter-spacing: .09em; text-transform: uppercase; font: 500 clamp(10px,1.1vw,14px) var(--mono) }
+.film-meta svg { width: 1.5em; height: 1.5em }
+.film-meta span { border-left: 1px solid #ffffff7a; padding-left: .85em }
+.film-cover strong { margin: .48em 0 .6em; font: 600 clamp(24px,min(5.25vw,6.6vh),59px)/1.06 var(--display); letter-spacing: -.047em; text-shadow: 0 2px 18px #10041b44 }
+.coming { font-size: clamp(12px,1.5vw,17px); color: #ffefff; display: flex; align-items: center; gap: .7em; font-weight: 500 }
+.coming::before { content: ""; width: 1.8em; height: 2px; background: #edadef }
+.focus-frame {
+  position: absolute; z-index: 1; top: 15%; right: 17%; width: 20%; height: 35%; border: 2px solid #fffc;
+  mask: linear-gradient(90deg,black 10%,transparent 10% 90%,black 90%), linear-gradient(black 14%,transparent 14% 86%,black 86%);
+  mask-composite: intersect;
+}
 #showcase { position: relative; margin: clamp(31px,4.25vh,75px) auto 0; --w: clamp(328px,min(29vw,46vh),590px); --gap: clamp(12px,1.4vw,30px) }
 .reel { position: relative; width: 100%; height: calc(var(--w) * .62); touch-action: pan-y; user-select: none; mask-image: linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent); overflow: clip; overflow-clip-margin: 8px }
 .shot {
@@ -165,8 +188,10 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(:has(#intro[open])) .hero-copy { animation: rise .46s ease-out }
-  body:not(:has(#intro[open])) #showcase { animation: rise .55s .08s ease-out backwards }
+  body:not(:has(#intro[open])) #film { animation: rise .6s .12s ease-out backwards }
+  body:not(:has(#intro[open])) .focus-frame { animation: frame-in 1.2s .3s ease both }
 }
+@keyframes frame-in { from { opacity: 0; transform: scale(1.65) } 65% { opacity: 1; transform: scale(.93) } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) } }
 
 /* Paper content */
@@ -202,10 +227,19 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 #moments span { font: 13px var(--mono); min-width: 55px }
 #moments button[aria-current] { color: var(--accent); background: linear-gradient(90deg,var(--soft),transparent) }
 #moments button::before { content: ""; width: 6px; height: 6px; border-radius: 100%; background: #c9bfd0; flex: none }
-#moments button[aria-current]::before { background: var(--accent); box-shadow: 0 0 10px var(--accent) }
+#moments button[aria-current]::before { background: var(--accent); box-shadow: 0 0 0 4px #66087419 }
 .pillars { display: grid; grid-template-columns: repeat(3,1fr); gap: 5%; padding-top: 4.6%; margin-top: 5.4%; border-top: 1px solid var(--line) }
-.pillars svg { color: var(--accent); width: 26px; height: 26px; margin-right: 11px; stroke-width: 1.6; vertical-align: middle }
-.pillars h3 { display: inline; vertical-align: middle }
+.pillars h3 { font-size: clamp(22px,2.1vw,29px) }
+.sketch { color: var(--accent); width: min(58%,180px); height: auto; margin-bottom: 22px; stroke-width: 2 }
+.sketch .fill { fill: #e6cee9 }
+.scan, .claw { stroke: var(--teal) }
+.scan { stroke-width: 2.5 }
+.agent-dot { fill: var(--teal); stroke: none }
+.tracks { stroke: var(--line); stroke-width: 9 }
+.jobs { stroke-width: 6 }
+.jobs:nth-child(3) { stroke: var(--teal) }
+#guide { margin-bottom: 0; gap: 7px }
+#moments button::before { transition: background .2s, box-shadow .2s }
 .pillars p { margin-top: 15px; font-size: 15px }
 
 /* Simulation results */
@@ -213,6 +247,7 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .summary { padding-top: 28px }
 .model { white-space: nowrap }
 .stat { width: fit-content; padding-right: .09em; letter-spacing: -.05em; font: 600 clamp(68px,7vw,104px)/1 var(--display) }
+.stat b { font-weight: inherit }
 .stat span { font-size: .65em; margin-left: 3px }
 .summary h3 { margin: 14px 0 }
 .summary strong { color: var(--ink); font-weight: 550 }
@@ -230,7 +265,7 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .score { display: grid; align-items: center; grid-template-columns: 120px 1fr; border-top: 1px solid var(--line); padding: 16px 0; font-size: 14px; font-weight: 550 }
 .measure { display: flex; align-items: center; gap: 10px; padding-right: 42px; height: 19px; font: 13px var(--mono); color: var(--accent) }
 .measure + .measure { color: var(--teal) }
-.measure i { height: 9px; border-radius: 2px; background: var(--accent); flex: none }
+.measure i { width: var(--score); transition: width .7s cubic-bezier(.22,.74,.26,1); height: 9px; border-radius: 2px; background: var(--accent); flex: none }
 .measure + .measure i { background: var(--teal) }
 .text-btn { color: var(--accent); margin: 8px 0; padding: 4px 0 }
 .text-btn:hover { color: var(--dark); text-decoration: underline }
@@ -252,6 +287,8 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .tile { display: flex; flex-direction: column; text-align: left; border-radius: 14px }
 .still { display: block; position: relative; width: 100%; aspect-ratio: 1.64; overflow: hidden; border-radius: 14px; background: var(--panel); isolation: isolate }
 .still::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--line); border-radius: inherit; pointer-events: none }
+.still video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; z-index: -1 }
+.still:has(video) svg { opacity: 0 }
 .still img { width: 100%; height: 100%; object-fit: cover; position: absolute; z-index: -1; transition: transform .45s }
 .tile:hover img { transform: scale(1.055) }
 .still time, .still .annot { position: absolute; bottom: 12px; right: 12px; font: 12px var(--mono); color: white; background: #080914c9; padding: 4px 7px; border-radius: 5px }
@@ -261,11 +298,18 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .tile .meta { margin-top: 13px; font-size: 11.5px; letter-spacing: .065em; color: var(--accent) }
 .tile b { font-size: 17px; letter-spacing: -.022em; font-weight: 550; margin-top: 3px; line-height: 1.4 }
 .pages { margin-top: 42px }
-.cite-head, footer { display: flex; align-items: center; justify-content: space-between }
-.cite-head .btn { height: 39px; padding: 0 16px; font-size: 13px }
-.cite-head svg { height: 16px }
+/* Keep the formatted citation separate from the text copied to the clipboard. */
+#citation h2 { max-width: 980px; font-size: clamp(27px,2.7vw,40px); line-height: 1.22; text-wrap: pretty; letter-spacing: -.035em }
+.cite-author { margin-top: 23px; color: var(--ink); font-weight: 600; font-size: 18px }
+.cite-inst { color: var(--muted); margin-top: 4px; font-size: 15px }
 #bib a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--dark); margin-top: 35px; border: 1px solid var(--line); padding: clamp(17px,3vw,34px); background: white; border-radius: 15px; font: 14px/1.8 var(--mono) }
+.cite-tools { position: relative; margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line) }
+.bibtex summary { display: flex; gap: 7px; align-items: center; color: var(--accent); width: fit-content; font-size: 15px; font-weight: 550; min-height: 40px }
+#copy { position: absolute; top: 18px; right: 0; height: 40px; min-width: 140px; padding: 0 16px; font-size: 14px; z-index: 1 }
+#copy svg { width: 16px }
+#copy.copied { color: var(--teal); border-color: #add9d2; background: #e4f6f1 }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #392d43; margin-top: 18px; border: 1px solid var(--line); padding: clamp(16px,2vw,26px); background: white; border-radius: 12px; font: 14px/1.8 var(--mono) }
+footer { display: flex; align-items: center; justify-content: space-between }
 footer { padding: 34px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
 footer .brand { color: var(--ink); font-size: 19px }
 footer img { width: 27px }
@@ -293,6 +337,19 @@ figcaption { margin-top: 8px; font-size: 13px }
 .viewer-caption:has(+ .browse[hidden]) { padding-bottom: 22px }
 
 /* Overview, full-size figures and training environments */
+.overview-lead { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 6% }
+.transfer { display: grid; grid-template-columns: 12% 43% 45%; align-items: center }
+.inputs { display: grid; gap: 3px }
+.inputs img { width: 100%; aspect-ratio: 1.9; object-fit: cover; border-radius: 4px }
+.paths { position: relative; height: 100% }
+.paths svg { width: 100%; height: 100%; position: absolute; inset: 0; color: #a670ac; stroke-width: 1.5 }
+.paths .output { stroke: var(--teal); stroke-width: 2 }
+.paths img { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 35%; padding: 6%; background: white; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 16px #66087415 }
+.unseen { position: relative; overflow: hidden; border-radius: 13px }
+.unseen img { width: 100%; height: auto; aspect-ratio: 1.4; object-fit: cover; object-position: 25% center; transition: transform .4s }
+.unseen:hover img { transform: scale(1.07) }
+.unseen span { display: flex; align-items: center; justify-content: center; gap: 6px; position: absolute; inset: auto 0 0; padding: 18% 0 7%; color: white; font-size: 14px; font-weight: 550; background: linear-gradient(transparent, #171021df) }
+.unseen svg { width: 15px; height: 15px }
 .abstract { margin-top: 19px; max-width: 870px }
 .abstract summary, .results-table summary { display: flex; width: fit-content; align-items: center; gap: 10px; color: var(--accent); font-weight: 600; font-size: 15px }
 summary svg { height: 16px; width: 16px }
@@ -321,6 +378,10 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 .figure-tabs button[aria-pressed=true] { color: white; background: var(--accent); border-color: var(--accent) }
 .figure-set p, .stages p, #cases p { line-height: 1.7; color: var(--muted); max-width: 820px; margin-top: 14px; text-wrap: pretty }
 .figure-set p { margin-inline: auto; text-align: center }
+.training-track { display: grid; grid-template-columns: 65fr 135fr; gap: 4px; margin-top: 30px; font: 600 13px var(--mono); color: var(--accent) }
+.training-track span { display: grid; gap: 10px }
+.training-track span::after { content: ""; height: 6px; background: currentColor; border-radius: 6px; transform-origin: left }
+.training-track span+span { color: var(--teal) }
 .stages { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 33px 0 }
 .stages article { border-left: 3px solid var(--accent); padding-left: 22px }
 .stages article:last-child { border-color: var(--teal) }
@@ -346,19 +407,32 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
 .results-table p { font-size: 13px; color: var(--muted); margin-top: 15px }
 
 /* Case studies */
-.case-feature { display: grid; grid-template-columns: 1fr .93fr; align-items: center; gap: 6%; margin-top: 42px }
+.case-feature, .art-study { display: grid; align-items: center; gap: 6%; grid-template-columns: 1fr 1.25fr }
+.case-feature { margin-top: 42px }
+.art-study { grid-template-columns: 1.25fr 1fr }
 #cases h3 { margin-top: 14px }
-.case-video { border-radius: 15px; overflow: hidden; position: relative; isolation: isolate; background: #111827 }
-.case-video img { width: 100%; height: auto; transition: transform .4s }
-.case-video:hover img { transform: scale(1.04) }
-.case-video svg { padding: 14px; position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; transform: translate(-50%,-50%); color: white; border-radius: 50%; border: 1px solid #ffffff77; background: #1118278c }
-.case-actions { display: flex; gap: 8px 21px; flex-wrap: wrap; margin-top: 24px }
-.paintings { margin-top: 27px }
-.paint-pairs { display: grid; grid-template-columns: auto repeat(5, minmax(0,1fr)); gap: 9px; align-items: center }
-.paint-pairs strong { color: var(--dark); font-weight: 570; font-size: 14px; margin-right: 10px }
-.paint-pairs button { border-radius: 8px }
-.paint-pairs img { height: auto }
-.art-study .text-btn { display: flex; margin: 16px auto 0 }
+.case-video { border-radius: 17px; overflow: hidden; position: relative; isolation: isolate; background: #111827; color: white }
+.case-video video { width: 100%; height: auto; pointer-events: none }
+.case-video span { background: #1f0d2ad9; padding: 9px 14px; font-size: 13px; font-weight: 550; position: absolute; bottom: 16px; left: 16px; border-radius: 30px; display: flex; align-items: center; gap: 7px; transition: background .2s }
+.case-video svg { width: 17px; height: 17px }
+.case-video:hover span { background: var(--accent) }
+.case-actions { margin-top: 24px }
+.paintings { min-width: 0; position: relative }
+@property --split { syntax: '<percentage>'; inherits: true; initial-value: 50% }
+.comparison { --split: 50%; position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #fff }
+.comparison img { width: 100%; height: auto }
+#paint-result { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--split)) }
+.divider { position: absolute; inset: 0 auto 0 var(--split); width: 2px; transform: translateX(-50%); background: var(--accent); display: grid; justify-content: center; align-items: center }
+.divider svg { border-radius: 50%; width: 36px; height: 36px; background: white; padding: 6px; color: var(--accent); box-shadow: 0 1px 8px #20033840; border: 1px solid var(--line) }
+#wipe { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y }
+.comparison:focus-within { outline: 2px solid var(--accent); outline-offset: 4px }
+.paint-labels { display: flex; align-items: center; justify-content: space-between }
+.paint-labels button { margin-bottom: 0 }
+.paint-options { margin: 24px 0 10px; display: flex; gap: 8px }
+.paint-options button { flex: 1; border-radius: 9px; border: 1px solid var(--line); overflow: hidden; transition: transform .18s }
+.paint-options img { width: 100%; height: auto }
+.paint-options button[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: 2px }
+.paint-options button:hover { transform: translateY(-3px) }
 .physical ul { padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; list-style: none; gap: 10px 35px; font-weight: 540; font-size: 15px }
 .physical li::before { content: ""; background: var(--teal); display: inline-block; width: 7px; height: 7px; border-radius: 50%; vertical-align: 2px; margin-right: 9px }
 
@@ -371,6 +445,49 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
 #paper-image { display: flex; height: min(80dvh, 1000px); overflow: auto; background: white; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom }
 #paper-image img { flex: none; margin: auto; max-width: none; height: auto }
 
+/* Play once on entry and keep scrolling and section links available throughout. */
+@keyframes arrive { from { opacity: 0; translate: 0 16px } to { opacity: 1; translate: 0 0 } }
+@keyframes grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes scan { 0% { transform: translateY(-19px) } 65% { transform: translateY(19px) } }
+@keyframes pick { 45%, 66% { transform: translateY(14px) } }
+@keyframes flow { 0% { transform: translate(0,0) } 35% { transform: translate(53px,-20px) } 58% { transform: translate(100px,-20px) } 100% { transform: translate(161px,0) } }
+@keyframes draw { from { stroke-dashoffset: 175 } to { stroke-dashoffset: 0 } }
+@keyframes connect { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes settle { from { opacity: 0; transform: translateY(6px) scale(.98) } }
+@media (prefers-reduced-motion: no-preference) {
+  .entered:not(.comparison), details[open] > :not(summary) { animation: arrive .55s cubic-bezier(.2,.72,.25,1) calc(var(--order,0) * 65ms) backwards }
+  .label.entered::before, .training-track.entered span::after { animation: grow .7s ease-out backwards; transform-origin: left }
+  .training-track.entered span+span::after { animation-delay: .6s }
+  .findings div:nth-child(2), .training-sims button:nth-child(2), .pillars article:nth-child(2), .cite-inst { --order: 1 }
+  .findings div:nth-child(3), .training-sims button:nth-child(3), .pillars article:nth-child(3), .cite-tools { --order: 2 }
+  .findings div:nth-child(4), .training-sims button:nth-child(4), .stages article+article { --order: 3 }
+  .training-sims button:nth-child(5) { --order: 4 }
+  .training-sims button:nth-child(6) { --order: 6 }
+  .training-sims button:nth-child(7) { --order: 8 }
+  .transfer.entered .paths path { stroke-dasharray: 1; animation: connect 1s .1s ease-in-out both }
+  .transfer.entered .paths .output { animation-delay: .95s }
+  .transfer.entered .paths img { animation: settle .4s .8s ease backwards }
+  .transfer.entered .unseen { animation: settle .5s 1.38s ease backwards }
+  .entered .scan { animation: scan 1.3s ease-in-out }
+  .entered .claw { animation: pick 1.1s .65s ease-in-out }
+  .entered .agent-dot { animation: flow 1.6s .3s ease-in-out forwards }
+  .entered .jobs, .entered .ink { stroke-dasharray: 175; animation: draw 1s .2s ease both }
+  .entered .jobs:nth-child(3) { animation-duration: 1.8s }
+  .entered .jobs:nth-child(4) { animation-delay: .65s }
+  .plot:not(.entered) .measure i { width: 0 }
+  .score:nth-child(2) i { transition-delay: .07s }
+  .score:nth-child(3) i { transition-delay: .14s }
+  .score:nth-child(4) i { transition-delay: .21s }
+  .score:nth-child(n+5):not([hidden]) { animation: arrive .4s ease-out }
+  .physical.entered li { animation: arrive .48s ease-out backwards }
+  .physical.entered li:nth-child(2) { animation-delay: .12s }
+  .physical.entered li:nth-child(3) { animation-delay: .24s }
+  .physical.entered li:nth-child(4) { animation-delay: .36s }
+  #mask:not([hidden]), .still video { animation: fade .28s ease-out }
+  #copy.copied svg { animation: settle .22s ease-out }
+  dialog[open]:not(#intro) { animation: settle .22s ease-out }
+}
 @media (min-width: 981px) and (max-height: 795px) {
   :root { --bar: 62px }
   .hero { padding-top: 4.2vh }
@@ -382,9 +499,10 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .reel-controls { margin-top: 2vh }
 }
 @media (max-width: 980px) {
+  .unseen span { font-size: 12px; gap: 4px }
   .training-sims { grid-template-columns: repeat(4,minmax(0,1fr)) }
   .training-sims button { font-size: 12px }
-  .case-feature { gap: 4% }
+  .case-feature, .art-study { gap: 4% }
   .findings dt { font-size: 13px }
   .findings div { padding: 0 8px }
   .nav-actions { min-width: 96px }
@@ -411,6 +529,8 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .institutions { gap: 19px; margin-top: 18px }
   .institutions img { height: 43px }
   .institutions img:nth-child(2) { padding-inline: 19px; height: 26px }
+  .overview-lead { grid-template-columns: minmax(0,1fr); gap: 24px }
+  .transfer { width: min(100%,420px); margin-inline: auto }
   .abstract p { font-size: 16px }
   .findings { grid-template-columns: repeat(2, 1fr); gap: 24px 0; margin: 29px 0 }
   .findings div:nth-child(3) { border: 0 }
@@ -422,7 +542,14 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .figure-set p { text-align: left }
   .expand span { width: 28px; height: 28px; top: 4px; right: 4px }
   .expand span svg { width: 17px; height: 17px }
-  .stages, .case-feature { grid-template-columns: 1fr; gap: 26px; margin-top: 25px }
+  .stages, .case-feature, .art-study { grid-template-columns: minmax(0,1fr); gap: 25px }
+  .case-feature { margin-top: 25px }
+  .sketch { width: 133px; margin-bottom: 12px }
+  .training-track { font-size: 12px }
+  .case-video span { left: 10px; bottom: 10px; font-size: 12px; padding: 7px 11px }
+  .paint-options { max-width: 420px }
+  .paint-options button { border-radius: 6px }
+  #film { width: 90% }
   .stages article { padding-left: 16px }
   .stages h4 { font-size: 19px }
   .case-video { grid-row: 1 }
@@ -432,11 +559,7 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   #close-figure { margin-left: 3px }
   #paper-image { height: 73dvh }
   .physical ul { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; font-size: 13px }
-  .paint-pairs { gap: 5px }
-  .paint-pairs strong { font-size: 12px; margin-right: 5px }
-  #method .paper-figure img { aspect-ratio: auto 2150 / 716 }
-#results .paper-figure img { aspect-ratio: auto 2150 / 976 }
-.paper-figure figcaption, .paintings figcaption { font-size: 13px; line-height: 1.45; margin-top: 12px }
+  .paper-figure figcaption, .paintings figcaption { font-size: 13px; line-height: 1.45; margin-top: 12px }
   .table-scroll { margin-top: 14px }
   caption { white-space: normal; width: 285px }
   td, th { padding: 9px }
@@ -459,7 +582,7 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   #menu[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg) }
   #menu[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg) }
   .hero { padding: clamp(34px,5.2vh,52px) 0 44px }
-  #waves { opacity: .38; height: 68%; width: 144%; left: -22% }
+  #waves { opacity: .38; height: 445px; width: 144%; left: -22% }
   h1 { font-size: clamp(72px,18.5vw,99px) }
   .subtitle { font-size: clamp(20px,5.2vw,26px); margin-top: 18px; max-width: 530px; line-height: 1.28 }
   .desk { display: none }
@@ -509,11 +632,12 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .tile .meta { font-size: 10px; letter-spacing: .022em; margin-top: 9px }
   .tile b { font-size: 14px }
   .pages { margin-top: 22px }
-  .cite-head { gap: 15px; flex-wrap: wrap }
-  .cite-head .btn { height: 34px; padding: 0 12px; font-size: 12px }
-  pre { margin-top: 22px; font-size: 12px }
+  .cite-inst { font-size: 14px }
+  .cite-tools { padding-top: 14px; margin-top: 23px }
+  .bibtex summary { font-size: 14px; min-height: 36px }
+  #copy { top: 14px; height: 36px; min-width: 120px; padding: 0 12px; gap: 6px; font-size: 13px }
+  pre { font-size: 12px; line-height: 1.65 }
   footer { flex-wrap: wrap; gap: 9px; padding: 26px 0 }
-  footer span { order: 1; width: 100%; font-size: 12px }
   .viewer-caption { padding: 17px 17px 0 }
   #player { height: min(49dvh,82vw) }
   #paint { grid-template-columns: 1fr; padding: 8px; gap: 8px }
@@ -529,15 +653,11 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .institutions img:nth-child(2) { padding-inline: 14px; height: 24px }
   .training-sims { gap: 13px 9px; grid-template-columns: repeat(3, minmax(0,1fr)) }
   .training-sims button { font-size: 11.5px }
-  .paint-pairs { grid-template-columns: 1fr 1fr; gap: 9px }
-  .paint-pairs strong { grid-row: 1 }
-  .paint-pairs button:nth-child(-n+6) { grid-column: 1 }
-  .paint-pairs button:nth-child(n+8) { grid-column: 2 }
-  .paint-pairs button:nth-child(6n + 2) { grid-row: 2 }
-  .paint-pairs button:nth-child(6n + 3) { grid-row: 3 }
-  .paint-pairs button:nth-child(6n + 4) { grid-row: 4 }
-  .paint-pairs button:nth-child(6n + 5) { grid-row: 5 }
-  .paint-pairs button:nth-child(6n + 6) { grid-row: 6 }
+  .film-cover strong { font-size: clamp(22px,6.1vw,30px) }
+  .film-meta { font-size: 9px }
+  .coming { font-size: 11px }
+  .focus-frame { border-width: 1.5px }
+  .comparison .divider svg { width: 30px; height: 30px }
   .intro-word { font-size: 18vw }
   #opening-waves { width: 145%; left: -22.5%; top: 19%; height: 55% }
   .zoom-tools .round { width: 31px; height: 31px }
@@ -550,6 +670,10 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .actions svg, .actions img { width: 15px; height: 15px }
 }
 @media (max-width: 374px) {
+  .bibtex summary, #copy { font-size: 12px }
+  #copy { min-width: 104px; padding: 0 8px }
+  .training-track { font-size: 11px }
+  .unseen span { font-size: 11px }
   .actions .btn { padding: 0 8px; font-size: 11px }
   .dots button { padding: 10px 4px }
   .byline { gap: 3px }
