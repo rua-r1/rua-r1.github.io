@@ -110,6 +110,63 @@ h1 span { letter-spacing: -.014em; padding-right: .06em }
 #motion { position: absolute; left: calc(100% + 13px); color: #aaaabd; border: none }
 #motion svg { width: 14px; height: 14px }
 
+/* Frame the wordmark on entry, then let the carousel control the transforms. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero { --ease: cubic-bezier(.22,.76,.18,1) }
+  #title {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+    animation: acquire 1.1s var(--ease) backwards;
+  }
+  #title::before {
+    content: "";
+    position: absolute;
+    inset: -.08em -.18em;
+    pointer-events: none;
+    opacity: 0;
+    border: 2px solid #b7a1ff;
+    mask: linear-gradient(90deg, black 8%, transparent 8% 92%, black 92%),
+          linear-gradient(black 18%, transparent 18% 82%, black 82%);
+    mask-composite: intersect;
+    animation: lock-on .82s var(--ease) backwards;
+  }
+  #waves { animation: unfold 1.22s .12s var(--ease) backwards }
+  .subtitle, .byline, .actions, .reel-controls { animation: rise .5s .66s var(--ease) backwards }
+  .byline { animation-delay: .73s }
+  .actions { animation-delay: .8s }
+  .reel-controls { animation-delay: 1s }
+  .reel { animation: rise .32s .8s var(--ease) backwards }
+  .shot { animation: spread .62s .8s var(--ease) backwards }
+  .shot[data-depth="0"], .shot[data-depth="1"], .shot[data-depth="2"] { --entry-opacity: 1 }
+  .shot[data-depth="1"] { --offset: calc((-93% - var(--gap)) * var(--dir)); animation-delay: .86s }
+  .shot[data-depth="2"] { --offset: calc((-166% - 2 * var(--gap)) * var(--dir)); animation-delay: .94s }
+}
+
+@keyframes acquire {
+  0%, 36% { transform: translateY(clamp(45px, 42svh - var(--bar) - .47em, 290px)) scale(1.06) }
+  0% { opacity: .18; filter: blur(10px); letter-spacing: .08em }
+  32% { opacity: 1; filter: blur(0); letter-spacing: -.048em }
+  100% { transform: none }
+}
+@keyframes lock-on {
+  0% { transform: scale(1.26,1.65); opacity: 0 }
+  22%, 50% { transform: scale(1); opacity: 1 }
+  100% { transform: scale(1.18,1.32); opacity: 0 }
+}
+@keyframes unfold {
+  from { transform: scale(1.15,.04); opacity: 0 }
+  40% { opacity: .85 }
+  to { transform: none; opacity: 1 }
+}
+@keyframes rise {
+  from { transform: translateY(18px); opacity: 0; visibility: hidden }
+}
+@keyframes spread {
+  from { translate: var(--offset, 0%) 0; scale: .86 }
+  0%, 58% { opacity: var(--entry-opacity, 0) }
+}
+
 /* Paper content */
 .chapter { border-top: 1px solid var(--line); padding: clamp(74px,7.4vw,120px) 0 }
 #method, #demos { background: linear-gradient(140deg,#0e0e1b,#090a11 58%) }
