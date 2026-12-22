@@ -87,13 +87,28 @@ h1 span, .intro-word span { color: var(--accent); letter-spacing: -.018em }
 .institutions { display: flex; align-items: center; gap: clamp(18px,2vw,33px); margin-top: clamp(17px,2.35vh,35px) }
 .institutions img { width: auto; height: clamp(46px,5.8vh,62px); object-fit: contain }
 .institutions img:nth-child(2) { height: clamp(27px,3.6vh,44px); border-inline: 1px solid #d8cedb; padding-inline: clamp(18px,2vw,33px) }
-.actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: clamp(24px,3vh,40px) }
+.resources { width: 100%; margin-top: clamp(24px,3vh,40px); container-type: inline-size }
+.actions { display: flex; gap: 9px; flex-wrap: wrap }
 .actions .btn { height: 43px; gap: 7px; font-size: clamp(12px,.99vw,14px); padding: 0 clamp(12px,1.15vw,17px); box-shadow: 0 3px 7px #4b055707 }
 .actions .btn:hover { transform: translateY(-3px) }
 .actions img, .actions svg { width: 18px; height: 18px }
 .actions .small { width: 13px; height: 13px; color: var(--accent) }
-.actions .btn:first-child { background: var(--accent); color: white; border-color: transparent }
-.actions .btn:first-child svg { color: white }
+.actions .primary .small { color: white }
+.actions .primary:hover .small { translate: 0 2px }
+.upcoming { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 16px; align-items: center; font-size: clamp(12px,.9vw,13px); line-height: 1.5; color: var(--muted) }
+.upcoming:not(:has(li)) { display: none }
+#soon-label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; background: var(--soft); color: var(--accent); border-radius: 30px; padding: 5px 10px; font-size: 12px; font-weight: 600 }
+#soon-label svg { height: 15px; width: 15px }
+.upcoming ul { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 4px 17px }
+.upcoming li { position: relative; white-space: nowrap }
+.upcoming li+li::before { content: ""; position: absolute; width: 3px; height: 3px; top: 50%; left: -10px; border-radius: 50%; background: #ad92b2 }
+@container (max-width: 585px) {
+  .upcoming ul { display: grid; grid-template-columns: repeat(3,max-content) }
+  .upcoming li:nth-child(3n+1)::before { content: none }
+}
+@container (max-width: 390px) {
+  .upcoming { flex-direction: column; align-items: start; gap: 7px }
+}
 .arm-art, .intro-art { position: relative; aspect-ratio: 1.25; isolation: isolate }
 .arm-art { width: 111%; margin-left: -6%; justify-self: start }
 #arm { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none }
@@ -215,7 +230,10 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   body:not(:has(#intro[open])) .hero-copy .subtitle { animation-delay: .08s }
   body:not(:has(#intro[open])) .hero-copy .byline { animation-delay: .16s }
   body:not(:has(#intro[open])) .hero-copy .institutions { animation-delay: .22s }
-  body:not(:has(#intro[open])) .hero-copy .actions { animation-delay: .28s }
+  body:not(:has(#intro[open])) .hero-copy .resources { animation-delay: .28s }
+  body:not(:has(#intro[open])) .upcoming { animation: arrive .52s .44s ease-out backwards }
+  body:not(:has(#intro[open])) #soon-label path { transform-origin: 12px 12px; animation: clock-in 1.1s .48s cubic-bezier(.15,.75,.28,1) backwards }
+  @keyframes clock-in { from { transform: rotate(-180deg) } }
   body:not(:has(#intro[open])) #film { animation: rise .6s .12s ease-out backwards }
   body:not(:has(#intro[open])) .focus-frame { animation: frame-in 1.2s .3s ease both }
 }
@@ -581,7 +599,7 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
 }
 @media (min-width: 981px) and (max-height: 795px) {
   :root { --bar: 62px }
-  .actions { margin-top: 2.55vh }
+  .resources { margin-top: 2.55vh }
   .actions .btn { height: 39px }
   .subtitle { margin-top: 1.7vh }
   .byline { margin-top: 2.1vh }
@@ -590,7 +608,7 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
 }
 @media (min-width: 841px) and (max-width: 1200px) {
   .actions .small { display: none }
-  .actions .btn { padding: 0 10px }
+  .actions .btn { padding: 0 9px }
   .byline { gap: 4px 10px }
 }
 @media (max-width: 980px) {
@@ -681,7 +699,7 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .hero-copy { display: contents }
   .arm-art { order: 1; margin: 6px auto 13px; width: min(90%,420px) }
   .grasp { font-size: 11px; left: 50%; bottom: -10% }
-  .byline, .institutions, .actions { order: 2; justify-content: center }
+  .byline, .institutions, .resources { order: 2; justify-content: center }
   .intro-art { width: min(92vw,65vh); left: 50%; top: 42%; animation-name: present-mobile }
   .intro-word { top: 67%; left: auto; font-size: 17vw; animation-name: acquire-mobile }
   @keyframes present-mobile {
@@ -700,7 +718,10 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .byline { font-size: clamp(11px,3.2vw,14px); gap: 4px 7px; margin-top: 18px }
   .byline strong { display: block; width: 100%; font-size: 14px }
   .byline strong::after { display: none }
-  .actions { gap: 8px; margin-top: 25px }
+  .resources { margin-top: 22px }
+  .actions { gap: 8px; justify-content: center }
+  .upcoming { justify-content: center; align-items: center; margin-top: 14px }
+  .upcoming ul { text-align: left }
   .actions .btn { height: 42px; padding: 0 14px; gap: 7px; font-size: 13px }
   .actions svg, .actions img { width: 17px; height: 17px }
   .actions .small { display: none }
@@ -759,6 +780,10 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .video-modes button { font-size: 12px; padding: 5px 9px }
 }
 @media (max-width: 540px) {
+  .hero-lead { padding-top: 30px }
+  .arm-art { width: min(90%,36svh); margin-top: 2px }
+  .resources { margin-top: 18px }
+  .upcoming { margin-top: 12px; gap: 6px 12px }
   .institutions { gap: 14px }
   .institutions img { height: 39px }
   .institutions img:nth-child(2) { padding-inline: 14px; height: 24px }
@@ -774,7 +799,7 @@ tbody tr:last-child, tbody tr:last-child th { font-weight: 650; background: var(
   .comparison .divider svg { width: 30px; height: 30px }
   .intro-word { font-size: 18vw }
   .zoom-tools .round { width: 31px; height: 31px }
-  .actions { max-width: 330px; margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr }
+  .actions { width: min(100%,330px); margin-inline: auto; display: grid; grid-template-columns: 1fr 1fr }
   .actions .btn { font-weight: 550 }
   #count { margin-left: 0; width: 100%; font-size: 12px }
   .actions { column-gap: 6px }
