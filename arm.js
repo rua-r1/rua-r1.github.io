@@ -144,11 +144,11 @@
       }
       gl_Position = vec4(pixel * 2. / viewport, -p.z*.09, 1.);
       float lambert = dot(n,normalize(vec3(-.45,.8,.5)))*.5+.5;
-      vec3 purple = vec3(.32,.022,.385);
-      vec3 lit = mix(vec3(.21,.025,.315),vec3(.85,.59,.91),lambert);
-      if (normal.w == 1.) lit = mix(vec3(.105,.045,.20),purple,lambert);
-      if (normal.w == 2.) lit = mix(vec3(.24,.02,.43),vec3(.65,.12,.78),lambert);
-      if (normal.w == 3.) lit = mix(vec3(.32,.015,.44),vec3(.87,.27,.82),lambert);
+      vec3 purple = vec3(102.,8.,116.) / 255.;
+      vec3 lit = mix(purple * .55, mix(purple,vec3(1.),.68),lambert);
+      if (normal.w == 1.) lit = mix(purple * .35,purple,lambert);
+      if (normal.w == 2.) lit = mix(purple * .75,mix(purple,vec3(1.),.32),lambert);
+      if (normal.w == 3.) lit = mix(purple,mix(purple,vec3(1.),.44),lambert);
       if (normal.w == 3.) lit = mix(lit,mix(vec3(.68,.31,.02),vec3(1.,.83,.13),lambert),gold);
       float visibility = smoothstep(-.17,.22,n.z);
       float edge = pow(1.-abs(n.z),3.);
@@ -157,7 +157,7 @@
       if (normal.w == 3.) weight = 1.52;
       float alpha = visibility*(.71+.28*t);
       if(normal.w==4.) { alpha=.46; weight=.71; }
-      ink = vec4(mix(vec3(.41,.08,.52),lit,m),mix(trail,alpha,m));
+      ink = vec4(mix(purple,lit,m),mix(trail,alpha,m));
       gl_PointSize = max(1.,size * .041 * (.75+.4*t) * mix(.55,weight,m));
     }
   `;
@@ -214,7 +214,7 @@
   const pen = gl ? null : canvas.getContext('2d');
   const paint = gl ? renderer() : (t, assembly, yaw, pitch, scale) => {
     const w=canvas.width,h=canvas.height;
-    const colors=['#823d90aa','#310d4ce0','#8e2999da','#a314ac','#80338855'];
+    const colors=['#8b4395aa','#400549e0','#660874da','#904c9a','#66087455'];
     pen.clearRect(0,0,w,h);
     pen.globalAlpha=assembly;
     for (let i=0;i<points.length;i+=18) {

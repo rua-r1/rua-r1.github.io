@@ -66,8 +66,10 @@ function drawWaves(canvas) {
   canvas.height = h * ratio;
   pen.scale(w * ratio / 1600, h * ratio / 650);
   const fade = pen.createLinearGradient(0, 0, 1600, 0);
-  [[0,'#660874'], [.12,'#892c91'], [.32,'#66087416'], [.48,'#66087400'],
-   [.65,'#66087412'], [.88,'#86218e'], [1,'#660874']].forEach(([x,c]) => fade.addColorStop(x,c));
+  const purple = getComputedStyle(canvas).getPropertyValue('--accent').trim();
+  for (const [x, alpha] of [[0,'ff'], [.12,'d0'], [.32,'16'], [.48,'00'], [.65,'12'], [.88,'d0'], [1,'ff']]) {
+    fade.addColorStop(x, purple + alpha);
+  }
   pen.strokeStyle = fade;
   for (let i = 0; i < 74; i++) {
     const t = i/73;
@@ -80,7 +82,7 @@ function drawWaves(canvas) {
     pen.bezierCurveTo(1440, -65 + 447*t, 1460, 335 + 109*t, 1680, 240 - 236*t);
     pen.stroke();
   }
-  pen.fillStyle = '#660874';
+  pen.fillStyle = purple;
   let seed = 53;
   for (let i = 0; i < 1150; i++) {
     seed = (seed * 16807) % 2147483647;
