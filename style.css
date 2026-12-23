@@ -59,8 +59,8 @@ h1, h2, h3 { font-family: var(--display); line-height: 1.1; font-weight: 600; te
 /* Navigation */
 header { position: sticky; z-index: 10; top: 0; border-bottom: 1px solid var(--line); background: #ffffffed; backdrop-filter: blur(20px) }
 .navbar { margin: auto; width: min(1440px,89%); height: calc(var(--bar) - 1px); display: flex; justify-content: space-between; align-items: center }
-.brand { color: var(--accent); font: 700 22px/1 var(--display); letter-spacing: -.035em; display: inline-flex; align-items: center; gap: 10px }
-.brand img { width: 34px; height: 34px }
+.brand { display: grid; place-items: center; width: clamp(120px,10.7vw,150px); min-height: 44px; margin-left: -5px }
+.brand img { width: 100%; height: auto }
 nav, .nav-actions { display: flex; align-items: center }
 nav { height: 100%; gap: clamp(22px,3vw,54px) }
 nav a { position: relative; display: flex; align-items: center; height: 100%; font-weight: 500; font-size: 14px; color: var(--muted); transition: color .2s }
@@ -85,8 +85,12 @@ summary::-webkit-details-marker { display: none }
 .hero-lead::before { content: ""; position: absolute; inset: calc(-1 * var(--bar)) 0 0; z-index: -1; pointer-events: none }
 #waves { width: 110%; height: 56dvh; position: absolute; top: 0; z-index: -1; pointer-events: none; opacity: .44 }
 .hero-copy { width: 100%; position: relative }
-h1, .intro-word { width: fit-content; margin-inline: auto; font: 700 var(--word-size)/1 var(--display); letter-spacing: -.061em; color: var(--accent) }
-h1 span, .intro-word span { letter-spacing: -.018em }
+h1, .intro-word { display: block; width: min(94vw,var(--word-size) * 4.125); height: var(--word-size); margin-inline: auto }
+h1 { position: relative }
+h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
+.logo-flow { position: absolute; inset: 0; pointer-events: none; stroke: #e9fcff }
+.logo-flow rect, .logo-flow use { opacity: 0 }
+.logo-flow use { stroke-dasharray: var(--tail) 2 }
 .stat { color: var(--accent) }
 .subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; color: var(--ink); text-wrap: balance; max-width: 26em }
 .byline, .institutions, .actions, .upcoming { justify-content: center }
@@ -302,8 +306,8 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 .real-caption { position: absolute; top: 82%; width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 clamp(12px,1.15vw,20px)/1.3 var(--display); color: var(--accent); animation: real-label var(--duration) var(--ease) both }
 .real-caption::before, .real-caption::after { content: ""; width: 2.4em; height: 1px; background: currentColor; opacity: .5 }
 @keyframes finish-word {
-  0%,71% { opacity: 0; transform: translateY(calc(var(--start) + 25%)); filter: blur(9px) }
-  79%,88% { opacity: 1; transform: translateY(var(--start)); filter: none; animation-timing-function: cubic-bezier(.55,0,.2,1) }
+  0%,68% { opacity: 0; transform: translateY(calc(var(--start) + 12%)) }
+  74%,88% { opacity: 1; transform: translateY(var(--start)); animation-timing-function: cubic-bezier(.55,0,.2,1) }
   100% { opacity: 1; transform: none }
 }
 @keyframes finish-label { 0%,87% { opacity: 1 } 92%,100% { opacity: 0 } }
@@ -345,6 +349,35 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   .intro-stage figcaption { font-size: 10px }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Draw the infinity symbol first, then reveal the letters on both sides. Reset the timing on intro replay. */
+  #logo-ink > * {
+    stroke-dasharray: 1 2;
+    animation: sign-logo calc(var(--duration) * var(--draw,.098)) calc(var(--duration) * var(--start)) cubic-bezier(.36,.05,.25,1) both;
+  }
+  @keyframes sign-logo {
+    from { stroke-dashoffset: 1.06 }
+    to { stroke-dashoffset: 0 }
+  }
+  .intro-heading p { animation-name: show-tagline }
+  @keyframes show-tagline { 0%,74%,92%,100% { opacity: 0 } 81%,87% { opacity: 1 } }
+  /* Move the highlight from RUA around the infinity symbol once and out through R1. */
+  body:not(:has(#intro[open])) .logo-flow :is(rect,use) { animation: follow-loop 8s .2s linear infinite }
+  body:not(:has(#intro[open])) .logo-flow rect { animation-name: sweep-name }
+  @keyframes sweep-name {
+    0% { transform: translateX(-560px); opacity: 0 }
+    3%,8% { opacity: .88 }
+    11% { transform: translateX(1060px); opacity: 0 }
+    31% { transform: translateX(1310px); opacity: 0 }
+    34%,37% { opacity: .88 }
+    40%,100% { transform: translateX(2376px); opacity: 0 }
+  }
+  @keyframes follow-loop {
+    0%,8% { opacity: 0; stroke-dashoffset: var(--tail) }
+    11%,28% { opacity: var(--light) }
+    34%,100% { opacity: 0; stroke-dashoffset: calc(var(--tail) * 1px - 1.2px) }
+  }
+  .brand img { transition: transform .35s ease, filter .35s ease }
+  .brand:is(:hover,:focus-visible) img { transform: translateY(-2px); filter: saturate(1.22) drop-shadow(0 3px 6px #7243ec38) }
   body:not(:has(#intro[open])) header { animation: fade .5s ease-out backwards }
   body:not(:has(#intro[open])) .arm-art { animation: reveal-arm .72s cubic-bezier(.16,.75,.22,1) backwards }
   @keyframes reveal-arm { from { opacity: 0; transform: translateY(12%) scale(.91) } }
@@ -713,8 +746,7 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #392d43; margin-top: 18px; border: 1px solid var(--line); padding: clamp(16px,2vw,26px); background: white; border-radius: 12px; font: 14px/1.8 var(--mono) }
 footer { display: flex; align-items: center; justify-content: space-between }
 footer { padding: 34px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
-footer .brand { font-size: 19px }
-footer img { width: 27px }
+footer .brand { width: min(27vw,130px) }
 .top svg { transform: rotate(-90deg); margin-left: 8px; width: 18px }
 .top:hover { color: var(--accent) }
 
@@ -748,7 +780,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 .paths { position: relative; height: 100% }
 .paths svg { width: 100%; height: 100%; position: absolute; inset: 0; color: #a670ac; stroke-width: 1.5 }
 .paths .output { stroke: var(--accent); stroke-width: 2 }
-.paths img { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 35%; padding: 6%; background: white; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 16px #66087415 }
+.paths img { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 35%; height: auto; padding: 5%; background: white; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 16px #66087415 }
 .unseen { position: relative; overflow: hidden; border-radius: 13px }
 .unseen img { width: 100%; height: auto; aspect-ratio: 1.4; object-fit: cover; object-position: 25% center; transition: transform .4s }
 .unseen:hover img { transform: scale(1.07) }
@@ -1106,8 +1138,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #replay { font-size: 12px }
   footer .top { font-size: 12px }
   .navbar, .container { width: 90% }
-  .brand { font-size: 20px; gap: 7px }
-  .brand img { width: 29px; height: 29px }
+  .brand { width: min(34vw,125px) }
   nav { display: none }
   nav.expanded { display: grid; gap: 0; position: absolute; top: 100%; height: auto; left: 0; width: 100%; background: #fff; padding: 8px 5vw 18px; border-bottom: 1px solid var(--line) }
   nav a { padding: 10px 0 }

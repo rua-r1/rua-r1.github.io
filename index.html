@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#660874">
   <title>RUA-R1 | Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agent</title>
   <meta name="description" content="RUA-R1 learns robot manipulation through online reinforcement learning in seven simulators. Explore the method, results, and 90 recorded rollouts.">
-  <link rel="icon" href="assets/mark.svg">
+  <link rel="icon" type="image/png" href="assets/infinity.png">
+  <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="style.css">
   <script defer src="episodes.js"></script>
@@ -15,6 +16,12 @@
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- These paths trace stroke centerlines. The transparent logo supplies the outlines and colors. -->
+      <path id="rua-loop" pathLength="1" d="M1448 284C1404 240 1379 210 1340 210a74 74 0 0 0 0 148c39 0 64-30 108-74s69-74 108-74a74 74 0 0 1 0 148c-39 0-64-30-108-74Z"/>
+      <path id="rua-r" pathLength="1" d="M127 120H278C416 120 416 304 278 304H173Q124 304 124 350V448"/>
+      <path id="rua-leg" pathLength="1" d="M250 304 388 447"/>
+    </defs>
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
     <symbol id="pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8L14 2Zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
@@ -50,7 +57,22 @@
         <div class="target-lock"></div>
       </div>
       <div class="intro-heading">
-        <div class="intro-word">RUA<span>-R1</span></div>
+        <svg class="intro-word" viewBox="0 0 2376 576">
+          <defs>
+            <mask id="logo-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="2376" height="576" stroke="white" stroke-width="88">
+              <use href="#rua-loop" stroke-width="69" style="--start:.69; --draw:.104"/>
+              <path pathLength="1" d="M1188 447 1064 145Q1032 84 1004 144L880 448" style="--start:.719"/>
+              <path pathLength="1" d="M923 344H1141" style="--start:.77; --draw:.046"/>
+              <use href="#rua-r" x="1632" style="--start:.719"/>
+              <use href="#rua-leg" x="1632" style="--start:.776; --draw:.044"/>
+              <path pathLength="1" d="M776 120V315C776 497 512 497 512 315V120" style="--start:.741"/>
+              <path pathLength="1" d="M2140 187 2252 119V448" style="--start:.75; --draw:.084"/>
+              <use href="#rua-r" style="--start:.76"/>
+              <use href="#rua-leg" style="--start:.817; --draw:.044"/>
+            </mask>
+          </defs>
+          <image width="2376" height="576" href="assets/rua-r1.png" mask="url(#logo-ink)"/>
+        </svg>
         <p>One policy across seven simulators</p>
       </div>
       <div class="real-scenes">
@@ -78,7 +100,7 @@
   <a class="skip" href="#overview">Skip to the research</a>
   <header>
     <div class="navbar">
-      <a aria-label="RUA-R1 home" class="brand" href="#home"><img src="assets/mark.svg" alt="">RUA-R1</a>
+      <a aria-label="RUA-R1 home" class="brand" href="#home"><img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1"></a>
       <nav id="navigation" aria-label="Main">
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#method">Method</a>
@@ -99,7 +121,25 @@
       <div class="hero-lead">
         <canvas id="waves" aria-hidden="true"></canvas>
         <div class="hero-copy">
-          <h1 id="title">RUA<span>-R1</span></h1>
+          <h1 id="title">
+            <img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1">
+            <svg class="logo-flow" aria-hidden="true" viewBox="0 0 2376 576">
+              <defs>
+                <mask id="logo-shape" style="mask-type:alpha">
+                  <image width="2376" height="576" href="assets/rua-r1.png"/>
+                </mask>
+                <linearGradient id="logo-sheen" x1="15%" y1="38%" x2="85%" y2="62%">
+                  <stop stop-color="white" stop-opacity="0"/>
+                  <stop offset=".5" stop-color="white" stop-opacity=".49"/>
+                  <stop offset="1" stop-color="white" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g mask="url(#logo-shape)"><rect width="560" height="576" fill="url(#logo-sheen)" stroke="none"/></g>
+              <use href="#rua-loop" stroke-width="44" style="--tail:.18; --light:.18"/>
+              <use href="#rua-loop" stroke-width="28" style="--tail:.11; --light:.38"/>
+              <use href="#rua-loop" stroke-width="15" style="--tail:.048; --light:.95"/>
+            </svg>
+          </h1>
           <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agent</span></p>
           <div class="byline">
             <strong>RUA-R1 Team</strong>
@@ -179,7 +219,7 @@
             <div class="inputs" aria-hidden="true"></div>
             <div class="paths" aria-hidden="true">
               <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
-              <img src="assets/mark.svg" alt="">
+              <img src="assets/infinity.png" width="448" height="448" alt="">
             </div>
             <button class="unseen" data-episode="robouniverse-01" aria-label="Watch RUA-R1 turn a stove knob in RoboUniverse">
               <img src="media/stills/robouniverse-01.webp" loading="lazy" width="640" height="360" alt="">
@@ -531,7 +571,7 @@
     </section>
   </main>
   <footer class="container">
-    <a class="brand" href="#home"><img src="assets/mark.svg" alt="">RUA-R1</a>
+    <a class="brand" href="#home" aria-label="RUA-R1 home"><img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1"></a>
     <button id="replay" class="text-btn"><svg><use href="#restart"/></svg>Replay intro</button>
     <a class="top" href="#home">Back to top<svg><use href="#right"/></svg></a>
   </footer>
