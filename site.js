@@ -130,7 +130,7 @@ const shots = featured.map((ep, i) => {
 });
 
 // Pause offscreen previews and give the main video and open dialogs priority.
-let sampleVisible = false, phoneVisible = false, traceVisible = false, guideShown = false;
+let sampleVisible = false, phoneVisible = false, traceVisible = false, autoTrace = true;
 function updateMotion() {
   const blocked = document.hidden || !!$('dialog[open]');
   if (blocked) {
@@ -149,7 +149,10 @@ function updateMotion() {
     if (!phone.hasAttribute('src')) phone.src = 'media/clips/robotwin-08.mp4#t=58,67.5';
     if (phone.currentTime < 67.4) phone.play().catch(() => {});
   } else phone.pause();
-  if (!scrollStory.matches && traceVisible && trace.readyState >= 2 && !guideShown && autoplay) startGuide();
+  if (autoTrace && traceVisible && autoplay && trace.paused && !trace.ended && trace.readyState >= 2) {
+    trace.play().catch(() => {});
+  }
+  if (autoTrace && !autoplay) trace.pause();
   const motion = $('#motion');
   motion.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews');
   motion.innerHTML = icon(paused ? 'play' : 'pause');
@@ -236,21 +239,24 @@ $('#replay').onclick = () => {
 
 // Only these five control frames have observed masks. Show each mask on its exact frame when seeking.
 const moments = [
-  [0, 'Locate the blocks and ruler', 'Three pink blocks sit at different distances from the ruler. The colored masks mark the objects.'],
-  [67, 'Check the first push', 'The right gripper turns the ruler diagonally and brings its edge up to the blocks.'],
-  [86, 'Measure the block positions', 'The robot looks again to see how far each block sits from the straight edge.'],
-  [140, 'Locate the ruler again', 'As the gripper changes position, the agent checks the ruler before the next push.'],
-  [220, 'Inspect the final alignment', 'The robot makes a final observation after pushing the three blocks into a row.']
+  [0, 'Locate the blocks and ruler', 'The agent locates the ruler and the three pink blocks.'],
+  [67, 'Check the first push', 'The gripper turns the ruler until its edge touches the blocks.'],
+  [86, 'Check the middle block', 'The agent checks how close the middle block is to the ruler.'],
+  [140, 'Recheck the ruler', 'The gripper partly hides the ruler before the next push.', 'The mask includes part of the tabletop below the ruler.'],
+  [220, 'Inspect the final alignment', 'The agent checks the row of blocks against the ruler.']
 ];
 const scrub = $('#scrub'), mask = $('#mask'), masks = $('#masks');
 const fps = 30;
-const scrollStory = matchMedia('(min-width: 841px) and (min-height: 660px) and (prefers-reduced-motion: no-preference)');
-const story = $('.trace-story'), sequence = $('.trace'), caption = $('#step-caption');
-let lastStep = -1, scrollStep = -1, scrollSeek = 0;
+const caption = $('#step-caption');
+let lastStep = -1;
 const momentButtons = moments.map(([frame, title]) => {
   const b = document.createElement('button');
   b.innerHTML = '<span>' + (frame / fps).toFixed(2) + ' s</span>' + title;
-  b.onclick = () => seekFrame(frame);
+  b.onclick = () => {
+    masks.setAttribute('aria-pressed', 'true');
+    seekFrame(frame);
+    showObservation();
+  };
   $('#moments').append(b);
   return b;
 });
@@ -259,62 +265,60 @@ function showFrame() {
   scrub.value = frame;
   $('#time').textContent = trace.currentTime.toFixed(2) + ' / 8.50 s';
   const index = moments.findLastIndex(([f]) => f <= frame);
+  masks.hidden = trace.seeking || !trace.paused || frame !== moments[index][0] || trace.readyState < 2;
+  mask.hidden = masks.hidden || masks.getAttribute('aria-pressed') === 'false';
+  if (!mask.hidden) mask.src = 'media/vision/f' + String(frame).padStart(4,'0') + '.png';
+  const [, , action, observation] = moments[index];
+  const detail = !mask.hidden && observation ? observation : action;
+  if (caption.textContent !== detail) caption.textContent = detail;
   if (index !== lastStep) {
     lastStep = index;
-    caption.textContent = moments[index][2];
-    $('.step-track').style.setProperty('--step', (index+1)/moments.length);
     if (!reduced) caption.animate([{opacity: .22, translate: '0 6px'}, {opacity: 1, translate:'0 0'}], {duration: 340});
+    momentButtons.forEach((button, i) => {
+      if (i === index) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
   }
-  momentButtons.forEach((button, i) => {
-    if (i === index) button.setAttribute('aria-current', 'step');
-    else button.removeAttribute('aria-current');
-  });
-  mask.hidden = trace.seeking || !trace.paused || masks.getAttribute('aria-pressed') === 'false' || frame !== moments[index][0] || trace.readyState < 2;
-  if (!mask.hidden) mask.src = 'media/vision/f' + String(frame).padStart(4,'0') + '.png';
 }
-// Pause the guided demo on annotated frames. Continuous playback hides the overlays and allows manual control.
+// Play continuously on entry. Pause on annotated frames only in step-by-step replay.
 const guide = $('#guide');
 let guiding = false, step = 0, hold = 0, checkFrame = 0;
 function stopGuide() {
-  cancelAnimationFrame(scrollSeek);
   if (!guiding) return;
   guiding = false;
   clearTimeout(hold);
   cancelAnimationFrame(checkFrame);
-  guide.innerHTML = icon('restart') + 'Replay steps';
+  guide.innerHTML = icon('restart') + 'Replay with pauses';
 }
 function pauseAt(n) {
   trace.pause();
-  mask.hidden = true;
+  masks.hidden = mask.hidden = true;
   trace.currentTime = (n + .1) / fps;
 }
 function showObservation() {
-  if (trace.getBoundingClientRect().bottom < 110) {
-    sequence.scrollIntoView({block:'start',behavior:'instant'});
+  if (trace.getBoundingClientRect().top < $('header').getBoundingClientRect().bottom) {
+    $('#block-alignment').scrollIntoView({block: 'start'});
   }
 }
 function seekFrame(n) {
-  showObservation();
-  guideShown = true;
+  autoTrace = false;
   stopGuide();
   pauseAt(n);
 }
 function startGuide() {
-  cancelAnimationFrame(scrollSeek);
-  guideShown = guiding = true;
+  autoTrace = false;
+  guiding = true;
   step = 0;
   guide.innerHTML = icon('pause') + 'Stop walkthrough';
   masks.setAttribute('aria-pressed', 'true');
-  trace.playbackRate = 1;
   pauseAt(0);
 }
 trace.onseeked = () => {
   showFrame();
   if (!guiding) return;
-  if (step === moments.length - 1) return stopGuide();
-  const next = moments[step + 1][0];
+  const next = moments[step + 1]?.[0];
   function advance() {
-    if (!guiding) return;
+    if (!guiding || next == null) return;
     if (trace.currentTime * fps >= next - .5) {
       step++;
       pauseAt(next);
@@ -322,6 +326,7 @@ trace.onseeked = () => {
   }
   hold = setTimeout(() => trace.play().then(advance).catch(stopGuide), 950);
 };
+trace.onended = stopGuide;
 guide.onclick = () => {
   if (guiding) {
     stopGuide();
@@ -332,10 +337,9 @@ guide.onclick = () => {
   }
 };
 function toggleTrace() {
-  guideShown = true;
+  autoTrace = false;
   stopGuide();
   if (trace.paused) {
-    trace.playbackRate = .7;
     trace.play().catch(() => {});
   } else trace.pause();
 }
@@ -350,51 +354,23 @@ for (const event of ['play','pause']) {
 }
 scrub.oninput = () => seekFrame(Number(scrub.value));
 masks.onclick = () => {
-  guideShown = true;
-  stopGuide();
-  const enable = masks.getAttribute('aria-pressed') !== 'true';
-  masks.setAttribute('aria-pressed', String(enable));
-  if (enable) seekFrame(moments.findLast(([f]) => f <= Number(scrub.value))[0]);
-  else showFrame();
+  masks.setAttribute('aria-pressed', String(masks.getAttribute('aria-pressed') !== 'true'));
+  showFrame();
 };
 trace.ontimeupdate = showFrame;
-trace.onloadeddata = () => { showFrame(); updateMotion(); scrollEffects(); };
+trace.onloadeddata = () => { showFrame(); updateMotion(); };
 showFrame();
 
-// Use native scrolling for the pinned view. Play through intermediate frames and stop at the exact mask frame.
-function followStep(i) {
-  scrollStep = i;
-  stopGuide();
-  trace.pause();
-  const from = trace.currentTime * fps, to = moments[i][0], start = performance.now();
-  if (Math.abs(from-to) < 1) return pauseAt(to);
-  function advance(now) {
-    const p = Math.min(1,Math.max(0,(now-start)/440));
-    const frame = Math.round(from+(to-from)*p*(2-p));
-    if (frame === to) return pauseAt(to);
-    if (!trace.seeking && frame !== Number(scrub.value)) pauseAt(frame);
-    scrollSeek = requestAnimationFrame(advance);
-  }
-  scrollSeek = requestAnimationFrame(advance);
-}
 const movie = $('#film'), reading = $('#reading-progress');
 function scrollEffects() {
   const total = document.documentElement.scrollHeight - innerHeight;
   const y = movie.getBoundingClientRect().top;
-  const area = story.getBoundingClientRect();
-  const range = area.height - sequence.offsetHeight;
-  const top = scrollStory.matches ? parseFloat(getComputedStyle(sequence).top) : 0;
   reading.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / total)) + ')';
   if (!reduced && y < innerHeight && y > -innerHeight) {
     const q = Math.min(1,Math.max(0, (y/innerHeight - .25)/.68));
     movie.style.setProperty('--screen', 1 - .16*q);
     movie.style.setProperty('--trim', (innerWidth<700?3:8)*q + '%');
   }
-  if (range < 1 || !scrollStory.matches || !trace.readyState || document.querySelector('dialog[open]')) return;
-  if (area.bottom < 0 || area.top > innerHeight) { scrollStep = -1; return; }
-  const position = Math.min(1,Math.max(0,(top - area.top)/range));
-  const i = Math.round(position * (moments.length-1));
-  if (i !== scrollStep && !guiding) followStep(i);
 }
 window.addEventListener('scroll', scrollEffects, {passive:true});
 window.addEventListener('resize', scrollEffects);

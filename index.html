@@ -95,7 +95,13 @@
         window.scrollTo({top: 0, behavior: 'instant'});
       }
     });
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) intro.showModal();
+    if (location.hash && location.hash !== '#home') {
+      // Jump directly to a linked section on load, then restore smooth scrolling.
+      document.documentElement.style.scrollBehavior = 'auto';
+      window.addEventListener('load', () => requestAnimationFrame(() => {
+        document.documentElement.style.scrollBehavior = '';
+      }));
+    } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) intro.showModal();
   </script>
   <a class="skip" href="#overview">Skip to the research</a>
   <header>
@@ -176,7 +182,49 @@
         <div class="arm-art">
           <button class="grasp round" aria-label="Replay the animated grasp" title="Replay grasp"><svg><use href="#restart"/></svg></button>
         </div>
-        <a href="#film" class="scroll-cue" aria-label="Explore featured rollouts"><svg><use href="#down"/></svg></a>
+        <a href="#overview" class="scroll-cue" aria-label="Read the research overview"><svg><use href="#down"/></svg></a>
+      </div>
+    </section>
+    <section id="overview" class="chapter">
+      <div class="container">
+        <div class="label">01 &nbsp;/&nbsp; Overview</div>
+        <div class="overview-lead">
+          <div>
+            <h2>Can robots learn without demonstrations?</h2>
+            <p class="intro">To avoid overfitting to a single environment, we train Qwen3.8-27B with online reinforcement learning across seven simulators. The same policy controls real robots without further training.</p>
+            <p class="intro">RUA-R1 achieves <a href="#comparison">80.0% mean success</a> across four shared benchmarks, 9.7 percentage points above Lento 1.0.</p>
+          </div>
+          <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
+            <div class="inputs" aria-hidden="true"></div>
+            <div class="paths" aria-hidden="true">
+              <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
+              <img src="assets/infinity.png" width="448" height="448" alt="">
+            </div>
+            <button class="unseen" data-episode="robouniverse-01" aria-label="Watch RUA-R1 turn a stove knob in RoboUniverse">
+              <img src="media/stills/robouniverse-01.webp" loading="lazy" width="640" height="360" alt="">
+              <span><svg><use href="#play"/></svg>RoboUniverse</span>
+              <small>Unseen in training</small>
+            </button>
+          </div>
+        </div>
+        <details class="abstract">
+          <summary>Read the abstract <svg><use href="#down"/></svg></summary>
+          <p>Specialist vision-language-action (VLA) models execute motor commands at low latency within narrow training distributions, yet struggle to generalize when layouts, objects, or task instructions shift. Robot-use agents (RUAs) exhibit strong open-world generalization, but remain largely tied to proprietary models such as GPT-6 Astra that are closed-source and incur high inference latency. Existing open-weight RUAs adopt supervised fine-tuning (SFT), yet face a scarcity of high-quality thinking trajectories and limited generalization in out-of-distribution (OOD) scenarios. Training open-weight RUAs directly via pure reinforcement learning (RL) suffers from severe cold-start reward starvation and high multi-turn latency, while single-simulator RL overfits to fixed scene priors. Therefore, we investigate whether a general-purpose vision-language model can acquire generalizable, low-latency physical manipulation purely by scaling online RL across heterogeneous simulators without any trajectory demonstrations.</p>
+          <p>To tackle these challenges, we propose three core designs. First, RUA-Harness unifies eight heterogeneous simulators and eleven robot morphologies, 3D spatial perception, reasoning-driven planning, and physical actuation into a native robot-interaction interface. It further accelerates closed-loop inference through minimal 3D geometric perception, action chunking, and dynamic context scheduling. Second, DAGPO (<em>Decoupled Asynchronous Group Policy Optimization</em>) formulates embodied interaction as joint policy learning over dual decision spaces spanning Active Information Acquisition and Chunked Physical Actuation. It pairs decoupled off-policy correction with a progressive two-stage RL curriculum. Third, RUA-Infra enables scalable multi-environment RL training across heterogeneous simulators with large GPU memory disparities and a 34× episode runtime skew, combining dynamic batch balancing, hybrid GPU placement that collocates actor and rollout engines while disaggregating simulator pools, and non-blocking asynchronous flow control.</p>
+          <p>Building on these three pillars, we introduce <strong>RUA-R1</strong>, a generalist robot-use agent trained purely via asynchronous online RL without any SFT demonstrations. RUA-Harness lifts zero-shot Qwen3.8-27B cold-start success by over 8×, enabling efficient RL training while substantially reducing per-turn reasoning latency. RUA-R1 achieves state-of-the-art performance among open-weight RUAs, surpassing prior open-weight SOTA Lento 1.0 by 9.7% on average across shared manipulation benchmarks. Scaling heterogeneous online RL yields strong OOD generalization across unseen perturbations and simulators, limiting the drop from LIBERO (89.0%) to zero-shot LIBERO-PRO (88.3%) to 0.67%. Unlike SFT, which erodes general world knowledge, heterogeneous RL preserves and improves performance across unseen general multimodal and reasoning benchmarks. Finally, RUA-R1 transfers zero-shot to physical single- and dual-arm robots, achieving strong results on fine-grained manipulation, long-horizon working-memory tasks, and bimanual coordination while markedly reducing inference latency.</p>
+        </details>
+        <dl class="findings">
+          <div><dt><a href="#method">Demonstration trajectories <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>0</dd></div>
+          <div><dt><a href="#training">Training simulators <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>7</dd></div>
+          <div><dt><a href="#model-results">Evaluation benchmarks <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>9</dd></div>
+          <div><dt><a href="#hardware">Physical workstations <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>4</dd></div>
+        </dl>
+        <figure id="figure-1" class="paper-figure">
+          <button class="expand" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
+            <img loading="lazy" src="assets/figures/overview.png" width="3840" height="2160" alt="RUA-R1 trains in seven simulators and transfers to Franka FR3, ARX X5 and YAM robots. Five charts compare task success, generalization, general capabilities, task time and token use.">
+          </button>
+          <figcaption><b>Figure 1</b> Overview of RUA-R1 <button id="inspect-overview" class="text-btn">Explore details <svg><use href="#more"/></svg></button></figcaption>
+        </figure>
       </div>
       <div id="film" class="container">
         <!-- Once the main video is ready, add src="media/project.mp4" to the video element below. -->
@@ -207,75 +255,36 @@
         </div>
       </div>
     </section>
-    <section id="overview" class="chapter">
-      <div class="container">
-        <div class="label">01 &nbsp;/&nbsp; Overview</div>
-        <div class="overview-lead">
-          <div>
-            <h2>Learning from seven simulators</h2>
-            <p class="intro">RUA-R1 learns to control robots through trial and error in seven simulators, without human demonstrations. It achieves <a href="#comparison">80.0% mean success</a> across four shared benchmarks. We also test it in RoboUniverse, a simulator it never saw during training.</p>
-          </div>
-          <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
-            <div class="inputs" aria-hidden="true"></div>
-            <div class="paths" aria-hidden="true">
-              <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
-              <img src="assets/infinity.png" width="448" height="448" alt="">
-            </div>
-            <button class="unseen" data-episode="robouniverse-01" aria-label="Watch RUA-R1 turn a stove knob in RoboUniverse">
-              <img src="media/stills/robouniverse-01.webp" loading="lazy" width="640" height="360" alt="">
-              <span><svg><use href="#play"/></svg>RoboUniverse</span>
-            </button>
-          </div>
-        </div>
-        <details class="abstract">
-          <summary>Read the abstract <svg><use href="#down"/></svg></summary>
-          <p>Specialist vision-language-action (VLA) models execute motor commands at low latency within narrow training distributions, yet struggle to generalize when layouts, objects, or task instructions shift. Robot-use agents (RUAs) exhibit strong open-world generalization, but remain largely tied to proprietary models such as GPT-6 Astra that are closed-source and incur high inference latency. Existing open-weight RUAs adopt supervised fine-tuning (SFT), yet face a scarcity of high-quality thinking trajectories and limited generalization in out-of-distribution (OOD) scenarios. Training open-weight RUAs directly via pure reinforcement learning (RL) suffers from severe cold-start reward starvation and high multi-turn latency, while single-simulator RL overfits to fixed scene priors. Therefore, we investigate whether a general-purpose vision-language model can acquire generalizable, low-latency physical manipulation purely by scaling online RL across heterogeneous simulators without any trajectory demonstrations.</p>
-          <p>To tackle these challenges, we propose three core designs. First, RUA-Harness unifies eight heterogeneous simulators and eleven robot morphologies, 3D spatial perception, reasoning-driven planning, and physical actuation into a native robot-interaction interface. It further accelerates closed-loop inference through minimal 3D geometric perception, action chunking, and dynamic context scheduling. Second, DAGPO (<em>Decoupled Asynchronous Group Policy Optimization</em>) formulates embodied interaction as joint policy learning over dual decision spaces spanning Active Information Acquisition and Chunked Physical Actuation. It pairs decoupled off-policy correction with a progressive two-stage RL curriculum. Third, RUA-Infra enables scalable multi-environment RL training across heterogeneous simulators with large GPU memory disparities and a 34× episode runtime skew, combining dynamic batch balancing, hybrid GPU placement that collocates actor and rollout engines while disaggregating simulator pools, and non-blocking asynchronous flow control.</p>
-          <p>Building on these three pillars, we introduce <strong>RUA-R1</strong>, a generalist robot-use agent trained purely via asynchronous online RL without any SFT demonstrations. RUA-Harness lifts zero-shot Qwen3.8-27B cold-start success by over 8×, enabling efficient RL training while substantially reducing per-turn reasoning latency. RUA-R1 achieves state-of-the-art performance among open-weight RUAs, surpassing prior open-weight SOTA Lento 1.0 by 9.7% on average across shared manipulation benchmarks. Scaling heterogeneous online RL yields strong OOD generalization across unseen perturbations and simulators, limiting the drop from LIBERO (89.0%) to zero-shot LIBERO-PRO (88.3%) to 0.67%. Unlike SFT, which erodes general world knowledge, heterogeneous RL preserves and improves performance across unseen general multimodal and reasoning benchmarks. Finally, RUA-R1 transfers zero-shot to physical single- and dual-arm robots, achieving strong results on fine-grained manipulation, long-horizon working-memory tasks, and bimanual coordination while markedly reducing inference latency.</p>
-        </details>
-        <dl class="findings">
-          <div><dt>Demonstration trajectories</dt><dd>0</dd></div>
-          <div><dt>Robot morphologies</dt><dd>11</dd></div>
-          <div><dt>Simulation benchmarks</dt><dd>9</dd></div>
-          <div><dt>H100 GPU-hours</dt><dd>11,000</dd></div>
-        </dl>
-        <figure id="figure-1" class="paper-figure">
-          <button class="expand" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
-            <img loading="lazy" src="assets/figures/overview.png" width="3840" height="2160" alt="RUA-R1 trains in seven simulators and transfers to Franka FR3, ARX X5 and YAM robots. Five charts compare task success, generalization, general capabilities, task time and token use.">
-          </button>
-          <figcaption><b>Figure 1</b> Overview of RUA-R1 <button id="inspect-overview" class="text-btn">Explore details <svg><use href="#more"/></svg></button></figcaption>
-        </figure>
-      </div>
-    </section>
     <section id="method" class="chapter">
       <div class="container">
-        <div class="label">02 &nbsp;/&nbsp; Method</div>
-        <h2>Learning through interaction</h2>
-        <p class="intro">Starting from <span class="model">Qwen3.8-27B</span>, RUA-R1 learns when to inspect the scene and when to move. In this RoboDojo task the right arm uses a ruler to line up three blocks. The agent checks their positions after each push.</p>
-        <div class="trace-story">
-          <div class="trace">
-            <div class="scope">
-              <div class="footage">
-                <video id="trace-video" muted playsinline preload="none" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
-                <img id="mask" hidden alt="">
-                <button class="tag" id="masks" aria-pressed="true"><svg><use href="#layers"/></svg>Mask</button>
-              </div>
-              <div class="timeline">
-                <button id="run" aria-label="Play rollout"><svg><use href="#play"/></svg></button>
-                <input type="range" min="0" max="254" value="0" aria-label="Video frame" id="scrub">
-                <output for="scrub" id="time">0.00 / 8.50 s</output>
-              </div>
+        <div class="method-lead">
+          <div>
+            <div class="label">02 &nbsp;/&nbsp; Method</div>
+            <h2>When to look and when to act</h2>
+          </div>
+          <p class="intro">At each turn, the agent can inspect the scene or move the robot. Watch how it checks the positions of three blocks between pushes with a ruler.</p>
+        </div>
+        <div class="trace" id="block-alignment">
+          <div class="scope">
+            <div class="footage">
+              <video id="trace-video" muted playsinline preload="none" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
+              <img id="mask" hidden alt="">
+              <button class="tag" id="masks" hidden aria-pressed="false" aria-label="Segmentation mask"><svg><use href="#layers"/></svg>Mask</button>
             </div>
-            <div class="events">
-              <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
-              <h3>Align three blocks</h3>
-              <p id="step-caption"></p>
-              <div class="step-track" aria-hidden="true"><i></i></div>
-              <div id="moments" role="group" aria-label="Inspect an observation"></div>
-              <div class="step-actions">
-                <button id="guide" class="text-btn"><svg><use href="#restart"/></svg>Replay steps</button>
-                <span>Scroll through steps <svg><use href="#down"/></svg></span>
-              </div>
+            <div class="timeline">
+              <button id="run" aria-label="Play rollout"><svg><use href="#play"/></svg></button>
+              <input type="range" min="0" max="254" value="0" aria-label="Video frame" id="scrub">
+              <output for="scrub" id="time">0.00 / 8.50 s</output>
+            </div>
+          </div>
+          <div class="events">
+            <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
+            <h3>Align three blocks</h3>
+            <p id="step-caption"></p>
+            <div id="moments" role="group" aria-label="Inspect an observation"></div>
+            <div class="step-actions">
+              <button id="guide" class="text-btn"><svg><use href="#restart"/></svg>Replay with pauses</button>
+              <span>Select a time to inspect the mask.</span>
             </div>
           </div>
         </div>
@@ -290,7 +299,7 @@
               <rect class="fill" x="139" y="40" width="20" height="20" rx="2"/>
             </svg>
             <h3>RUA-Harness</h3>
-            <p>One interface connects eight simulators and eleven robot morphologies. The agent uses depth to locate objects in 3D and groups short sequences of actions into a single turn.</p>
+            <p>One interface connects eight simulators and eleven robot morphologies. Seven simulators supply training tasks. We reserve the eighth, RoboUniverse, to test transfer.</p>
           </article>
           <article>
             <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
@@ -299,7 +308,7 @@
               <circle class="agent-dot" cx="13" cy="36" r="4"/>
             </svg>
             <h3>DAGPO</h3>
-            <p>Decoupled Asynchronous Group Policy Optimization teaches the agent when to look and when to act. Training starts in five simulators and adds two bimanual environments after 65 updates.</p>
+            <p>Decoupled Asynchronous Group Policy Optimization trains the agent to choose when to gather visual information and when to execute a sequence of movements.</p>
           </article>
           <article>
             <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
@@ -315,8 +324,9 @@
         <div id="figure-2" class="figure-set" data-figures="method harness training">
           <h3>From perception to policy updates</h3>
         </div>
-        <div class="curriculum">
+        <div id="training" class="curriculum">
           <h3>Two stages of online training</h3>
+          <p class="training-cost">Training takes 200 updates and 11,000 H100 GPU-hours, including simulation.</p>
           <div class="training-track" aria-hidden="true">
             <span>5 simulators</span><span>7 simulators</span>
           </div>
@@ -340,7 +350,7 @@
       <div class="container">
         <div class="label">03 &nbsp;/&nbsp; Results</div>
         <h2>Generalization across simulators</h2>
-        <p class="intro">RUA-R1 succeeds on 89.0% of LIBERO trials and 88.3% of LIBERO-PRO trials, despite changes to objects, layouts, instructions, and goals.</p>
+        <p class="intro">Beyond the seven training environments, we test two kinds of transfer. Success falls slightly from 89.0% on LIBERO to 88.3% when LIBERO-PRO changes the scenes and instructions. In RoboUniverse, a simulator held out of training, RUA-R1 succeeds in 34.0% of trials, up from 10.5% for the base model with RUA-Harness.</p>
         <div class="result-layout" id="comparison">
           <div class="score-heading">
             <h3>Mean success across four benchmarks</h3>
@@ -475,7 +485,7 @@
             <button class="text-btn" data-benchmark="robopaint">Explore painting videos <svg><use href="#right"/></svg></button>
           </div>
         </div>
-        <div class="physical">
+        <div id="hardware" class="physical">
           <div class="meta">Physical evaluation</div>
           <h3>From simulation to hardware</h3>
           <p>We deploy the same policy on four real workstations without additional training. The tests cover single- and dual-arm Franka FR3 setups, bimanual ARX X5 and bimanual YAM. The three examples below come from Figure 1.</p>
@@ -504,6 +514,10 @@
           </div>
           <p class="hardware-note">In Figure 1c, the mean time to complete a real-world task is 67.5 seconds for RUA-R1, 96.0 seconds for the base model and 207.3 seconds for Astra.</p>
         </div>
+        <details class="abstract">
+          <summary>What are the limits? <svg><use href="#down"/></svg></summary>
+          <p>Training still relies on a simulator to check whether each task succeeded. The current interface supports parallel-jaw grippers. Dexterous hands and tactile feedback remain open problems, and inference is slower than with lightweight specialist policies.</p>
+        </details>
       </div>
     </section>
     <section id="demos" class="chapter">
@@ -512,7 +526,7 @@
         <div class="gallery-tools">
           <div class="gallery-heading">
             <h2>Rollout gallery</h2>
-            <p class="intro">Drag to rotate. Select a clip to play.</p>
+            <p class="intro">Selected trials. Drag to rotate.</p>
           </div>
           <div class="filters">
             <label class="task-search">
@@ -547,6 +561,7 @@
           <p>No rollouts match these filters.</p>
           <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>
         </div>
+        <p class="gallery-note">Each ring shows ten selected trials from one benchmark. For scores across all evaluation trials, see <a href="#model-results">Table 2</a>.</p>
       </div>
     </section>
     <section id="citation" class="chapter">
