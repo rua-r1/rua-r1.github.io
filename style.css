@@ -808,8 +808,42 @@ details[open] summary svg { transform: rotate(180deg) }
 #figure-1, #figure-2 { scroll-margin-top: 25px }
 .paper-figure .text-btn { margin: 0 0 0 14px; vertical-align: middle }
 .paper-figure .text-btn svg { width: 14px }
-#method .paper-figure img { aspect-ratio: auto 3136 / 1696 }
-#results .paper-figure img { aspect-ratio: auto 2150 / 976 }
+/* Reserve a stable frame for figures of different proportions so slide changes leave the text below in place. */
+.figure-deck { display: grid; grid-template-columns: minmax(0,1fr) }
+.figure-deck figure {
+  grid-area: 1 / 1 / span 3 / 2; display: grid; grid-template-rows: subgrid;
+  grid-template-columns: minmax(0,1fr);
+}
+.figure-deck figure[aria-hidden=true] { visibility: hidden; pointer-events: none }
+.figure-deck .expand { display: grid; place-items: center; grid-template-columns: minmax(0,1fr) }
+.diagram-art { position: relative; display: block; width: 100% }
+.plot-cover { position: absolute; background: white; pointer-events: none }
+#result-figures, #scaling { scroll-margin-top: 16px }
+.cycle-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+#comparison .score-heading h3 { margin-right: auto }
+.cycle-control {
+  display: inline-flex; flex: none; gap: 12px; align-items: center; border-radius: 24px;
+  color: var(--accent); padding: 2px; min-height: 42px; justify-content: center;
+}
+.cycle-control svg { width: 38px; height: 38px }
+.cycle-control circle { stroke: var(--line); stroke-width: 2; fill: white }
+.cycle-control .cycle-clock { fill: none; stroke: currentColor; stroke-dasharray: 100; stroke-dashoffset: 100 }
+.cycle-control:hover circle:first-child { fill: var(--soft) }
+.cycle-count { font: 12px var(--mono); color: var(--muted); white-space: nowrap }
+.cycle-count:empty { display: none }
+@media (prefers-reduced-motion: no-preference) {
+  .figure-deck.ready figure[aria-hidden=false] .diagram-art { animation: fade .32s ease-out }
+  .figure-deck.ready figure[aria-hidden=false] :is(p,figcaption) { animation: settle .42s ease-out }
+  .cycle-control use { transform-origin: center; transition: transform .22s }
+  .cycle-control:hover use { transform: scale(1.1) }
+}
+@media (max-width: 700px) {
+  .cycle-heading, #comparison .score-heading { gap: 10px }
+  .cycle-control { gap: 6px; min-width: 40px }
+  .cycle-count { display: none }
+  #result-figures .figure-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px }
+  #result-figures .figure-tabs button { padding-inline: 3px; font-size: clamp(11px,3.15vw,13px) }
+}
 .paper-figure figcaption, .paintings figcaption { text-align: center; margin-top: 16px; color: var(--muted); font-size: 14px }
 figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 .figure-set, .curriculum, .art-study, .physical, #scaling { border-top: 1px solid var(--line); padding-top: clamp(32px,4vw,58px); margin-top: clamp(45px,5.5vw,80px) }
@@ -1305,6 +1339,25 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .institutions img:nth-child(2) { height: 18px; padding-inline: 12px }
   .resources { margin-top: 2.4dvh }
   .actions .btn { height: 34px }
+}
+@media (min-width: 841px) {
+  #figure-2, #result-figures { scroll-margin-top: 6px }
+  .figure-set {
+    --chart-height: clamp(320px, calc(100svh - var(--bar) - 294px), 602px);
+    padding-top: clamp(20px,3vh,32px);
+  }
+  .figure-set .figure-tabs { margin: clamp(13px,1.8vh,20px) 0 }
+  .figure-deck .expand { padding: clamp(12px,1.9vh,24px) clamp(16px,1.8vw,24px) }
+  .diagram-art { max-width: calc(var(--chart-height) * var(--ratio)) }
+  .figure-deck figcaption { margin-top: 12px }
+  .figure-deck p { max-width: 985px; margin-top: 10px; font-size: clamp(15px,1.1vw,16px) }
+}
+/* Allow room for longer model names so changing the baseline keeps the plot and following content in place. */
+@media (min-width: 841px) and (max-width: 1180px), (max-width: 700px) {
+  .means .model-name, .means .difference span { min-height: calc(2lh + 12px) }
+}
+@media (max-width: 350px) {
+  .means .model-name, .means .difference span { min-height: calc(3lh + 10px) }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

@@ -3,6 +3,7 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => Array.from(document.querySelectorAll(selector));
 const icon = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cycleChecks = [];
 const viewer = $('#viewer');
 const trace = $('#trace-video');
 const film = $('#film > video');
@@ -132,6 +133,7 @@ const shots = featured.map((ep, i) => {
 // Pause offscreen previews and give the main video and open dialogs priority.
 let sampleVisible = false, phoneVisible = false, traceVisible = false, autoTrace = true;
 function updateMotion() {
+  cycleChecks.forEach(sync => sync());
   const blocked = document.hidden || !!$('dialog[open]');
   if (blocked) {
     film.pause();
@@ -434,7 +436,9 @@ const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
 tableHead.innerHTML = '<th scope="col">Model</th>';
 const columns = ['Average', ...Object.values(names)];
-$('.table-link').onclick = () => { $('#model-results').open = true; };
+for (const link of $$('a[href="#model-results"]')) {
+  link.onclick = () => { $('#model-results').open = true; };
+}
 const modelRows = rows.map(([name, key, mean]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
@@ -479,8 +483,13 @@ columns.forEach((name, i) => {
         return order === 'descending' ? y - x : x - y;
       });
     }
+    const previous = sorted.map(({row}) => row.getBoundingClientRect().top);
     tableBody.replaceChildren(...sorted.map(item => item.row));
-    if (!reduced) tableBody.animate([{opacity: .45}, {opacity: 1}], {duration: 240});
+    if (!reduced) sorted.forEach(({row}, i) => {
+      const shift = previous[i] - row.getBoundingClientRect().top;
+      if (shift) row.animate([{transform:'translateY(' + shift + 'px)'}, {transform:'none'}],
+        {duration:410, easing:'cubic-bezier(.22,.73,.22,1)'});
+    });
   };
 });
 
@@ -549,7 +558,7 @@ function drawResults(animate = false, entering = false) {
   });
   allScores.innerHTML = (expanded ? 'Show 4 shared benchmarks' : 'Show all 9 benchmarks') + icon('down');
   $('#score-note').textContent = 'Success rate (%). ' + (expanded
-    ? '*RoboPaint uses visual similarity (0–100).' + (other.length < 9 ? ' A dash means no score was reported.' : '')
+    ? '*RoboPaint uses visual similarity (0–100). A dash means no score was reported.'
     : 'Select a benchmark to watch its rollouts.');
 
   cancelAnimationFrame(plotFrame);
@@ -679,6 +688,12 @@ const entrance = new IntersectionObserver(entries => {
     if (target.matches('.findings div')) countUp(target.querySelector('dd'));
     if (target.matches('.result-layout')) drawResults(true, true);
     if (target.matches('.comparison')) revealPainting();
+    if (target === tableScroll) {
+      Array.from(tableBody.rows).forEach((row,i) => row.animate(
+        [{opacity:0, translate:'0 10px'}, {opacity:1, translate:'0 0'}],
+        {duration:360, delay:55*i, easing:'ease-out', fill:'backwards'}
+      ));
+    }
   }
 }, {rootMargin: '0px 0px -4% 0px'});
 function onArrival(nodes) {
@@ -1128,36 +1143,83 @@ const figures = {
   recovery: [12, 'Recovery', 'How often does a failed grasp lead to another attempt that works?',
     'On LIBERO-PRO, 61.1% of episodes with an empty grasp end in success after seven-simulator training. The corresponding rate for the LIBERO-only policy is 46.2%.']
 };
+// Stack slides in one grid. Size the image, caption and description rows to their tallest entries.
+const figureSizes = {
+  method:[3136,1696], harness:[2150,716], training:[2150,779],
+  transfer:[2150,976], scaling:[2150,842], robustness:[2150,802],
+  efficiency:[2150,758], reasoning:[2150,811], recovery:[2150,876]
+};
 for (const panel of $$('.figure-set')) {
-  const keys = panel.dataset.figures.split(' ');
   panel.insertAdjacentHTML('beforeend', `
     <div class="figure-tabs" role="group" aria-label="Choose a diagram"></div>
-    <figure class="paper-figure">
-      <button class="expand"><img loading="lazy" alt=""></button>
-      <figcaption><span aria-live="polite"></span> <button class="text-btn">Enlarge ${icon('more')}</button></figcaption>
-    </figure>
-    <p></p>`);
-  const buttons = keys.map(key => {
-    const b = document.createElement('button');
-    b.textContent = figures[key][1];
-    b.onclick = () => {
-      const [number, , title, description] = figures[key];
-      buttons.forEach(option => option.setAttribute('aria-pressed', String(b === option)));
-      const image = panel.querySelector('img');
-      if (image.hasAttribute('src') && !reduced) {
-        image.onload = () => image.animate([{ opacity: .25, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
-      }
-      image.src = 'assets/figures/' + key + '.png';
-      image.alt = title;
-      const label = number ? 'Figure ' + number : '';
-      panel.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + (label ? label + ' · ' : '') + title);
-      panel.querySelector('figcaption span').innerHTML = (label ? '<b>' + label + '</b> ' : '') + title;
-      panel.querySelector('p').textContent = description;
+    <div class="figure-deck"></div>`);
+  const tabs = panel.querySelector('.figure-tabs');
+  const deck = panel.querySelector('.figure-deck');
+  for (const key of panel.dataset.figures.split(' ')) {
+    const [number, name, title, description] = figures[key];
+    const [width, height] = figureSizes[key];
+    const label = number ? 'Figure ' + number : '';
+    const page = document.createElement('figure');
+    page.className = 'paper-figure';
+    page.dataset.figure = key;
+    page.innerHTML = `
+      <button class="expand"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="assets/figures/${key}.png" alt="${title}"></i></button>
+      <figcaption>${label ? '<b>' + label + '</b> ' : ''}${title} <button class="text-btn">Enlarge ${icon('more')}</button></figcaption>
+      <p>${description}</p>`;
+    page.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + (label ? label + ' · ' : '') + title);
+    const tab = document.createElement('button');
+    tab.textContent = name;
+    tab.onclick = () => {
+      for (const button of tabs.children) button.setAttribute('aria-pressed', String(button === tab));
+      for (const slide of deck.children) slide.setAttribute('aria-hidden', String(slide !== page));
+      if (deck.classList.contains('ready')) revealDiagram(page);
     };
-    panel.querySelector('.figure-tabs').append(b);
-    return b;
+    deck.append(page);
+    tabs.append(tab);
+  }
+  tabs.firstElementChild.click();
+}
+
+// Define each plot as percentages of the source image to preserve the axes, legends and data.
+const plotRegions = {
+  transfer:   [[9,10,87,78.45,5]],
+  scaling:    [[5.3,14,39.7,76.4,0], [56.3,14,43.5,76.4,0]],
+  robustness: [[6.1,14,49.9,75.7,5], [66.1,14,33.7,75.7,2]],
+  efficiency: [[5.2,12,26,77.8,3], [39.5,12,26,77.8,3], [73.7,12,26,77.8,4]],
+  reasoning:  [[6.1,13,93.7,77,8]],
+  recovery:   [[7.2,12,40.6,77.2,0], [59.2,12,40.6,77.2,2]]
+};
+function revealDiagram(page) {
+  if (reduced) return;
+  const art = page.querySelector('.diagram-art');
+  const img = art.querySelector('img');
+  if (!img.naturalWidth) {
+    img.onload = () => {
+      img.onload = null;
+      if (page.getAttribute('aria-hidden') === 'false') revealDiagram(page);
+    };
+    return;
+  }
+  const plots = plotRegions[page.dataset.figure];
+  if (!plots) {
+    art.animate([{clipPath:'inset(0 100% 0 0)', opacity:.4}, {clipPath:'inset(0)', opacity:1}],
+      {duration:760, easing:'cubic-bezier(.22,.65,.25,1)'});
+    return;
+  }
+  // Reveal bars from the bottom and lines from the left, then remove the overlays to show the original figure.
+  art.querySelectorAll('.plot-cover').forEach(el => el.remove());
+  plots.forEach(([x,y,w,h,groups], panelIndex) => {
+    const count = groups || 1;
+    for (let i = 0; i < count; i++) {
+      const cover = document.createElement('i');
+      cover.className = 'plot-cover';
+      cover.style.cssText = `left:${x + i*w/count}%;top:${y}%;width:${w/count + .05}%;height:${h}%;transform-origin:${groups ? 'top' : 'right'}`;
+      art.append(cover);
+      const animation = cover.animate([{transform:'scale(1)'}, {transform:groups ? 'scaleY(0)' : 'scaleX(0)'}],
+        {duration:groups ? 650 : 980, delay:panelIndex*135+i*70, easing:'cubic-bezier(.36,.1,.2,1)', fill:'both'});
+      animation.onfinish = () => cover.remove();
+    }
   });
-  buttons[0].click();
 }
 
 const figureViewer = $('#figure-viewer');
@@ -1326,11 +1388,120 @@ for (const b of $$('[data-episode]')) {
   b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
 
+// One clock drives both the progress ring and the slides. Pause offscreen, while zoomed in or while reading.
+function autoCycle(section, target, label, duration, choices) {
+  const toggle = document.createElement('button');
+  toggle.className = 'cycle-control';
+  toggle.innerHTML = `<span class="cycle-count" aria-hidden="true"></span>
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="17"/>
+      <circle class="cycle-clock" cx="20" cy="20" r="17" pathLength="100" transform="rotate(-90 20 20)"/>
+      <use x="11" y="11" width="18" height="18"/>
+    </svg>`;
+  let heading = section.querySelector('.score-heading');
+  if (!heading) {
+    const title = section.querySelector('h3');
+    heading = document.createElement('div');
+    heading.className = 'cycle-heading';
+    title.before(heading);
+    heading.append(title);
+  }
+  heading.append(toggle);
+  const clock = toggle.querySelector('.cycle-clock').animate(
+    [{strokeDashoffset:'100'}, {strokeDashoffset:'0'}], {duration, fill:'both'}
+  );
+  clock.pause();
+  let enabled = !reduced, showing = false, reading = false, keyboard = false;
+  const active = () => choices.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+  const canPlay = () => enabled && showing && !reading && !keyboard && !document.hidden && !$('dialog[open]');
+  function sync() {
+    if (canPlay()) clock.play();
+    else clock.pause();
+  }
+  function restart() {
+    clock.currentTime = 0;
+    if (choices) toggle.querySelector('.cycle-count').textContent = pad(active()+1) + ' / ' + pad(choices.length);
+    sync();
+  }
+  function setEnabled(on) {
+    enabled = on;
+    const title = (on ? 'Pause ' : 'Play ') + label;
+    toggle.title = title;
+    toggle.setAttribute('aria-label',title);
+    toggle.querySelector('use').setAttribute('href',on ? '#pause' : '#play');
+    for (const el of section.querySelectorAll('[aria-live]')) el.setAttribute('aria-live',on ? 'off' : 'polite');
+    sync();
+  }
+  toggle.onclick = () => {
+    reading = keyboard = false;
+    setEnabled(!enabled);
+  };
+  clock.onfinish = () => {
+    if (canPlay()) {
+      if (choices) choices[wrap(active()+1, choices.length)].click();
+      else {
+        baseline.selectedIndex = wrap(baseline.selectedIndex + 1, baseline.options.length);
+        drawResults(true);
+      }
+    }
+    restart();
+  };
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || reading || toggle.contains(e.target)) return;
+    reading = true;
+    sync();
+  });
+  section.addEventListener('pointerleave', () => { reading = false; sync(); });
+  // Closing a dialog restores focus automatically. Preserve the previous keyboard navigation state.
+  section.addEventListener('focusin', e => {
+    if (!e.relatedTarget?.closest('dialog')) keyboard = e.target !== toggle && e.target.matches(':focus-visible');
+    sync();
+  });
+  section.addEventListener('focusout', e => {
+    if (!e.relatedTarget?.closest('dialog')) keyboard = false;
+    sync();
+  });
+  section.addEventListener('click', e => {
+    if (e.isTrusted && !toggle.contains(e.target)) restart();
+  });
+  section.addEventListener('input', restart);
+  new IntersectionObserver(([entry]) => {
+    showing = entry.isIntersecting && entry.intersectionRatio >= .35;
+    if (showing && target.classList.contains('figure-deck') && !target.classList.contains('ready')) {
+      target.classList.add('ready');
+      revealDiagram(target.querySelector('[aria-hidden="false"]'));
+    }
+    if (!showing) reading = false;
+    sync();
+  }, {rootMargin:'-64px 0px 0px', threshold:.35}).observe(target);
+  cycleChecks.push(sync);
+  setEnabled(enabled);
+  restart();
+  return { restart, pause() { setEnabled(false); restart(); } };
+}
+
+for (const panel of $$('.figure-set')) {
+  const method = panel.id === 'figure-2';
+  autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
+    method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
+}
+autoCycle($('#scaling'), $('.scale-layout'), 'training metrics', 6500, $$('#measures button'));
+const artCycle = autoCycle($('.art-study'), split, 'painting examples', 6500, $$('.paint-options button'));
+wipe.addEventListener('input', artCycle.pause);
+const modelCycle = autoCycle($('#comparison'), $('.means'), 'model comparisons', 9000);
+baseline.addEventListener('change', modelCycle.pause);
+tableBody.addEventListener('click', e => { if (e.target.closest('button')) modelCycle.pause(); });
+$('.overview-lead a').onclick = () => {
+  baseline.value = 'lento';
+  drawResults(true);
+  modelCycle.restart();
+};
+
 function observeSections() {
   onArrival($$(`
     #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings div,
-    .paper-figure, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
-    .training-track, .stages article, .training-sims button, .result-layout, .results-table,
+    #figure-1, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
+    .training-track, .stages article, .training-sims button, .result-layout, .results-table, .table-scroll,
     #scaling h3, .scale-layout, .case-feature, .art-study, .comparison, .physical, .filters,
     .cite-author, .cite-inst, .cite-tools
   `));
