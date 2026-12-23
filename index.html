@@ -470,21 +470,40 @@
     <section id="demos" class="chapter">
       <div class="container">
         <div class="label">05 &nbsp;/&nbsp; Demos</div>
-        <div class="gallery-heading">
-          <h2>Rollout gallery</h2>
-          <p class="intro">Explore 90 successful rollouts across nine benchmarks. Annotated replays show what the agent saw and did.</p>
+        <div class="gallery-tools">
+          <div class="gallery-heading">
+            <h2>Rollout gallery</h2>
+            <p class="intro">Drag to rotate. Select a clip to play.</p>
+          </div>
+          <div class="filters">
+            <label class="task-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 5 5"/></svg>
+              <input id="task-query" type="search" aria-label="Search rollout tasks and instructions" placeholder="Search tasks" autocomplete="off">
+            </label>
+            <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
+            <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
+            <span id="count" aria-live="polite"></span>
+            <button id="spin" class="text-btn" aria-label="Auto-rotate" aria-pressed="false"></button>
+          </div>
         </div>
-        <div class="filters">
-          <label class="task-search">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 5 5"/></svg>
-            <input id="task-query" type="search" aria-label="Search rollout tasks and instructions" placeholder="Search tasks" autocomplete="off">
-          </label>
-          <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
-          <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
-          <span id="count" aria-live="polite"></span>
-          <span class="drag-cue"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M2 10h28M8 4l-6 6 6 6m16-12 6 6-6 6"/></svg>Drag to explore</span>
+        <div id="gallery" role="region" aria-label="Benchmark rings" aria-roledescription="carousel">
+          <div class="ring-index">
+            <div id="ring-panel">
+              <strong id="ring-name"></strong>
+              <button id="ring-play"><svg aria-hidden="true"><use href="#play"/></svg><span></span></button>
+              <div class="ring-nav">
+                <button class="round prev" aria-label="Previous rollout"><svg><use href="#left"/></svg></button>
+                <span id="ring-position" aria-live="polite"></span>
+                <button class="round next" aria-label="Next rollout"><svg><use href="#right"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="ring-space">
+            <div class="ring-scene">
+              <div class="drum"></div>
+            </div>
+          </div>
         </div>
-        <div id="gallery"></div>
         <div id="no-rollouts" hidden>
           <p>No rollouts match these filters.</p>
           <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>

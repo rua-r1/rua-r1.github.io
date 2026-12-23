@@ -139,6 +139,7 @@ function updateMotion() {
     stopGuide();
     endPreview();
   }
+  scheduleSpin();
   const autoplay = !blocked && !paused && film.paused;
   if (sampleVisible && autoplay && hoverShot == null && !film.hasAttribute('src')) {
     if (!filmPreview.hasAttribute('src')) filmPreview.src = file({id: filmPreview.parentElement.dataset.episode});
@@ -732,7 +733,7 @@ function endPreview() {
 }
 function previewClip(card, ep) {
   endPreview();
-  // Skip video requests when the pointer moves quickly across the filmstrip.
+  // Skip video requests while the rings rotate rapidly.
   previewTimer = setTimeout(() => {
     if (paused || document.hidden || $('dialog[open]') || card.closest('.dragging')) return;
     preview.src = file(ep, annotated.checked ? 'annotated' : 'clips');
@@ -756,118 +757,218 @@ const titles = {
 };
 const title = ep => titles[ep.env][Number(ep.number)-1];
 const benchmark = $('#benchmark'), annotated = $('#annotations'), taskQuery = $('#task-query');
-const reelOrder = ['robodojo','robolab','robopaint','robouniverse','libero','liberopro','robotwin','maniskill','metaworld'];
+const reelOrder = ['libero','liberopro','robolab','robotwin','robodojo','metaworld','maniskill','robopaint','robouniverse'];
 for (const env of reelOrder) benchmark.add(new Option(names[env], env));
 
-// Keep native touch and trackpad scrolling. Capture the mouse release after a drag to avoid opening a clip.
-function syncStrip(strip) {
-  const max = strip.scrollWidth - strip.clientWidth;
-  const controls = strip.parentElement.querySelector('.strip-controls');
-  controls.hidden = max < 2;
-  controls.firstElementChild.disabled = strip.scrollLeft < 2;
-  controls.lastElementChild.disabled = strip.scrollLeft > max - 2;
-  const range = controls.querySelector('input');
-  range.value = max > 0 ? strip.scrollLeft / max * 1000 : 0;
-  range.setAttribute('aria-valuetext', Math.round(range.value / 10) + '%');
-  strip.classList.toggle('has-left', strip.scrollLeft > 2);
-  strip.classList.toggle('has-right', strip.scrollLeft < max - 2);
-}
-const stripObserver = new ResizeObserver(entries => {
-  for (const {target} of entries) {
-    target.parentElement.style.setProperty('--portion', target.clientWidth/target.scrollWidth * 100 + '%');
-    syncStrip(target);
-  }
-});
-function wireStrip(strip, range) {
-  let drag;
-  stripObserver.observe(strip);
-  strip.onscroll = () => syncStrip(strip);
-  const advance = direction => {
-    const stride = strip.children[1].offsetLeft - strip.firstElementChild.offsetLeft;
-    strip.scrollBy({left: direction * stride, behavior: reduced ? 'instant' : 'smooth'});
-  };
-  range.previousElementSibling.onclick = () => advance(-1);
-  range.nextElementSibling.onclick = () => advance(1);
-  range.oninput = () => {
-    strip.scrollLeft = range.value / 1000 * (strip.scrollWidth - strip.clientWidth);
-  };
-  strip.onpointerdown = e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    drag = {start:e.clientX, x:e.clientX, t:e.timeStamp, speed:0, left:strip.scrollLeft};
-  };
-  strip.onpointermove = e => {
-    if (!drag) return;
-    if (!strip.hasPointerCapture(e.pointerId)) {
-      if (Math.abs(drag.start - e.clientX) < 5) return;
-      endPreview();
-      strip.setPointerCapture(e.pointerId);
-      strip.classList.add('dragging');
-    }
-    drag.speed = (drag.x - e.clientX) / Math.max(8, e.timeStamp - drag.t);
-    drag.x = e.clientX;
-    drag.t = e.timeStamp;
-    strip.scrollLeft = drag.left + drag.start - e.clientX;
-  };
-  strip.onpointerup = e => {
-    if (drag && !reduced && e.timeStamp - drag.t < 80) {
-      strip.scrollBy({left:Math.max(-360, Math.min(360, drag.speed*120)), behavior:'smooth'});
-    }
-    drag = null;
-    strip.classList.remove('dragging');
-  };
-  strip.onpointerleave = strip.onpointercancel = () => {
-    drag = null;
-    strip.classList.remove('dragging');
-  };
-  strip.onkeydown = e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const next = e.key === 'ArrowRight' ? e.target.nextElementSibling : e.target.previousElementSibling;
-    next?.focus();
-  };
-}
-function filmstrip(env, items) {
-  const notes = annotated.checked;
-  const label = env ? names[env] : 'Annotated';
-  const row = document.createElement('section');
-  row.className = 'filmstrip';
-  row.id = 'rollouts-' + (env || 'annotated');
-  row.setAttribute('aria-label', label + ' rollouts');
-  row.innerHTML = '<div class="strip-info"><span class="meta">' +
-    (notes ? icon('layers') + ' Agent traces' : 'Reel ' + pad(reelOrder.indexOf(env)+1)) + '</span>' +
-    '<h3>' + label + '</h3><span class="strip-count">' + items.length + (items.length === 1 ? ' replay' : ' rollouts') + '</span>' +
-    '<div class="strip-controls"><button class="round" aria-label="Scroll ' + label + ' left">' + icon('left') + '</button>' +
-    '<input type="range" min="0" max="1000" value="0" step="10" aria-label="Scroll ' + label + ' rollouts">' +
-    '<button class="round" aria-label="Scroll ' + label + ' right">' + icon('right') + '</button></div></div>' +
-    '<div class="strip"></div>';
-  const strip = row.querySelector('.strip'), range = row.querySelector('input');
-  items.forEach((ep,i) => {
-    const card = document.createElement('button');
-    const duration = Math.round(notes ? ep.annotatedDuration : ep.duration);
-    card.className = 'clip';
-    card.style.setProperty('--order', Math.min(i,4));
+// All nine rings share an axis. Each clip spans three cylinder facets. Expand only the active ring vertically.
+const gallery = $('#gallery'), drum = $('.drum'), scene = $('.ring-scene');
+const ringIndex = $('.ring-index'), ringPanel = $('#ring-panel'), spin = $('#spin');
+let rings = [], activeRing, slots, turn = 0, front = 0;
+let spinTimer, rotating = !reduced, inView = false, firstView = true, dragging;
+
+function makeRing(env, items, order, count) {
+  const label = env ? names[env] : annotated.checked ? 'Annotated' : 'Search results';
+  const key = document.createElement('button');
+  key.id = 'rollouts-' + (env || 'matches');
+  key.className = 'ring-key';
+  key.innerHTML = '<span>' + pad(reelOrder.indexOf(env)+1) + '</span><b>' + label + '</b>';
+  key.setAttribute('aria-label', label + ' · ' + items.length + ' rollouts');
+  const row = document.createElement('div');
+  row.className = 'orbit';
+  row.dataset.env = env || 'matches';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', label);
+  row.style.setProperty('--level', order - (count-1)/2);
+  const ring = {env, label, items, key, row, order, cards: []};
+  key.onclick = () => selectRing(ring);
+  key.onpointerenter = () => row.classList.add('chosen');
+  key.onpointerleave = () => row.classList.remove('chosen');
+
+  for (let i = 0; i < slots; i++) {
+    const ep = items[i];
+    const card = document.createElement(ep ? 'button' : 'div');
+    card.className = ep ? 'clip' : 'empty-slot';
+    card.style.setProperty('--angle', i * 360 / slots + 'deg');
+    card.innerHTML = '<i></i><i></i><i></i>';
+    row.append(card);
+    if (!ep) continue;
+    ring.cards.push(card);
+    card.style.setProperty('--still', 'url("' + poster(ep) + '")');
+    card.style.setProperty('--ratio', ep.thumbHeight/640);
+    card.tabIndex = -1;
     card.setAttribute('aria-label', 'Play ' + names[ep.env] + ' ' + ep.number + ' · ' + title(ep) +
       (ep.annotatedDuration ? ' · Annotated replay available' : ''));
-    card.innerHTML = '<img loading="lazy" width="640" height="' + ep.thumbHeight + '" draggable="false" alt="" src="' + poster(ep) + '">' +
-      (ep.annotatedDuration ? '<span class="annot">' + icon('layers') + (env ? 'Annotated' : names[ep.env]) + '</span>' : '') +
+    const duration = Math.round(annotated.checked ? ep.annotatedDuration : ep.duration);
+    card.insertAdjacentHTML('beforeend', '<span class="clip-label">' +
+      (!env ? '<span class="annot">' + names[ep.env] + '</span>' : ep.annotatedDuration ? '<span class="annot">' + icon('layers') + ' Annotated</span>' : '') +
       '<time>' + Math.floor(duration/60) + ':' + pad(duration%60) + '</time>' +
-      '<span class="clip-title">' + icon('play') + '<b>' + title(ep) + '</b></span>';
-    card.onpointerenter = e => { if (e.pointerType === 'mouse' && !e.buttons) previewClip(card, ep); };
-    card.onfocus = () => { if (card.matches(':focus-visible')) previewClip(card, ep); };
+      '<span class="clip-title">' + icon('play') + '</span></span>');
+    card.onpointerenter = e => {
+      if (ring === activeRing && card.hasAttribute('data-near') && e.pointerType === 'mouse' && !e.buttons) previewClip(card,ep);
+    };
     card.onpointerleave = card.onblur = endPreview;
-    card.onclick = () => openViewer(items, i, notes ? 'annotated' : 'clips', card);
-    strip.append(card);
-  });
-  range.parentElement.hidden = items.length === 1;
-  if (items.length > 1) wireStrip(strip, range);
-  return row;
+    card.onfocus = () => { if (card.matches(':focus-visible')) previewClip(card,ep); };
+    card.onclick = () => {
+      if (ring !== activeRing) selectRing(ring);
+      playRollout(i,card);
+    };
+  }
+  ringIndex.append(key);
+  drum.append(row);
+  return ring;
 }
+
+// Accumulate rotation across the last clip and skip empty positions left by filters.
+function distance(i, from) {
+  return wrap(i - from % slots + slots / 2, slots) - slots / 2;
+}
+function nearestItem(turns) {
+  let best = 0;
+  activeRing.items.forEach((_, i) => {
+    if (Math.abs(distance(i,turns)) < Math.abs(distance(best,turns))) best = i;
+  });
+  return best;
+}
+function markFront(i) {
+  front = i;
+  const {items, cards} = activeRing;
+  cards.forEach((card, n) => {
+    card.toggleAttribute('data-front', n === i);
+    card.toggleAttribute('data-near', Math.abs(distance(n,i)) <= 1);
+    card.tabIndex = n === i ? 0 : -1;
+  });
+  $('#ring-play span').textContent = title(items[i]);
+  if (!activeRing.env) $('#ring-name').textContent = names[items[i].env];
+  $('#ring-position').textContent = pad(i+1) + ' / ' + pad(items.length);
+}
+function renderTurn(value) {
+  turn = value;
+  drum.style.transform = 'rotateY(' + (-360 * value / slots) + 'deg)';
+}
+let turnFrame;
+function rotateTo(i, automatic = false) {
+  if (!automatic) setSpin(false);
+  endPreview();
+  cancelAnimationFrame(turnFrame);
+  const from = turn, delta = distance(i,from);
+  markFront(i);
+  if (reduced || Math.abs(delta) < .001) return renderTurn(from+delta);
+  const start = performance.now(), duration = automatic ? 1050 : 525;
+  function frame(now) {
+    const t = Math.max(0, Math.min(1, (now-start) / duration));
+    const ease = automatic ? t*t*(3-2*t) : 1-(1-t)**3;
+    renderTurn(from+delta*ease);
+    if (t < 1) turnFrame = requestAnimationFrame(frame);
+  }
+  turnFrame = requestAnimationFrame(frame);
+}
+function selectRing(ring, i, initial = false) {
+  activeRing = ring;
+  for (const r of rings) {
+    const active = r === ring;
+    r.key.setAttribute('aria-pressed', String(active));
+    r.row.classList.toggle('expanded',active);
+    r.row.style.setProperty('--side', Math.sign(r.order-ring.order));
+    r.row.setAttribute('aria-hidden', String(!active));
+    if (!active) for (const card of r.cards) card.tabIndex = -1;
+  }
+  ring.key.after(ringPanel);
+  $('#ring-name').textContent = ring.label;
+  $('.ring-nav').hidden = spin.hidden = ring.items.length < 2;
+  rotateTo(i ?? nearestItem(turn),initial);
+}
+function playRollout(i, origin) {
+  const {items} = activeRing;
+  openViewer(items,i,annotated.checked ? 'annotated' : 'clips',origin);
+  rotateTo(i);
+}
+$('#ring-play').onclick = () => playRollout(front, activeRing.cards[front]);
+arrows('#gallery', step => rotateTo(wrap(front+step, activeRing.items.length)));
+
+function scheduleSpin() {
+  clearTimeout(spinTimer);
+  if (!rotating || !inView || document.hidden || $('dialog[open]') || spin.hidden || scene.matches(':hover')) return;
+  spinTimer = setTimeout(() => {
+    rotateTo(wrap(front+1,activeRing.items.length),true);
+    scheduleSpin();
+  }, 5200);
+}
+function setSpin(enabled) {
+  rotating = enabled;
+  spin.setAttribute('aria-pressed', String(enabled));
+  spin.title = enabled ? 'Pause rotation' : 'Auto-rotate';
+  spin.innerHTML = icon(enabled ? 'pause' : 'restart') + (enabled ? 'Pause rotation' : 'Auto-rotate');
+  scheduleSpin();
+}
+spin.onclick = () => setSpin(!rotating);
+scene.onpointerenter = scene.onpointerleave = scheduleSpin;
+gallery.onfocusin = () => setSpin(false);
+new IntersectionObserver(([entry]) => {
+  inView = entry.intersectionRatio >= .22;
+  if (inView && firstView && rotating && !spin.hidden) {
+    firstView = false;
+    renderTurn(turn-.85);
+    rotateTo(front,true);
+  }
+  scheduleSpin();
+}, {threshold: .22}).observe(gallery);
+
+// Rotate on horizontal drags and leave vertical scrolling to the browser. Delay pointer capture to preserve taps.
+scene.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0 || spin.hidden) return;
+  dragging = {id:e.pointerId, start:e.clientX, x:e.clientX, time:e.timeStamp, speed:0,
+    stride:scene.clientWidth * 3.1 / slots};
+};
+scene.onpointermove = e => {
+  if (e.pointerId !== dragging?.id) return;
+  const d = dragging;
+  if (d.from == null) {
+    if (Math.abs(d.start-e.clientX) < 7) return;
+    endPreview();
+    setSpin(false);
+    cancelAnimationFrame(turnFrame);
+    d.from = turn;
+    scene.setPointerCapture(e.pointerId);
+    scene.classList.add('dragging');
+  }
+  d.speed = (d.x-e.clientX) / Math.max(8,e.timeStamp-d.time);
+  d.x = e.clientX;
+  d.time = e.timeStamp;
+  renderTurn(d.from+(d.start-d.x)/d.stride);
+  const nearest = nearestItem(turn);
+  if (nearest !== front) markFront(nearest);
+};
+function releaseRing(e) {
+  if (e.pointerId !== dragging?.id) return;
+  const d = dragging;
+  dragging = null;
+  if (!scene.classList.contains('dragging')) return;
+  scene.classList.remove('dragging');
+  const speed = !reduced && e.type === 'pointerup' && e.timeStamp-d.time < 90 ? d.speed : 0;
+  rotateTo(nearestItem(turn + Math.max(-1.6,Math.min(1.6,speed*125/d.stride))));
+}
+window.addEventListener('pointerup',releaseRing);
+scene.onpointercancel = releaseRing;
+scene.onlostpointercapture = e => { if (e.target === scene) releaseRing(e); };
+gallery.onkeydown = e => {
+  const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-1, ArrowDown:1}[e.key];
+  if (!step) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    selectRing(rings[wrap(activeRing.order+step,rings.length)]);
+    activeRing.key.focus({preventScroll:true});
+  } else {
+    rotateTo(wrap(front+step,activeRing.items.length));
+    if (e.target.closest('.clip')) activeRing.cards[front].focus({preventScroll:true});
+  }
+};
+
 function showGallery() {
   endPreview();
-  for (const row of $$('.filmstrip')) {
-    entrance.unobserve(row);
-    stripObserver.unobserve(row.querySelector('.strip'));
-  }
+  cancelAnimationFrame(turnFrame);
+  ringIndex.replaceChildren(ringPanel);
+  drum.replaceChildren();
   const groups = benchmark.value === 'all' ? reelOrder : [benchmark.value];
   const terms = taskQuery.value.toLowerCase().trim().split(/\s+/);
   const matches = episodes.filter(ep => {
@@ -875,16 +976,26 @@ function showGallery() {
     const text = [title(ep), ep.prompt, names[ep.env], ep.id].join(' ').toLowerCase();
     return terms.every(term => text.includes(term));
   });
-  const items = groups.map(key => matches.filter(ep => ep.env === key));
-  // Each benchmark has one annotated example, so combine them into a single filmstrip.
-  const list = items.flat();
-  const strips = annotated.checked && groups.length > 1 && list.length
-    ? [filmstrip(null,list)] : groups.flatMap((key,i) => items[i].length ? [filmstrip(key,items[i])] : []);
-  const total = list.length;
+  let rows = groups.map(key => [key,matches.filter(ep => ep.env === key)]).filter(([,items]) => items.length);
+  const total = rows.reduce((sum,[,items]) => sum+items.length,0);
   $('#count').textContent = total + (total === 1 ? ' rollout' : ' rollouts');
   $('#no-rollouts').hidden = total > 0;
-  $('#gallery').replaceChildren(...strips);
-  if (!taskQuery.value) onArrival(strips);
+  gallery.hidden = spin.hidden = !total;
+  if (!total) { clearTimeout(spinTimer); return; }
+  // Combine annotated clips and small cross-benchmark search results in one ring, retaining each benchmark label.
+  if (rows.length > 1 && total <= 10) rows = [[null,rows.flatMap(([,items]) => items)]];
+  slots = rows.length === 1 ? Math.max(6,total) : 10;
+  const arc = 360 / slots / 3;
+  gallery.style.setProperty('--rings',rows.length);
+  gallery.style.setProperty('--slice',arc+'deg');
+  gallery.style.setProperty('--chord',2*Math.tan(arc*Math.PI/360));
+  gallery.classList.toggle('single',rows.length === 1);
+  gallery.classList.toggle('solo',total === 1);
+  rings = rows.map(([env,items],order) => makeRing(env,items,order,rows.length));
+  turn = 0;
+  const linked = rings.find(r => '#'+r.key.id === location.hash);
+  selectRing(linked || rings.find(r => r.env === 'robodojo') || rings[0],0,true);
+  setSpin(rotating && !taskQuery.value && total > 1);
 }
 function resetGallery() {
   benchmark.value = 'all';
@@ -898,10 +1009,8 @@ $('#reset-gallery').onclick = () => {
   taskQuery.focus({preventScroll: true});
 };
 benchmark.onchange = annotated.onchange = taskQuery.oninput = () => {
-  const top = $('#demos').getBoundingClientRect().top;
-  showGallery();
   if (location.hash.startsWith('#rollouts-')) history.replaceState(null,'','#demos');
-  if (top < 0) $('#gallery').scrollIntoView({behavior:'instant'});
+  showGallery();
 };
 showGallery();
 
@@ -977,6 +1086,7 @@ viewer.onclose = () => {
   player.pause();
   player.removeAttribute('src');
   player.load();
+  if (queue === activeRing?.items && index !== front) rotateTo(index);
   updateMotion();
 };
 document.addEventListener('keydown', event => {
@@ -1214,16 +1324,23 @@ training.forEach((key, i) => {
   $('.paths svg').insertAdjacentHTML('beforeend',
     '<path pathLength="1" d="M0 ' + y + ' C47 ' + y + ' 40 105 80 105"/>');
 });
+function visitRing(env) {
+  if (!reelOrder.includes(env)) return;
+  if (benchmark.value !== 'all' || annotated.checked || taskQuery.value) resetGallery();
+  const ring = rings.find(r => r.env === env);
+  selectRing(ring,0);
+  gallery.scrollIntoView({block:'center'});
+}
 for (const b of $$('[data-benchmark]')) {
   b.onclick = () => {
-    if (benchmark.value !== 'all' || annotated.checked || taskQuery.value) {
-      resetGallery();
-    }
-    const row = $('#rollouts-' + b.dataset.benchmark);
-    if (location.hash !== '#' + row.id) location.hash = row.id;
-    row.scrollIntoView();
+    const key = b.dataset.benchmark;
+    if (location.hash !== '#rollouts-' + key) history.pushState(null, '', '#rollouts-' + key);
+    visitRing(key);
   };
 }
+window.addEventListener('hashchange', () => {
+  if (location.hash.startsWith('#rollouts-')) visitRing(location.hash.slice(10));
+});
 for (const b of $$('[data-episode]')) {
   b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
