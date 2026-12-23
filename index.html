@@ -199,10 +199,9 @@
           <div><dt>Simulation benchmarks</dt><dd>9</dd></div>
           <div><dt>H100 GPU-hours</dt><dd>11,000</dd></div>
         </dl>
-        <figure class="paper-figure">
+        <figure id="figure-1" class="paper-figure">
           <button class="expand" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
-            <img loading="lazy" src="assets/figures/overview.png" width="3840" height="2160" alt="RUA-R1 trains in seven simulators using RUA-Harness, DAGPO and RUA-Infra. Two training curves, real-world robot tasks and five evaluation charts show how it learns and transfers.">
-            <span><svg><use href="#more"/></svg></span>
+            <img loading="lazy" src="assets/figures/overview.png" width="3840" height="2160" alt="RUA-R1 trains in seven simulators and transfers to Franka FR3, ARX X5 and YAM robots. Five charts compare task success, generalization, general capabilities, task time and token use.">
           </button>
           <figcaption><b>Figure 1</b> Overview of RUA-R1 <button id="inspect-overview" class="text-btn">Explore details <svg><use href="#more"/></svg></button></figcaption>
         </figure>
@@ -273,7 +272,7 @@
             <p>Episode runtimes vary by a factor of 34. Separate simulator pools and asynchronous scheduling let fast environments keep working while longer tasks finish.</p>
           </article>
         </div>
-        <div class="figure-set" data-figures="harness training">
+        <div id="figure-2" class="figure-set" data-figures="method harness training">
           <h3>From perception to policy updates</h3>
         </div>
         <div class="curriculum">
@@ -463,7 +462,7 @@
               <figcaption><b>YAM</b>Stack blocks</figcaption>
             </figure>
           </div>
-          <p class="hardware-note">Full success rates and latency measurements for the four workstations are pending.</p>
+          <p class="hardware-note">In Figure 1c, the mean time to complete a real-world task is 67.5 seconds for RUA-R1, 96.0 seconds for the base model and 207.3 seconds for Astra.</p>
         </div>
       </div>
     </section>

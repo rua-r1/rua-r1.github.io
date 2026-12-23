@@ -770,11 +770,10 @@ details[open] summary svg { transform: rotate(180deg) }
 .paper-figure img { width: 100%; height: auto; max-height: 670px; object-fit: contain }
 .expand span { display: grid; place-items: center; position: absolute; top: 9px; right: 9px; background: #fffc; color: var(--accent); width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 10px #4b055711 }
 .expand:hover, .expand:hover span { border-color: var(--accent) }
-#overview .expand span { display: none }
-#overview .paper-figure { scroll-margin-top: 25px }
-#inspect-overview { margin: 0 0 0 14px; vertical-align: middle }
-#inspect-overview svg { width: 14px }
-#method .paper-figure img { aspect-ratio: auto 2150 / 716 }
+#figure-1, #figure-2 { scroll-margin-top: 25px }
+.paper-figure .text-btn { margin: 0 0 0 14px; vertical-align: middle }
+.paper-figure .text-btn svg { width: 14px }
+#method .paper-figure img { aspect-ratio: auto 3136 / 1696 }
 #results .paper-figure img { aspect-ratio: auto 2150 / 976 }
 .paper-figure figcaption, .paintings figcaption { text-align: center; margin-top: 16px; color: var(--muted); font-size: 14px }
 figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
@@ -1098,7 +1097,9 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #close-figure { margin-left: 3px }
   #figure-regions { gap: 4px }
   #figure-regions button { padding: 6px 8px; font-size: 12px }
-  #inspect-overview { display: flex; margin: 0 auto; font-size: 13px }
+  .paper-figure .text-btn { display: flex; margin: 0 auto; font-size: 13px }
+  #figure-2 .figure-tabs { gap: 5px }
+  #figure-2 .figure-tabs button { padding-inline: 2.5vw; font-size: 12px }
   .hardware-shots figcaption { display: block; font-size: 13px }
   .hardware-shots b { display: block; margin: 0 0 3px }
   .paper-figure figcaption, .paintings figcaption { font-size: 13px; line-height: 1.45; margin-top: 12px }
@@ -1246,6 +1247,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .task-search { padding-inline: 9px; gap: 6px }
   .task-search input::placeholder { font-size: 13px }
   #figure-regions button { font-size: 11px; padding-inline: 6px }
+  #figure-2 .figure-tabs button { font-size: 11px; padding-inline: 4px }
   .film-sample span { bottom: 4%; padding: 5px 8px; font-size: 10px }
   .peer .model-name .diamond { display: none }
   .bibtex summary, #copy { font-size: 12px }

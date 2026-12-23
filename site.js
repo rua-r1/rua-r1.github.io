@@ -1131,13 +1131,15 @@ $('#copy').onclick = async () => {
   }, 1800);
 };
 
-// Use the paper's figure numbers and captions. Load only the exported figures.
+// Figure 2 now shows the method. Keep the LIBERO comparison in Results without reusing its figure number.
 const figures = {
+  method: [2, 'Full method', 'RUA-Harness, DAGPO and RUA-Infra',
+    'To lift the red cube, the agent locates it in 3D and plans a sequence of movements. DAGPO assigns credit to perception and action. RUA-Infra collects completed rollouts from simulators that run at different speeds.'],
   harness: [3, 'RUA-Harness', 'One coordinate system for every arm',
     'A segmentation mask identifies the object. Depth turns its image position into a 3D target. The robot can then execute up to four movements before the model looks again. The initial view stays in context throughout the task.'],
   training: [4, 'DAGPO & RUA-Infra', 'Training across simulators with different speeds',
     'DAGPO updates a single policy for perception and action. RUA-Infra releases a simulator slot as soon as an episode ends, so other robots can start work while slower episodes finish.'],
-  transfer: [2, 'Transfer', 'A small gap on unseen tasks',
+  transfer: [null, 'Transfer', 'Success rates on LIBERO and LIBERO-PRO',
     'Across 780 LIBERO-PRO episodes, RUA-R1 succeeds 88.3% of the time. Its standard LIBERO score is 89.0%. Lento 1.0 scores 76.7% and 84.9% on those same benchmarks.'],
   scaling: [5, 'Scaling', 'Training in one, two, five, or seven simulators',
     'The mean success rate on the four common benchmarks rises from 67.3% with LIBERO alone to 80.0% with seven simulators. The seven-simulator run uses 200 updates, compared with 65 for the single-simulator run.'],
@@ -1155,8 +1157,8 @@ for (const panel of $$('.figure-set')) {
   panel.insertAdjacentHTML('beforeend', `
     <div class="figure-tabs" role="group" aria-label="Choose a diagram"></div>
     <figure class="paper-figure">
-      <button class="expand"><img loading="lazy" alt=""><span>${icon('more')}</span></button>
-      <figcaption aria-live="polite"></figcaption>
+      <button class="expand"><img loading="lazy" alt=""></button>
+      <figcaption><span aria-live="polite"></span> <button class="text-btn">Enlarge ${icon('more')}</button></figcaption>
     </figure>
     <p></p>`);
   const buttons = keys.map(key => {
@@ -1171,8 +1173,9 @@ for (const panel of $$('.figure-set')) {
       }
       image.src = 'assets/figures/' + key + '.png';
       image.alt = title;
-      panel.querySelector('.expand').setAttribute('aria-label', 'Enlarge Figure ' + number + ' · ' + title);
-      panel.querySelector('figcaption').innerHTML = '<b>Figure ' + number + '</b> ' + title;
+      const label = number ? 'Figure ' + number : '';
+      panel.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + (label ? label + ' · ' : '') + title);
+      panel.querySelector('figcaption span').innerHTML = (label ? '<b>' + label + '</b> ' : '') + title;
       panel.querySelector('p').textContent = description;
     };
     panel.querySelector('.figure-tabs').append(b);
@@ -1227,7 +1230,9 @@ function setZoom(value, region) {
   $('#larger').disabled = zoom === 6;
 }
 for (const button of regions.children) button.onclick = () => setZoom(1, button);
-$('#inspect-overview').onclick = () => $('#overview .expand').click();
+for (const figure of $$('.paper-figure')) {
+  figure.querySelector('figcaption button').onclick = () => figure.querySelector('.expand').click();
+}
 viewport.onpointerdown = e => {
   if (!viewport.classList.contains('zoomed') || e.pointerType !== 'mouse' || e.button !== 0) return;
   const {scrollLeft,scrollTop} = viewport;
