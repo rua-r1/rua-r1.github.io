@@ -242,9 +242,9 @@ $('#replay').onclick = () => {
 // Only these five control frames have observed masks. Show each mask on its exact frame when seeking.
 const moments = [
   [0, 'Locate the blocks and ruler', 'The agent locates the ruler and the three pink blocks.'],
-  [67, 'Check the first push', 'The gripper turns the ruler until its edge touches the blocks.'],
+  [67, 'Push with the ruler', 'The gripper turns the ruler until its edge touches the blocks.'],
   [86, 'Check the middle block', 'The agent checks how close the middle block is to the ruler.'],
-  [140, 'Recheck the ruler', 'The gripper partly hides the ruler before the next push.', 'The mask includes part of the tabletop below the ruler.'],
+  [140, 'Locate the ruler again', 'The gripper partly hides the ruler before the next push.', 'The mask includes part of the tabletop below the ruler.'],
   [220, 'Inspect the final alignment', 'The agent checks the row of blocks against the ruler.']
 ];
 const scrub = $('#scrub'), mask = $('#mask'), masks = $('#masks');
@@ -265,7 +265,8 @@ const momentButtons = moments.map(([frame, title]) => {
 function showFrame() {
   const frame = Math.min(254, Math.floor(trace.currentTime * fps + .001));
   scrub.value = frame;
-  $('#time').textContent = trace.currentTime.toFixed(2) + ' / 8.50 s';
+  const seconds = trace.paused && !trace.ended ? frame / fps : trace.currentTime;
+  $('#time').textContent = seconds.toFixed(2) + ' / 8.50 s';
   const index = moments.findLastIndex(([f]) => f <= frame);
   masks.hidden = trace.seeking || !trace.paused || frame !== moments[index][0] || trace.readyState < 2;
   mask.hidden = masks.hidden || masks.getAttribute('aria-pressed') === 'false';
@@ -275,6 +276,8 @@ function showFrame() {
   if (caption.textContent !== detail) caption.textContent = detail;
   if (index !== lastStep) {
     lastStep = index;
+    const phase = [0, 1, 2, 0, 2][index];
+    $$('.inspection span').forEach((el, i) => el.classList.toggle('lit', i === phase));
     if (!reduced) caption.animate([{opacity: .22, translate: '0 6px'}, {opacity: 1, translate:'0 0'}], {duration: 340});
     momentButtons.forEach((button, i) => {
       if (i === index) button.setAttribute('aria-current', 'step');
@@ -587,7 +590,89 @@ allScores.onclick = () => {
 drawResults();
 
 // Plot the four independent runs in Table 3 by simulator count, keeping the same vertical scale across metrics.
-const configs = [{n:1, updates:65}, {n:2, updates:65}, {n:5, updates:78}, {n:7, updates:200}];
+// Each photo is an original frame from Figure 1b. Keep all three setups visible on wide screens.
+const stations = $$('.robot');
+// Fan out one stream from the policy to each physical platform.
+const routes = $('.routes svg');
+[145, 450, 755].forEach(x => {
+  const paths = [];
+  for (let strand = -3; strand <= 3; strand++) {
+    const bend = strand * 5;
+    const curve = x === 450
+      ? `M450 0 C${x + bend} 18 ${x + bend} 38 450 56`
+      : `M450 0 C${450 + bend} ${40 + bend} ${x + bend} ${4 + bend} ${x} 56`;
+    paths.push('<path d="' + curve + '" pathLength="1"/>');
+  }
+  routes.insertAdjacentHTML('beforeend', '<g>' + paths.join('') + paths[3] + '</g>');
+});
+const extraShots = [
+  [
+    ['franka-tic-tac-toe', 'Play tic-tac-toe', 'A Franka holds a marker over a tic-tac-toe board.'],
+    ['franka-cube', 'Turn a puzzle cube', 'Two Franka grippers hold opposite sides of a puzzle cube.']
+  ], [
+    ['arx-xiangqi', 'Play Chinese chess', 'An ARX X5 gripper moves a piece on a Chinese chessboard.'],
+    ['arx-pen', 'Uncap a pen', 'Two ARX grippers hold a pen and its cap.']
+  ], [
+    ['yam-sort', 'Sort by color', 'A YAM gripper sorts colored blocks among three dishes.']
+  ]
+];
+const tasks = [];
+stations.forEach((station, index) => {
+  const name = station.querySelector('b').textContent;
+  const caption = station.querySelector('figcaption span');
+  const expand = station.querySelector('.expand');
+  const image = expand.querySelector('img');
+  const shots = [[image.getAttribute('src'), caption.textContent, image.alt],
+    ...extraShots[index].map(([id, title, alt]) => ['media/hardware/' + id + '.png', title, alt])];
+  shots.forEach(([src, title, alt], i) => {
+    const b = document.createElement('button');
+    b.title = name + ' · ' + title;
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<img loading="lazy" src="' + src + '" alt="">';
+    function showPhoto() {
+      image.src = src;
+      image.alt = alt;
+      expand.setAttribute('aria-label', 'Enlarge ' + b.title);
+      caption.textContent = title;
+    }
+    b.onclick = () => {
+      stations.forEach(el => el.classList.toggle('active', el === station));
+      tasks.forEach(choice => choice.setAttribute('aria-pressed', String(choice === b)));
+      if (image.getAttribute('src') === src) return;
+      expand.style.backgroundImage = 'url("' + image.src + '")';
+      showPhoto();
+      if (!reduced && !matchMedia('(max-width: 680px)').matches) {
+        caption.animate([{opacity:0, translate:'0 5px'}, {opacity:1, translate:'0 0'}], {duration:400});
+      }
+      if (!reduced) image.animate([
+        {clipPath:'inset(0 100% 0 0)', scale:1.08},
+        {clipPath:'inset(0)', scale:1}
+      ], {duration:640, easing:'cubic-bezier(.22,.78,.2,1)'});
+    };
+    station.querySelector('.task-choices').append(b);
+    if (index > 0 && i === 1) showPhoto();
+    // Interleave platforms as the automatic tour moves from one task to the next.
+    tasks[i * stations.length + index] = b;
+  });
+});
+tasks[0].click();
+
+// Use the same seven inputs as the training list. RoboUniverse is the held-out simulator.
+const training = ['libero','robolab','maniskill','metaworld','robopaint','robotwin','robodojo'];
+const configs = [
+  {updates:65, sims:['libero']},
+  {updates:65, sims:['libero','robodojo']},
+  {updates:78, sims:training.slice(0,5)},
+  {updates:200, sims:training}
+];
+const mix = training.map((key, i) => {
+  const item = document.createElement('div');
+  const image = featured.find(ep => ep.env === key);
+  item.style.setProperty('--delay', i * 48 + 'ms');
+  item.innerHTML = '<img src="' + poster(image) + '" alt="" loading="lazy"><span>' + names[key] + '</span>';
+  $('.sim-mix').append(item);
+  return item;
+});
 const series = [
   ['Four-benchmark average', [67.3,68.6,71.4,80.0]],
   ['LIBERO-PRO', [79.0,83.1,80.5,88.3]],
@@ -595,14 +680,15 @@ const series = [
   ['RoboTwin 2.0', [49.0,47.0,53.0,75.9]]
 ];
 const curve = $('#curve');
-let metric = 0, chosen = 3, lastValues = series[0][1], chartFrame;
+let metric = 0, chosen = reduced ? 3 : 0, lastValues = series[0][1], chartFrame;
 for (const tick of [40,55,70,85,100]) {
   const label = document.createElement('span');
   label.textContent = tick + '%';
   label.style.bottom = (tick-40)/.6 + '%';
   curve.append(label);
 }
-const marks = configs.map(({n},i) => {
+const marks = configs.map(({sims},i) => {
+  const n = sims.length;
   const b = document.createElement('button');
   b.innerHTML = '<i></i><span>' + n + '</span>';
   b.style.left = (n-1)/.06 + '%';
@@ -620,7 +706,13 @@ const marks = configs.map(({n},i) => {
   return b;
 });
 function selectConfig(i) {
-  const {n,updates} = configs[i];
+  const {sims,updates} = configs[i];
+  const n = sims.length;
+  mix.forEach((item, k) => {
+    const active = sims.includes(training[k]);
+    item.classList.toggle('used',active);
+    item.setAttribute('aria-hidden',String(!active));
+  });
   chosen = i;
   marks.forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
   const value = series[metric][1][i].toFixed(1);
@@ -638,7 +730,7 @@ function changeMetric(i) {
   const from=lastValues, to=series[i][1], start=performance.now();
   $$('#measures button').forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
   marks.forEach((b,k) => {
-    b.setAttribute('aria-label', configs[k].n + (k ? ' simulators, ' : ' simulator, ') + to[k].toFixed(1) + '% success');
+    b.setAttribute('aria-label', configs[k].sims.length + (k ? ' simulators, ' : ' simulator, ') + to[k].toFixed(1) + '% success');
   });
   selectConfig(chosen);
   cancelAnimationFrame(chartFrame);
@@ -649,7 +741,7 @@ function changeMetric(i) {
       const y=(100-v)*4;
       marks[k].firstChild.style.top = y/2.4 + '%';
       marks[k].firstChild.dataset.score = v.toFixed(1);
-      return (configs[k].n-1)*100 + ',' + y;
+      return (configs[k].sims.length-1)*100 + ',' + y;
     }).join(' L');
     $('#trend').setAttribute('d',path);
     $('#area-fill').setAttribute('d',path+' L600,240 H0 Z');
@@ -1175,6 +1267,7 @@ for (const panel of $$('.figure-set')) {
       if (deck.classList.contains('ready')) revealDiagram(page);
     };
     deck.append(page);
+    tab.dataset.figure = key;
     tabs.append(tab);
   }
   tabs.firstElementChild.click();
@@ -1353,8 +1446,6 @@ for (const btn of $$('[data-enlarge]')) {
   };
 }
 
-// Use the same seven inputs as the training list. RoboUniverse is the held-out simulator.
-const training = ['libero','robolab','maniskill','metaworld','robopaint','robotwin','robodojo'];
 training.forEach((key, i) => {
   const b = document.createElement('button');
   const image = featured.find(ep => ep.env === key);
@@ -1389,7 +1480,7 @@ for (const b of $$('[data-episode]')) {
 }
 
 // One clock drives both the progress ring and the slides. Pause offscreen, while zoomed in or while reading.
-function autoCycle(section, target, label, duration, choices) {
+function autoCycle(section, target, label, duration, choices, advance) {
   const toggle = document.createElement('button');
   toggle.className = 'cycle-control';
   toggle.innerHTML = `<span class="cycle-count" aria-hidden="true"></span>
@@ -1398,7 +1489,7 @@ function autoCycle(section, target, label, duration, choices) {
       <circle class="cycle-clock" cx="20" cy="20" r="17" pathLength="100" transform="rotate(-90 20 20)"/>
       <use x="11" y="11" width="18" height="18"/>
     </svg>`;
-  let heading = section.querySelector('.score-heading');
+  let heading = section.querySelector('.score-heading, .cycle-slot');
   if (!heading) {
     const title = section.querySelector('h3');
     heading = document.createElement('div');
@@ -1438,7 +1529,8 @@ function autoCycle(section, target, label, duration, choices) {
   };
   clock.onfinish = () => {
     if (canPlay()) {
-      if (choices) choices[wrap(active()+1, choices.length)].click();
+      if (advance) advance();
+      else if (choices) choices[wrap(active()+1, choices.length)].click();
       else {
         baseline.selectedIndex = wrap(baseline.selectedIndex + 1, baseline.options.length);
         drawResults(true);
@@ -1482,10 +1574,24 @@ function autoCycle(section, target, label, duration, choices) {
 
 for (const panel of $$('.figure-set')) {
   const method = panel.id === 'figure-2';
-  autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
+  const cycle = autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
     method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
+  if (!method) $('#see-recovery').onclick = () => {
+    panel.querySelector('button[data-figure="recovery"]').click();
+    cycle.pause();
+  };
 }
-autoCycle($('#scaling'), $('.scale-layout'), 'training metrics', 6500, $$('#measures button'));
+const hardwareCycle = autoCycle($('#hardware'), $('.hardware-shots'), 'real robot photos', 4000, tasks);
+$('#see-board').onclick = () => {
+  tasks[3].click();
+  hardwareCycle.pause();
+};
+autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 2600, marks, () => {
+  if (chosen === configs.length - 1) {
+    chosen = 0;
+    changeMetric(wrap(metric + 1, series.length));
+  } else selectConfig(chosen + 1);
+});
 const artCycle = autoCycle($('.art-study'), split, 'painting examples', 6500, $$('.paint-options button'));
 wipe.addEventListener('input', artCycle.pause);
 const modelCycle = autoCycle($('#comparison'), $('.means'), 'model comparisons', 9000);
@@ -1502,7 +1608,7 @@ function observeSections() {
     #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings div,
     #figure-1, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .training-sims button, .result-layout, .results-table, .table-scroll,
-    #scaling h3, .scale-layout, .case-feature, .art-study, .comparison, .physical, .filters,
+    .hardware-shots, .task-times, .sim-mix, .scale-layout, .case-feature, .art-study, .comparison, .transfer-tests, .recovery, .cognition, .filters,
     .cite-author, .cite-inst, .cite-tools
   `));
 }
