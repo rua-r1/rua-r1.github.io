@@ -90,7 +90,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .stat { color: var(--accent) }
 .subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; color: var(--ink); text-wrap: balance; max-width: 26em }
 .hero-finding { margin: .9em auto 0; max-width: 55em; font-size: clamp(13px,min(1.2vw,1.9dvh),17px); color: var(--muted); line-height: 1.45; text-wrap: balance }
-.byline, .institutions, .actions, .upcoming { justify-content: center }
+.institutions, .actions, .upcoming { justify-content: center }
 .project-stats {
   --digits: clamp(30px,3.3vw,46px);
   display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
@@ -115,7 +115,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   .hero-finding { max-width: 31em; font-size: clamp(12px,3.3vw,14px) }
 }
 @media (max-height: 940px) {
-  .hero .byline, .hero .institutions, .hero .resources { margin-top: 1.15dvh }
+  .hero .resources { margin-top: 1.15dvh }
   .hero .upcoming { margin-top: .9dvh }
 }
 @media (min-width: 981px) {
@@ -124,20 +124,42 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   .hero #soon-label { height: 43px; padding-inline: 14px }
 }
 @media (min-width: 981px) and (min-height: 710px) {
-  .hero .byline, .hero .institutions, .hero .resources { margin-top: 1.4dvh }
+  .hero .resources { margin-top: 1.4dvh }
 }
 @media (max-width: 540px) and (max-height: 750px) {
   .hero .subtitle { font-size: 16px }
-  .hero .byline, .hero .institutions, .hero .resources { margin-top: 1dvh }
+  .hero .resources { margin-top: 1dvh }
   .hero .actions .btn { height: 34px }
 }
-.byline { display: grid; grid-template-columns: repeat(3,max-content); gap: 3px 13px; margin-top: 1.38dvh; font-size: clamp(12px,1.04vw,15px); line-height: 1.3; color: var(--muted); letter-spacing: -.013em }
-.byline > a { grid-column: 1/-1; justify-self: center; font-size: max(14px,1.08em); font-weight: 650; color: var(--accent) }
-.byline > a span { font-size: .85em; margin-left: .6em; font-weight: 520; color: var(--muted) }
-.byline > a:hover span { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
-.byline > a svg { width: 12px }
-.byline sup { color: var(--accent); margin-right: 3px; font-size: .72em; font-weight: 600 }
-.institutions { display: flex; align-items: center; gap: clamp(18px,2vw,33px); margin-top: 1.7dvh }
+.byline { width: min(94%,1160px); margin: clamp(28px,4dvh,48px) auto 0; scroll-margin-top: 24px }
+.byline h2 {
+  display: flex; justify-content: center; align-items: center; gap: 1em;
+  font-size: clamp(18px,1.5vw,22px); letter-spacing: -.025em;
+}
+.byline h2::before, .byline h2::after {
+  content: ""; width: min(22%,200px); height: 1px;
+  background: linear-gradient(to right,transparent,var(--accent-mid));
+}
+.byline h2::after { transform: scaleX(-1) }
+.byline dl {
+  display: grid; grid-template-columns: max-content minmax(0,1fr); align-items: baseline;
+  gap: 13px clamp(20px,3vw,44px); margin: 24px 0 0; text-align: left;
+  font-size: clamp(14px,1.12vw,15.5px); line-height: 1.8;
+}
+.byline dt { font-size: .88em; font-weight: 600; color: var(--accent) }
+.byline dd { margin: 0 }
+.byline sup { color: var(--accent); font-size: .7em; font-weight: 600; line-height: 0; margin-left: .17em }
+.author-list { word-spacing: .25em; text-wrap: balance }
+.author-list:first-of-type { font-weight: 600 }
+.author-list span { white-space: nowrap; word-spacing: normal }
+.affiliations { display: flex; flex-wrap: wrap; column-gap: 1.25em; font-size: .9em; color: var(--muted) }
+.affiliations sup { margin: 0 .24em 0 0 }
+@media (max-width: 720px) {
+  .byline dl { display: block; margin-top: 18px }
+  .byline dt { margin: 14px 0 3px; font-size: 13px }
+  .affiliations { column-gap: 1em; row-gap: .3em; line-height: 1.6 }
+}
+.institutions { display: flex; align-items: center; gap: clamp(18px,2vw,33px); margin-top: 24px }
 .institutions img { width: auto; height: clamp(34px,5.6dvh,62px); object-fit: contain }
 .institutions img:nth-child(2) { height: clamp(21px,3.55dvh,41px); border-inline: 1px solid #d8cedb; padding-inline: clamp(18px,2vw,33px) }
 .resources { width: 100%; margin-top: 2.05dvh }
@@ -457,9 +479,9 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   body:not(:has(#intro[open])) .hero-copy > :not(h1) { animation: arrive .65s cubic-bezier(.15,.7,.24,1) backwards }
   body:not(:has(#intro[open])) .hero-copy .subtitle { animation-delay: .08s }
   body:not(:has(#intro[open])) .hero-copy .hero-finding { animation-delay: .12s }
-  body:not(:has(#intro[open])) .hero-copy .byline { animation-delay: .16s }
-  body:not(:has(#intro[open])) .hero-copy .institutions { animation-delay: .22s }
-  body:not(:has(#intro[open])) .hero-copy .resources { animation-delay: .28s }
+  body:not(:has(#intro[open])) .hero-copy .resources { animation-delay: .16s }
+  body:not(:has(#intro[open])) .hero-copy .byline { animation-delay: .22s }
+  body:not(:has(#intro[open])) .hero-copy .institutions { animation-delay: .28s }
   body:not(:has(#intro[open])) .upcoming { animation: arrive .52s .44s ease-out backwards }
   #paper-info:popover-open { animation: arrive .2s ease-out }
   body:not(:has(#intro[open])) #soon-label path { transform-origin: 12px 12px; animation: clock-in 1.1s .48s cubic-bezier(.15,.75,.28,1) backwards }
@@ -872,15 +894,6 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 /* Keep the formatted citation separate from the text copied to the clipboard. */
 #citation h2 { max-width: 980px; font-size: clamp(27px,2.7vw,40px); line-height: 1.22; text-wrap: pretty; letter-spacing: -.035em }
 #bib a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
-.author-list { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 14px; font-size: 15px }
-.author-list sup, .affiliations li::marker { color: var(--accent); font-weight: 650 }
-.author-list sup { margin-left: .18em }
-.affiliations { display: grid; grid-template-columns: repeat(3,1fr); gap: .5em 2em; font-size: 14px; color: var(--muted); padding-left: 1.4em; margin-bottom: 26px }
-@media (max-width: 820px) {
-  .author-list { font-size: 14px; gap: 6px 14px }
-  .affiliations { grid-template-columns: 1fr 1fr }
-}
-@media (max-width: 540px) { .affiliations { grid-template-columns: 1fr } }
 .cite-tools { position: relative; padding-top: 18px }
 .bibtex summary { display: flex; gap: 7px; align-items: center; color: var(--accent); width: fit-content; font-size: 15px; font-weight: 550; min-height: 40px }
 #copy { position: absolute; top: 18px; right: 0; height: 40px; min-width: 140px; padding: 0 16px; font-size: 14px; z-index: 1 }
@@ -1168,7 +1181,7 @@ table caption span {
 .trial-grid img { width: 100%; height: auto; display: block }
 .trial-grid small { display: block; padding: 10px 4px; font: 500 14px/1.35 Inter, sans-serif }
 @media (prefers-reduced-motion: no-preference) {
-  .paper-data[open] :is(.data-scroll,.author-list) { animation: arrive .42s ease-out backwards }
+  .paper-data[open] .data-scroll { animation: arrive .42s ease-out backwards }
   :is(.trial-grid,.real-examples) img { transition: scale .35s }
   :is(.trial-grid,.real-examples) .expand:hover img { scale: 1.035 }
 }
@@ -1535,7 +1548,6 @@ table caption span {
 @media (min-width: 841px) and (max-width: 1200px) {
   .actions .small { display: none }
   .actions .btn { padding: 0 9px }
-  .byline { gap: 4px 10px }
 }
 @media (max-width: 1060px) {
   nav { display: none }
@@ -1602,7 +1614,6 @@ table caption span {
   .brand { width: min(34vw,125px) }
   .grasp { width: 32px; height: 32px }
   .subtitle { font-size: clamp(18px,min(4.9vw,3.1dvh),26px); max-width: 24em }
-  .byline { font-size: clamp(11px,3.2vw,14px); gap: 3px 7px; margin-top: 1.5dvh }
   .actions { gap: 8px }
   .actions .btn { height: 42px; padding: 0 14px; gap: 7px; font-size: 13px }
   .actions svg { width: 17px; height: 17px }
@@ -1683,7 +1694,7 @@ table caption span {
   .grasp { left: auto; right: -3% }
   .resources { margin-top: 1.85dvh }
   .upcoming { margin-top: 1.4dvh }
-  .institutions { gap: 14px; margin-top: 1.25dvh }
+  .institutions { gap: 14px; margin-top: 20px }
   .institutions img { height: 4.5dvh }
   .institutions img:nth-child(2) { padding-inline: 14px; height: 2.8dvh }
   .reel-heading .tasks-link { font-size: 12px; gap: 3px }
@@ -1698,7 +1709,7 @@ table caption span {
 }
 @media (max-width: 374px) {
   .hero-finding { margin-top: 6px; line-height: 1.35 }
-  .hero .byline, .hero .institutions, .hero .resources { margin-top: .8dvh }
+  .hero .resources { margin-top: .8dvh }
   .score-head { font-size: 10px }
   .score a { font-size: 12px }
   .score-head i, .score a span { display: none }
@@ -1717,11 +1728,9 @@ table caption span {
   .actions .btn { padding-inline: 4px; font-size: 11px; gap: 3px }
   #soon-label svg { display: none }
   .dots button { padding: 10px 4px }
-  .byline { gap: 3px }
 }
 @media (max-height: 550px) and (orientation: landscape) {
   .subtitle { font-size: clamp(15px,2.2vw,19px); max-width: none }
-  .byline { margin-top: 1.9dvh; font-size: 12px }
   .institutions { gap: 12px }
   .institutions img { height: 29px }
   .institutions img:nth-child(2) { height: 18px; padding-inline: 12px }
