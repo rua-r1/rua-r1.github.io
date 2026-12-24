@@ -90,7 +90,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .stat { color: var(--accent) }
 .subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; color: var(--ink); text-wrap: balance; max-width: 26em }
 .hero-finding { margin: .9em auto 0; max-width: 55em; font-size: clamp(13px,min(1.2vw,1.9dvh),17px); color: var(--muted); line-height: 1.45; text-wrap: balance }
-.institutions, .actions, .upcoming { justify-content: center }
+.actions, .upcoming { justify-content: center }
 .project-stats {
   --digits: clamp(30px,3.3vw,46px);
   display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
@@ -159,9 +159,20 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   .byline dt { margin: 14px 0 3px; font-size: 13px }
   .affiliations { column-gap: 1em; row-gap: .3em; line-height: 1.6 }
 }
-.institutions { display: flex; align-items: center; gap: clamp(18px,2vw,33px); margin-top: 24px }
-.institutions img { width: auto; height: clamp(34px,5.6dvh,62px); object-fit: contain }
-.institutions img:nth-child(2) { height: clamp(21px,3.55dvh,41px); border-inline: 1px solid #d8cedb; padding-inline: clamp(18px,2vw,33px) }
+.institutions {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.18fr 1fr 1.25fr 1fr 1fr;
+  align-items: center; gap: clamp(14px,1.45vw,22px);
+  width: min(94%,1160px); margin: 22px auto 0; padding: 20px 24px;
+  background: white; border: 1px solid var(--line); border-radius: 16px;
+}
+.institutions img { width: 100%; height: 36px; object-fit: contain }
+@media (max-width: 1040px) {
+  .institutions {
+    grid-template-columns: repeat(3,minmax(0,1fr)); width: min(94%,620px);
+    gap: clamp(16px,4vw,26px) clamp(12px,4.5vw,40px); padding: clamp(14px,4vw,28px);
+  }
+  .institutions img { height: clamp(26px,8vw,42px) }
+}
 .resources { width: 100%; margin-top: 2.05dvh }
 .actions { display: flex; gap: 9px; flex-wrap: wrap }
 .actions .btn, #soon-label {
@@ -1577,9 +1588,6 @@ table caption span {
   .score a { font-size: 14px }
 }
 @media (max-width: 840px) {
-  .institutions { gap: 19px }
-  .institutions img { height: 43px }
-  .institutions img:nth-child(2) { padding-inline: 19px; height: 26px }
   .transfer { width: min(100%,420px); margin-inline: auto }
   .abstract p { font-size: 16px }
   .figure-tabs { gap: 7px; margin: 19px 0 }
@@ -1694,9 +1702,6 @@ table caption span {
   .grasp { left: auto; right: -3% }
   .resources { margin-top: 1.85dvh }
   .upcoming { margin-top: 1.4dvh }
-  .institutions { gap: 14px; margin-top: 20px }
-  .institutions img { height: 4.5dvh }
-  .institutions img:nth-child(2) { padding-inline: 14px; height: 2.8dvh }
   .reel-heading .tasks-link { font-size: 12px; gap: 3px }
   .comparison .divider svg { width: 30px; height: 30px }
   .zoom-tools .round { width: 31px; height: 31px }
@@ -1731,9 +1736,6 @@ table caption span {
 }
 @media (max-height: 550px) and (orientation: landscape) {
   .subtitle { font-size: clamp(15px,2.2vw,19px); max-width: none }
-  .institutions { gap: 12px }
-  .institutions img { height: 29px }
-  .institutions img:nth-child(2) { height: 18px; padding-inline: 12px }
   .resources { margin-top: 2.4dvh }
   .actions .btn { height: 34px }
 }
