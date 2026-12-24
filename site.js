@@ -415,6 +415,103 @@ drawResults();
 const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',
   'robopaint-02','robotwin-01','robodojo-03'].map(id => episodes.find(ep => ep.id === id));
 const training = trainingClips.map(ep => ep.env);
+
+// Follow the published curriculum. The simulator mix changes at update 66.
+function setupSchedule() {
+  const panel = $('.schedule');
+  const range = panel.querySelector('input');
+  const toggle = panel.querySelector('.round');
+  const stages = $$('.schedule-stages button');
+  const notes = $$('.stages article');
+  const end = Number(range.max), boundary = 65;
+  const sets = $$('#table-4 tbody tr').slice(-2);
+  const startCount = Number(sets[0].cells[0].textContent);
+  panel.style.setProperty('--split', boundary / end * 100 + '%');
+  for (const [i,ep] of trainingClips.entries()) {
+    const added = i>=startCount ? ' class="added"' : '';
+    $('.lane-names').insertAdjacentHTML('beforeend',
+      '<div'+added+'><img src="'+poster(ep)+'" alt="" loading="lazy">'+names[ep.env]+'</div>');
+    $('.lanes').insertAdjacentHTML('beforeend', '<i'+added+'></i>');
+  }
+
+  let playing = false, visible = false, stage = -1, frame, last, elapsed = 0;
+  const interval = 40;
+  function show(step) {
+    const next = step>boundary ? 1 : 0;
+    if (stage!==next) {
+      stage = next;
+      const cells = sets[stage].cells;
+      $('#sim-total').textContent = cells[0].textContent;
+      $('#training-set').textContent = cells[3].textContent+' tasks';
+      panel.classList.toggle('expanded',!!stage);
+      stages.forEach((button,i)=>{
+        button.setAttribute('aria-pressed',String(i===stage));
+        notes[i].classList.toggle('current',i===stage);
+      });
+    }
+    range.value = step;
+    range.setAttribute('aria-valuetext','Update '+step+' of '+end+', stage '+(stage+1));
+    $('#training-step').textContent = step;
+    panel.style.setProperty('--now', step/end*100+'%');
+  }
+  function tick(now) {
+    if (last!==undefined) elapsed += now-last;
+    last = now;
+    const step = Math.min(end, 1+Math.floor(elapsed/interval));
+    if (step!==range.valueAsNumber) show(step);
+    if (step===end) setPlaying(false);
+    else frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (visible && playing && !document.hidden && !$('dialog[open]')) {
+      last = undefined;
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  function setPlaying(value) {
+    playing = value;
+    const atEnd = range.valueAsNumber===end;
+    const action = playing ? 'Pause' : atEnd ? 'Replay' : 'Play';
+    toggle.title = action+' training timeline';
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.querySelector('use').setAttribute('href',playing ? '#pause' : atEnd ? '#restart' : '#play');
+    sync();
+  }
+  function seek(step) {
+    elapsed = (step-1)*interval;
+    show(step);
+    setPlaying(false);
+  }
+  range.oninput = ()=>seek(range.valueAsNumber);
+  // Wait for a horizontal drag or tap. Vertical swipes stay with the page.
+  const lanes = panel.querySelector('.lanes');
+  lanes.onpointerdown = start=>{
+    if (!start.isPrimary || start.button!==0) return;
+    const {left,width} = lanes.getBoundingClientRect();
+    const move = event=>seek(Math.max(1,Math.min(end,Math.round((event.clientX-left)/width*end))));
+    lanes.setPointerCapture(start.pointerId);
+    lanes.onpointermove = event=>{
+      if (Math.abs(event.clientX-start.clientX)>Math.abs(event.clientY-start.clientY)) move(event);
+    };
+    lanes.onpointerup = move;
+    lanes.onlostpointercapture = ()=>{ lanes.onpointermove = lanes.onpointerup = null; };
+  };
+  stages.forEach((button,i)=>button.onclick = ()=>seek(i ? end : boundary));
+  toggle.onclick = ()=>{
+    if (range.valueAsNumber===end) seek(1);
+    setPlaying(!playing);
+  };
+  new IntersectionObserver(([entry])=>{
+    visible = entry.intersectionRatio>=.4;
+    sync();
+  },{threshold:.4}).observe(panel);
+  cycleChecks.push(sync);
+  seek(reduced ? end : 1);
+  if (!reduced) setPlaying(true);
+}
+setupSchedule();
+
 // Read the four trained runs directly from the results table so the chart and table stay in sync.
 const runs = $$('#table-3 tbody tr').slice(1);
 const runColumn = index => runs.map(row => Number(row.cells[index].textContent.replace('−', '-')));
@@ -638,13 +735,34 @@ function chooseBaseline(key) {
   $('#comparison').scrollIntoView({block:'start'});
 }
 
+// Start each guide when its image is visible and ready. Keep the source image intact.
+if (!reduced) {
+  const guides = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (entry.intersectionRatio<.35) continue;
+      const target = entry.target;
+      guides.unobserve(target);
+      const image = target.querySelector('img');
+      function play() {
+        if (target.classList.contains('inline-plot')) {
+          revealPlots(target,plotRegions[target.parentElement.dataset.study]);
+        } else if (target.id==='figure-10') target.querySelector('.policy-flow').classList.add('traced');
+        else target.classList.add('traced');
+      }
+      if (image.complete && image.naturalWidth) play();
+      else image.addEventListener('load',play,{once:true});
+    }
+  },{threshold:.35});
+  for (const el of $$('.overview-map, .inline-plot, #figure-10')) guides.observe(el);
+}
+
 function observeSections() {
   onArrival($$(`
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
     .transfer, .finding-row, .analysis-grid figure, .real-examples figure, .bar-list,
     .trials-heading, .overview-lead .project-stats b,
     #figure-1, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
-    .training-track, .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
+    .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-tests, .recovery, .cite-tools
   `), target => {

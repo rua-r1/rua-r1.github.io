@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=emergence-1">
+  <link rel="stylesheet" href="style.css?v=motion-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=diversity-1"></script>
-  <script defer src="site.js?v=benchmark-1"></script>
+  <script defer src="site.js?v=motion-1"></script>
   <script defer src="method.js?v=2"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
@@ -277,7 +277,15 @@
           </div>
           <figure id="figure-1" class="paper-figure">
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
-              <img loading="lazy" src="assets/figures/overview.png?v=paper-4" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
+            <i class="overview-map">
+                <img loading="lazy" src="assets/figures/overview.png?v=paper-4" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
+              <svg viewBox="0 0 1098 618" aria-hidden="true">
+                <rect x="8.5" y="8.5" width="350" height="389" rx="10" pathLength="1"/>
+                <rect x="365" y="4" width="368" height="397" rx="10" pathLength="1"/>
+                <rect x="739.5" y="8.5" width="350" height="389" rx="10" pathLength="1"/>
+                <rect x="8.5" y="406.5" width="1081" height="203" rx="10" pathLength="1"/>
+              </svg>
+            </i>
             </button>
             <figcaption><b>Figure 1.</b> <span>The same policy learns in simulation (a), then controls real robots without fine-tuning (b). It stacks blocks with a YAM arm and solves a Rubik’s Cube with two Franka arms. Panel (c) summarizes the results.</span></figcaption>
           </figure>
@@ -381,22 +389,41 @@
         </div>
         <div id="training" class="curriculum">
           <h3>From five simulators to seven</h3>
+          <div class="course-layout">
+            <div class="stages">
+              <article>
+                <div class="meta">Stage 1 &nbsp; / &nbsp; Updates 1–65</div>
+                <h4>Locate and move objects</h4>
+                <p>We sample tasks uniformly across five simulators and eight robot embodiments. Most tasks use one arm for manipulation or drawing. ManiSkill 3 also includes dual-arm tasks.</p>
+              </article>
+              <article>
+                <div class="meta">Stage 2 &nbsp; / &nbsp; Updates 66–200</div>
+                <h4>Expand to complex dual-arm tasks</h4>
+                <p>RoboTwin 2.0 and RoboDojo bring the total to ten embodiments. Training now favors tasks the model can sometimes solve, spending less time on those it has mastered.</p>
+              </article>
+            </div>
+            <figure class="schedule" aria-label="Simulators used at each training update">
+              <div class="schedule-head">
+                <strong><span id="sim-total">7</span> simulators</strong>
+                <span id="training-set">332 tasks</span>
+              </div>
+              <div class="schedule-grid">
+                <div class="schedule-stages">
+                  <button type="button" title="Show the end of stage 1">Stage 1</button>
+                  <button type="button" title="Show the end of stage 2">Stage 2</button>
+                </div>
+                <div class="lane-names"></div>
+                <div class="lanes" aria-hidden="true"></div>
+                <div class="schedule-player">
+                  <button type="button" class="round" aria-label="Play training timeline"><svg aria-hidden="true"><use href="#play"/></svg></button>
+                  <span>Update <b id="training-step">200</b> / 200</span>
+                </div>
+                <div class="schedule-rail" aria-hidden="true"></div>
+                <input type="range" min="1" max="200" value="200" aria-label="Training update" title="Drag to explore the training timeline">
+              </div>
+            </figure>
+          </div>
           <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR-27B reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
-          <div class="training-track" aria-hidden="true">
-            <span>5 simulators</span><span>7 simulators</span>
-          </div>
-          <div class="stages">
-            <article>
-              <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
-              <h4>Locate and move objects</h4>
-              <p>Five simulators sample tasks uniformly across eight robot embodiments. Training focuses on single-arm manipulation and drawing, with some dual-arm tasks in ManiSkill 3.</p>
-            </article>
-            <article>
-              <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
-              <h4>Expand to complex dual-arm tasks</h4>
-              <p>RoboTwin 2.0 and RoboDojo bring the total to ten embodiments. The sampler favors tasks the model sometimes solves, reducing time spent on tasks it has mastered.</p>
-            </article>
-          </div>
         </div>
         <div id="method-figures" class="figure-set" data-figures="method optimization">
           <h3>Architecture and training</h3>
@@ -487,7 +514,7 @@
           </div>
           <figure class="paper-figure">
             <button class="expand" data-study="dynamics" aria-haspopup="dialog" aria-label="Enlarge learning curves for the fixed and expanded training runs">
-              <img loading="lazy" width="2150" height="790" src="assets/figures/dynamics.png?v=paper-4" alt="LIBERO learning curves by update and target episode count, followed by the five- and seven-simulator comparison">
+              <i class="inline-plot"><img loading="lazy" width="2150" height="790" src="assets/figures/dynamics.png?v=paper-4" alt="LIBERO learning curves by update and target episode count, followed by the five- and seven-simulator comparison"></i>
             </button>
             <figcaption>Left and center show LIBERO training progress. Right compares continued training on five simulators with expansion to seven.</figcaption>
           </figure>
@@ -666,7 +693,7 @@
             <div class="evidence"><span>LIBERO <b>89.0%</b></span><svg><use href="#right"/></svg><span>LIBERO-PRO <b>88.3%</b></span></div>
             <figure class="paper-figure">
               <button class="transfer-figure" data-study="transfer" aria-haspopup="dialog" aria-label="Enlarge Figure 4 · Success on LIBERO and LIBERO-PRO">
-                <img src="assets/figures/transfer.png?v=paper-4" width="2150" height="976" loading="lazy" alt="Success rates for five models on LIBERO and LIBERO-PRO">
+                <i class="inline-plot"><img src="assets/figures/transfer.png?v=paper-4" width="2150" height="976" loading="lazy" alt="Success rates for five models on LIBERO and LIBERO-PRO"></i>
               </button>
               <figcaption><span>Across the full suites, success drops by 0.7 points. The 2.0-point gain in the scaling study covers only the matched Goal, Spatial and Object tasks.</span></figcaption>
             </figure>
@@ -727,6 +754,21 @@
           <p class="intro">A single policy controls four real robot setups <strong>without fine-tuning</strong>. It takes turns in a game, plans a sequence of grasps and coordinates two arms.</p>
         </div>
         <div id="figure-10" class="real-examples">
+          <div class="policy-flow" aria-hidden="true">
+            <img src="assets/rua-r1.png" width="2376" height="576" loading="lazy" alt="">
+            <svg viewBox="0 0 1000 64" preserveAspectRatio="none">
+              <path pathLength="1" d="M500 0 C500 38 118 4 118 60"/>
+              <path pathLength="1" d="M500 0 C500 36 373 8 373 60"/>
+              <path pathLength="1" d="M500 0 C500 36 627 8 627 60"/>
+              <path pathLength="1" d="M500 0 C500 38 882 4 882 60"/>
+            </svg>
+            <svg class="compact" viewBox="0 0 1000 80" preserveAspectRatio="none">
+              <path pathLength="1" d="M500 40 C305 40 242 34 242 2"/>
+              <path pathLength="1" d="M500 40 C695 40 758 34 758 2"/>
+              <path pathLength="1" d="M500 40 C305 40 242 46 242 78"/>
+              <path pathLength="1" d="M500 40 C695 40 758 46 758 78"/>
+            </svg>
+          </div>
           <figure>
             <button class="expand" aria-label="Enlarge Play tic-tac-toe · Single-arm Franka FR3" aria-haspopup="dialog">
               <img loading="lazy" src="media/hardware/trials/demo_r1_c1.jpg" width="1200" height="900" alt="Single-arm Franka FR3 · Play tic-tac-toe">
