@@ -810,32 +810,42 @@ function onArrival(nodes) {
 const preview = document.createElement('video');
 preview.muted = preview.playsInline = true;
 preview.loop = true;
+preview.onplaying = () => {
+  if (preview.readyState >= 2) preview.classList.add('ready');
+};
+preview.onerror = endPreview;
 preview.ontimeupdate = () => {
   if (preview.duration) preview.parentElement?.style.setProperty('--played', preview.currentTime / preview.duration);
 };
 const hoverObserver = new IntersectionObserver(([item]) => {
   if (!item.isIntersecting) endPreview();
 });
-let previewTimer;
+let previewTimer, previewTarget;
 function endPreview() {
+  if (!previewTarget) return;
   clearTimeout(previewTimer);
-  if (!preview.parentElement) return;
   hoverObserver.disconnect();
   preview.pause();
-  preview.parentElement.style.removeProperty('--played');
+  preview.classList.remove('ready');
+  previewTarget.style.removeProperty('--played');
+  previewTarget = null;
   preview.remove();
   preview.removeAttribute('src');
   preview.load();
+  scheduleSpin();
 }
 function previewClip(card, ep) {
+  if (paused || dragging || turnFrame || previewTarget === card) return;
   endPreview();
-  // Skip video requests while the rings rotate rapidly.
+  previewTarget = card;
+  scheduleSpin();
   previewTimer = setTimeout(() => {
-    if (paused || document.hidden || $('dialog[open]') || card.closest('.dragging')) return;
+    if (paused || document.hidden || $('dialog[open]') || dragging) return endPreview();
+    preview.poster = poster(ep);
     preview.src = file(ep, annotated.checked ? 'annotated' : 'clips');
     card.append(preview);
     hoverObserver.observe(preview);
-    preview.play().catch(err => { if (err.name !== 'AbortError') endPreview(); });
+    preview.play().catch(err => { if (err.name !== 'AbortError' && previewTarget === card) endPreview(); });
   }, 160);
 }
 
@@ -860,7 +870,7 @@ for (const env of reelOrder) benchmark.add(new Option(names[env], env));
 const gallery = $('#gallery'), drum = $('.drum'), scene = $('.ring-scene');
 const ringIndex = $('.ring-index'), ringPanel = $('#ring-panel'), spin = $('#spin');
 let rings = [], activeRing, slots, turn = 0, front = 0;
-let spinTimer, rotating = !reduced, inView = false, firstView = true, dragging;
+let spinTimer, spinFrame, turningByKey = false, rotating = !reduced, inView = false, dragging;
 
 function makeRing(env, items, order, count) {
   const label = env ? names[env] : annotated.checked ? 'Annotated' : 'Search results';
@@ -899,10 +909,12 @@ function makeRing(env, items, order, count) {
       (!env ? '<span class="annot">' + names[ep.env] + '</span>' : ep.annotatedDuration ? '<span class="annot">' + icon('layers') + ' Annotated</span>' : '') +
       '<time>' + Math.floor(duration/60) + ':' + pad(duration%60) + '</time>' +
       '<span class="clip-title">' + icon('play') + '</span></span>');
-    card.onpointerenter = e => {
-      if (ring === activeRing && card.hasAttribute('data-near') && e.pointerType === 'mouse' && !e.buttons) previewClip(card,ep);
+    // A moving thumbnail can pass under a stationary cursor. Only actual pointer movement requests a preview.
+    card.onpointermove = e => {
+      if (ring === activeRing && card.hasAttribute('data-near') && e.pointerType === 'mouse' &&
+          !e.buttons && (e.movementX || e.movementY)) previewClip(card,ep);
     };
-    card.onpointerleave = card.onblur = endPreview;
+    card.onpointerleave = card.onblur = () => { if (previewTarget === card) endPreview(); };
     card.onfocus = () => { if (card.matches(':focus-visible')) previewClip(card,ep); };
     card.onclick = () => {
       if (ring !== activeRing) selectRing(ring);
@@ -943,20 +955,26 @@ function renderTurn(value) {
 }
 let turnFrame;
 function rotateTo(i, automatic = false) {
-  if (!automatic) setSpin(false);
   endPreview();
   cancelAnimationFrame(turnFrame);
   const from = turn, delta = distance(i,from);
   markFront(i);
-  if (reduced || Math.abs(delta) < .001) return renderTurn(from+delta);
+  function finish() {
+    turnFrame = 0;
+    renderTurn(from + delta);
+    scheduleSpin(automatic ? 0 : 2500);
+  }
+  if (reduced || Math.abs(delta) < .001) return finish();
   const start = performance.now(), duration = automatic ? 1050 : 525;
   function frame(now) {
-    const t = Math.max(0, Math.min(1, (now-start) / duration));
+    const t = Math.max(0, (now-start) / duration);
+    if (t >= 1) return finish();
     const ease = automatic ? t*t*(3-2*t) : 1-(1-t)**3;
     renderTurn(from+delta*ease);
-    if (t < 1) turnFrame = requestAnimationFrame(frame);
+    turnFrame = requestAnimationFrame(frame);
   }
   turnFrame = requestAnimationFrame(frame);
+  scheduleSpin();
 }
 function selectRing(ring, i, initial = false) {
   activeRing = ring;
@@ -981,39 +999,59 @@ function playRollout(i, origin) {
 $('#ring-play').onclick = () => playRollout(front, activeRing.cards[front]);
 arrows('#gallery', step => rotateTo(wrap(front+step, activeRing.items.length)));
 
-function scheduleSpin() {
+// Keep the user's rotation preference separate from short pauses for dragging, previews and dialogs.
+function scheduleSpin(delay = 0) {
   clearTimeout(spinTimer);
-  if (!rotating || !inView || document.hidden || $('dialog[open]') || spin.hidden || scene.matches(':hover')) return;
-  spinTimer = setTimeout(() => {
-    rotateTo(wrap(front+1,activeRing.items.length),true);
-    scheduleSpin();
-  }, 5200);
+  cancelAnimationFrame(spinFrame);
+  if (!rotating || !inView || spin.hidden || document.hidden || $('dialog[open]') ||
+      dragging || turnFrame || previewTarget || turningByKey || document.activeElement === taskQuery) return;
+  if (delay) {
+    spinTimer = setTimeout(scheduleSpin, delay);
+    return;
+  }
+  // A filtered ring may have empty slots. Advance between real results only.
+  if (activeRing.items.length < slots) {
+    spinTimer = setTimeout(() => rotateTo(wrap(front+1,activeRing.items.length),true), 4200);
+    return;
+  }
+  let last = performance.now();
+  function tick(now) {
+    const elapsed = Math.max(0, Math.min(now - last, 80));
+    last = now;
+    renderTurn(turn + elapsed / 6400);
+    const nearest = wrap(Math.round(turn), slots);
+    if (nearest !== front) markFront(nearest);
+    spinFrame = requestAnimationFrame(tick);
+  }
+  spinFrame = requestAnimationFrame(tick);
 }
 function setSpin(enabled) {
   rotating = enabled;
   spin.setAttribute('aria-pressed', String(enabled));
   spin.title = enabled ? 'Pause rotation' : 'Auto-rotate';
-  spin.innerHTML = icon(enabled ? 'pause' : 'restart') + (enabled ? 'Pause rotation' : 'Auto-rotate');
+  spin.innerHTML = icon(enabled ? 'pause' : 'play') + spin.title;
+  $('#ring-position').setAttribute('aria-live', enabled ? 'off' : 'polite');
   scheduleSpin();
 }
 spin.onclick = () => setSpin(!rotating);
-scene.onpointerenter = scene.onpointerleave = scheduleSpin;
-gallery.onfocusin = () => setSpin(false);
-new IntersectionObserver(([entry]) => {
-  inView = entry.intersectionRatio >= .22;
-  if (inView && firstView && rotating && !spin.hidden) {
-    firstView = false;
-    renderTurn(turn-.85);
-    rotateTo(front,true);
-  }
+gallery.onfocusin = e => {
+  turningByKey = e.target.matches(':focus-visible') && !e.relatedTarget?.closest('dialog');
   scheduleSpin();
-}, {threshold: .22}).observe(gallery);
+};
+gallery.onfocusout = () => { turningByKey = false; scheduleSpin(); };
+taskQuery.onfocus = taskQuery.onblur = () => scheduleSpin();
+new IntersectionObserver(([entry]) => {
+  inView = entry.isIntersecting && entry.intersectionRatio >= .18;
+  if (!inView) endPreview();
+  scheduleSpin();
+}, {threshold: .18}).observe(gallery);
 
 // Rotate on horizontal drags and leave vertical scrolling to the browser. Delay pointer capture to preserve taps.
 scene.onpointerdown = e => {
   if (!e.isPrimary || e.button !== 0 || spin.hidden) return;
   dragging = {id:e.pointerId, start:e.clientX, x:e.clientX, time:e.timeStamp, speed:0,
     stride:scene.clientWidth * 3.1 / slots};
+  scheduleSpin();
 };
 scene.onpointermove = e => {
   if (e.pointerId !== dragging?.id) return;
@@ -1021,8 +1059,8 @@ scene.onpointermove = e => {
   if (d.from == null) {
     if (Math.abs(d.start-e.clientX) < 7) return;
     endPreview();
-    setSpin(false);
     cancelAnimationFrame(turnFrame);
+    turnFrame = 0;
     d.from = turn;
     scene.setPointerCapture(e.pointerId);
     scene.classList.add('dragging');
@@ -1038,7 +1076,7 @@ function releaseRing(e) {
   if (e.pointerId !== dragging?.id) return;
   const d = dragging;
   dragging = null;
-  if (!scene.classList.contains('dragging')) return;
+  if (!scene.classList.contains('dragging')) return scheduleSpin();
   scene.classList.remove('dragging');
   const speed = !reduced && e.type === 'pointerup' && e.timeStamp-d.time < 90 ? d.speed : 0;
   rotateTo(nearestItem(turn + Math.max(-1.6,Math.min(1.6,speed*125/d.stride))));
@@ -1063,6 +1101,8 @@ gallery.onkeydown = e => {
 function showGallery() {
   endPreview();
   cancelAnimationFrame(turnFrame);
+  turnFrame = 0;
+  turningByKey = false;
   ringIndex.replaceChildren(ringPanel);
   drum.replaceChildren();
   const groups = benchmark.value === 'all' ? reelOrder : [benchmark.value];
@@ -1077,7 +1117,7 @@ function showGallery() {
   $('#count').textContent = total + (total === 1 ? ' rollout' : ' rollouts');
   $('#no-rollouts').hidden = total > 0;
   gallery.hidden = spin.hidden = !total;
-  if (!total) { clearTimeout(spinTimer); return; }
+  if (!total) return scheduleSpin();
   // Combine annotated clips and small cross-benchmark search results in one ring, retaining each benchmark label.
   if (rows.length > 1 && total <= 10) rows = [[null,rows.flatMap(([,items]) => items)]];
   slots = rows.length === 1 ? Math.max(6,total) : 10;
@@ -1091,7 +1131,7 @@ function showGallery() {
   turn = 0;
   const linked = rings.find(r => '#'+r.key.id === location.hash);
   selectRing(linked || rings.find(r => r.env === 'robodojo') || rings[0],0,true);
-  setSpin(rotating && !taskQuery.value && total > 1);
+  setSpin(rotating);
 }
 function resetGallery() {
   benchmark.value = 'all';

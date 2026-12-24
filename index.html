@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=studies-2">
+  <link rel="stylesheet" href="style.css?v=rings-3">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=studies-2"></script>
+  <script defer src="site.js?v=rings-3"></script>
   <script defer src="arm.js"></script>
 </head>
 <body>
@@ -633,10 +633,9 @@
       <div class="container">
         <div class="label">08 &nbsp;/&nbsp; Demos</div>
         <div class="gallery-tools">
-          <div class="gallery-heading">
-            <h2>Simulation gallery</h2>
-            <p class="intro">Nine benchmarks. Drag a ring to rotate.</p>
-          </div>
+          <h2>Simulation gallery</h2>
+          <span id="count" aria-live="polite"></span>
+          <button id="spin" class="btn" aria-controls="gallery" aria-label="Automatic rotation" aria-pressed="false"></button>
           <div class="filters">
             <label class="task-search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 5 5"/></svg>
@@ -644,8 +643,7 @@
             </label>
             <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
             <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
-            <span id="count" aria-live="polite"></span>
-            <button id="spin" class="text-btn" aria-label="Auto-rotate" aria-pressed="false"></button>
+            <p class="intro">Drag to rotate. Select a clip to play.</p>
           </div>
         </div>
         <div id="gallery" role="region" aria-label="Benchmark rings" aria-roledescription="carousel">
@@ -655,7 +653,7 @@
               <button id="ring-play"><svg aria-hidden="true"><use href="#play"/></svg><span></span></button>
               <div class="ring-nav">
                 <button class="round prev" aria-label="Previous rollout"><svg><use href="#left"/></svg></button>
-                <span id="ring-position" aria-live="polite"></span>
+                <span id="ring-position" aria-live="off"></span>
                 <button class="round next" aria-label="Next rollout"><svg><use href="#right"/></svg></button>
               </div>
             </div>
@@ -670,7 +668,7 @@
           <p>No rollouts match these filters.</p>
           <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>
         </div>
-        <p class="gallery-note">Each ring shows ten selected trials from one benchmark. For scores across all evaluation trials, see <a href="#model-results">Table 2</a>.</p>
+        <p class="gallery-note">Ten selected rollouts per benchmark. See <a href="#model-results">Table 2</a> for results across all trials.</p>
       </div>
     </section>
     <section id="citation" class="chapter">
