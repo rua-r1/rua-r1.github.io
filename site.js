@@ -1728,7 +1728,8 @@ for (const link of $$('[data-baseline]')) {
 
 function observeSections() {
   onArrival($$(`
-    .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings button, [data-count],
+    .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
+    .abstract, .transfer, .findings button, [data-count],
     #figure-1, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .sim-mix button, .result-layout, .results-table, .table-scroll,
     .hardware-shots, .task-times, .sim-mix, .scale-layout, .case-feature, .art-study, .comparison,

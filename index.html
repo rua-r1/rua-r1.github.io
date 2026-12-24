@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=overview-2">
+  <link rel="stylesheet" href="style.css?v=overview-3">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=cube-1"></script>
+  <script defer src="site.js?v=overview-3"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
 </head>
@@ -144,16 +144,6 @@
             </svg>
           </h1>
           <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agents</span></p>
-          <div class="project-stats" role="group" aria-label="Project scale">
-            <a href="#table-4"><b>7</b><span>Training simulators</span></a>
-            <a href="#table-1" title="10 robot morphologies in training and 1 additional morphology in testing"><b>11</b><span>Morphologies <small>(10 train + 1 test)</small></span></a>
-            <a href="#table-4"><b>332</b><span>Training tasks</span></a>
-            <a href="#table-4"><b>13,890</b><span>Training scenes</span></a>
-          </div>
-          <script>
-            // Use the same figures in the opening animation and the permanent row.
-            intro.querySelector('.intro-stats').append(document.querySelector('.hero .project-stats').cloneNode(true));
-          </script>
           <div class="byline">
             <strong>RUA-R1 Team</strong>
             <span><sup>1</sup>Tsinghua University</span>
@@ -197,6 +187,16 @@
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
             <h2>From simulation to real robots</h2>
             <p class="intro">RUA-R1 learns from rewards in seven simulators without expert demonstrations. One policy controls four real robot setups without fine-tuning.</p>
+            <div class="project-stats" role="group" aria-label="Project scale">
+              <a href="#table-4"><b>7</b><span>Training simulators</span></a>
+              <a href="#table-1" title="10 robot morphologies in training and 1 additional morphology in testing"><b>11</b><span>Morphologies <small>(10 train + 1 test)</small></span></a>
+              <a href="#table-4"><b>332</b><span>Training tasks</span></a>
+              <a href="#table-4"><b>13,890</b><span>Training scenes</span></a>
+            </div>
+            <script>
+              // Keep the opening animation in sync with the overview.
+              intro.querySelector('.intro-stats').append(document.querySelector('#overview .project-stats').cloneNode(true));
+            </script>
             <a class="main-gain" href="#comparison" data-baseline="base">
               <span class="gain-figures"><b>19.9%</b><svg aria-hidden="true"><use href="#right"/></svg><b><span data-count>80.0</span>%</b></span>
               <span>Mean success on four shared benchmarks before and after reinforcement learning with the same robot interface.</span>
