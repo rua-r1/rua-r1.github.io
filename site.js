@@ -25,13 +25,24 @@ for (const ep of episodes) {
   ep.number = number;
 }
 
-// Only check for the draft PDF in local previews.
 const paper = $('#paper');
+const paperInfo = $('#paper-info');
+paperInfo.onclick = e => {
+  if (e.target.closest('a')) paperInfo.hidePopover();
+};
+
+// Keep the draft PDF local until a public paper URL is available.
+const draft = 'local/RUA_R1.pdf';
+function enableLocalPaper() {
+  paper.removeAttribute('popovertarget');
+  paper.title = 'Open local PDF in a new tab';
+  paper.onclick = () => window.open(draft, '_blank', 'noopener');
+}
 if (location.protocol === 'file:') {
-  paper.hidden = false;
+  enableLocalPaper();
 } else if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  fetch(paper.href, { method: 'HEAD' }).then(r => {
-    if (r.ok && r.headers.get('Content-Type')?.includes('application/pdf')) paper.hidden = false;
+  fetch(draft, { method: 'HEAD' }).then(r => {
+    if (r.ok && r.headers.get('Content-Type')?.includes('application/pdf')) enableLocalPaper();
   }).catch(() => {});
 }
 

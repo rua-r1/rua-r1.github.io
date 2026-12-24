@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=rings-3">
+  <link rel="stylesheet" href="style.css?v=resources-1">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=rings-3"></script>
+  <script defer src="site.js?v=resources-1"></script>
   <script defer src="arm.js"></script>
 </head>
 <body>
@@ -119,7 +119,6 @@
         <a href="#citation">Citation</a>
       </nav>
       <div class="nav-actions">
-        <a id="paper" class="btn primary" hidden href="local/RUA_R1.pdf" target="_blank" rel="noopener"><svg><use href="#pdf"/></svg>Read paper<svg class="small"><use href="#out"/></svg></a>
         <button id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
       </div>
     </div>
@@ -164,21 +163,20 @@
           </div>
           <div class="resources" role="group" aria-label="Project resources">
             <div class="actions">
+              <button class="btn" id="paper" type="button" popovertarget="paper-info"><svg aria-hidden="true"><use href="#pdf"/></svg>Paper</button>
               <a class="btn primary" href="#hardware">Real robots<svg class="small"><use href="#down"/></svg></a>
               <a class="btn" href="#demos" title="Explore 90 recorded rollouts"><svg><use href="#play"/></svg>Demos</a>
               <a class="btn" href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener" title="Training code · RLinf/RLinf"><svg><use href="#github"/></svg>RLinf<svg class="small"><use href="#out"/></svg></a>
               <a class="btn" href="https://github.com/RLinf/RPent" target="_blank" rel="noopener" title="Robot interaction code · RLinf/RPent"><svg><use href="#github"/></svg>RPent<svg class="small"><use href="#out"/></svg></a>
-              <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf models on Hugging Face"><img src="assets/huggingface.png" alt="">Hugging Face<svg class="small"><use href="#out"/></svg></a>
+              <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf model weights on Hugging Face"><img src="assets/huggingface.png" alt="">Hugging Face<svg class="small"><use href="#out"/></svg></a>
             </div>
-            <!-- Move each resource to the links above when it becomes available. -->
+            <div id="paper-info" popover>
+              <p>The paper PDF is coming soon.</p>
+              <a class="text-btn" href="#overview">Read overview</a>
+              <a class="text-btn" href="#citation">View BibTeX</a>
+            </div>
             <div class="upcoming">
-              <span id="soon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Coming soon</span>
-              <ul aria-labelledby="soon-label">
-                <li>Public paper</li>
-                <li>Model weights</li>
-                <li>Dataset</li>
-                <li>Docs</li>
-              </ul>
+              <span id="soon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Docs coming soon</span>
             </div>
           </div>
         </div>
