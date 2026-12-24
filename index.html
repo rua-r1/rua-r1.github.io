@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#660874">
   <title>RUA-R1 | Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents</title>
-  <meta name="description" content="RUA-R1 learns robot manipulation through online reinforcement learning in seven simulators. Explore how the model learns and transfers to real robots.">
+  <meta name="description" content="RUA-R1 learns to control robots through online reinforcement learning in seven simulators. See how simulator diversity changes transfer, sample efficiency and real-world performance.">
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=real-tasks-1">
+  <link rel="stylesheet" href="style.css?v=diversity-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=real-tasks-1"></script>
-  <script defer src="site.js?v=real-tasks-1"></script>
+  <script defer src="shared.js?v=diversity-1"></script>
+  <script defer src="site.js?v=diversity-1"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
 </head>
@@ -79,9 +79,9 @@
         <p>Scaling RL across simulators</p>
       </div>
       <div class="real-scenes">
-        <figure><img src="media/intro/arx-x5.png" alt=""><figcaption>ARX X5</figcaption></figure>
-        <figure class="block-scene"><img src="media/intro/franka-fr3.png" alt=""><figcaption>Franka FR3</figcaption></figure>
-        <figure><img src="media/intro/yam.png" alt=""><figcaption>YAM</figcaption></figure>
+        <figure><img src="media/hardware/trials/demo_r3_c2.jpg" alt=""><figcaption>ARX X5 · Chinese chess</figcaption></figure>
+        <figure class="block-scene"><img src="media/hardware/trials/demo_r2_c2.jpg" alt=""><figcaption>Franka FR3 · Rubik’s Cube</figcaption></figure>
+        <figure><img src="media/hardware/trials/demo_r4_c1.jpg" alt=""><figcaption>YAM · Block tower</figcaption></figure>
       </div>
       <div class="real-caption">Zero-shot transfer to real robots</div>
     </div>
@@ -91,7 +91,7 @@
   <script>
     // Keep links to the former inline gallery and walkthroughs working.
     function routeTaskLink() {
-      if (/^#(demos|gallery|cases|block-alignment|phone-case|paint-case|trace-video|rollouts-[a-z0-9-]+)$/.test(location.hash)) {
+      if (/^#(demos|gallery|cases|block-alignment|phone-case|paint-case|correction-case|real-world|demo-photos|trace-video|rollouts-[a-z0-9-]+)$/.test(location.hash)) {
         location.replace('tasks.html' + location.hash);
       }
     }
@@ -122,8 +122,10 @@
       <nav id="navigation" aria-label="Main">
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#method">Method</a>
+        <a href="#results">Scaling</a>
+        <a href="#transfer-tests">Generalization</a>
         <a href="#hardware">Real robots</a>
-        <a href="#results">Results</a>
+        <a href="#analysis">Analysis</a>
         <a href="#citation">Citation</a>
         <a class="tasks-nav" href="tasks.html">Tasks <svg aria-hidden="true"><use href="#out"/></svg></a>
       </nav>
@@ -158,16 +160,17 @@
             </svg>
           </h1>
           <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agents</span></p>
+          <p class="hero-finding">Online RL in seven simulators teaches one policy to control real robots without fine-tuning.</p>
           <div class="byline">
-            <strong>RUA-R1 Team</strong>
+            <a href="#authors">RUA-R1 Team <span>All 31 authors <svg class="small" aria-hidden="true"><use href="#down"/></svg></span></a>
             <span><sup>1</sup>Tsinghua University</span>
             <span><sup>2</sup>Striding AI</span>
-            <span><sup>3</sup>Infinigence AI</span>
+            <span><sup>3</sup>Infinigence-AI</span>
           </div>
           <div class="institutions" role="group" aria-label="Affiliations">
             <img src="assets/institutions/logo_tsinghua.png" alt="Tsinghua University" width="255" height="255">
             <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" width="1633" height="388">
-            <img src="assets/institutions/logo_infinigence.png" alt="Infinigence AI" width="556" height="335">
+            <img src="assets/institutions/logo_infinigence.png" alt="Infinigence-AI" width="556" height="335">
           </div>
           <div class="resources" role="group" aria-label="Project resources">
             <div class="actions">
@@ -175,7 +178,7 @@
               <a class="btn" href="#results">Results<svg class="small"><use href="#down"/></svg></a>
               <a class="btn" href="tasks.html" title="Explore 90 recorded rollouts"><svg><use href="#play"/></svg>Tasks</a>
               <a class="btn" href="https://github.com/RLinf/RLinf/tree/reproduce/rua-r1" target="_blank" rel="noopener" title="RUA-R1 code and reproduction instructions"><svg><use href="#github"/></svg>Code<svg class="small"><use href="#out"/></svg></a>
-              <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf model weights on Hugging Face"><svg aria-hidden="true"><use href="#hugging-face"/></svg>Hugging Face<svg class="small"><use href="#out"/></svg></a>
+              <a class="btn" href="https://huggingface.co/RLinf" target="_blank" rel="noopener" title="RLinf on Hugging Face"><svg aria-hidden="true"><use href="#hugging-face"/></svg>Hugging Face<svg class="small"><use href="#out"/></svg></a>
             </div>
             <div id="paper-info" popover>
               <p>The paper PDF is coming soon.</p>
@@ -198,13 +201,13 @@
         <div class="overview-lead">
           <div>
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
-            <h2>Can scaling RL <span class="model">across simulators</span> <span class="model">help robots generalize?</span></h2>
-            <p class="intro">We scale online RL across seven simulators with different physics, cameras and grippers. RUA-R1 learns <strong>without expert demonstrations</strong>.</p>
-            <p class="intro">LIBERO-PRO tests changes in objects, layouts, instructions and goals. Success rises from <strong>79.0% with one training simulator</strong> to <strong>88.3% with seven</strong>.</p>
-            <div class="project-stats" role="group" aria-label="Project scale">
+            <h2>Does simulator diversity change <span>how physical RL scales?</span></h2>
+            <p class="intro">Thousands of robot tasks can share the same physics, camera and gripper. We varied all three by training across simulators, with <strong>no expert demonstrations</strong>.</p>
+            <p class="intro">After 65 training updates, changing the scene or instruction reduced success by <strong>6.4 percentage points</strong>. Adding just two tasks from a second simulator cut that drop to <strong>1.2 points</strong>.</p>
+            <div class="project-stats" role="group" aria-label="Training scale">
               <a href="#table-4"><b>7</b><span>Training simulators</span></a>
-              <a href="#table-1" title="10 robot morphologies in training and 1 additional morphology in testing"><b>11</b><span>Morphologies <small>(10 train + 1 test)</small></span></a>
-              <a href="#table-4"><b>332</b><span>Training tasks</span></a>
+              <a href="#table-1"><b>5</b><span>Physics engines</span></a>
+              <a href="#table-1"><b>10</b><span>Robot embodiments</span></a>
               <a href="#table-4"><b>13,890</b><span>Training scenes</span></a>
             </div>
             <script>
@@ -216,7 +219,7 @@
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
               <img loading="lazy" src="assets/figures/overview.png?v=paper-4" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
             </button>
-            <figcaption><b>Figure 1.</b> <span>RUA-R1 transfers from simulation (a) to real robots (b) without fine-tuning. It stacks blocks with a YAM arm and solves a Rubik’s Cube with two Franka arms. Panel (c) compares accuracy, execution time and token use.</span></figcaption>
+            <figcaption><b>Figure 1.</b> <span>The same policy learns in simulation (a), then controls real robots without fine-tuning (b). It stacks blocks with a YAM arm and solves a Rubik’s Cube with two Franka arms. Panel (c) summarizes the results.</span></figcaption>
           </figure>
         </div>
       </div>
@@ -278,8 +281,8 @@
       <div class="container">
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <div class="study-lead">
-          <h2>How RUA-R1 learns</h2>
-          <p class="intro">We start with Qwen3.8-27B, a vision-language model. It tries a task and the simulator scores the attempt. We use these scores to improve the model through online reinforcement learning.</p>
+          <h2>How one policy learns across simulators</h2>
+          <p class="intro">We start with Qwen3.8-27B. The model observes a scene, chooses what to do and receives a reward from the simulator. Three components make this loop work across different robots.</p>
         </div>
         <div class="pillars">
           <article>
@@ -292,8 +295,8 @@
               <rect class="fill" x="139" y="40" width="20" height="20" rx="2"/>
             </svg>
             <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
-            <h3>See and act in 3D</h3>
-            <p>A shared interface combines object masks with depth to locate targets in 3D. A single command can group up to four moves in sequence, such as reach, lower, grasp and lift.</p>
+              <h3>Ground actions in 3D</h3>
+              <p>RUA-Harness gives robots a common 3D frame and groups moves into one command. Before RL, it raises LIBERO success from <strong>1.6% to 13.0%</strong> compared with direct gripper control.</p>
           </article>
           <article>
             <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
@@ -302,8 +305,8 @@
               <circle class="agent-dot" cx="13" cy="36" r="4"/>
             </svg>
             <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
-            <h3>Decide when to look</h3>
-            <p>After pushing a block, the model can check its new position or keep moving. DAGPO uses the task reward to teach the model when to look and how to move.</p>
+              <h3>Learn when to look or act</h3>
+              <p>Rewards teach the model when to observe and when to act. To account for delays, DAGPO compares the policy that collected each trial with the policies before and during the update.</p>
           </article>
           <article>
             <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
@@ -313,13 +316,13 @@
               <path class="jobs" d="M8 57h24m16 0h28m16 0h85"/>
             </svg>
             <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
-            <h3>Balance the simulators</h3>
-            <p>The median trial takes 20.4 times as long in RoboDojo as in LIBERO. We run simulators in parallel and limit how many trials each contributes to a training batch.</p>
+              <h3>Balance fast and slow tasks</h3>
+              <p>A typical RoboDojo trial takes <strong>20.4×</strong> as long as a LIBERO trial (946.8 vs. 46.4 seconds, median). We collect trials in parallel and set quotas so fast simulators cannot dominate a batch.</p>
           </article>
         </div>
         <div id="training" class="curriculum">
           <h3>From five simulators to seven</h3>
-          <p class="training-cost">200 updates · 11,000 H100 GPU-hours including simulation</p>
+          <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR-27B reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
           <div class="training-track" aria-hidden="true">
             <span>5 simulators</span><span>7 simulators</span>
           </div>
@@ -327,12 +330,12 @@
             <article>
               <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
               <h4>Locate and move objects</h4>
-              <p>The model learns to locate and grasp objects with eight robot designs. Each of the five simulators samples its tasks uniformly.</p>
+              <p>Five simulators sample tasks uniformly across eight robot embodiments. Training focuses on single-arm manipulation and drawing, with some dual-arm tasks in ManiSkill 3.</p>
             </article>
             <article>
               <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
-              <h4>Add dual-arm tasks</h4>
-              <p>RoboTwin 2.0 and RoboDojo bring the total to ten robot designs. We give the model more practice on tasks it can solve only some of the time.</p>
+              <h4>Expand to complex dual-arm tasks</h4>
+              <p>RoboTwin 2.0 and RoboDojo bring the total to ten embodiments. The sampler favors tasks the model sometimes solves, reducing time spent on tasks it has mastered.</p>
             </article>
           </div>
         </div>
@@ -362,73 +365,103 @@
         </details>
       </div>
     </section>
-    <section id="hardware" class="chapter" aria-labelledby="hardware-title">
-      <div class="container">
-        <div class="label">03 &nbsp;/&nbsp; Real-world experiments</div>
+    <section id="results" class="chapter" aria-labelledby="scale-heading">
+      <div class="container" id="experiments">
+        <div class="label">03 &nbsp;/&nbsp; Scaling results</div>
         <div class="study-lead">
-          <h2 id="hardware-title">Trained in simulation, tested on real robots</h2>
-          <p class="intro">The same RUA-R1 model controlled robots with one or two arms <strong>without further training</strong>.</p>
+          <h2 id="scale-heading">What changes with a second simulator?</h2>
+          <p class="intro">We held training at 65 updates and added two RoboDojo tasks to LIBERO. LIBERO’s share of each batch fell from 100% to 63.8%, yet the drop in success on altered tasks shrank by <strong>81%</strong>.</p>
         </div>
-        <div id="figure-11">
-          <div class="cycle-slot">
-            <div class="trial-steps" role="group" aria-label="Show the same stage for all three tasks">
-              <button>Start</button>
-              <button>In progress</button>
-              <button aria-pressed="true">Finish</button>
+        <div id="scaling" class="study-panel">
+          <div class="cycle-slot"><h3>Transfer on matched tasks</h3></div>
+          <p class="plot-key">Success on LIBERO-PRO minus success on the original LIBERO tasks, in percentage points (pp). Negative values indicate a drop.</p>
+          <figure>
+            <div class="scale-layout">
+              <div class="scale-summary" aria-live="polite" aria-atomic="true">
+                <p id="scale-label">Transfer gap</p>
+                <div class="stat"><b id="scale-score"></b><span>pp</span></div>
+                <p id="scale-training"></p>
+                <p id="scale-delta"></p>
+              </div>
+              <div class="chart-area">
+                <div id="curve" role="group" aria-label="Success change by number of training simulators. Select a point for details.">
+                  <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 40H600 M0 120H600 M0 160H600 M0 200H600 M0 240H600" class="grid-lines"/>
+                    <path d="M0 80H600" class="zero-line" vector-effect="non-scaling-stroke"/>
+                    <path id="trend" pathLength="1" vector-effect="non-scaling-stroke"/>
+                    <path id="longer-runs" vector-effect="non-scaling-stroke"/>
+                  </svg>
+                  <div id="curve-rule"></div>
+                </div>
+                <div class="axis-label">Training simulators</div>
+              </div>
             </div>
-          </div>
-          <div class="trial-results">
-            <figure>
-              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge drawer task">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c1.jpg" alt="The gripper starts above the closed drawer." aria-hidden="true">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c2.jpg" alt="The gripper takes hold of the drawer." aria-hidden="true">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c3.jpg" alt="The top drawer is open.">
-              </button>
-              <figcaption>
-                <h3>Open the top drawer</h3>
-                <p><strong>8/10</strong> successful trials</p>
-                <small>Up from 3/10 before RL</small>
-              </figcaption>
-            </figure>
-            <figure>
-              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge cup task">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c1.jpg" alt="Two cups stand side by side." aria-hidden="true">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c2.jpg" alt="The gripper lifts one cup toward the other." aria-hidden="true">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c3.jpg" alt="One cup sits inside the other.">
-              </button>
-              <figcaption>
-                <h3>Put one cup inside another</h3>
-                <p><strong>10/10</strong> successful trials</p>
-                <small>Up from 2/10 before RL</small>
-              </figcaption>
-            </figure>
-            <figure id="task-time">
-              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge sorting task">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c1.jpg" alt="Yellow objects sit among other colors beside a green plate." aria-hidden="true">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c2.jpg" alt="The gripper lifts a yellow cube." aria-hidden="true">
-                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c3.jpg" alt="The gripper places the last yellow object on the green plate.">
-              </button>
-              <figcaption>
-                <h3>Put yellow objects on the plate</h3>
-                <p><strong>67.5 s</strong> mean of 3 trials</p>
-                <small>3.1× faster than GPT-6 Astra</small>
-              </figcaption>
-            </figure>
-          </div>
-          <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">Compare models <svg aria-hidden="true"><use href="#more"/></svg></button>
+            <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
+            <figcaption class="scale-source">
+              <p class="scale-note">The solid line compares two 65-update runs on the same Goal, Spatial and Object tasks. The dashed line includes longer runs of 78 and 200 updates. With seven simulators, success rises from 93.3% to 95.3% on the altered tasks.</p>
+              <button class="text-btn study-link" data-study="scaling" aria-haspopup="dialog">View transfer study <svg aria-hidden="true"><use href="#more"/></svg></button>
+            </figcaption>
+          </figure>
         </div>
-        <details class="paper-data" id="figure-10">
-          <summary>See 12 more tasks on four robot setups<svg aria-hidden="true"><use href="#down"/></svg></summary>
-          <div class="trial-grid" id="demo-photos"></div>
-        </details>
-      </div>
-    </section>
-    <section id="results" class="chapter">
-      <div class="container">
-        <div class="label">04 &nbsp;/&nbsp; Results</div>
-        <div class="study-lead">
-          <h2>Simulation results</h2>
-          <p class="intro">We evaluated RUA-R1 on nine simulation benchmarks. On the four with scores for every model, reinforcement learning raised mean success from <strong>19.9% to <span data-count>80.0</span>%</strong> with the same robot interface. RUA-R1 leads <a href="#comparison" data-baseline="lento">Lento 1.0 by 9.7 percentage points</a>.</p>
+
+        <div class="finding-row">
+          <div class="finding-copy">
+            <h3>Fewer examples from the target environment</h3>
+            <p>To reach 85% training success in LIBERO, the single-simulator run needed 57,300 LIBERO episodes. The five-simulator run needed 24,900.</p>
+            <p class="metric-line"><strong>2.3×</strong> LIBERO sample efficiency</p>
+          </div>
+          <figure>
+            <h4>Training success at 25,000 LIBERO episodes</h4>
+            <dl class="bar-list">
+              <div style="--amount:60.7%"><dt>1 simulator</dt><dd>60.7%</dd></div>
+              <div style="--amount:76.5%"><dt>2 simulators</dt><dd>76.5%</dd></div>
+              <div class="highlight" style="--amount:85.2%"><dt>5 simulators</dt><dd>85.2%</dd></div>
+            </dl>
+            <figcaption>At the same number of LIBERO episodes, the five-simulator run scores 24.5 points higher. This comparison counts only LIBERO samples.</figcaption>
+          </figure>
+        </div>
+
+        <div class="finding-row">
+          <div class="finding-copy">
+            <h3>Does training longer have the same effect?</h3>
+            <p>With five simulators, average success across four benchmarks stayed at <strong>71.4%</strong> from update 78 to 130. A separate run added two simulators and changed task sampling at update 66. It reached <strong>80.0%</strong> at update 200.</p>
+          </div>
+          <figure class="paper-figure">
+            <button class="expand" data-study="dynamics" aria-haspopup="dialog" aria-label="Enlarge learning curves for the fixed and expanded training runs">
+              <img loading="lazy" width="2150" height="790" src="assets/figures/dynamics.png?v=paper-4" alt="LIBERO learning curves by update and target episode count, followed by the five- and seven-simulator comparison">
+            </button>
+            <figcaption>Left and center show LIBERO training progress. Right compares continued training on five simulators with expansion to seven.</figcaption>
+          </figure>
+        </div>
+
+        <div class="finding-row">
+          <div class="finding-copy">
+            <h3>Can more tasks in one engine close the gap?</h3>
+            <p>RoMA-27B trained on <strong>5,000 tasks</strong> in one SAPIEN pipeline. RUA-R1 trained on <strong>332 tasks</strong> across five engines. Both start from Qwen3.8-27B.</p>
+          </div>
+          <figure>
+            <h4>Success across two benchmarks</h4>
+            <div class="bar-pair">
+              <div><b>LIBERO-PRO</b>
+                <dl class="bar-list">
+                  <div style="--amount:56.1%"><dt>RoMA-27B</dt><dd>56.1%</dd></div>
+                  <div class="highlight" style="--amount:88.3%"><dt>RUA-R1</dt><dd>88.3%</dd></div>
+                </dl>
+              </div>
+              <div><b>RoboLab-120</b>
+                <dl class="bar-list">
+                  <div style="--amount:39.3%"><dt>RoMA-27B</dt><dd>39.3%</dd></div>
+                  <div class="highlight" style="--amount:66.7%"><dt>RUA-R1</dt><dd>66.7%</dd></div>
+                </dl>
+              </div>
+            </div>
+            <figcaption>RUA-R1 leads by 32.2 and 27.4 points. The methods also differ in training procedure and task coverage, so this comparison cannot isolate the effect of engine diversity.</figcaption>
+          </figure>
+        </div>
+
+        <div class="model-comparison">
+          <h3>How RUA-R1 compares with other models</h3>
+          <p class="intro">RUA-R1 achieved <strong>80.0%</strong> mean success across LIBERO, LIBERO-PRO, RoboLab-120 and RoboTwin 2.0. That is the highest score among the open-weight models tested and <a href="#comparison" data-baseline="lento">9.7 points above Lento 1.0</a>.</p>
         </div>
         <figure class="result-layout" id="comparison">
           <div class="score-heading">
@@ -477,7 +510,7 @@
           </div>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Simulation scores">
             <table aria-labelledby="model-results-title" aria-describedby="table-notes">
-              <caption><span>The nine benchmarks cover the seven training simulators and two additional tests. LIBERO-PRO changes familiar tasks, while RoboUniverse uses a simulator the model never saw during training.</span></caption>
+              <caption><span>Training spans 7 simulators and 10 robot embodiments. Adding RoboUniverse for testing brings those totals to 8 and 11. LIBERO and LIBERO-PRO count as separate benchmarks on one simulator, giving 9 benchmarks in all.</span></caption>
               <thead></thead><tbody></tbody>
             </table>
           </div>
@@ -486,190 +519,292 @@
             <p><b>—</b> Not reported <span><b>†</b> Closed source or closed weights</span><span><b>*</b> PEAR’s native 256k context workflow</span></p>
           </div>
         </details>
+        <details class="paper-data" id="table-3">
+          <summary id="scaling-results-title">Success rates by number of training simulators<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="data-scroll" role="region" tabindex="0" aria-label="Scaling results by training run">
+            <table aria-labelledby="scaling-results-title">
+              <caption><span>The four-benchmark mean describes each complete training run. Update counts, sampling and task coverage vary. Only the seven-simulator run trains on RoboTwin 2.0 and LIB-10.</span></caption>
+              <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">Average</th><th scope="col">LIBERO subset</th><th scope="col">PRO subset</th><th scope="col">Gap (pp)</th><th scope="col">Full PRO</th><th scope="col">RoboLab-120</th><th scope="col">RoboTwin 2.0</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Base</th><td>0</td><td>19.9</td><td>17.3</td><td>18.3</td><td>+1.0</td><td>15.0</td><td>25.4</td><td>26.1</td></tr>
+                <tr><th scope="row">1</th><td>65</td><td>67.3</td><td>94.7</td><td>88.3</td><td>−6.4</td><td>79.0</td><td>59.6</td><td>49.0</td></tr>
+                <tr><th scope="row">2</th><td>65</td><td>68.6</td><td>92.7</td><td>91.5</td><td>−1.2</td><td>83.1</td><td>62.5</td><td>47.0</td></tr>
+                <tr><th scope="row">5</th><td>78</td><td>71.4</td><td>92.7</td><td>92.0</td><td>−0.7</td><td>80.5</td><td>70.4</td><td>53.0</td></tr>
+                <tr><th scope="row">7</th><td>200</td><td>80.0</td><td>93.3</td><td>95.3</td><td>+2.0</td><td>88.3</td><td>66.7</td><td>75.9</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Matched tasks cover Goal, Spatial and Object. The two-simulator run adds two RoboDojo tasks to LIBERO. The five-simulator run uses 78 updates, compared with 65 for RUA-R1’s first training stage.</p>
+        </details>
+        <details class="paper-data" id="table-4">
+          <summary id="training-scale-title">Training environments, tasks and scenes<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
+            <table aria-labelledby="training-scale-title">
+              <caption><span>With seven simulators, LIBERO supplies 32.3% of each fixed-size training batch after filtering.</span></caption>
+              <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>1</td><td>1</td><td>30</td><td>1,500</td><td>100.0%</td></tr>
+                <tr><th scope="row">2</th><td>2</td><td>2</td><td>32</td><td>1,818</td><td>63.8%</td></tr>
+                <tr><th scope="row">5</th><td>4</td><td>8</td><td>218</td><td>7,650</td><td>36.9%</td></tr>
+                <tr><th scope="row">7</th><td>5</td><td>10</td><td>332</td><td>13,890</td><td>32.3%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
 
-        <div class="explorer" id="experiments">
-          <h3>Where does training help?</h3>
-          <div class="findings" role="group" aria-label="Choose an experiment">
-            <button aria-controls="scaling" aria-pressed="true">
-              <span>Scaling</span><b>+<span data-count>12.7</span> pp</b><small>Training on 7 simulators vs. 1</small>
-            </button>
-            <button aria-controls="transfer-tests" aria-pressed="false">
-              <span>Transfer</span><b><span data-count>88.3</span>%</b><small>LIBERO-PRO success</small>
-            </button>
-            <button aria-controls="analysis" aria-pressed="false">
-              <span>Analysis</span><b><span data-count>78.5</span>%</b><small>Fewer tokens vs. PEAR-27B</small>
-            </button>
-          </div>
-          <div id="scaling" class="study-panel">
-            <div class="cycle-slot"><h4>Success by training run</h4></div>
-            <div class="figure-tabs" id="measures" role="group" aria-label="Select a success metric"></div>
-            <figure>
-              <div class="scale-layout">
-                <div class="scale-summary" aria-live="polite" aria-atomic="true">
-                  <p id="scale-label"></p>
-                  <div class="stat"><b id="scale-score"></b><span>%</span></div>
-                  <p id="scale-training"></p>
-                  <p id="scale-delta"></p>
-                </div>
-                <div class="chart-area">
-                  <div id="curve" role="group" aria-label="Choose a training configuration">
-                    <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
-                      <defs>
-                        <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
-                          <stop stop-color="var(--accent)" stop-opacity=".22"/>
-                          <stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/>
-                        </linearGradient>
-                      </defs>
-                      <path d="M0 0H600 M0 60H600 M0 120H600 M0 180H600 M0 240H600" class="grid-lines"/>
-                      <path id="area-fill" fill="url(#wash)" stroke="none"/>
-                      <path id="trend" pathLength="1" vector-effect="non-scaling-stroke"/>
-                    </svg>
-                    <div id="curve-rule"></div>
-                  </div>
-                  <div class="axis-label">Training simulators</div>
-                </div>
-              </div>
-              <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
-              <figcaption class="scale-source">
-                <p class="scale-note"><span id="scale-finding"></span> Task mix and training budget vary across runs.</p>
-                <div class="scale-figures">
-                  <button class="text-btn study-link" data-study="scaling" aria-haspopup="dialog">Transfer · Fig. 5 <svg aria-hidden="true"><use href="#more"/></svg></button>
-                  <button class="text-btn study-link" data-study="dynamics" aria-haspopup="dialog">Learning curves · Fig. 6 <svg aria-hidden="true"><use href="#more"/></svg></button>
-                </div>
-              </figcaption>
-            </figure>
-            <details class="paper-data" id="table-3">
-              <summary id="scaling-results-title">Success rates by number of training simulators<svg aria-hidden="true"><use href="#down"/></svg></summary>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="Scaling results by training run">
-                <table aria-labelledby="scaling-results-title">
-                  <caption><span>On matched tasks, the LIBERO-PRO gap relative to LIBERO shifts from −6.4 percentage points with one simulator to +2.0 with seven.</span></caption>
-                  <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">Average</th><th scope="col">LIBERO subset</th><th scope="col">PRO subset</th><th scope="col">Gap (pp)</th><th scope="col">Full PRO</th><th scope="col">RoboLab-120</th><th scope="col">RoboTwin 2.0</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Base</th><td>0</td><td>19.9</td><td>17.3</td><td>18.3</td><td>+1.0</td><td>15.0</td><td>25.4</td><td>26.1</td></tr>
-                    <tr><th scope="row">1</th><td>65</td><td>67.3</td><td>94.7</td><td>88.3</td><td>−6.4</td><td>79.0</td><td>59.6</td><td>49.0</td></tr>
-                    <tr><th scope="row">2</th><td>65</td><td>68.6</td><td>92.7</td><td>91.5</td><td>−1.2</td><td>83.1</td><td>62.5</td><td>47.0</td></tr>
-                    <tr><th scope="row">5</th><td>78</td><td>71.4</td><td>92.7</td><td>92.0</td><td>−0.7</td><td>80.5</td><td>70.4</td><td>53.0</td></tr>
-                    <tr><th scope="row">7</th><td>200</td><td>80.0</td><td>93.3</td><td>95.3</td><td>+2.0</td><td>88.3</td><td>66.7</td><td>75.9</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>Matched tasks cover Goal, Spatial and Object. The two-simulator run adds two RoboDojo tasks to LIBERO. The five-simulator run uses 78 updates, compared with 65 for RUA-R1’s first training stage.</p>
-            </details>
-            <details class="paper-data" id="table-4">
-              <summary id="training-scale-title">Training environments, tasks and scenes<svg aria-hidden="true"><use href="#down"/></svg></summary>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
-                <table aria-labelledby="training-scale-title">
-                  <caption><span>With seven simulators, LIBERO supplies 32.3% of each fixed-size training batch after filtering.</span></caption>
-                  <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">1</th><td>1</td><td>1</td><td>30</td><td>1,500</td><td>100.0%</td></tr>
-                    <tr><th scope="row">2</th><td>2</td><td>2</td><td>32</td><td>1,818</td><td>63.8%</td></tr>
-                    <tr><th scope="row">5</th><td>4</td><td>8</td><td>218</td><td>7,650</td><td>36.9%</td></tr>
-                    <tr><th scope="row">7</th><td>5</td><td>10</td><td>332</td><td>13,890</td><td>32.3%</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </details>
-            <details class="paper-data" id="table-5">
-              <summary id="action-sequences-title">Action sequences and token use after 65 updates<svg aria-hidden="true"><use href="#down"/></svg></summary>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="Action sequences after 65 updates">
-                <table aria-labelledby="action-sequences-title">
-                  <caption><span>On LIBERO-PRO, the five-simulator policy uses all four actions in 66% of calls, compared with 40% for the policy trained on LIBERO alone.</span></caption>
-                  <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">Four actions</th><th scope="col">Actions / call</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Base</th><td>0</td><td>0</td><td>12.0%</td><td>1.88</td><td>1,597</td><td>40.8k</td></tr>
-                    <tr><th scope="row">1</th><td>65</td><td>66.6k</td><td>40.0%</td><td>2.94</td><td>471</td><td>14.4k</td></tr>
-                    <tr><th scope="row">2</th><td>65</td><td>42.5k</td><td>42.0%</td><td>2.92</td><td>424</td><td>12.5k</td></tr>
-                    <tr><th scope="row">5</th><td>65</td><td>24.7k</td><td>66.0%</td><td>3.47</td><td>360</td><td>12.0k</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>LIBERO episodes count training samples. The remaining columns describe behavior on LIBERO-PRO.</p>
-            </details>
-          </div>
-          <div id="transfer-tests" class="study-panel" hidden>
-            <div class="transfer-tests">
-              <div>
-                <h4>New objects, layouts, wording and goals</h4>
-                <div class="evidence"><span>LIBERO <b>89.0%</b></span><svg><use href="#right"/></svg><span>LIBERO-PRO <b>88.3%</b></span></div>
-                <figure class="paper-figure">
-                  <button class="transfer-figure" data-study="transfer" aria-haspopup="dialog" aria-label="Enlarge Figure 4 · Success on LIBERO and LIBERO-PRO">
-                    <img src="assets/figures/transfer.png?v=paper-4" width="2150" height="976" loading="lazy" alt="Success rates for five models on LIBERO and LIBERO-PRO">
-                  </button>
-                  <figcaption><b>Figure 4.</b> <span>RUA-R1’s success rate drops by 0.7 percentage points on LIBERO-PRO, the smallest drop among the five models.</span></figcaption>
-                </figure>
-              </div>
-              <div>
-                <h4>Transfer to an unseen simulator</h4>
-                <div class="evidence"><span>Base + harness <b>10.5%</b></span><svg><use href="#right"/></svg><span>RUA-R1 <b>34.0%</b></span></div>
-              <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
-                <div class="inputs" aria-hidden="true"><b>7</b> training simulators</div>
-                <div class="paths" aria-hidden="true">
-                  <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
-                  <img src="assets/infinity.png" width="448" height="448" alt="">
-                </div>
-                <button class="unseen" data-episode="robouniverse-01" aria-label="Watch RUA-R1 turn a stove knob in RoboUniverse">
-                  <img src="media/stills/robouniverse-01.webp" loading="lazy" width="640" height="360" alt="">
-                  <span><svg><use href="#play"/></svg>RoboUniverse</span>
-                  <small>Test only</small>
-                </button>
-              </div>
-              </div>
-            </div>
-            <figure class="recovery">
-              <figcaption>
-                <div class="meta">LIBERO-PRO</div>
-                <h4>Recovery after a missed grasp</h4>
-                <p>Among trials with at least one empty grasp, the seven-simulator policy completes 61.1% of tasks.</p>
-                <button class="text-btn study-link" data-study="recovery" aria-haspopup="dialog" id="see-recovery">View Figure 15 <svg aria-hidden="true"><use href="#more"/></svg></button>
-              </figcaption>
-              <div class="recovery-plot">
-                <div class="recovery-gain">
-                  <div><strong>+14.9</strong> percentage points</div>
-                  <svg viewBox="0 0 200 96" aria-hidden="true">
-                    <path d="M4 86H196" class="bench"/>
-                    <path d="M45 40 Q92 -8 152 40" class="retry"/>
-                    <g class="grip">
-                      <path d="M-15 0H15V11H-15Z M0 0V-15"/>
-                      <path class="jaw" d="M-11 11L-18 18V34"/>
-                      <path class="jaw" d="M11 11L18 18V34"/>
-                    </g>
-                    <rect class="block" x="140" y="62" width="24" height="24" rx="3"/>
-                  </svg>
-                </div>
-                <dl>
-                  <div style="--rate:46.2%"><dt>LIBERO only</dt><dd>46.2%</dd></div>
-                  <div style="--rate:61.1%"><dt>Seven simulators</dt><dd>61.1%</dd></div>
-                </dl>
-              </div>
+    <section class="chapter" id="transfer-tests" aria-labelledby="transfer-heading">
+      <div class="container study-panel">
+        <div class="label">04 &nbsp;/&nbsp; Generalization</div>
+        <div class="study-lead">
+          <h2 id="transfer-heading">When the world changes</h2>
+          <p class="intro">We changed familiar tasks, moved to a simulator the model had never seen and checked whether it could recover from a missed grasp.</p>
+        </div>
+        <div class="transfer-tests">
+          <div>
+            <h3>Changes to familiar tasks</h3>
+            <div class="evidence"><span>LIBERO <b>89.0%</b></span><svg><use href="#right"/></svg><span>LIBERO-PRO <b>88.3%</b></span></div>
+            <figure class="paper-figure">
+              <button class="transfer-figure" data-study="transfer" aria-haspopup="dialog" aria-label="Enlarge Figure 4 · Success on LIBERO and LIBERO-PRO">
+                <img src="assets/figures/transfer.png?v=paper-4" width="2150" height="976" loading="lazy" alt="Success rates for five models on LIBERO and LIBERO-PRO">
+              </button>
+              <figcaption><span>Across the full suites, success drops by 0.7 points. The 2.0-point gain in the scaling study covers only the matched Goal, Spatial and Object tasks.</span></figcaption>
             </figure>
           </div>
-          <div id="analysis" class="study-panel" hidden>
-            <div id="result-figures" class="figure-set" data-figures="efficiency robustness reasoning roadmap">
-              <h3>Efficiency and generalization</h3>
-            </div>
-            <details class="paper-data" id="table-6">
-              <summary id="efficiency-title">Success rates and inference efficiency on LIBERO-PRO<svg aria-hidden="true"><use href="#down"/></svg></summary>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
-                <table class="efficiency-data" aria-labelledby="efficiency-title">
-                  <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 88.3% and reduces mean turns from 38.0 to 22.9.</span></caption>
-                  <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">PEAR-27B*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
-                    <tr><th scope="row">Qwen3.8-27B</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
-                    <tr><th scope="row">RUA-R1 (Stage 1)</th><td>78.5%</td><td>33.3</td><td>360</td><td>12.0k</td><td>3.47</td><td>22.1%</td><td>0.1%</td></tr>
-                    <tr><th scope="row">RUA-R1 (Stage 2)</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
-                    <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
-                    <tr><th scope="row">2 actions</th><td>77.3%</td><td>39.7</td><td>385</td><td>15.3k</td><td>1.77</td><td>10.5%</td><td>0.3%</td></tr>
-                    <tr><th scope="row">4 actions, 64k, 40 turns</th><td>74.0%</td><td>18.3</td><td>359</td><td>6.6k</td><td>3.05</td><td>12.7%</td><td>0.0%</td></tr>
-                    <tr><th scope="row">4 actions, 128k, 100 turns</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
-                  </tbody>
-                </table>
+          <div>
+            <h3>Transfer to an unseen simulator</h3>
+            <div class="evidence"><span>Base + harness <b>10.5%</b></span><svg><use href="#right"/></svg><span>RUA-R1 <b>34.0%</b></span></div>
+            <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
+              <div class="inputs" aria-hidden="true"><b>7</b> training simulators</div>
+              <div class="paths" aria-hidden="true">
+                <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
+                <img src="assets/infinity.png" width="448" height="448" alt="">
               </div>
-              <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs. * PEAR uses 256k context.</p>
-            </details>
+              <button class="unseen" data-episode="robouniverse-01" aria-label="Watch RUA-R1 turn a stove knob in RoboUniverse">
+                <img src="media/stills/robouniverse-01.webp" loading="lazy" width="640" height="360" alt="">
+                <span><svg><use href="#play"/></svg>RoboUniverse</span>
+                <small>Test only</small>
+              </button>
+            </div>
+            <p class="transfer-note">RoboUniverse adds a new simulator and a dual-arm AgileX Piper robot. RUA-R1 receives no further training.</p>
           </div>
         </div>
+        <figure class="recovery">
+          <figcaption>
+            <div class="meta">LIBERO-PRO</div>
+            <h3>Recovery after a missed grasp</h3>
+            <p>Among trials with at least one empty grasp, the seven-simulator policy completes 61.1% of tasks.</p>
+            <button class="text-btn study-link" data-study="recovery" aria-haspopup="dialog" id="see-recovery">Compare recovery rates <svg aria-hidden="true"><use href="#more"/></svg></button>
+            <a class="text-btn study-link" href="tasks.html#correction-case">See two corrections <svg aria-hidden="true"><use href="#right"/></svg></a>
+          </figcaption>
+          <div class="recovery-plot">
+            <div class="recovery-gain">
+              <div><strong>+14.9</strong> percentage points</div>
+              <svg viewBox="0 0 200 96" aria-hidden="true">
+                <path d="M4 86H196" class="bench"/>
+                <path d="M45 40 Q92 -8 152 40" class="retry"/>
+                <g class="grip">
+                  <path d="M-15 0H15V11H-15Z M0 0V-15"/>
+                  <path class="jaw" d="M-11 11L-18 18V34"/>
+                  <path class="jaw" d="M11 11L18 18V34"/>
+                </g>
+                <rect class="block" x="140" y="62" width="24" height="24" rx="3"/>
+              </svg>
+            </div>
+            <dl>
+              <div style="--rate:46.2%"><dt>LIBERO only</dt><dd>46.2%</dd></div>
+              <div style="--rate:61.1%"><dt>Seven simulators</dt><dd>61.1%</dd></div>
+            </dl>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section id="hardware" class="chapter" aria-labelledby="hardware-title">
+      <div class="container">
+        <div class="label">05 &nbsp;/&nbsp; Real-world experiments</div>
+        <div class="study-lead">
+          <h2 id="hardware-title">Trained in simulation, tested on real robots</h2>
+          <p class="intro">A single policy controls four real robot setups <strong>without fine-tuning</strong>. It takes turns in a game, plans a sequence of grasps and coordinates two arms.</p>
+        </div>
+        <div id="figure-10" class="real-examples">
+          <figure>
+            <button class="expand" aria-label="Enlarge Play tic-tac-toe · Single-arm Franka FR3" aria-haspopup="dialog">
+              <img loading="lazy" src="media/hardware/trials/demo_r1_c1.jpg" width="1200" height="900" alt="Single-arm Franka FR3 · Play tic-tac-toe">
+            </button>
+            <figcaption><span>Strategy</span><b>Play tic-tac-toe</b>Single-arm Franka FR3</figcaption>
+          </figure>
+          <figure>
+            <button class="expand" aria-label="Enlarge Build a six-layer tower · Single-arm YAM" aria-haspopup="dialog">
+              <img loading="lazy" src="media/hardware/trials/demo_r4_c1.jpg" width="1200" height="900" alt="Single-arm YAM · Build a six-layer tower">
+            </button>
+            <figcaption><span>Planning</span><b>Build a six-layer tower</b>Single-arm YAM</figcaption>
+          </figure>
+          <figure>
+            <button class="expand" aria-label="Enlarge Solve a Rubik’s Cube · Dual-arm Franka FR3" aria-haspopup="dialog">
+              <img loading="lazy" src="media/hardware/trials/demo_r2_c2.jpg" width="1200" height="900" alt="Dual-arm Franka FR3 · Solve a Rubik’s Cube">
+            </button>
+            <figcaption><span>Dexterity</span><b>Solve a Rubik’s Cube</b>Dual-arm Franka FR3</figcaption>
+          </figure>
+          <figure>
+            <button class="expand" aria-label="Enlarge Uncap a pen · Bimanual ARX X5" aria-haspopup="dialog">
+              <img loading="lazy" src="media/hardware/trials/demo_r3_c3.jpg" width="1200" height="900" alt="Bimanual ARX X5 · Uncap a pen">
+            </button>
+            <figcaption><span>Coordination</span><b>Uncap a pen</b>Bimanual ARX X5</figcaption>
+          </figure>
+        </div>
+        <a class="text-btn example-link" href="tasks.html#real-world">See all 12 real-world tasks <svg aria-hidden="true"><use href="#right"/></svg></a>
+        <div class="trials-heading">
+          <h3>How often did it succeed? How long did it take?</h3>
+          <p>Each model gets ten attempts per task for the drawer and the cups. In a separate test, we time how long it takes to place all yellow objects on a green plate.</p>
+        </div>
+        <div id="figure-11">
+          <div class="cycle-slot">
+            <div class="trial-steps" role="group" aria-label="Show the same stage for all three tasks">
+              <button>Start</button>
+              <button>In progress</button>
+              <button aria-pressed="true">Finish</button>
+            </div>
+          </div>
+          <div class="trial-results">
+            <figure>
+              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge drawer task">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c1.jpg" alt="The gripper starts above the closed drawer." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c2.jpg" alt="The gripper takes hold of the drawer." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c3.jpg" alt="The top drawer is open.">
+              </button>
+              <figcaption>
+                <h3>Open the top drawer</h3>
+                <p>Success in 10 trials</p>
+                <dl class="bar-list">
+                  <div style="--amount:30%"><dt>Qwen3.8-27B</dt><dd>3/10</dd></div>
+                  <div style="--amount:90%"><dt>GPT-6 Astra</dt><dd>9/10</dd></div>
+                  <div class="highlight" style="--amount:80%"><dt>RUA-R1</dt><dd>8/10</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+            <figure>
+              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge cup task">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c1.jpg" alt="Two cups stand side by side." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c2.jpg" alt="The gripper lifts one cup toward the other." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c3.jpg" alt="One cup sits inside the other.">
+              </button>
+              <figcaption>
+                <h3>Put one cup inside another</h3>
+                <p>Success in 10 trials</p>
+                <dl class="bar-list">
+                  <div style="--amount:20%"><dt>Qwen3.8-27B</dt><dd>2/10</dd></div>
+                  <div style="--amount:100%"><dt>GPT-6 Astra</dt><dd>10/10</dd></div>
+                  <div class="highlight" style="--amount:100%"><dt>RUA-R1</dt><dd>10/10</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+            <figure id="task-time">
+              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge sorting task">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c1.jpg" alt="Yellow objects sit among other colors beside a green plate." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c2.jpg" alt="The gripper lifts a yellow cube." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c3.jpg" alt="The gripper places the last yellow object on the green plate.">
+              </button>
+              <figcaption>
+                <h3>Sort the yellow objects</h3>
+                <p>Mean time over 3 trials · lower is faster</p>
+                <dl class="bar-list">
+                  <div style="--amount:46.31%"><dt>Qwen3.8-27B</dt><dd>96.0 s</dd></div>
+                  <div style="--amount:100%"><dt>GPT-6 Astra</dt><dd>207.3 s</dd></div>
+                  <div class="highlight" style="--amount:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
+                </dl>
+              </figcaption>
+            </figure>
+          </div>
+          <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">View comparison chart <svg aria-hidden="true"><use href="#more"/></svg></button>
+        </div>
+        <p class="trial-takeaway">RUA-R1 and GPT-6 Astra both nested the cups in all ten trials. RUA-R1 opened the drawer eight times and Astra nine. All three models completed every sorting trial. RUA-R1 averaged <strong>67.5 seconds</strong> on that task, a <strong>3.1× speedup</strong> over GPT-6 Astra and <strong>1.4×</strong> over Qwen3.8-27B.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="analysis" aria-labelledby="analysis-title">
+      <div class="container">
+        <div class="label">06 &nbsp;/&nbsp; Additional findings</div>
+        <div class="study-lead">
+          <h2 id="analysis-title">When more reasoning helps</h2>
+          <p class="intro">RUA-R1 uses 323 reasoning tokens on a routine turn. On the turn after a stalled move or a missed grasp, that rises to 409, a 27% increase.</p>
+        </div>
+        <div class="analysis-grid">
+          <figure>
+            <h3>Fewer tokens per task</h3>
+            <p>Tokens per LIBERO-PRO episode</p>
+            <dl class="bar-list">
+              <div style="--amount:100%"><dt>PEAR-27B</dt><dd>47.0k</dd></div>
+              <div class="highlight" style="--amount:21.49%"><dt>RUA-R1</dt><dd>10.1k</dd></div>
+            </dl>
+            <figcaption>RUA-R1 uses <strong>78.5% fewer tokens</strong> per episode. It averages 442 tokens per turn, compared with 2,879 for PEAR-27B.</figcaption>
+          </figure>
+          <figure>
+            <h3>More time to recover</h3>
+            <p>Success by turn limit and context length</p>
+            <table class="budget-study">
+              <thead><tr><th scope="col">Budget</th><th scope="col">40 turns<br>64k</th><th scope="col">100 turns<br>128k</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">LIBERO-PRO</th><td>74.0%</td><td>88.3%</td></tr>
+                <tr><th scope="row">RoboTwin 2.0</th><td>55.0%</td><td>75.9%</td></tr>
+              </tbody>
+            </table>
+            <figcaption>With weights fixed, a larger budget adds <strong>14.3 points</strong> on LIBERO-PRO and <strong>20.9</strong> on RoboTwin 2.0. On LIBERO-PRO the base model gains 4.7 points and the single-simulator policy gains 8.5.</figcaption>
+          </figure>
+          <figure>
+            <h3>General skills hold up</h3>
+            <p>Mean score on seven general benchmarks</p>
+            <dl class="bar-list">
+              <div style="--amount:81.82%"><dt>Qwen3.8-27B</dt><dd>81.82%</dd></div>
+              <div style="--amount:79.23%"><dt>Lento 1.0</dt><dd>79.23%</dd></div>
+              <div class="highlight" style="--amount:81.96%"><dt>RUA-R1</dt><dd>81.96%</dd></div>
+            </dl>
+            <figcaption>After robot RL, the model retains its general vision, math and coding skills. It scores <strong>2.73 points</strong> above Lento 1.0, which uses supervised fine-tuning.</figcaption>
+          </figure>
+        </div>
+        <details class="paper-data">
+          <summary>Detailed efficiency, robustness and reasoning charts<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div id="result-figures" class="figure-set" data-figures="efficiency reasoning robustness roadmap">
+            <h3>Evidence from the paper</h3>
+          </div>
+        </details>
+        <details class="paper-data" id="table-5">
+          <summary id="action-sequences-title">Action sequences and token use after 65 updates<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="data-scroll" role="region" tabindex="0" aria-label="Action sequences after 65 updates">
+            <table aria-labelledby="action-sequences-title">
+              <caption><span>On LIBERO-PRO, the five-simulator policy uses all four actions in 66% of calls, compared with 40% for the policy trained on LIBERO alone.</span></caption>
+              <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">Four actions</th><th scope="col">Actions / call</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Base</th><td>0</td><td>0</td><td>12.0%</td><td>1.88</td><td>1,597</td><td>40.8k</td></tr>
+                <tr><th scope="row">1</th><td>65</td><td>66.6k</td><td>40.0%</td><td>2.94</td><td>471</td><td>14.4k</td></tr>
+                <tr><th scope="row">2</th><td>65</td><td>42.5k</td><td>42.0%</td><td>2.92</td><td>424</td><td>12.5k</td></tr>
+                <tr><th scope="row">5</th><td>65</td><td>24.7k</td><td>66.0%</td><td>3.47</td><td>360</td><td>12.0k</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>LIBERO episodes count training samples. The remaining columns describe behavior on LIBERO-PRO.</p>
+        </details>
+        <details class="paper-data" id="table-6">
+          <summary id="efficiency-title">Success rates and inference efficiency on LIBERO-PRO<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
+            <table class="efficiency-data" aria-labelledby="efficiency-title">
+              <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 88.3% and reduces mean turns from 38.0 to 22.9.</span></caption>
+              <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">PEAR-27B*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
+                <tr><th scope="row">Qwen3.8-27B</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
+                <tr><th scope="row">RUA-R1 (Stage 1)</th><td>78.5%</td><td>33.3</td><td>360</td><td>12.0k</td><td>3.47</td><td>22.1%</td><td>0.1%</td></tr>
+                <tr><th scope="row">RUA-R1 (Stage 2)</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
+                <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
+                <tr><th scope="row">2 actions</th><td>77.3%</td><td>39.7</td><td>385</td><td>15.3k</td><td>1.77</td><td>10.5%</td><td>0.3%</td></tr>
+                <tr><th scope="row">4 actions, 64k, 40 turns</th><td>74.0%</td><td>18.3</td><td>359</td><td>6.6k</td><td>3.05</td><td>12.7%</td><td>0.0%</td></tr>
+                <tr><th scope="row">4 actions, 128k, 100 turns</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs. * PEAR uses 256k context.</p>
+        </details>
         <details class="abstract">
           <summary>Limitations <svg><use href="#down"/></svg></summary>
           <p>Training requires simulator rewards. The model controls parallel-jaw grippers without tactile feedback and takes longer to choose actions than lightweight specialist policies.</p>
@@ -678,16 +813,71 @@
     </section>
     <section id="citation" class="chapter">
       <div class="container">
-        <div class="label">05 &nbsp;/&nbsp; Citation</div>
+        <div class="label">07 &nbsp;/&nbsp; Citation</div>
         <h2>Cite RUA-R1</h2>
+        <details class="paper-data" id="authors">
+          <summary>RUA-R1 Team · 31 authors and 9 affiliations<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="author-list">
+            <span>Zhexuan Xu<sup>1*</sup></span>
+            <span>Yuchen Yan<sup>3*</sup></span>
+            <span>Zuojun Li<sup>1</sup></span>
+            <span>Ke Cheng<sup>1</sup></span>
+            <span>Changwei Peng<sup>4</sup></span>
+            <span>Hao Lin<sup>3</sup></span>
+            <span>Chunyang Zhu<sup>3</sup></span>
+            <span>Zhen Guo<sup>3</sup></span>
+            <span>Zhanpeng Huang<sup>5</sup></span>
+            <span>Ranwen Jia<sup>1</sup></span>
+            <span>Caizimu Shen<sup>6</sup></span>
+            <span>Jialin Zhang<sup>3</sup></span>
+            <span>Xu Fu<sup>3</sup></span>
+            <span>Lei Ke<sup>3</sup></span>
+            <span>Zhijun Chen<sup>3</sup></span>
+            <span>Yanghao Li<sup>3</sup></span>
+            <span>Wenhao Tang<sup>1</sup></span>
+            <span>Wenbo Li<sup>1</sup></span>
+            <span>Yinuo Chen<sup>1</sup></span>
+            <span>Qi Yao<sup>3</sup></span>
+            <span>Ke Yang<sup>3</sup></span>
+            <span>Weiyang Wang<sup>3</sup></span>
+            <span>Shengbang Liu<sup>1</sup></span>
+            <span>Yufan Chen<sup>7</sup></span>
+            <span>Haoyang Yu<sup>8</sup></span>
+            <span>Tianlin Li<sup>9</sup></span>
+            <span>Quanlu Zhang<sup>3</sup></span>
+            <span>Boxun Li<sup>3</sup></span>
+            <span>Feng Gao<sup>2</sup></span>
+            <span>Chao Yu<sup>1†</sup></span>
+            <span>Yu Wang<sup>1†</sup></span>
+          </div>
+          <p>* Equal contribution &nbsp; · &nbsp; † Corresponding authors</p>
+          <ol class="affiliations">
+            <li>Tsinghua University</li>
+            <li>Striding AI</li>
+            <li>Infinigence-AI</li>
+            <li>Sichuan University</li>
+            <li>Xi'an Jiaotong University</li>
+            <li>Nanjing University</li>
+            <li>Huazhong University of Science and Technology</li>
+            <li>Shandong University</li>
+            <li>Peking University</li>
+          </ol>
+        </details>
         <div class="cite-tools">
           <button class="btn" id="copy"><svg><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
           <details class="bibtex" open>
             <summary>Provisional BibTeX <svg><use href="#down"/></svg></summary>
             <pre><code id="bib">@misc{ruar1,
-  author = {{RUA-R1 Team}},
+  author = {Zhexuan Xu and Yuchen Yan and Zuojun Li and Ke Cheng and
+            Changwei Peng and Hao Lin and Chunyang Zhu and Zhen Guo and
+            Zhanpeng Huang and Ranwen Jia and Caizimu Shen and Jialin Zhang and
+            Xu Fu and Lei Ke and Zhijun Chen and Yanghao Li and
+            Wenhao Tang and Wenbo Li and Yinuo Chen and Qi Yao and
+            Ke Yang and Weiyang Wang and Shengbang Liu and Yufan Chen and
+            Haoyang Yu and Tianlin Li and Quanlu Zhang and Boxun Li and
+            Feng Gao and Chao Yu and Yu Wang},
   title  = {{RUA-R1}: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents},
-  note   = {Technical report, Tsinghua University, Striding AI, and Infinigence AI},
+  note   = {Technical report},
   url    = {<a href="https://rua-r1.github.io" target="_blank" rel="noopener">https://rua-r1.github.io</a>}
 }</code></pre>
           </details>

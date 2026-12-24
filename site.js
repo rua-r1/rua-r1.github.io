@@ -425,9 +425,9 @@ drawResults();
 const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',
   'robopaint-02','robotwin-01','robodojo-03'].map(id => episodes.find(ep => ep.id === id));
 const training = trainingClips.map(ep => ep.env);
-// Read the four trained runs directly from Table 3 so the chart and table stay in sync.
+// Read the four trained runs directly from the results table so the chart and table stay in sync.
 const runs = $$('#table-3 tbody tr').slice(1);
-const runColumn = index => runs.map(row => Number(row.cells[index].textContent));
+const runColumn = index => runs.map(row => Number(row.cells[index].textContent.replace('−', '-')));
 const mixes = [['libero'], ['libero','robodojo'], training.slice(0,5), training];
 const configs = runColumn(1).map((updates, i) => ({updates, sims:mixes[i]}));
 const mix = trainingClips.map((ep, i) => {
@@ -439,18 +439,14 @@ const mix = trainingClips.map((ep, i) => {
   $('.sim-mix').append(item);
   return item;
 });
-const series = [
-  ['Four-benchmark average', runColumn(2)],
-  ['LIBERO-PRO', runColumn(6)],
-  ['RoboLab-120', runColumn(7)],
-  ['RoboTwin 2.0', runColumn(8)]
-];
 const curve = $('#curve');
-let metric = 0, chosen = reduced ? 3 : 0, lastValues = series[0][1], chartFrame;
-for (const tick of [40,55,70,85,100]) {
+const original = runColumn(3), shifted = runColumn(4), gaps = runColumn(5);
+// The y-axis spans -8 to +4 percentage points. Zero means the two scores match.
+const chartY = gap => (4 - gap) / 12;
+for (const tick of [-8, -6, -4, -2, 0, 2]) {
   const label = document.createElement('span');
-  label.textContent = tick + '%';
-  label.style.bottom = (tick-40)/.6 + '%';
+  label.textContent = signed(tick).replace('.0', '');
+  label.style.top = chartY(tick) * 100 + '%';
   curve.append(label);
 }
 const marks = configs.map(({sims},i) => {
@@ -458,14 +454,14 @@ const marks = configs.map(({sims},i) => {
   const b = document.createElement('button');
   b.innerHTML = '<i></i><span>' + n + '</span>';
   b.style.left = (n-1)/.06 + '%';
-  b.onclick = () => selectConfig(i);
+  b.onclick = () => { selectConfig(i); scaleCycle.pause(); };
   b.onpointerenter = e => { if (e.pointerType === 'mouse') selectConfig(i); };
   b.onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.stopPropagation();
     e.preventDefault();
     const next=wrap(i+(e.key==='ArrowRight'?1:-1),configs.length);
-    selectConfig(next);
+    marks[next].click();
     marks[next].focus();
   };
   curve.append(b);
@@ -479,53 +475,27 @@ function selectConfig(i) {
     item.classList.toggle('used',active);
     item.setAttribute('aria-label', item.title + (active ? ', used in this run' : ', held out of this run'));
   });
-  chosen = i;
   marks.forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
-  const value = series[metric][1][i].toFixed(1);
+  const value = signed(gaps[i]);
   const score = $('#scale-score');
-  if (score.textContent !== value && !reduced) score.animate([{opacity:.25, translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
+  if (score.textContent !== value && !reduced) score.animate([{opacity:.25, translate:'0 6px'},{opacity:1, translate:'0 0'}],{duration:280});
   score.textContent = value;
-  $('#scale-label').textContent = metric ? series[metric][0] + ' success' : 'Mean success';
   $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
-  const delta = series[metric][1][i] - series[metric][1][0];
-  $('#scale-delta').textContent = i ? signed(delta) + ' pp vs. one simulator' : 'Single-simulator reference';
+  $('#scale-delta').textContent = original[i].toFixed(1) + '% → ' + shifted[i].toFixed(1) + '%';
   $('#curve-rule').style.left = marks[i].style.left;
 }
-function changeMetric(i) {
-  metric=i;
-  const from=lastValues, to=series[i][1], start=performance.now();
-  const peak = Math.max(...to);
-  const count = configs[to.indexOf(peak)].sims.length;
-  const measure = i ? series[i][0] + ' success' : 'Mean success across the four benchmarks';
-  $('#scale-finding').textContent = `${measure} peaks at ${peak.toFixed(1)}% in the ${count}-simulator run.`;
-  $$('#measures button').forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
-  marks.forEach((b,k) => {
-    b.setAttribute('aria-label', configs[k].sims.length + (k ? ' simulators, ' : ' simulator, ') + to[k].toFixed(1) + '% success');
-  });
-  selectConfig(chosen);
-  cancelAnimationFrame(chartFrame);
-  function draw(now) {
-    const t=reduced || from===to ? 1 : 1-(1-Math.min(1,Math.max(0,(now-start)/470)))**3;
-    lastValues=from.map((v,k) => v+(to[k]-v)*t);
-    const path = 'M' + lastValues.map((v,k) => {
-      const y=(100-v)*4;
-      marks[k].firstChild.style.top = y/2.4 + '%';
-      marks[k].firstChild.dataset.score = v.toFixed(1);
-      return (configs[k].sims.length-1)*100 + ',' + y;
-    }).join(' L');
-    $('#trend').setAttribute('d',path);
-    $('#area-fill').setAttribute('d',path+' L600,240 H0 Z');
-    if(t<1) chartFrame=requestAnimationFrame(draw);
-  }
-  draw(start);
-}
-series.forEach(([name],i) => {
-  const b=document.createElement('button');
-  b.textContent=name;
-  b.onclick=()=>changeMetric(i);
-  $('#measures').append(b);
+const gapPath = gaps.map((gap,i) => {
+  const marker = marks[i].firstChild;
+  const n = configs[i].sims.length;
+  marker.style.top = chartY(gap) * 100 + '%';
+  marker.dataset.score = signed(gap);
+  marks[i].setAttribute('aria-label', n + (n === 1 ? ' simulator, ' : ' simulators, ') + signed(gap) + ' percentage points');
+  return (n-1)*100 + ',' + chartY(gap)*240;
 });
-changeMetric(0);
+// Only the first two runs have the same update budget.
+$('#trend').setAttribute('d', 'M' + gapPath.slice(0, 2).join(' L'));
+$('#longer-runs').setAttribute('d', 'M' + gapPath.slice(1).join(' L'));
+selectConfig(reduced ? 3 : 0);
 
 // Animate each section once on entry and finish at the reported values.
 function countUp(node) {
@@ -572,29 +542,6 @@ $('#copy').onclick = async () => {
   }, 1800);
 };
 
-// The four groups are examples, separate from the three measured tasks.
-const robotExamples = [
-  ['Single-arm Franka FR3', 'Play tic-tac-toe', 'Restore the block order', 'Stand a bottle upright'],
-  ['Dual-arm Franka FR3', 'Stack three blocks in order', 'Solve a Rubik’s Cube', 'Take the yellow block out of a cup'],
-  ['Dual-arm ARX X5', 'Hang a mug', 'Checkmate in Chinese chess', 'Uncap a pen'],
-  ['Single-arm YAM', 'Build a six-layer tower', 'Sort blocks by color', 'Insert a peg']
-];
-robotExamples.forEach(([heading, ...shots], row) => {
-  const group = document.createElement('figure');
-  group.innerHTML = '<figcaption>' + heading + '</figcaption>';
-  shots.forEach((task, col) => {
-    const file = `media/hardware/trials/demo_r${row+1}_c${col+1}.jpg`;
-    const label = heading + ' · ' + task;
-    const button = document.createElement('button');
-    button.className = 'expand';
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-label', 'Enlarge ' + label);
-    button.innerHTML = `<img width="1200" height="900" loading="lazy" src="${file}" alt="${label}"><small>${task}</small>`;
-    group.append(button);
-  });
-  $('#demo-photos').append(group);
-});
-
 // Only the photos advance. A task and its measured result stay together.
 const trialSteps = $$('.trial-steps button');
 const trialPhotos = $$('.trial-results .expand');
@@ -610,8 +557,8 @@ showTrialStep(reduced ? 2 : 0);
 
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figures = {
-  roadmap: [2, 'Training choices', 'Success and token use by training configuration',
-    'Before training, adding RUA-Harness raises mean success on the four shared benchmarks from 4.1% to 19.9%. After reinforcement learning, the same model reaches 80.0%.'],
+  roadmap: [2, 'Training choices', 'Training across engines and within a single pipeline',
+    'With the same Qwen3.8-27B backbone, RUA-R1 reaches 88.3% on LIBERO-PRO across five engines. RoMA-27B trains in one SAPIEN pipeline and reaches 56.1%.'],
   method: [3, 'Architecture', 'Perception, action and policy updates',
     'RUA-Harness connects perception and action. DAGPO learns from task outcomes, and RUA-Infra balances rollouts across simulators.'],
   optimization: [12, 'Training dynamics', 'Learning from differences in reward',
@@ -625,7 +572,7 @@ const figures = {
 };
 // Reserve the height of the tallest diagram so the page stays still as slides change.
 const figureSizes = {
-  roadmap:[2150,944], method:[3136,1674], optimization:[2150,849],
+  roadmap:[2150,937], method:[3136,1674], optimization:[2150,849],
   robustness:[2150,777], efficiency:[2150,785], reasoning:[2150,855]
 };
 for (const panel of $$('.figure-set')) {
@@ -660,9 +607,6 @@ for (const panel of $$('.figure-set')) {
   tabs.firstElementChild.click();
 }
 // Open the requested chart after the method and result tabs exist.
-for (const b of $$('.expand')) {
-  b.onclick = () => openFigure(b.querySelector('img:not([aria-hidden="true"])').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
-}
 followSection();
 
 // Seven animated inputs converge on one policy before transfer to the unseen simulator.
@@ -675,8 +619,11 @@ training.forEach((_, i) => {
 
 for (const panel of $$('.figure-set')) {
   const method = panel.id === 'method-figures';
-  autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
+  const cycle = autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
     method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
+  panel.querySelector('.figure-tabs').addEventListener('click', event => {
+    if (event.isTrusted) cycle.pause();
+  });
 }
 const trialCycle = autoCycle($('#figure-11'), $('.trial-results'), 'task photos', 2800, trialSteps, showTrialStep);
 trialSteps.forEach((button, i) => {
@@ -685,12 +632,7 @@ trialSteps.forEach((button, i) => {
     trialCycle.pause();
   };
 });
-autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 2600, marks, () => {
-  if (chosen === configs.length - 1) {
-    chosen = 0;
-    changeMetric(wrap(metric + 1, series.length));
-  } else selectConfig(chosen + 1);
-});
+const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
 const modelCycle = autoCycle($('#comparison'), $('.means'), 'autoplay for baseline comparisons', 9000, baselines, next => {
   baselines[next].checked = true;
   drawResults(true);
@@ -709,13 +651,14 @@ for (const link of $$('[data-baseline]')) {
 function observeSections() {
   onArrival($$(`
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
-    .abstract, .transfer, .findings button, [data-count],
+    .transfer, .finding-row, .analysis-grid figure, .real-examples figure, .bar-list,
+    .model-comparison, .trials-heading, .overview-lead .project-stats b,
     #figure-1, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-tests, .recovery, .cite-tools
   `), target => {
-    if (target.matches('[data-count]')) countUp(target);
+    if (target.matches('.project-stats b')) countUp(target);
     if (target.matches('.result-layout')) drawResults(true, true);
     if (target === tableScroll) {
       Array.from(tableBody.rows).forEach((row,i) => row.animate(

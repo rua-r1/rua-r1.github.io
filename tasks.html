@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=tasks-1">
+  <link rel="stylesheet" href="style.css?v=diversity-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=tasks-1"></script>
-  <script defer src="tasks.js?v=tasks-1"></script>
+  <script defer src="shared.js?v=diversity-1"></script>
+  <script defer src="tasks.js?v=diversity-1"></script>
 </head>
 <body class="tasks-page">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -33,6 +33,7 @@
       <nav aria-label="Tasks">
         <a href="#demos" aria-current="location">Gallery</a>
         <a href="#cases">Walkthroughs</a>
+        <a href="#real-world">Real robots</a>
       </nav>
       <a class="text-btn back-link" href="index.html#showcase"><svg aria-hidden="true"><use href="#left"/></svg>Back to project</a>
     </div>
@@ -87,6 +88,7 @@
           <button aria-pressed="true" aria-controls="block-alignment">Align blocks</button>
           <button aria-pressed="false" aria-controls="phone-case">Place a phone</button>
           <button aria-pressed="false" aria-controls="paint-case">Paint</button>
+          <button aria-pressed="false" aria-controls="correction-case">Recover from errors</button>
         </div>
         <div class="trace" id="block-alignment">
           <div class="scope">
@@ -121,7 +123,7 @@
             <h3>Putting a phone on a stand</h3>
             <p>RUA-R1 tilts its wrist 45° and seats the phone in 5 of 5 trials. The base model succeeds in none.</p>
             <div class="case-actions">
-              <button class="btn" id="open-phone" data-study="phone" aria-haspopup="dialog">View Figure 13 <svg><use href="#more"/></svg></button>
+              <button class="btn" id="open-phone" data-study="phone" aria-haspopup="dialog">See the grasp sequence <svg><use href="#more"/></svg></button>
             </div>
           </div>
           <button class="case-video" data-episode="robotwin-08" aria-label="Play phone placement rollout">
@@ -151,6 +153,28 @@
             <a class="text-btn" href="#rollouts-robopaint">Explore painting videos <svg><use href="#right"/></svg></a>
           </div>
         </div>
+        <div id="correction-case" class="case-feature" hidden>
+          <div>
+            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; Self-correction</div>
+            <h3>Changing the plan after a mistake</h3>
+            <p><strong>Turn the stapler.</strong> One end sticks out past the mat. RUA-R1 checks the placement, grasps the stapler again and rotates it about 90° so it fits.</p>
+            <p><strong>Switch arms.</strong> The left arm cannot reach the skillet. It moves the bread to the center of the table, where the right arm can pick it up.</p>
+          </div>
+          <figure class="paper-figure">
+            <button class="expand" aria-label="Enlarge self-correction on the stapler and bread tasks" aria-haspopup="dialog">
+              <img loading="lazy" src="assets/figures/correction.png" width="2400" height="1871" alt="The base model stops after a misplaced stapler and cannot reach the skillet. RUA-R1 changes the grasp or switches arms.">
+            </button>
+            <figcaption><span>The top row shows the base model. The bottom row shows how RUA-R1 corrects both attempts.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="real-world" aria-labelledby="real-title">
+      <div class="container">
+        <h2 id="real-title">Real-world tasks</h2>
+        <p class="intro">The same RUA-R1 policy operates four robot setups without fine-tuning. These 12 examples show the range of tasks it can perform.</p>
+        <div class="trial-grid" id="demo-photos"></div>
+        <a class="text-btn example-link" href="index.html#figure-11">See success rates and timing on real robots <svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
     </section>
   </main>

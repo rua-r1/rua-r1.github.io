@@ -133,7 +133,8 @@ function revealTarget(hash) {
   if (!target) return;
   const panel = target.closest('.explorer > [hidden]');
   if (panel) $('.explorer button[aria-controls="' + panel.id + '"]').click();
-  if (target.matches('details')) target.open = true;
+  const details = target.closest('details');
+  if (details) details.open = true;
   if (target.matches('figure[data-figure]')) {
     target.closest('.figure-set').querySelector('button[data-figure="' + target.dataset.figure + '"]').click();
   }
@@ -241,7 +242,7 @@ for (const b of $$('[data-episode]')) {
   b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
 
-const figureFile = key => 'assets/figures/' + key + '.png?v=paper-4';
+const figureFile = key => 'assets/figures/' + key + '.png?v=diversity-1';
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
   roadmap:    [[28.3,11,53.6,78,0], [84.7,13,15,61,0]],
@@ -358,7 +359,7 @@ function openFigure(src, title, origin, description) {
   regions.hidden = !origin.closest('#overview');
   info.hidden = true;
   viewport.style.width = viewport.style.height = '';
-  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand'));
+  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand, .trial-grid .expand'));
   full.onload = () => {
     setZoom(1);
     const plots = plotRegions[origin.dataset.study || origin.closest('[data-figure]')?.dataset.figure];
@@ -371,6 +372,13 @@ function openFigure(src, title, origin, description) {
   expandMedia(figureViewer, origin);
   updateMotion();
 }
+// The diagram decks and task photographs are populated after this script runs.
+document.addEventListener('click', event => {
+  const button = event.target.closest('button.expand:not([data-study])');
+  if (!button) return;
+  const img = button.querySelector('img:not([aria-hidden="true"])');
+  openFigure(img.src, button.getAttribute('aria-label').replace('Enlarge ', ''), button);
+});
 window.addEventListener('resize', () => {
   if (figureViewer.open && full.naturalHeight) setZoom(zoom, regions.querySelector('[aria-pressed="true"]'));
 });
