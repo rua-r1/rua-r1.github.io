@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=baselines-1">
+  <link rel="stylesheet" href="style.css?v=table-headings-1">
   <script defer src="episodes.js"></script>
   <script defer src="site.js?v=baselines-1"></script>
   <script defer src="cube.js?v=1"></script>
@@ -275,7 +275,6 @@
           <div class="score-heading">
             <h3 id="baseline-title">Choose a baseline</h3>
             <span id="baseline-metric">Mean success on the four shared benchmarks</span>
-            <a class="meta table-link" href="#model-results">Table 2 <svg><use href="#down"/></svg></a>
             <span class="cycle-label"></span>
           </div>
           <div id="baseline" role="radiogroup" aria-labelledby="baseline-title" aria-describedby="baseline-metric"></div>
@@ -309,7 +308,7 @@
           </figcaption>
         </figure>
         <details class="results-table" id="model-results" open>
-          <summary>Table 2 · All nine benchmarks <svg><use href="#down"/></svg></summary>
+          <summary id="model-results-title">Model scores across nine simulation benchmarks <svg aria-hidden="true"><use href="#down"/></svg></summary>
           <div class="table-tools">
             <p>Select a model to <a href="#comparison">compare</a> or a column to sort.</p>
             <div class="column-controls" hidden>
@@ -318,7 +317,7 @@
             </div>
           </div>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Simulation scores">
-            <table aria-label="Table 2. Simulation results across nine benchmarks" aria-describedby="table-notes">
+            <table aria-labelledby="model-results-title" aria-describedby="table-notes">
               <caption><span>RUA-R1 gains the most between stages on RoboTwin 2.0, where success rises from 54.2% to 75.9%.</span></caption>
               <thead></thead><tbody></tbody>
             </table>
@@ -381,9 +380,9 @@
               </figcaption>
             </figure>
             <details class="paper-data" id="table-3">
-              <summary><span>Table 3</span>Scaling results by training run<svg aria-hidden="true"><use href="#down"/></svg></summary>
+              <summary id="scaling-results-title">Success rates by number of training simulators<svg aria-hidden="true"><use href="#down"/></svg></summary>
               <div class="data-scroll" role="region" tabindex="0" aria-label="Scaling results by training run">
-                <table aria-label="Table 3 · Scaling results by training run">
+                <table aria-labelledby="scaling-results-title">
                   <caption><span>On matched tasks, the LIBERO-PRO gap relative to LIBERO shifts from −6.4 percentage points with one simulator to +2.0 with seven.</span></caption>
                   <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">Average</th><th scope="col">LIBERO subset</th><th scope="col">PRO subset</th><th scope="col">Gap (pp)</th><th scope="col">Full PRO</th><th scope="col">RoboLab-120</th><th scope="col">RoboTwin 2.0</th></tr></thead>
                   <tbody>
@@ -395,12 +394,12 @@
                   </tbody>
                 </table>
               </div>
-              <p>Matched tasks cover Goal, Spatial and Object. The two-simulator run adds two RoboDojo tasks to LIBERO. The five-simulator run uses 78 updates, compared with 65 for Stage 1 in Table 2.</p>
+              <p>Matched tasks cover Goal, Spatial and Object. The two-simulator run adds two RoboDojo tasks to LIBERO. The five-simulator run uses 78 updates, compared with 65 for RUA-R1’s first training stage.</p>
             </details>
             <details class="paper-data" id="table-4">
-              <summary><span>Table 4</span>Training environments and tasks<svg aria-hidden="true"><use href="#down"/></svg></summary>
+              <summary id="training-scale-title">Training environments, tasks and scenes<svg aria-hidden="true"><use href="#down"/></svg></summary>
               <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
-                <table aria-label="Table 4 · What changes as training expands?">
+                <table aria-labelledby="training-scale-title">
                   <caption><span>With seven simulators, LIBERO supplies 32.3% of each fixed-size training batch after filtering.</span></caption>
                   <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
                   <tbody>
@@ -413,9 +412,9 @@
               </div>
             </details>
             <details class="paper-data" id="table-5">
-              <summary><span>Table 5</span>Action sequences after 65 updates<svg aria-hidden="true"><use href="#down"/></svg></summary>
+              <summary id="action-sequences-title">Action sequences and token use after 65 updates<svg aria-hidden="true"><use href="#down"/></svg></summary>
               <div class="data-scroll" role="region" tabindex="0" aria-label="Action sequences after 65 updates">
-                <table aria-label="Table 5 · Action sequences after 65 updates">
+                <table aria-labelledby="action-sequences-title">
                   <caption><span>On LIBERO-PRO, the five-simulator policy uses all four actions in 66% of calls, compared with 40% for the policy trained on LIBERO alone.</span></caption>
                   <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">Four actions</th><th scope="col">Actions / call</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th></tr></thead>
                   <tbody>
@@ -491,9 +490,9 @@
               <h3>Inference and generalization</h3>
             </div>
             <details class="paper-data" id="table-6">
-              <summary><span>Table 6</span>Inference efficiency on LIBERO-PRO<svg aria-hidden="true"><use href="#down"/></svg></summary>
+              <summary id="efficiency-title">Success rates and inference efficiency on LIBERO-PRO<svg aria-hidden="true"><use href="#down"/></svg></summary>
               <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
-                <table class="efficiency-data" aria-label="Table 6 · Inference efficiency on LIBERO-PRO">
+                <table class="efficiency-data" aria-labelledby="efficiency-title">
                   <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 88.3% and reduces mean turns from 38.0 to 22.9.</span></caption>
                   <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
                   <tbody>
@@ -661,9 +660,9 @@
           <h3>Training and inference</h3>
         </div>
         <details class="paper-data" id="table-1">
-          <summary><span>Table 1</span>Simulators and robot platforms<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <summary id="platforms-title">Simulators and robots used for training and testing<svg aria-hidden="true"><use href="#down"/></svg></summary>
           <div class="data-scroll" role="region" tabindex="0" aria-label="Simulators and robot platforms">
-            <table class="platforms" aria-label="Table 1 · Simulators and robot platforms">
+            <table class="platforms" aria-labelledby="platforms-title">
               <caption><span>LIBERO and LIBERO-PRO share a simulator. RoboUniverse adds an eighth simulator and an eleventh robot morphology at test time.</span></caption>
               <thead><tr><th scope="col">Environment</th><th scope="col">Engine or runtime</th><th scope="col">Robot</th><th scope="col">RGB-D views</th><th scope="col">Control</th><th scope="col">Max actions per call</th><th scope="col">Training</th></tr></thead>
               <tbody>
