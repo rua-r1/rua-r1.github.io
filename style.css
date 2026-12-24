@@ -832,11 +832,13 @@ figcaption { margin-top: 8px; font-size: 13px }
 /* Overview, full-size figures and training environments */
 .study-lead .intro a, .gallery-note a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) }
 .study-lead .intro a:hover, .gallery-note a:hover { text-decoration-color: currentColor }
-.overview-lead { display: grid; grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); align-items: center; gap: 6% }
+.overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px); text-align: center }
+.overview-lead .label { justify-content: center; margin-bottom: 14px }
+.overview-lead .label::after { content: ""; height: 2px; width: 27px; background: var(--accent) }
 .overview-lead h2 { font-size: clamp(38px,3.7vw,58px); text-wrap: balance }
-.overview-lead .intro { line-height: 1.55; font-size: clamp(16px,1.25vw,19px) }
+.overview-lead .intro { margin: 14px auto 0; line-height: 1.55; font-size: clamp(16px,1.25vw,19px); text-wrap: balance }
 #figure-1 .expand { padding: clamp(8px,1vw,16px); box-shadow: 0 7px 23px #46005808 }
-.main-gain { display: grid; gap: 8px; margin-top: clamp(18px,2.1vw,33px); padding-top: clamp(16px,1.6vw,24px); border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: pretty }
+.main-gain { display: grid; justify-items: center; width: fit-content; max-width: 100%; gap: 7px; margin: clamp(18px,1.8vw,26px) auto 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: balance }
 .gain-figures, .main-gain strong { display: flex; align-items: center; color: var(--accent) }
 .gain-figures { gap: .38em; font: 650 clamp(36px,3.8vw,58px)/1.06 var(--display); letter-spacing: -.055em }
 .gain-figures b { font-weight: inherit }
@@ -1386,7 +1388,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .institutions { gap: 19px }
   .institutions img { height: 43px }
   .institutions img:nth-child(2) { padding-inline: 19px; height: 26px }
-  .overview-lead { grid-template-columns: minmax(0,1fr); gap: 24px }
   .transfer { width: min(100%,420px); margin-inline: auto }
   .abstract p { font-size: 16px }
   .figure-tabs { gap: 7px; margin: 19px 0 }
