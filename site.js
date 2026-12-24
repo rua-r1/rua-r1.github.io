@@ -382,7 +382,7 @@ trace.ontimeupdate = showFrame;
 trace.onloadeddata = () => { showFrame(); updateMotion(); };
 showFrame();
 
-const movie = film.hasAttribute('src') ? $('#film') : $('.reel'), reading = $('#reading-progress');
+const movie = $('#film'), reading = $('#reading-progress');
 function scrollEffects() {
   const total = document.documentElement.scrollHeight - innerHeight;
   const y = movie.getBoundingClientRect().top;
@@ -1728,7 +1728,7 @@ for (const link of $$('[data-baseline]')) {
 
 function observeSections() {
   onArrival($$(`
-    #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings button, [data-count],
+    .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings button, [data-count],
     #figure-1, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .sim-mix button, .result-layout, .results-table, .table-scroll,
     .hardware-shots, .task-times, .sim-mix, .scale-layout, .case-feature, .art-study, .comparison,
