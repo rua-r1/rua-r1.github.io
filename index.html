@@ -9,10 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=institutions-1">
+  <link rel="stylesheet" href="style.css?v=method-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=diversity-1"></script>
   <script defer src="site.js?v=diversity-1"></script>
+  <script defer src="method.js?v=1"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
 </head>
@@ -339,43 +340,42 @@
       <div class="container">
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <div class="study-lead">
-          <h2>How one policy learns across simulators</h2>
-          <p class="intro">We start with Qwen3.8-27B. The model observes a scene, chooses what to do and receives a reward from the simulator. Three components make this loop work across different robots.</p>
+          <h2>How RUA-R1 learns</h2>
+          <p class="intro">We train Qwen3.8-27B with reinforcement learning (RL) across seven simulators. To see how it works, follow a robot as it learns to lift a red cube.</p>
         </div>
         <div class="pillars">
-          <article>
-            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
-              <path d="M6 19v-9h10m0 52H6v-9m61-34v-9H57m0 52h10v-9"/>
-              <path class="fill" d="M25 30l11-6 11 6v12l-11 6-11-6Z"/><path d="m25 30 11 6 11-6M36 36v12"/>
-              <path class="scan" d="M13 36h46"/>
-              <path class="ink" d="M75 36h39m-6-6 6 6-6 6"/>
-              <path class="claw" d="M140 7v12h18V7m-18 8h-10v20h7m21-20h10v20h-7"/>
-              <rect class="fill" x="139" y="40" width="20" height="20" rx="2"/>
-            </svg>
-            <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
-              <h3>Ground actions in 3D</h3>
-              <p>RUA-Harness gives robots a common 3D frame and groups moves into one command. Before RL, it raises LIBERO success from <strong>1.6% to 13.0%</strong> compared with direct gripper control.</p>
+          <article id="rua-harness">
+            <div>
+              <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
+              <h3>From pixels to a grasp</h3>
+              <p>Each robot sees the cube from a different angle. RUA-Harness uses depth to find its position in centimeters from the robot’s base. The model can then send <strong>four moves in one command</strong>.</p>
+              <p class="method-fact">Before RL, switching from direct gripper control to the full harness raises LIBERO success from <strong>1.6% to 13.0%</strong>.</p>
+            </div>
+            <figure class="method-demo" data-scene="grasp" aria-label="RUA-Harness demonstration">
+              <canvas role="img" aria-label="The camera isolates the red cube. Depth gives its position and width. The gripper approaches, lowers, closes and lifts the cube in one command."></canvas>
+            </figure>
           </article>
-          <article>
-            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
-              <path class="ink" d="M20 36h12c20 0 15-20 35-20h21m-68 20h12c20 0 15 20 35 20h21M103 16h16c20 0 15 20 35 20h13m-64 20h16c20 0 15-20 35-20h13"/>
-              <circle cx="13" cy="36" r="7"/><circle class="fill" cx="95" cy="16" r="7"/><rect class="fill" x="88" y="49" width="14" height="14" rx="2"/><circle cx="174" cy="36" r="7"/>
-              <circle class="agent-dot" cx="13" cy="36" r="4"/>
-            </svg>
-            <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
-              <h3>Learn when to look or act</h3>
-              <p>Rewards teach the model when to observe and when to act. To account for delays, DAGPO compares the policy that collected each trial with the policies before and during the update.</p>
+          <article id="dagpo">
+            <div>
+              <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
+              <h3>When is it worth looking?</h3>
+              <p>DAGPO compares <strong>eight attempts at the same task</strong>. When an attempt scores above average, the model learns to repeat the whole sequence, including the decision to measure before grasping.</p>
+              <p class="method-fact">The model can change before a trial finishes. DAGPO uses the model at the start of each update as a reference to correct for this delay and keep the update small.</p>
+            </div>
+            <figure class="method-demo" data-scene="credit" aria-label="DAGPO demonstration">
+              <canvas role="img" aria-label="Two example attempts out of eight. A direct grasp misses. Measuring first leads to a lift. Relative to a mean reward of 0.5, the successful sequence gets positive credit for measuring and grasping."></canvas>
+            </figure>
           </article>
-          <article>
-            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
-              <path class="tracks" d="M5 15h178M5 36h178M5 57h178"/>
-              <path class="jobs" d="M8 15h38m16 0h63m16 0h36"/>
-              <path class="jobs" d="M8 36h90m16 0h23m16 0h24"/>
-              <path class="jobs" d="M8 57h24m16 0h28m16 0h85"/>
-            </svg>
-            <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
-              <h3>Balance fast and slow tasks</h3>
-              <p>A typical RoboDojo trial takes <strong>20.4×</strong> as long as a LIBERO trial (946.8 vs. 46.4 seconds, median). We collect trials in parallel and set quotas so fast simulators cannot dominate a batch.</p>
+          <article id="rua-infra">
+            <div>
+              <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
+              <h3>Keeping slow tasks in the mix</h3>
+              <p>Fast simulators could fill a training batch before slower ones finish. RUA-Infra reserves places for all seven simulators and limits how many of the <strong>128 groups</strong> each can contribute to an update.</p>
+              <p class="method-fact">The median episode takes <strong>20.4×</strong> as long in RoboDojo as in LIBERO <span class="model">(946.8 s vs. 46.4 s)</span>.</p>
+            </div>
+            <figure class="method-demo" data-scene="batch" aria-label="RUA-Infra demonstration">
+              <canvas role="img" aria-label="Example Stage 2 batch. The scheduler first takes the minimum quota from each of seven simulators, then fills the remaining places in arrival order up to each simulator’s cap."></canvas>
+            </figure>
           </article>
         </div>
         <div id="training" class="curriculum">
