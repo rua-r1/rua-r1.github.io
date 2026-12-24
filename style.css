@@ -570,6 +570,8 @@ h3 { font-size: 25px; letter-spacing: -.035em }
   min-height: 3.7em; font-size: clamp(13px,2.3cqw,16px); font-weight: 520;
   text-align: center; text-wrap: balance; color: var(--ink); line-height: 1.4;
 }
+/* Keep the tallest caption's space when a task or step changes. */
+.method-demo figcaption > span { grid-area: 1/1; align-self: center }
 .method-controls {
   display: flex; align-items: center; gap: clamp(6px,2cqw,16px); padding: 9px 3%;
   border-top: 1px solid var(--line); background: #fcfafd;
@@ -597,6 +599,47 @@ h3 { font-size: 25px; letter-spacing: -.035em }
   .pillars h3 { margin: 6px 0 10px }
   .pillars .method-fact { margin-top: 10px }
 }
+
+/* Synchronized RoboTwin examples */
+#emergence { background: var(--panel) }
+.behavior-demo { margin-top: clamp(22px,3vw,40px) }
+.behavior-demo .method-controls { border-top: 0; border-bottom: 1px solid var(--line); padding-inline: 2% }
+.behavior-demo .beat { line-height: 1.25; text-wrap: balance; font-size: clamp(12px,2cqw,16px); font-weight: 600 }
+.behavior-demo .beat:not([aria-current])::after { opacity: 0 }
+.behavior-pair, .behavior-evidence { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.behavior-pane + .behavior-pane { border-left: 1px solid var(--line) }
+.behavior-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: clamp(12px,1.6cqw,22px) 5% 4px; color: var(--muted);
+}
+.behavior-heading h3 { font-size: clamp(17px,2.6cqw,23px); letter-spacing: -.025em }
+.behavior-pane + .behavior-pane h3 { color: var(--accent) }
+.behavior-heading span { text-align: right; font-size: clamp(12px,1.5cqw,15px); font-weight: 550 }
+.behavior-heading [data-outcome="success"] { color: var(--teal) }
+.behavior-heading [data-outcome="miss"] { color: #a33e20 }
+.behavior-demo canvas { height: auto; aspect-ratio: 520 / 288; background: linear-gradient(white,#faf9fc) }
+.behavior-demo figcaption {
+  padding: 13px 4%; border-top: 1px solid var(--line); font-size: clamp(14px,1.65cqw,17px);
+}
+.behavior-source {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 18px;
+  margin: 12px 0 0; font-size: 13px; color: var(--muted);
+}
+.behavior-evidence { margin-top: clamp(28px,3.25vw,48px); gap: 18px 6% }
+.behavior-evidence h3 { grid-column: 1/-1; font-size: clamp(22px,2.1vw,30px); letter-spacing: -.03em }
+.behavior-evidence h4 { font-size: clamp(16px,1.3vw,19px); font-weight: 600; margin: 0 0 5px }
+.behavior-evidence .bar-list > div::before { background: var(--soft) }
+.behavior-evidence strong { color: var(--accent); font-weight: 650 }
+.behavior-evidence > figure { border-top: 1px solid var(--line); padding-top: 16px }
+@media (max-width: 600px) {
+  .behavior-pair, .behavior-evidence { grid-template-columns: 1fr }
+  .behavior-pane + .behavior-pane { border-left: 0; border-top: 1px solid var(--line) }
+  .behavior-demo figcaption { padding: 10px 4% }
+  .behavior-source { font-size: 12px }
+  .behavior-evidence { row-gap: 14px }
+  .behavior-evidence > figure { padding-top: 12px }
+}
+
 #guide { margin-bottom: 0; gap: 7px }
 #moments button::before { transition: background .2s, box-shadow .2s }
 
@@ -1151,7 +1194,7 @@ details[open] summary svg { transform: rotate(180deg) }
 .finding-copy .metric-line { display: flex; gap: 12px; align-items: center; font-weight: 500; font-size: 14px }
 .metric-line strong { font: 620 clamp(38px,4vw,55px)/1 var(--display); letter-spacing: -.06em }
 .finding-row h4 { font: 600 clamp(17px,1.45vw,21px)/1.35 var(--display); letter-spacing: -.02em }
-.finding-row figcaption, .analysis-grid figcaption {
+.finding-row figcaption, .behavior-evidence figcaption, .analysis-grid figcaption {
   font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
 }
 .finding-row .expand { padding: 12px }

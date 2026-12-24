@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=benchmark-1">
+  <link rel="stylesheet" href="style.css?v=emergence-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=diversity-1"></script>
   <script defer src="site.js?v=benchmark-1"></script>
-  <script defer src="method.js?v=1"></script>
+  <script defer src="method.js?v=2"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
 </head>
@@ -124,6 +124,7 @@
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#method">Method</a>
         <a href="#results">Scaling</a>
+        <a href="#emergence">Emergence</a>
         <a href="#transfer-tests">Generalization</a>
         <a href="#hardware">Real robots</a>
         <a href="#analysis">Analysis</a>
@@ -607,9 +608,54 @@
       </div>
     </section>
 
+    <section class="chapter" id="emergence" aria-labelledby="emergence-heading">
+      <div class="container study-panel">
+        <div class="label">04 &nbsp;/&nbsp; Emergent behaviors</div>
+        <div class="study-lead">
+          <h2 id="emergence-heading">What behaviors emerge through RL?</h2>
+          <p class="intro">RUA-R1 learns to <strong>correct its own mistakes</strong>. In these two RoboTwin tasks, the instructions specify the goal and leave the recovery steps to the robot.</p>
+        </div>
+        <figure class="method-demo behavior-demo" data-scene="adaptive" aria-label="RoboTwin comparison">
+          <div class="behavior-pair">
+            <div class="behavior-pane">
+              <div class="behavior-heading"><h3>Base model</h3><span></span></div>
+              <canvas aria-hidden="true"></canvas>
+            </div>
+            <div class="behavior-pane">
+              <div class="behavior-heading"><h3>RUA-R1</h3><span></span></div>
+              <canvas aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </figure>
+        <div class="behavior-source">
+          <span>RoboTwin 2.0 · Animated illustration</span>
+          <a class="text-btn study-link" href="tasks.html#correction-case">View original frames <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </div>
+        <div class="behavior-evidence">
+          <h3>How behavior changes on LIBERO-PRO</h3>
+          <figure>
+            <h4>Commands using all four actions</h4>
+            <dl class="bar-list">
+              <div style="--amount:40%"><dt>1 simulator</dt><dd>40%</dd></div>
+              <div class="highlight" style="--amount:66%"><dt>5 simulators</dt><dd>66%</dd></div>
+            </dl>
+            <figcaption>After 65 training updates, the five-simulator policy uses all four available actions in <strong>66% of commands</strong>.</figcaption>
+          </figure>
+          <figure>
+            <h4>Reasoning tokens per turn</h4>
+            <dl class="bar-list">
+              <div style="--amount:78.97%"><dt>Routine turn</dt><dd>323</dd></div>
+              <div class="highlight" style="--amount:100%"><dt>After an error</dt><dd>409</dd></div>
+            </dl>
+            <figcaption>After a missed grasp or a stalled move, RUA-R1 uses <strong>27% more reasoning tokens</strong> on its next turn.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
     <section class="chapter" id="transfer-tests" aria-labelledby="transfer-heading">
       <div class="container study-panel">
-        <div class="label">04 &nbsp;/&nbsp; Generalization</div>
+        <div class="label">05 &nbsp;/&nbsp; Generalization</div>
         <div class="study-lead">
           <h2 id="transfer-heading">When the world changes</h2>
           <p class="intro">We changed familiar tasks, moved to a simulator the model had never seen and checked whether it could recover from a missed grasp.</p>
@@ -649,7 +695,6 @@
             <h3>Recovery after a missed grasp</h3>
             <p>Among trials with at least one empty grasp, the seven-simulator policy completes 61.1% of tasks.</p>
             <button class="text-btn study-link" data-study="recovery" aria-haspopup="dialog" id="see-recovery">Compare recovery rates <svg aria-hidden="true"><use href="#more"/></svg></button>
-            <a class="text-btn study-link" href="tasks.html#correction-case">See two corrections <svg aria-hidden="true"><use href="#right"/></svg></a>
           </figcaption>
           <div class="recovery-plot">
             <div class="recovery-gain">
@@ -676,7 +721,7 @@
 
     <section id="hardware" class="chapter" aria-labelledby="hardware-title">
       <div class="container">
-        <div class="label">05 &nbsp;/&nbsp; Real-world experiments</div>
+        <div class="label">06 &nbsp;/&nbsp; Real-world experiments</div>
         <div class="study-lead">
           <h2 id="hardware-title">Trained in simulation, tested on real robots</h2>
           <p class="intro">A single policy controls four real robot setups <strong>without fine-tuning</strong>. It takes turns in a game, plans a sequence of grasps and coordinates two arms.</p>
@@ -778,10 +823,10 @@
 
     <section class="chapter" id="analysis" aria-labelledby="analysis-title">
       <div class="container">
-        <div class="label">06 &nbsp;/&nbsp; Additional findings</div>
+        <div class="label">07 &nbsp;/&nbsp; Additional findings</div>
         <div class="study-lead">
           <h2 id="analysis-title">When more reasoning helps</h2>
-          <p class="intro">RUA-R1 uses 323 reasoning tokens on a routine turn. On the turn after a stalled move or a missed grasp, that rises to 409, a 27% increase.</p>
+          <p class="intro">RUA-R1 uses fewer tokens per task than PEAR-27B. Giving it more turns and a longer context also helps it finish harder tasks.</p>
         </div>
         <div class="analysis-grid">
           <figure>
@@ -866,7 +911,7 @@
     </section>
     <section id="citation" class="chapter">
       <div class="container">
-        <div class="label">07 &nbsp;/&nbsp; Citation</div>
+        <div class="label">08 &nbsp;/&nbsp; Citation</div>
         <h2>Cite RUA-R1</h2>
         <div class="cite-tools">
           <button class="btn" id="copy"><svg><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
