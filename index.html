@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=byline-2">
+  <link rel="stylesheet" href="style.css?v=overview-3">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=resources-1"></script>
+  <script defer src="site.js?v=overview-3"></script>
   <script defer src="arm.js"></script>
 </head>
 <body>
@@ -149,7 +149,7 @@
             </svg>
           </h1>
           <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agent</span></p>
-          <p class="thesis"><a href="#hardware">One policy.</a> <a href="#scaling">Seven simulators.</a> <a href="#method">Zero demonstrations.</a></p>
+          <p class="thesis"><a href="#hardware">One policy.</a> <a href="#scaling">Seven training simulators.</a> <a href="#method">Zero demonstrations.</a></p>
           <div class="byline">
             <strong>RUA-R1 Team</strong>
             <span><sup>1</sup>Tsinghua University</span>
@@ -192,11 +192,11 @@
         <div class="overview-lead">
           <div>
             <h2>Can robots learn without demonstrations?</h2>
-            <p class="intro">We train Qwen3.8-27B through online reinforcement learning in simulation. The resulting policy controls real robots without fine-tuning.</p>
-            <p class="intro">RUA-R1 reaches <a href="#comparison">80.0% mean success</a> on four shared manipulation benchmarks, 9.7 percentage points above Lento 1.0.</p>
+            <p class="intro">RUA-R1 learns by trial and error in <strong>seven simulators</strong>. We reserve the eighth, <strong>RoboUniverse</strong>, for testing. The same policy also controls real robots without fine-tuning.</p>
+            <p class="intro">With the same robot interface, online reinforcement learning raises Qwen3.8-27B’s mean success from <a href="#comparison" data-baseline="base">19.9% to 80.0%</a> across LIBERO, LIBERO-PRO, RoboLab-120 and RoboTwin 2.0.</p>
           </div>
           <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
-            <div class="inputs" aria-hidden="true">Online RL</div>
+            <div class="inputs" aria-hidden="true"><b>7</b> training simulators</div>
             <div class="paths" aria-hidden="true">
               <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
               <img src="assets/infinity.png" width="448" height="448" alt="">
@@ -204,21 +204,35 @@
             <button class="unseen" data-episode="robouniverse-01" aria-label="Watch RUA-R1 turn a stove knob in RoboUniverse">
               <img src="media/stills/robouniverse-01.webp" loading="lazy" width="640" height="360" alt="">
               <span><svg><use href="#play"/></svg>RoboUniverse</span>
-              <small>Unseen in training</small>
+              <small>Test only</small>
             </button>
           </div>
         </div>
         <details class="abstract">
-          <summary>Read the abstract <svg><use href="#down"/></svg></summary>
-          <p>Specialist vision-language-action (VLA) models execute motor commands at low latency within narrow training distributions, yet struggle to generalize when layouts, objects, or task instructions shift. Robot-use agents (RUAs) exhibit strong open-world generalization, but remain largely tied to proprietary models such as GPT-6 Astra that are closed-source and incur high inference latency. Existing open-weight RUAs adopt supervised fine-tuning (SFT), yet face a scarcity of high-quality thinking trajectories and limited generalization in out-of-distribution (OOD) scenarios. Training open-weight RUAs directly via pure reinforcement learning (RL) suffers from severe cold-start reward starvation and high multi-turn latency, while single-simulator RL overfits to fixed scene priors. Therefore, we investigate whether a general-purpose vision-language model can acquire generalizable, low-latency physical manipulation purely by scaling online RL across heterogeneous simulators without any trajectory demonstrations.</p>
-          <p>To tackle these challenges, we propose three core designs. First, RUA-Harness unifies eight heterogeneous simulators and eleven robot morphologies, 3D spatial perception, reasoning-driven planning, and physical actuation into a native robot-interaction interface. It further accelerates closed-loop inference through minimal 3D geometric perception, action chunking, and dynamic context scheduling. Second, DAGPO (<em>Decoupled Asynchronous Group Policy Optimization</em>) formulates embodied interaction as joint policy learning over dual decision spaces spanning Active Information Acquisition and Chunked Physical Actuation. It pairs decoupled off-policy correction with a progressive two-stage RL curriculum. Third, RUA-Infra enables scalable multi-environment RL training across heterogeneous simulators with large GPU memory disparities and a 34× episode runtime skew, combining dynamic batch balancing, hybrid GPU placement that collocates actor and rollout engines while disaggregating simulator pools, and non-blocking asynchronous flow control.</p>
-          <p>Building on these three pillars, we introduce <strong>RUA-R1</strong>, a generalist robot-use agent trained purely via asynchronous online RL without any SFT demonstrations. RUA-Harness lifts zero-shot Qwen3.8-27B cold-start success by over 8×, enabling efficient RL training while substantially reducing per-turn reasoning latency. RUA-R1 achieves state-of-the-art performance among open-weight RUAs, surpassing prior open-weight SOTA Lento 1.0 by 9.7% on average across shared manipulation benchmarks. Scaling heterogeneous online RL yields strong OOD generalization across unseen perturbations and simulators, limiting the drop from LIBERO (89.0%) to zero-shot LIBERO-PRO (88.3%) to 0.67%. Unlike SFT, which erodes general world knowledge, heterogeneous RL preserves and improves performance across unseen general multimodal and reasoning benchmarks. Finally, RUA-R1 transfers zero-shot to physical single- and dual-arm robots, achieving strong results on fine-grained manipulation, long-horizon working-memory tasks, and bimanual coordination while markedly reducing inference latency.</p>
+          <summary>Read the research summary <svg><use href="#down"/></svg></summary>
+          <p>RUA-R1 learns from the outcomes of its own actions, without expert demonstrations. <strong>RUA-Harness</strong> provides the same 3D perception and control tools across <strong>eight simulators and eleven robot morphologies</strong>. A single simulator can support several robot designs. For example, ManiSkill 3 supports both single-arm and dual-arm robots. We train in seven simulators and use the eighth, RoboUniverse, only to measure zero-shot transfer.</p>
+          <p>Even before reinforcement learning, the harness raises Qwen3.8-27B’s success on LIBERO from <strong>1.6% to 13.0%</strong>. During training, <strong>DAGPO</strong> teaches the policy when to gather more information and when to execute a sequence of actions. <strong>RUA-Infra</strong> collects episodes as they finish so faster simulators can start new tasks while slower ones continue.</p>
+          <p>We evaluate RUA-R1 on <strong>nine benchmarks</strong> across those eight simulators. LIBERO and LIBERO-PRO share a simulator. When LIBERO-PRO changes objects, layouts, instructions and goals, success falls by just <strong>0.7 percentage points</strong>, from 89.0% to 88.3%.</p>
+          <p>We average success on the four benchmarks that Lento 1.0 also reports. RUA-R1 achieves <strong>80.0% mean success</strong>, beating the base model with the same harness by <strong>60.1 percentage points</strong> and Lento 1.0 by <strong>9.7 percentage points</strong>.</p>
+          <p>The policy transfers to four physical robot platforms without fine-tuning. In a sorting task, RUA-R1 places all yellow objects on a green plate in 67.5 seconds on average. GPT-6 Astra takes 207.3 seconds. Both models completed all three trials, giving RUA-R1 a <strong>3.1× speedup</strong> on this task.</p>
         </details>
         <dl class="findings">
-          <div><dt><a href="#method">Demonstration trajectories <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>0</dd></div>
-          <div><dt><a href="#scaling">Training simulators <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>7</dd></div>
-          <div><dt><a href="#model-results">Evaluation benchmarks <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>9</dd></div>
-          <div><dt><a href="#hardware">Physical workstations <svg aria-hidden="true"><use href="#right"/></svg></a></dt><dd>4</dd></div>
+          <div>
+            <dt><a href="#comparison" data-baseline="lento">Gain over Lento 1.0 <svg aria-hidden="true"><use href="#right"/></svg></a><small>80.0% vs. 70.3%</small></dt>
+            <dd>+<span>9.7</span> <abbr title="percentage points">pp</abbr></dd>
+          </div>
+          <div>
+            <dt><a href="#results">LIBERO-PRO success <svg aria-hidden="true"><use href="#right"/></svg></a><small>89.0% on LIBERO</small></dt>
+            <dd><span>88.3</span>%</dd>
+          </div>
+          <div>
+            <dt><a href="#results">RoboUniverse success <svg aria-hidden="true"><use href="#right"/></svg></a><small>10.5% before RL</small></dt>
+            <dd><span>34.0</span>%</dd>
+          </div>
+          <div>
+            <dt><a href="#task-time">Real-robot speedup <svg aria-hidden="true"><use href="#right"/></svg></a><small>Sorting vs. GPT-6 Astra</small></dt>
+            <dd><span>3.1</span>×</dd>
+          </div>
         </dl>
         <figure id="figure-1" class="paper-figure">
           <button class="expand" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
@@ -311,8 +325,8 @@
             <div class="task-choices" role="group" aria-label="YAM tasks"></div>
           </div>
         </div>
-        <div class="task-times">
-          <div><b>Mean task time</b><span>Real robots &nbsp; / &nbsp; Figure 1c</span></div>
+        <div class="task-times" id="task-time">
+          <div><b>Mean sorting time</b><span>Place all yellow objects on the green plate. Each model completed all three trials.</span></div>
           <dl>
             <div style="--time:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
             <div style="--time:46.31%"><dt>Base model</dt><dd>96.0 s</dd></div>
@@ -326,7 +340,7 @@
         <div class="cycle-slot"><div class="label">04 &nbsp;/&nbsp; Scaling</div></div>
         <div class="study-lead">
           <h2>Why train across simulators?</h2>
-          <p class="intro">Training in a single simulator risks overfitting to one camera angle or gripper. Across four benchmarks, mean success rises from <strong>67.3% to 80.0%</strong> between the one- and seven-simulator runs.</p>
+          <p class="intro">Mean success on LIBERO, LIBERO-PRO, RoboLab-120 and RoboTwin 2.0 rises from <strong>67.3% with one training simulator to 80.0% with seven</strong>.</p>
         </div>
         <div class="figure-tabs" id="measures" role="group" aria-label="Select a success metric"></div>
         <div class="scale-layout">
@@ -409,7 +423,7 @@
             </svg>
             <div class="meta">01 &nbsp; / &nbsp; Starting from sparse rewards</div>
             <h3>RUA-Harness</h3>
-            <p>A bare gripper interface rarely earns a reward. RUA-Harness maps RGB-D observations into a common 3D frame across eight simulators and eleven robot morphologies.</p>
+            <p>RUA-Harness gives eleven robot morphologies the same tools for 3D perception and control. It supports the seven training simulators and RoboUniverse, which we use only for testing.</p>
             <div class="evidence"><b>1.6% → 13.0%</b><span>LIBERO before RL, without and with the harness</span></div>
           </article>
           <article>
@@ -464,7 +478,7 @@
       <div class="container">
         <div class="label">06 &nbsp;/&nbsp; Benchmark results</div>
         <h2>Generalization across simulators</h2>
-        <p class="intro">LIBERO-PRO varies instructions, objects and layouts across 780 episodes. RoboUniverse tests transfer to a simulator held out of training.</p>
+        <p class="intro">We evaluate nine benchmarks across eight simulators. LIBERO-PRO changes objects, layouts, instructions and goals in the LIBERO simulator. RoboUniverse tests transfer to a simulator the policy never encountered in training.</p>
         <div class="transfer-tests">
           <div>
             <div class="test-heading">
@@ -480,7 +494,7 @@
         </div>
         <div class="result-layout" id="comparison">
           <div class="score-heading">
-            <h3>Mean success across four benchmarks</h3>
+            <h3>Mean success on four shared benchmarks</h3>
             <a class="meta table-link" href="#model-results">Table 2 <svg><use href="#down"/></svg></a>
           </div>
           <div class="means">
@@ -530,7 +544,7 @@
             </table>
           </div>
           <div id="table-notes">
-            <p><strong>Average</strong> uses LIBERO, LIBERO-PRO, RoboLab-120 and RoboTwin 2.0. Scores measure success (%) except for RoboPaint, which measures visual similarity (0–100).</p>
+            <p><strong>Average</strong> uses the four benchmarks with scores for every model (LIBERO, LIBERO-PRO, RoboLab-120 and RoboTwin 2.0). Scores measure success (%) except for RoboPaint, which measures visual similarity (0–100).</p>
             <p><b>—</b> Not reported <span><b>*</b> PEAR’s native 256k context workflow</span></p>
           </div>
         </details>

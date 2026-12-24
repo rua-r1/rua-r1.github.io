@@ -801,7 +801,7 @@ const entrance = new IntersectionObserver(entries => {
     if (!isIntersecting) continue;
     entrance.unobserve(target);
     target.classList.add('entered');
-    if (target.matches('.findings div')) countUp(target.querySelector('dd'));
+    if (target.matches('.findings div')) countUp(target.querySelector('dd span'));
     if (target.matches('.result-layout')) drawResults(true, true);
     if (target.matches('.comparison')) revealPainting();
     if (target === tableScroll) {
@@ -1663,11 +1663,13 @@ wipe.addEventListener('input', artCycle.pause);
 const modelCycle = autoCycle($('#comparison'), $('.means'), 'model comparisons', 9000);
 baseline.addEventListener('change', modelCycle.pause);
 tableBody.addEventListener('click', e => { if (e.target.closest('button')) modelCycle.pause(); });
-$('.overview-lead a').onclick = () => {
-  baseline.value = 'lento';
-  drawResults(true);
-  modelCycle.restart();
-};
+for (const link of $$('[data-baseline]')) {
+  link.onclick = () => {
+    baseline.value = link.dataset.baseline;
+    drawResults(true);
+    modelCycle.restart();
+  };
+}
 
 function observeSections() {
   onArrival($$(`

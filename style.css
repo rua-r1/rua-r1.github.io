@@ -772,8 +772,10 @@ figcaption { margin-top: 8px; font-size: 13px }
 .overview-lead .intro a, .gallery-note a { white-space: nowrap; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #c7a6cd }
 .overview-lead .intro a:hover, .gallery-note a:hover { text-decoration-color: currentColor }
 .overview-lead { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 6% }
-.transfer { display: grid; grid-template-columns: 18% 38% 44%; align-items: center }
-.inputs { font: 600 clamp(12px,1.2vw,17px)/1.18 var(--display); letter-spacing: -.025em; text-align: right; color: var(--accent); padding-right: 12px }
+.overview-lead .intro strong { font-weight: 600; color: var(--ink) }
+.transfer { display: grid; grid-template-columns: 24% 34% 42%; align-items: center }
+.inputs { font: 550 clamp(12px,1.05vw,15px)/1.25 var(--display); letter-spacing: -.015em; text-align: center; color: var(--accent); padding-right: 12px; text-wrap: balance }
+.inputs b { display: block; font: 600 clamp(35px,3.4vw,48px)/1.1 var(--display) }
 .paths { position: relative; aspect-ratio: 160/210 }
 .paths svg { width: 100%; height: 100%; position: absolute; inset: 0; color: #a670ac; stroke-width: 1.5; overflow: visible }
 .paths circle { fill: var(--accent); stroke: var(--soft); stroke-width: 4; transform-origin: center; transform-box: fill-box }
@@ -790,15 +792,19 @@ figcaption { margin-top: 8px; font-size: 13px }
 summary svg { height: 16px; width: 16px }
 details[open] summary svg { transform: rotate(180deg) }
 .abstract p { font: 17px/1.78 "Palatino Linotype", Georgia, serif; margin-top: 15px; color: #31384a; text-wrap: pretty }
-.findings { display: grid; grid-template-columns: repeat(4,1fr); margin: 42px 0 40px; border-block: 1px solid var(--line); padding: 24px 0; text-align: center }
-.findings div { position: relative; display: flex; flex-direction: column-reverse; gap: 5px; justify-content: end }
+#overview .abstract strong { color: var(--accent) }
+.findings { display: grid; grid-template-columns: repeat(4,1fr); margin: 32px 0 38px; border-block: 1px solid var(--line); padding: 24px 0; text-align: center }
+.findings div { position: relative; display: flex; flex-direction: column-reverse; gap: 5px; justify-content: flex-end }
 .findings div+div { border-left: 1px solid var(--line) }
-.findings dt { color: var(--muted); font-size: 14px }
-.findings a { display: inline-flex; align-items: center; gap: 5px }
+.findings dt { color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.4 }
+.findings dt small { display: block; margin-top: 4px; color: var(--muted); font-size: .93em; font-weight: 400; text-wrap: balance }
+.findings a { display: inline-flex; align-items: center; gap: 5px; text-wrap: balance }
 .findings a::after { content: ""; position: absolute; inset: 0 }
 .findings a svg { width: 15px; height: 15px; color: var(--accent) }
 .findings a:hover, .findings a:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 4px }
 .findings dd { font: 600 clamp(36px,3.3vw,56px)/1 var(--display); margin: 0; color: var(--accent); letter-spacing: -.045em }
+.findings abbr { font-size: .6em; text-decoration: none; letter-spacing: -.025em }
+#task-time { scroll-margin-top: 27svh }
 .paper-figure { text-align: center }
 .expand { display: block; width: 100%; position: relative; background: white; border-radius: 14px; border: 1px solid var(--line); cursor: zoom-in; overflow: hidden }
 .paper-figure .expand { padding: clamp(8px,2.2vw,28px) }
@@ -1242,7 +1248,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .abstract p { font-size: 16px }
   .findings { grid-template-columns: repeat(2, 1fr); gap: 24px 0; margin: 29px 0 }
   .findings div:nth-child(3) { border: 0 }
-  .findings div { justify-content: flex-end }
   .findings dt { font-size: 12px }
   .findings dd { font-size: 35px }
   .figure-tabs { gap: 7px; margin: 19px 0 }
@@ -1518,7 +1523,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #scale-delta { font-size: clamp(10px,2.9vw,12px) }
   .sim-mix .used img { box-shadow: 0 0 0 1px white,0 0 0 3px var(--accent) }
   .sim-mix img { aspect-ratio: 1.38 }
-  .thesis { gap: 1.5vw; font-size: clamp(11px,3.24vw,14px) }
+  .thesis { gap: 1.3vw; font-size: clamp(10px,3vw,14px) }
   .thesis a { letter-spacing: -.025em }
 }
 @media (max-width: 740px) {
