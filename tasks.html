@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#660874">
+  <title>Task gallery | RUA-R1</title>
+  <meta name="description" content="Explore 90 successful RUA-R1 trials across nine simulation benchmarks and step through block alignment, phone placement and painting.">
+  <link rel="icon" type="image/png" href="assets/infinity.png">
+  <link rel="preload" as="image" href="assets/rua-r1.png">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="style.css?v=tasks-1">
+  <script defer src="episodes.js"></script>
+  <script defer src="shared.js?v=tasks-1"></script>
+  <script defer src="tasks.js?v=tasks-1"></script>
+</head>
+<body class="tasks-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M5.5 4.45A1.6 1.6 0 0 1 8 3.1l12.1 7.5a1.65 1.65 0 0 1 0 2.8L8 20.9a1.6 1.6 0 0 1-2.5-1.35Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  </svg>
+  <a class="skip" href="#demos">Skip to task gallery</a>
+  <header>
+    <div class="navbar">
+      <a class="brand" href="index.html#showcase" aria-label="Back to RUA-R1"><svg aria-hidden="true"><use href="#left"/></svg><img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1"></a>
+      <nav aria-label="Tasks">
+        <a href="#demos" aria-current="location">Gallery</a>
+        <a href="#cases">Walkthroughs</a>
+      </nav>
+      <a class="text-btn back-link" href="index.html#showcase"><svg aria-hidden="true"><use href="#left"/></svg>Back to project</a>
+    </div>
+    <div id="reading-progress" aria-hidden="true"></div>
+  </header>
+  <main>
+    <section id="demos" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="gallery-tools">
+          <h1 id="gallery-title">Task gallery</h1>
+          <span id="count" aria-live="polite"></span>
+          <button id="spin" class="btn" aria-controls="gallery" aria-label="Automatic rotation" aria-pressed="false"></button>
+          <div class="filters">
+            <label class="task-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 5 5"/></svg>
+              <input id="task-query" type="search" aria-label="Search rollout tasks and instructions" placeholder="Search tasks" autocomplete="off">
+            </label>
+            <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
+            <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
+            <p class="intro">Drag to rotate. Select a clip to play.</p>
+          </div>
+        </div>
+        <div id="gallery" role="region" aria-label="Benchmark rings" aria-roledescription="carousel">
+          <div class="ring-index">
+            <div id="ring-panel">
+              <strong id="ring-name"></strong>
+              <button id="ring-play"><svg aria-hidden="true"><use href="#play"/></svg><span></span></button>
+              <div class="ring-nav">
+                <button class="round prev" aria-label="Previous rollout"><svg><use href="#left"/></svg></button>
+                <span id="ring-position" aria-live="off"></span>
+                <button class="round next" aria-label="Next rollout"><svg><use href="#right"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="ring-space">
+            <div class="ring-scene">
+              <div class="drum"></div>
+            </div>
+          </div>
+        </div>
+        <div id="no-rollouts" hidden>
+          <p>No rollouts match these filters.</p>
+          <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>
+        </div>
+        <p class="gallery-note">We selected ten successful trials from each benchmark. <a href="index.html#model-results">See all benchmark scores</a></p>
+      </div>
+    </section>
+    <section class="walkthroughs" aria-labelledby="cases-title">
+      <div id="cases" class="container explorer">
+        <h2 id="cases-title">Task walkthroughs</h2>
+        <div class="figure-tabs" role="group" aria-label="Choose a task">
+          <button aria-pressed="true" aria-controls="block-alignment">Align blocks</button>
+          <button aria-pressed="false" aria-controls="phone-case">Place a phone</button>
+          <button aria-pressed="false" aria-controls="paint-case">Paint</button>
+        </div>
+        <div class="trace" id="block-alignment">
+          <div class="scope">
+            <div class="footage">
+              <video id="trace-video" muted playsinline preload="none" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
+              <img id="mask" hidden alt="">
+              <button class="tag" id="masks" hidden aria-pressed="false" aria-label="Segmentation mask"><svg><use href="#layers"/></svg>Mask</button>
+            </div>
+            <div class="timeline">
+              <button id="run" aria-label="Play rollout"><svg><use href="#play"/></svg></button>
+              <input type="range" min="0" max="254" value="0" aria-label="Video frame" id="scrub">
+              <output for="scrub" id="time">0.00 / 8.50 s</output>
+            </div>
+          </div>
+          <div class="events">
+            <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
+            <div class="inspection" aria-hidden="true">
+              <span>Observe</span><i></i><span>Act</span><i></i><span>Check</span>
+            </div>
+            <h3>Align three blocks</h3>
+            <p id="step-caption"></p>
+            <div id="moments" role="group" aria-label="Inspect an observation"></div>
+            <div class="step-actions">
+              <button id="guide" class="text-btn"><svg><use href="#restart"/></svg>Replay with pauses</button>
+              <span>Select a time to inspect the mask.</span>
+            </div>
+          </div>
+        </div>
+        <div id="phone-case" class="case-feature" hidden>
+          <div>
+            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; Bimanual manipulation</div>
+            <h3>Putting a phone on a stand</h3>
+            <p>RUA-R1 tilts its wrist 45° and seats the phone in 5 of 5 trials. The base model succeeds in none.</p>
+            <div class="case-actions">
+              <button class="btn" id="open-phone" data-study="phone" aria-haspopup="dialog">View Figure 13 <svg><use href="#more"/></svg></button>
+            </div>
+          </div>
+          <button class="case-video" data-episode="robotwin-08" aria-label="Play phone placement rollout">
+            <video id="phone-preview" poster="media/stills/robotwin-08.webp" width="640" height="480" muted playsinline preload="none" aria-hidden="true"></video>
+            <span><svg><use href="#play"/></svg>Full rollout &nbsp; 1:37</span>
+          </button>
+        </div>
+        <div id="paint-case" class="art-study" hidden>
+          <figure class="paintings">
+            <div class="comparison">
+              <img id="paint-reference" src="assets/figures/robopaint/ref_3.png" width="1024" height="725" alt="Reference image of a robot face" loading="lazy">
+              <img id="paint-result" src="assets/figures/robopaint/rua_3.png" width="1024" height="725" alt="Robot painting of a robot face" loading="lazy">
+              <span class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span>
+              <input type="range" min="0" max="100" value="50" id="wipe" aria-label="Show more of the reference image">
+            </div>
+            <div class="paint-labels">
+              <button class="text-btn" data-enlarge="paint-reference">Reference <svg><use href="#more"/></svg></button>
+              <button class="text-btn" data-enlarge="paint-result">RUA-R1 <svg><use href="#more"/></svg></button>
+            </div>
+            <figcaption><b>Figure 14.</b> <span><span id="paint-name" aria-live="polite">Robot face</span> on RoboPaint. RUA-R1 reproduces an unseen reference with continuous brush strokes.</span></figcaption>
+          </figure>
+          <div>
+            <div class="meta">RoboPaint &nbsp; / &nbsp; Continuous strokes</div>
+            <h3>Painting from a reference</h3>
+            <p>RUA-R1 plans up to 16 brush waypoints per call. Drag the divider to compare the result with the reference.</p>
+            <div class="paint-options" role="group" aria-label="Choose a reference image"></div>
+            <a class="text-btn" href="#rollouts-robopaint">Explore painting videos <svg><use href="#right"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="container">
+    <a class="text-btn" href="index.html#showcase"><svg aria-hidden="true"><use href="#left"/></svg>Back to project</a>
+    <a class="top" href="#demos">Back to top<svg aria-hidden="true"><use href="#right"/></svg></a>
+  </footer>
+</body>
+</html>

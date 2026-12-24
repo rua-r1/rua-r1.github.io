@@ -1,0 +1,494 @@
+'use strict';
+const $ = selector => document.querySelector(selector);
+const $$ = selector => Array.from(document.querySelectorAll(selector));
+const icon = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cycleChecks = [];
+
+// Both pages use the same media dialogs and keyboard controls.
+document.body.insertAdjacentHTML('beforeend', `
+  <dialog id="figure-viewer" aria-labelledby="figure-name" aria-describedby="figure-caption">
+    <div class="viewer-head">
+      <strong id="figure-name"></strong>
+      <div class="zoom-tools">
+        <button class="round" id="smaller" aria-label="Zoom out">−</button>
+        <button class="btn" id="fit">Fit</button>
+        <button class="round" id="larger" aria-label="Zoom in">+</button>
+        <button class="round" id="close-figure" aria-label="Close figure" autofocus><svg><use href="#x"/></svg></button>
+      </div>
+    </div>
+    <div class="figure-tabs" id="figure-regions" role="group" aria-label="Enlarge a part of Figure 1" hidden>
+      <button data-x=".167">Training</button>
+      <button data-x=".50">Method</button>
+      <button data-x=".833">Hardware</button>
+      <button data-x=".21" data-y=".83">Results</button>
+    </div>
+    <div id="figure-stage">
+      <div id="paper-image" tabindex="0"><img alt="" draggable="false"></div>
+      <div id="region-info" aria-live="polite" hidden>
+        <div class="meta"></div>
+        <h3></h3>
+        <p></p>
+      </div>
+    </div>
+    <p class="pan-hint">Swipe to view all five charts</p>
+    <p id="figure-caption"></p>
+  </dialog>
+
+  <dialog aria-labelledby="player-title" id="viewer">
+    <div class="viewer-head">
+      <div id="video-info" class="meta"></div>
+      <button aria-label="Close video" class="round close" autofocus><svg><use href="#x"/></svg></button>
+    </div>
+    <div class="screen">
+      <video id="player" controls playsinline muted loop preload="none"></video>
+      <div id="paint" hidden>
+        <figure><img alt="Reference painting"><figcaption>Reference</figcaption></figure>
+        <figure><img alt="Final painting"><figcaption>RUA-R1</figcaption></figure>
+      </div>
+    </div>
+    <div class="viewer-caption">
+      <div class="video-modes"><button data-mode="clips">Original</button><button data-mode="annotated">Annotated</button><button data-mode="paint">Compare paintings</button></div>
+      <h3 id="player-title"></h3>
+      <p id="instruction"></p>
+    </div>
+    <div class="browse">
+      <button class="round prev" aria-label="Previous video"><svg><use href="#left"/></svg></button>
+      <span id="position"></span>
+      <button class="round next" aria-label="Next video"><svg><use href="#right"/></svg></button>
+    </div>
+  </dialog>`);
+const viewer = $('#viewer');
+const wrap = (index, length) => (index + length) % length;
+const pad = n => String(n).padStart(2, '0');
+const file = (episode, mode = 'clips') => 'media/' + mode + '/' + episode.id + '.mp4';
+const poster = ep => 'media/stills/' + ep.id + '.webp';
+
+const names = {
+  libero: 'LIBERO', liberopro: 'LIBERO-PRO', robolab: 'RoboLab-120',
+  robotwin: 'RoboTwin 2.0', robodojo: 'RoboDojo', metaworld: 'Meta-World',
+  maniskill: 'ManiSkill 3', robopaint: 'RoboPaint', robouniverse: 'RoboUniverse'
+};
+for (const ep of episodes) {
+  const [env, number] = ep.id.split('-');
+  ep.env = env;
+  ep.number = number;
+}
+
+// Use short titles in the gallery and show the full task prompt in the viewer.
+const titles = {
+  libero: ['Pack soup and cream cheese','Turn on the stove','Put away the barbecue sauce','Move a bowl onto a plate','Pack soup and tomato sauce','Set a bowl on the stove','Put away the orange juice','Retrieve a bowl from the cabinet','Heat the moka pot','Place the bowl on a plate'],
+  liberopro: ['File a book in the back slot','Move a bowl to the stove','Put away the orange juice','Lift a bowl off the cookie box','Pack soup and tomato sauce','Place cream cheese on the bowl','Put away the milk','Move the black bowl to a plate','Place a book in the caddy','Turn on the stove'],
+  robolab: ['Serve three fruits','Lift the blue pitcher','Plate the banana','Stack blocks in color order','Count three bananas','Choose a cube or banana','Build a tower','Put two bananas in a crate','Move the puzzle cube','Clear the wooden blocks'],
+  robotwin: ['Open the microwave','Weigh the blue bell','Grip the rolling pin','Lift the green bottle','Move the playing cards','Stack green on red','Pack a can and lift the basket','Set the phone on its stand','Move the mouse','Ring the bell'],
+  robodojo: ['Align three blocks','Pick up a tabletop object','Pick from the conveyor','Solve the equation','Stack two blocks','Follow a stacking instruction','Stack blocks amid clutter','Line up the pink blocks','Pick up an object','Stack blocks by language'],
+  metaworld: ['Dunk the basketball','Use the hammer','Fit a nut onto a peg','Swing the door open','Open the drawer','Put the puck on a shelf','Turn the faucet','Move a puck between bins','Close the box','Slide a mug under the spout'],
+  maniskill: ['Trace an SVG outline','Stack cubes on the target','Move a cube with two arms','Build a pyramid','Stand the peg upright','Lift the object','Hold a red cube','Balance two cubes','Pull the cube closer','Draw a triangle'],
+  robopaint: ['Paint a blue silhouette','Draw a magnifying glass','Paint a bag','Paint a rainbow','Paint a striped circle','Write A+','Reproduce the lettering','Write 7X','Paint a geometric pattern','Draw Chinese characters'],
+  robouniverse: ['Turn a stove knob','Nest the metal cups','Scrub the yellow tray','Remove the pot lid','Tip over the orange can','Clear the white ball','Fold a shirt','Pass a cube between grippers','Zip the bag','Plate a green pepper']
+};
+const title = ep => titles[ep.env][Number(ep.number)-1];
+
+function arrows(root, step) {
+  $(root + ' .prev').onclick = () => step(-1);
+  $(root + ' .next').onclick = () => step(1);
+}
+
+function updateMotion() {
+  cycleChecks.forEach(sync => sync());
+}
+document.addEventListener('visibilitychange', updateMotion);
+
+const reading = $('#reading-progress');
+const navLinks = $$('nav a[href^="#"]');
+function showSection() {
+  const total = document.documentElement.scrollHeight - innerHeight;
+  reading.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / (total || 1))) + ')';
+  const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+  const active = bottom ? navLinks.at(-1) : navLinks.filter(a => $(a.hash).getBoundingClientRect().top <= innerHeight * .32).at(-1);
+  for (const link of navLinks) {
+    if (link === active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+window.addEventListener('scroll', showSection, { passive: true });
+window.addEventListener('resize', showSection);
+showSection();
+
+// The summary buttons keep related charts together. Deep links reveal their enclosing panel first.
+for (const group of $$('.explorer')) {
+  const choices = Array.from(group.querySelectorAll(':scope > [role="group"] > button[aria-controls]'));
+  for (const choice of choices) {
+    choice.onclick = () => {
+      for (const button of choices) {
+        const selected = button === choice;
+        button.setAttribute('aria-pressed', String(selected));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+      }
+    };
+  }
+}
+function revealTarget(hash) {
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+  const panel = target.closest('.explorer > [hidden]');
+  if (panel) $('.explorer button[aria-controls="' + panel.id + '"]').click();
+  if (target.matches('details')) target.open = true;
+  if (target.matches('figure[data-figure]')) {
+    target.closest('.figure-set').querySelector('button[data-figure="' + target.dataset.figure + '"]').click();
+  }
+}
+for (const link of $$('a[href^="#"]')) {
+  link.addEventListener('click', () => revealTarget(link.hash));
+}
+const followSection = () => revealTarget(location.hash);
+window.addEventListener('hashchange', followSection);
+
+// Reveal each section once and run the animation for this page.
+function onArrival(nodes, animate) {
+  if (reduced) return;
+  const entrance = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      entrance.unobserve(target);
+      target.classList.add('entered');
+      animate(target);
+    }
+  }, {rootMargin: '0px 0px -4% 0px'});
+  for (const node of nodes) entrance.observe(node);
+}
+
+// Full-screen playback and canvas comparison
+const player = $('#player');
+const paint = $('#paint');
+let queue, index, mode;
+function setMode(tab) {
+  mode = tab;
+  const ep = queue[index];
+  player.pause();
+  player.hidden = mode === 'paint';
+  paint.hidden = !player.hidden;
+  if (player.hidden) {
+    const path = 'media/paint/' + ep.id;
+    $('#paint img').src = path + '-reference.webp';
+    $('#paint figure:last-child img').src = path + '-final_canvas.webp';
+  } else {
+    player.poster = poster(ep);
+    player.src = file(ep, mode);
+    player.play().catch(() => {});
+  }
+  for (const button of $$('.video-modes button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  }
+}
+for (const button of $$('.video-modes button')) button.onclick = () => setMode(button.dataset.mode);
+function loadEpisode(i) {
+  index = wrap(i, queue.length);
+  const ep = queue[index];
+  $('#video-info').textContent = names[ep.env] + '   /   Episode ' + ep.number + '   /   ' + ep.turns + ' turns';
+  $('#player-title').textContent = title(ep);
+  $('#instruction').textContent = ep.prompt;
+  $('#position').textContent = (index+1) + ' / ' + queue.length;
+  $('.browse').hidden = queue.length === 1;
+  const painting = ep.env === 'robopaint';
+  $('.video-modes').hidden = !(ep.annotatedDuration || painting);
+  $('[data-mode="annotated"]').hidden = !ep.annotatedDuration;
+  $('[data-mode="paint"]').hidden = !painting;
+  if ((mode === 'paint' && !painting) || (mode === 'annotated' && !ep.annotatedDuration)) mode = 'clips';
+  setMode(mode);
+  viewer.scrollTop = 0;
+}
+// Start the opening animation at the thumbnail's position and size.
+function expandMedia(dialog, origin) {
+  if (reduced || !origin) return;
+  const a = origin.getBoundingClientRect(), b = dialog.getBoundingClientRect();
+  const dx = a.left + a.width/2 - b.left - b.width/2;
+  const dy = a.top + a.height/2 - b.top - b.height/2;
+  const scale = Math.min(.89, Math.max(.22,a.width/b.width));
+  dialog.animate([
+    { transform: 'translate('+dx+'px,'+dy+'px) scale('+scale+')', opacity: .25 },
+    { transform: 'none', opacity: 1 }
+  ], {duration: 430, easing: 'cubic-bezier(.2,.76,.17,1)'});
+}
+function openViewer(items, i, tab = 'clips', origin) {
+  queue = items;
+  mode = tab;
+  viewer.showModal();
+  updateMotion();
+  loadEpisode(i);
+  expandMedia(viewer,origin);
+}
+arrows('#viewer', step => loadEpisode(index+step));
+$('.close').onclick = () => viewer.close();
+viewer.onclick = event => {
+  if (event.target !== viewer) return;
+  const r = viewer.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) viewer.close();
+};
+viewer.onclose = () => {
+  player.pause();
+  player.removeAttribute('src');
+  player.load();
+  updateMotion();
+};
+viewer.addEventListener('keydown', event => {
+  if (event.target.closest('video') || queue.length < 2) return;
+  if (event.key === 'ArrowLeft') loadEpisode(index - 1);
+  if (event.key === 'ArrowRight') loadEpisode(index + 1);
+});
+
+for (const b of $$('[data-episode]')) {
+  b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
+}
+
+const figureFile = key => 'assets/figures/' + key + '.png?v=paper-4';
+// Define each plot as percentages of the source image to preserve the axes, legends and data.
+const plotRegions = {
+  roadmap:    [[28.3,11,53.6,78,0], [84.7,13,15,61,0]],
+  transfer:   [[7,9,92.6,79.4,5]],
+  scaling:    [[6.5,19,39.5,64,0], [56,19,42.6,64,0]],
+  dynamics:   [[6.1,21,26,60,0], [36.1,21,28.1,60,0], [71.2,21,27.8,60,0]],
+  robustness: [[6.5,21,54.3,63.7,5], [66.8,21,32.5,63.7,2]],
+  efficiency: [[5.3,20,21.8,60.9,3], [33.4,24.5,21.6,56.4,3], [60.5,18.6,38.8,62.3,4]],
+  reasoning:  [[5.7,17,93.5,70.6,8]],
+  physical:   [[4.8,21,25.6,61.6,3], [38,21,25.8,61.6,3], [73.5,21,25.4,61.6,3]],
+  optimization: [[6.4,25,40.6,58.5,0], [56.7,25,41.7,58.5,0]],
+  recovery:   [[7.2,12,40.6,77.2,0], [59.2,12,40.6,77.2,2]]
+};
+function revealDiagram(page) {
+  if (reduced) return;
+  const art = page.querySelector('.diagram-art');
+  const img = art.querySelector('img');
+  if (!img.naturalWidth) {
+    img.onload = () => {
+      img.onload = null;
+      if (page.getAttribute('aria-hidden') === 'false') revealDiagram(page);
+    };
+    return;
+  }
+  const plots = plotRegions[page.dataset.figure];
+  if (!plots) {
+    art.animate([{clipPath:'inset(0 100% 0 0)', opacity:.4}, {clipPath:'inset(0)', opacity:1}],
+      {duration:760, easing:'cubic-bezier(.22,.65,.25,1)'});
+    return;
+  }
+  revealPlots(art, plots);
+}
+
+// Use the same animated axes and plot regions in the carousel and in the zoom viewer.
+function revealPlots(art, plots) {
+  art.querySelectorAll('.plot-cover').forEach(el => el.remove());
+  plots.forEach(([x,y,w,h,groups], panelIndex) => {
+    const count = groups || 1;
+    for (let i = 0; i < count; i++) {
+      const cover = document.createElement('i');
+      cover.className = 'plot-cover';
+      cover.style.cssText = `left:${x + i*w/count}%;top:${y}%;width:${w/count + .05}%;height:${h}%;transform-origin:${groups ? 'top' : 'right'}`;
+      art.append(cover);
+      const animation = cover.animate([{transform:'scale(1)'}, {transform:groups ? 'scaleY(0)' : 'scaleX(0)'}],
+        {duration:groups ? 650 : 980, delay:panelIndex*135+i*70, easing:'cubic-bezier(.36,.1,.2,1)', fill:'both'});
+      animation.onfinish = () => cover.remove();
+    }
+  });
+}
+
+const figureViewer = $('#figure-viewer');
+const figureCaption = $('#figure-caption');
+const viewport = $('#paper-image');
+const full = $('#paper-image img');
+const regions = $('#figure-regions'), info = $('#region-info');
+const regionNotes = {
+  Training: ['From five simulators to seven', 'The first 65 updates use 5 simulators and 8 robot morphologies. At step 66, RoboTwin 2.0 and RoboDojo expand training to 7 simulators and 10 robot morphologies, covering 332 tasks and 13,890 scenes.'],
+  Method: ['How the agent learns', 'RUA-Harness turns observations into 3D targets and groups actions into short sequences. DAGPO trains the policy while RUA-Infra runs the simulators asynchronously.'],
+  Hardware: ['The same policy on real robots', 'After training in simulation, the agent controls Franka FR3, ARX X5 and YAM robots without further training. Examples include placing a block, hanging a mug and stacking blocks.']
+};
+let zoom = 1;
+function setZoom(value, region) {
+  viewport.querySelectorAll('.plot-cover').forEach(el => el.remove());
+  if (!full.naturalWidth) return;
+  const x = region ? Number(region.dataset.x) : (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
+  const y = region ? Number(region.dataset.y || .326) : (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
+  viewport.style.setProperty('--caption-space', figureCaption.offsetHeight + 'px');
+  const maxHeight = parseFloat(getComputedStyle(viewport).maxHeight);
+  const ratio = full.naturalWidth / full.naturalHeight;
+  const available = $('#figure-stage').clientWidth;
+  const fitWidth = Math.min(available, maxHeight * ratio);
+  // Locate the three upper panels of Figure 1 in image coordinates and keep the lower chart row visible.
+  const panel = region && !region.dataset.y;
+  info.hidden = !panel;
+  viewport.style.width = '';
+  viewport.style.height = '';
+  if (region) {
+    let width = available * (available < 690 ? 2.46 : 1);
+    if (panel) {
+      const [heading, note] = regionNotes[region.textContent];
+      info.querySelector('.meta').textContent = 'Figure 1  /  ' + region.textContent;
+      info.querySelector('h3').textContent = heading;
+      info.querySelector('p').textContent = note;
+      width = Math.min(available * (info.offsetWidth ? 1.6 : 3), maxHeight * ratio / .652);
+      viewport.style.width = width / 3 + 'px';
+    }
+    viewport.style.height = width / ratio * (panel ? .652 : .346) + 'px';
+    value = width / fitWidth;
+  }
+  zoom = Math.max(1, Math.min(6, value));
+  full.style.width = fitWidth * zoom + 'px';
+  viewport.scrollLeft = x * viewport.scrollWidth - viewport.clientWidth/2;
+  viewport.scrollTop = y * viewport.scrollHeight - viewport.clientHeight/2;
+  viewport.classList.toggle('zoomed', zoom > 1 && !panel);
+  for (const button of regions.children) button.setAttribute('aria-pressed', String(button === region));
+  $('#smaller').disabled = zoom === 1;
+  $('#larger').disabled = zoom === 6;
+}
+for (const button of regions.children) button.onclick = () => setZoom(1, button);
+viewport.onpointerdown = e => {
+  if (!viewport.classList.contains('zoomed') || e.pointerType !== 'mouse' || e.button !== 0) return;
+  const {scrollLeft,scrollTop} = viewport;
+  viewport.setPointerCapture(e.pointerId);
+  viewport.onpointermove = move => {
+    viewport.scrollLeft = scrollLeft + e.clientX - move.clientX;
+    if (!regions.querySelector('[aria-pressed=true]')) viewport.scrollTop = scrollTop + e.clientY - move.clientY;
+  };
+};
+viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
+function openFigure(src, title, origin, description) {
+  $('#figure-name').textContent = title;
+  const inlineCaption = origin.closest('.paper-figure, .paintings')?.querySelector('figcaption > span');
+  figureCaption.textContent = description || inlineCaption?.textContent || '';
+  regions.hidden = !origin.closest('#overview');
+  info.hidden = true;
+  viewport.style.width = viewport.style.height = '';
+  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand'));
+  full.onload = () => {
+    setZoom(1);
+    const plots = plotRegions[origin.dataset.study || origin.closest('[data-figure]')?.dataset.figure];
+    if (plots && !reduced && figureViewer.open) revealPlots(viewport, plots);
+  };
+  full.style.width = '100%';
+  full.src = src;
+  full.alt = title;
+  figureViewer.showModal();
+  expandMedia(figureViewer, origin);
+  updateMotion();
+}
+window.addEventListener('resize', () => {
+  if (figureViewer.open && full.naturalHeight) setZoom(zoom, regions.querySelector('[aria-pressed="true"]'));
+});
+const studies = {
+  transfer: ['Figure 4 · Success on LIBERO and LIBERO-PRO'],
+  scaling: ['Figure 5 · Transfer on matched tasks and success across simulators',
+    'On matched tasks, LIBERO-PRO success trails LIBERO by 6.4 points with one simulator and exceeds it by 2.0 points with seven.'],
+  dynamics: ['Figure 6 · Learning curves and sample efficiency',
+    'With five simulators, mean success stays at 71.4% from updates 78 to 130. The seven-simulator run reaches 80.0% at update 200.'],
+  physical: ['Figure 11 · Task success and completion time on real robots',
+    'The first two charts show successes in ten trials per task. The third shows mean time over three trials placing yellow objects on a plate.'],
+  phone: ['Figure 13 · Phone placement on RoboTwin 2.0',
+    'RUA-R1 tilts its wrist by 45° to place the phone on the stand. It succeeds in all five trials, while the base model succeeds in none.'],
+  recovery: ['Figure 15 · Recovery on LIBERO-PRO',
+    'The left panel measures task completion after a stall or missed grasp. The right compares reasoning tokens on routine turns and turns following an error.']
+};
+for (const button of $$('[data-study]')) {
+  const key = button.dataset.study;
+  const [title, description] = studies[key];
+  button.onclick = () => openFigure(figureFile(key), title, button, description);
+}
+$('#larger').onclick = () => setZoom(zoom + 1);
+$('#smaller').onclick = () => setZoom(zoom - 1);
+$('#fit').onclick = () => setZoom(1);
+$('#close-figure').onclick = () => figureViewer.close();
+figureViewer.onclick = e => { if (e.target === figureViewer) figureViewer.close(); };
+figureViewer.onclose = updateMotion;
+
+// One clock drives both the progress ring and the slides. Pause offscreen, while zoomed in or while reading.
+function autoCycle(section, target, label, duration, choices, advance) {
+  const toggle = document.createElement('button');
+  toggle.className = 'cycle-control';
+  toggle.innerHTML = `<span class="cycle-count" aria-hidden="true"></span>
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="17"/>
+      <circle class="cycle-clock" cx="20" cy="20" r="17" pathLength="100" transform="rotate(-90 20 20)"/>
+      <use x="11" y="11" width="18" height="18"/>
+    </svg>`;
+  let heading = section.querySelector('.score-heading, .cycle-slot');
+  if (!heading) {
+    const title = section.querySelector('h3');
+    heading = document.createElement('div');
+    heading.className = 'cycle-heading';
+    title.before(heading);
+    heading.append(title);
+  }
+  heading.append(toggle);
+  const clock = toggle.querySelector('.cycle-clock').animate(
+    [{strokeDashoffset:'100'}, {strokeDashoffset:'0'}], {duration, fill:'both'}
+  );
+  clock.pause();
+  let enabled = !reduced, showing = false, reading = false, keyboard = false;
+  const cycleLabel = heading.querySelector('.cycle-label');
+  if (cycleLabel) toggle.append(cycleLabel);
+  const active = () => choices.findIndex(b => b.checked || b.getAttribute('aria-pressed') === 'true');
+  const canPlay = () => enabled && showing && !reading && !keyboard && !document.hidden && !$('dialog[open]');
+  function sync() {
+    if (canPlay()) clock.play();
+    else clock.pause();
+  }
+  function restart() {
+    clock.currentTime = 0;
+    if (!cycleLabel) toggle.querySelector('.cycle-count').textContent = pad(active()+1) + ' / ' + pad(choices.length);
+    sync();
+  }
+  function setEnabled(on) {
+    enabled = on;
+    const action = on ? 'Pause' : cycleLabel ? 'Start' : 'Play';
+    if (cycleLabel) cycleLabel.textContent = action + ' autoplay';
+    const title = action + ' ' + label;
+    toggle.title = title;
+    toggle.setAttribute('aria-label',title);
+    toggle.querySelector('use').setAttribute('href',on ? '#pause' : '#play');
+    for (const el of section.querySelectorAll('[aria-live]')) el.setAttribute('aria-live',on ? 'off' : 'polite');
+    sync();
+  }
+  toggle.onclick = () => {
+    reading = keyboard = false;
+    setEnabled(!enabled);
+  };
+  clock.onfinish = () => {
+    if (canPlay()) {
+      const next = wrap(active()+1, choices.length);
+      if (advance) advance(next);
+      else choices[next].click();
+    }
+    restart();
+  };
+  section.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || reading || toggle.contains(e.target)) return;
+    reading = true;
+    sync();
+  });
+  section.addEventListener('pointerleave', () => { reading = false; sync(); });
+  // Closing a dialog restores focus automatically. Preserve the previous keyboard navigation state.
+  section.addEventListener('focusin', e => {
+    if (!e.relatedTarget?.closest('dialog')) keyboard = e.target !== toggle && e.target.matches(':focus-visible');
+    sync();
+  });
+  section.addEventListener('focusout', e => {
+    if (!e.relatedTarget?.closest('dialog')) keyboard = false;
+    sync();
+  });
+  section.addEventListener('click', e => {
+    if (e.isTrusted && !toggle.contains(e.target)) restart();
+  });
+  section.addEventListener('input', restart);
+  new IntersectionObserver(([entry]) => {
+    showing = entry.isIntersecting && entry.intersectionRatio >= .35;
+    if (showing && target.classList.contains('figure-deck') && !target.classList.contains('ready')) {
+      target.classList.add('ready');
+      revealDiagram(target.querySelector('[aria-hidden="false"]'));
+    }
+    if (!showing) reading = false;
+    sync();
+  }, {rootMargin:'-64px 0px 0px', threshold:.35}).observe(target);
+  cycleChecks.push(sync);
+  setEnabled(enabled);
+  restart();
+  return { restart, pause() { setEnabled(false); restart(); } };
+}
