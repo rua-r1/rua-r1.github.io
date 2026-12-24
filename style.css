@@ -805,6 +805,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #392d43; margin-top
 footer { display: flex; align-items: center; justify-content: space-between }
 footer { padding: 34px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
 footer .brand { width: min(27vw,130px) }
+.frameworks { display: flex; align-items: center; gap: 16px }
+.frameworks a { display: inline-flex; align-items: center; gap: 4px; padding-block: 10px; color: var(--accent); font-weight: 550 }
+.frameworks a:hover { text-decoration: underline; text-underline-offset: 4px }
 .top svg { transform: rotate(-90deg); margin-left: 8px; width: 18px }
 .top:hover { color: var(--accent) }
 
@@ -1463,6 +1466,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #copy { top: 14px; height: 36px; min-width: 120px; padding: 0 12px; gap: 6px; font-size: 13px }
   pre { font-size: 12px; line-height: 1.65 }
   footer { flex-wrap: wrap; gap: 9px; padding: 26px 0 }
+  .frameworks { order: 1; width: 100%; justify-content: center; border-top: 1px solid var(--line); padding-top: 8px }
   .viewer-caption { padding: 17px 17px 0 }
   #player { height: min(49dvh,82vw) }
   #paint { grid-template-columns: 1fr; padding: 8px; gap: 8px }
@@ -1648,7 +1652,8 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .sim-mix img { aspect-ratio: 1.38 }
 }
 @media (max-width: 740px) {
-  .actions { display: grid; grid-template-columns: repeat(3,1fr); max-width: 436px; margin: auto }
+  .actions { max-width: 436px; margin: auto }
+  .actions .btn { flex: 1 0 28% }
 }
 @media (max-width: 360px) {
   .inputs { font-size: 11px }
