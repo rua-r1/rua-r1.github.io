@@ -95,9 +95,8 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .thesis { display: flex; justify-content: center; gap: .65em; margin-top: 1.12dvh; font: 600 clamp(14px,min(1.35vw,2.1dvh),21px)/1.25 var(--display); color: var(--accent) }
 .thesis a { transition: translate .2s }
 .thesis a:hover { translate: 0 -2px; text-decoration: underline; text-underline-offset: 4px }
-.byline { display: flex; flex-wrap: wrap; align-items: center; gap: 0 13px; margin-top: 1.38dvh; font-size: clamp(12px,1.04vw,15px); color: var(--muted); letter-spacing: -.013em }
-.byline strong { font-weight: 650; color: var(--accent); display: inline-flex; align-items: center }
-.byline strong::after { content: ""; display: inline-block; margin-left: 13px; height: 14px; width: 1px; background: #cfc2d4 }
+.byline { display: grid; grid-template-columns: repeat(3,max-content); gap: 3px 13px; margin-top: 1.38dvh; font-size: clamp(12px,1.04vw,15px); line-height: 1.3; color: var(--muted); letter-spacing: -.013em }
+.byline strong { grid-column: 1/-1; font-size: max(14px,1.08em); font-weight: 650; color: var(--accent) }
 .byline sup { color: var(--accent); margin-right: 3px; font-size: .72em; font-weight: 600 }
 .institutions { display: flex; align-items: center; gap: clamp(18px,2vw,33px); margin-top: 1.7dvh }
 .institutions img { width: auto; height: clamp(34px,5.6dvh,62px); object-fit: contain }
@@ -130,7 +129,8 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .grasp:hover svg { transform: rotate(-150deg) }
 .scroll-cue { display: none }
 @media (min-height: 860px) and (min-width: 840px) {
-  .scroll-cue { display: grid; place-items: center; position: absolute; bottom: 1.4dvh; width: 42px; height: 36px; color: var(--accent) }
+  .hero-lead { padding-bottom: 1.4dvh }
+  .scroll-cue { display: grid; place-items: center; margin-top: auto; width: 42px; height: 36px; color: var(--accent) }
   .scroll-cue:hover { color: var(--dark); translate: 0 3px }
 }
 /* Until the main video is available, play only clips labeled as simulations. */
@@ -1278,8 +1278,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .grasp { width: 32px; height: 32px }
   .subtitle { font-size: clamp(18px,min(4.9vw,3.1dvh),26px); max-width: 24em }
   .byline { font-size: clamp(11px,3.2vw,14px); gap: 3px 7px; margin-top: 1.5dvh }
-  .byline strong { display: block; width: 100%; font-size: 14px }
-  .byline strong::after { display: none }
   .actions { gap: 8px }
   .actions .btn { height: 42px; padding: 0 14px; gap: 7px; font-size: 13px }
   .actions svg, .actions img { width: 17px; height: 17px }
@@ -1405,13 +1403,12 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .actions .btn { padding-inline: 4px; font-size: 11px; gap: 3px }
   #soon-label svg { display: none }
   .dots button { padding: 10px 4px }
-  .byline { gap: 3px; line-height: 1.3 }
+  .byline { gap: 3px }
 }
 @media (max-height: 550px) and (orientation: landscape) {
   .subtitle { font-size: clamp(15px,2.2vw,19px); max-width: none }
-  .byline, .institutions { display: inline-flex; vertical-align: middle; margin-top: 1.9dvh; font-size: 12px }
-  .byline strong { width: auto; font-size: inherit }
-  .institutions { gap: 12px; margin-left: 12px }
+  .byline { margin-top: 1.9dvh; font-size: 12px }
+  .institutions { gap: 12px }
   .institutions img { height: 29px }
   .institutions img:nth-child(2) { height: 18px; padding-inline: 12px }
   .resources { margin-top: 2.4dvh }
