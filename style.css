@@ -839,17 +839,11 @@ figcaption { margin-top: 8px; font-size: 13px }
 .overview-lead .label { justify-content: center; margin-bottom: 14px }
 .overview-lead .label::after { content: ""; height: 2px; width: 27px; background: var(--accent) }
 .overview-lead h2 { font-size: clamp(38px,3.7vw,58px); text-wrap: balance }
-.overview-lead .intro { margin: 14px auto 0; line-height: 1.55; font-size: clamp(16px,1.25vw,19px); text-wrap: balance }
+.overview-lead .intro { max-width: 43em; margin: 14px auto 0; line-height: 1.55; font-size: clamp(16px,1.25vw,19px); text-wrap: balance }
+.overview-lead .intro + .intro { margin-top: .5em }
+.overview-lead .intro strong, #results .intro strong { color: var(--accent); font-weight: 620 }
+#results .intro strong { white-space: nowrap; font-variant-numeric: tabular-nums }
 #figure-1 .expand { padding: clamp(8px,1vw,16px); box-shadow: 0 7px 23px #46005808 }
-.main-gain { display: grid; justify-items: center; width: fit-content; max-width: 100%; gap: 7px; margin: clamp(18px,1.8vw,26px) auto 0; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: balance }
-.gain-figures, .main-gain strong { display: flex; align-items: center; color: var(--accent) }
-.gain-figures { gap: .38em; font: 650 clamp(36px,3.8vw,58px)/1.06 var(--display); letter-spacing: -.055em }
-.gain-figures b { font-weight: inherit }
-.gain-figures b:first-child { color: var(--ink); font-weight: 500 }
-.gain-figures svg { width: .72em; height: .72em; stroke-width: 1.35 }
-.main-gain strong { font-size: 14px; gap: 6px; font-weight: 600 }
-.main-gain strong svg { width: 16px; height: 16px; transition: translate .24s }
-.main-gain:hover strong svg { translate: 4px 0 }
 .transfer { display: grid; grid-template-columns: 24% 34% 42%; align-items: center }
 .inputs { font: 550 clamp(12px,1.05vw,15px)/1.25 var(--display); letter-spacing: -.015em; text-align: center; color: var(--accent); padding-right: 12px; text-wrap: balance }
 .inputs b { display: block; font: 600 clamp(35px,3.4vw,48px)/1.1 var(--display) }
@@ -899,7 +893,6 @@ details[open] summary svg { transform: rotate(180deg) }
   .findings small { font-size: clamp(11px,2.85vw,14px) }
   #cases > .figure-tabs { gap: 6px }
   #cases > .figure-tabs button { font-size: 12px; padding: 8px 2.4vw }
-  .main-gain { font-size: 14px }
 }
 #task-time { scroll-margin-top: 27svh }
 .paper-figure { text-align: center }
