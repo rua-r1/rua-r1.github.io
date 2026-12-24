@@ -520,7 +520,7 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .jobs:nth-child(3) { stroke: var(--accent-mid) }
 #guide { margin-bottom: 0; gap: 7px }
 #moments button::before { transition: background .2s, box-shadow .2s }
-.pillars p { margin-top: 15px; font-size: 15px }
+.pillars p { margin-top: 12px; font-size: 15px }
 
 .model { white-space: nowrap }
 .stat { width: fit-content; padding-right: .09em; letter-spacing: -.05em; font: 600 clamp(68px,7vw,104px)/1 var(--display) }
@@ -940,7 +940,7 @@ details[open] summary svg { transform: rotate(180deg) }
 .paper-figure img { width: 100%; height: auto; max-height: 670px; object-fit: contain }
 .expand span { display: grid; place-items: center; position: absolute; top: 9px; right: 9px; background: #fffc; color: var(--accent); width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 10px #4b055711 }
 .expand:hover, .expand:hover span { border-color: var(--accent) }
-#figure-1, #figure-2 { scroll-margin-top: 25px }
+#figure-1, #method-figures { scroll-margin-top: 25px }
 /* Reserve a stable frame for figures of different proportions so slide changes leave the text below in place. */
 .figure-deck { display: grid; grid-template-columns: minmax(0,1fr) }
 .figure-deck figure {
@@ -973,7 +973,7 @@ details[open] summary svg { transform: rotate(180deg) }
   .cycle-heading, #comparison .score-heading { gap: 10px }
   .cycle-control { gap: 6px; min-width: 40px }
   .cycle-count { display: none }
-  #result-figures .figure-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px }
+  #result-figures .figure-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px }
   #result-figures .figure-tabs button { padding-inline: 3px; font-size: clamp(11px,3.15vw,13px) }
 }
 .paper-figure figcaption, .paintings figcaption, .trial-grid + figcaption, #figure-caption {
@@ -1277,13 +1277,10 @@ table caption span {
 .inspection .lit { color: var(--accent) }
 .inspection .lit::before { background: var(--accent); box-shadow: 0 0 0 4px var(--soft) }
 .pillars article { display: flex; flex-direction: column; align-items: flex-start }
-.pillars .meta { color: var(--accent); font-size: 11px; margin-bottom: 9px; letter-spacing: .07em }
-.pillars p { margin: 12px 0 22px }
-.pillars .evidence { margin-top: auto; border-top: 1px solid var(--line); width: 100%; padding-top: 15px; display: grid; gap: 3px; font-size: 13px }
+.pillars .meta { color: var(--accent); font-size: 13px; margin-bottom: 9px; letter-spacing: .04em; text-transform: none }
 .evidence { display: flex; align-items: center; gap: clamp(14px,2vw,30px); color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 13px }
 .evidence b { display: block; font: 600 clamp(27px,2.75vw,43px)/1.2 var(--display); letter-spacing: -.045em; color: var(--ink) }
-.evidence span:last-child b, .pillars .evidence b { color: var(--accent) }
-.pillars .evidence b { font-size: clamp(22px,2vw,29px) }
+.evidence span:last-child b { color: var(--accent) }
 .evidence svg { width: 24px; height: 24px; color: var(--accent-mid); margin-top: 17px }
 .transfer-tests, .recovery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6% }
 .transfer-tests { align-items: start }
@@ -1455,8 +1452,8 @@ table caption span {
   #close-figure { margin-left: 3px }
   #figure-regions { gap: 4px }
   #figure-regions button { padding: 6px 8px; font-size: 12px }
-  #figure-2 .figure-tabs { gap: 5px }
-  #figure-2 .figure-tabs button { padding-inline: 2.5vw; font-size: 12px }
+  #method-figures .figure-tabs { gap: 5px }
+  #method-figures .figure-tabs button { padding-inline: 2.5vw; font-size: 12px }
   .paper-figure figcaption, .paintings figcaption { margin-top: 12px }
   .paper-figure figcaption, .paintings figcaption, .trial-grid + figcaption, table caption span, #figure-caption {
     font-size: 13px; line-height: 1.5; text-align: left; text-wrap: pretty;
@@ -1487,7 +1484,7 @@ table caption span {
   .trace { margin-top: 24px }
   .trace, .pillars { grid-template-columns: 1fr; gap: 28px }
   .events h3 { font-size: 26px; margin: 8px 0 }
-  .pillars { padding-top: 34px; margin-top: 30px }
+  .pillars { margin-top: 30px }
   .pillars p { margin-top: 7px }
   .stat { font-size: 64px }
   .select { height: 38px }
@@ -1571,7 +1568,7 @@ table caption span {
   .task-search { padding-inline: 9px; gap: 6px }
   .task-search input::placeholder { font-size: 13px }
   #figure-regions button { font-size: 11px; padding-inline: 6px }
-  #figure-2 .figure-tabs button { font-size: 11px; padding-inline: 4px }
+  #method-figures .figure-tabs button { font-size: 11px; padding-inline: 4px }
   .peer .model-name .diamond { display: none }
   .bibtex summary, #copy { font-size: 12px }
   #copy { min-width: 104px; padding: 0 8px }
@@ -1593,7 +1590,7 @@ table caption span {
   .actions .btn { height: 34px }
 }
 @media (min-width: 841px) {
-  #figure-2, #result-figures { scroll-margin-top: 6px }
+  #method-figures, #result-figures { scroll-margin-top: 6px }
   .figure-set {
     --chart-height: clamp(320px, calc(100svh - var(--bar) - 294px), 602px);
     padding-top: clamp(20px,3vh,32px);
@@ -1658,8 +1655,6 @@ table caption span {
   .sim-mix img { margin-bottom: 3px }
   .task-times { gap: 14px; grid-template-columns: 1fr }
   .task-times > figcaption { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap }
-  .pillars p { margin-bottom: 12px }
-  .pillars .evidence { padding-top: 9px }
 }
 @media (max-width: 680px) {
   .hardware-shots { grid-template-columns: 3fr 3fr 2fr; gap: 12px; margin: 24px 0 0 }

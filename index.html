@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=table-headings-1">
+  <link rel="stylesheet" href="style.css?v=research-flow-1">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=baselines-1"></script>
+  <script defer src="site.js?v=research-flow-1"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
 </head>
@@ -111,9 +111,9 @@
       <a aria-label="RUA-R1 home" class="brand" href="#home"><img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1"></a>
       <nav id="navigation" aria-label="Main">
         <a href="#overview" aria-current="location">Overview</a>
-        <a href="#results">Results</a>
-        <a href="#hardware">Real robots</a>
         <a href="#method">Method</a>
+        <a href="#hardware">Real robots</a>
+        <a href="#results">Results</a>
         <a href="#demos">Demos</a>
         <a href="#citation">Citation</a>
       </nav>
@@ -188,9 +188,9 @@
         <div class="overview-lead">
           <div>
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
-            <h2>From simulation to real robots</h2>
-            <p class="intro">RUA-R1 uses online reinforcement learning across simulators with different physics, cameras and grippers. It needs <strong>no expert demonstrations</strong>.</p>
-            <p class="intro">With <strong>no real-world fine-tuning</strong>, the same policy builds a block tower with one arm and solves a Rubik’s Cube with two.</p>
+            <h2>Can one model control different robots?</h2>
+            <p class="intro">RUA-R1 learns by trial and error in seven simulators with different cameras, grippers and physics. It needs <strong>no expert demonstrations</strong>.</p>
+            <p class="intro">With <strong>no real-world fine-tuning</strong>, the same model stacks blocks with one arm and solves a Rubik’s Cube with two.</p>
             <div class="project-stats" role="group" aria-label="Project scale">
               <a href="#table-4"><b>7</b><span>Training simulators</span></a>
               <a href="#table-1" title="10 robot morphologies in training and 1 additional morphology in testing"><b>11</b><span>Morphologies <small>(10 train + 1 test)</small></span></a>
@@ -264,12 +264,178 @@
         </div>
       </div>
     </section>
+    <section id="method" class="chapter">
+      <div class="container">
+        <div class="label">02 &nbsp;/&nbsp; Method</div>
+        <div class="study-lead">
+          <h2>How RUA-R1 learns</h2>
+          <p class="intro">We start with Qwen3.8-27B, a vision-language model. It tries a task and the simulator scores the attempt. We use these scores to improve the model through online reinforcement learning.</p>
+        </div>
+        <div class="pillars">
+          <article>
+            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
+              <path d="M6 19v-9h10m0 52H6v-9m61-34v-9H57m0 52h10v-9"/>
+              <path class="fill" d="M25 30l11-6 11 6v12l-11 6-11-6Z"/><path d="m25 30 11 6 11-6M36 36v12"/>
+              <path class="scan" d="M13 36h46"/>
+              <path class="ink" d="M75 36h39m-6-6 6 6-6 6"/>
+              <path class="claw" d="M140 7v12h18V7m-18 8h-10v20h7m21-20h10v20h-7"/>
+              <rect class="fill" x="139" y="40" width="20" height="20" rx="2"/>
+            </svg>
+            <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
+            <h3>See and act in 3D</h3>
+            <p>A shared interface combines object masks with depth to locate targets in 3D. A single command can group up to four moves in sequence, such as reach, lower, grasp and lift.</p>
+          </article>
+          <article>
+            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
+              <path class="ink" d="M20 36h12c20 0 15-20 35-20h21m-68 20h12c20 0 15 20 35 20h21M103 16h16c20 0 15 20 35 20h13m-64 20h16c20 0 15-20 35-20h13"/>
+              <circle cx="13" cy="36" r="7"/><circle class="fill" cx="95" cy="16" r="7"/><rect class="fill" x="88" y="49" width="14" height="14" rx="2"/><circle cx="174" cy="36" r="7"/>
+              <circle class="agent-dot" cx="13" cy="36" r="4"/>
+            </svg>
+            <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
+            <h3>Decide when to look</h3>
+            <p>After pushing a block, the model can check its new position or keep moving. DAGPO uses the task reward to teach the model when to look and how to move.</p>
+          </article>
+          <article>
+            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
+              <path class="tracks" d="M5 15h178M5 36h178M5 57h178"/>
+              <path class="jobs" d="M8 15h38m16 0h63m16 0h36"/>
+              <path class="jobs" d="M8 36h90m16 0h23m16 0h24"/>
+              <path class="jobs" d="M8 57h24m16 0h28m16 0h85"/>
+            </svg>
+            <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
+            <h3>Balance the simulators</h3>
+            <p>The median trial takes 20.4 times as long in RoboDojo as in LIBERO. We run simulators in parallel and limit how many trials each contributes to a training batch.</p>
+          </article>
+        </div>
+        <div id="training" class="curriculum">
+          <h3>From five simulators to seven</h3>
+          <p class="training-cost">200 updates · 11,000 H100 GPU-hours including simulation</p>
+          <div class="training-track" aria-hidden="true">
+            <span>5 simulators</span><span>7 simulators</span>
+          </div>
+          <div class="stages">
+            <article>
+              <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
+              <h4>Locate and move objects</h4>
+              <p>The model learns to locate and grasp objects with eight robot designs. Each of the five simulators samples its tasks uniformly.</p>
+            </article>
+            <article>
+              <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
+              <h4>Add dual-arm tasks</h4>
+              <p>RoboTwin 2.0 and RoboDojo bring the total to ten robot designs. We give the model more practice on tasks it can solve only some of the time.</p>
+            </article>
+          </div>
+        </div>
+        <div id="method-figures" class="figure-set" data-figures="method optimization">
+          <h3>Architecture and training</h3>
+        </div>
+        <details class="paper-data" id="table-1">
+          <summary id="platforms-title">Simulators and robots used for training and testing<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="data-scroll" role="region" tabindex="0" aria-label="Simulators and robot platforms">
+            <table class="platforms" aria-labelledby="platforms-title">
+              <caption><span>LIBERO and LIBERO-PRO share a simulator. RoboUniverse adds an eighth simulator and an eleventh robot morphology at test time.</span></caption>
+              <thead><tr><th scope="col">Environment</th><th scope="col">Engine or runtime</th><th scope="col">Robot</th><th scope="col">RGB-D views</th><th scope="col">Control</th><th scope="col">Max actions per call</th><th scope="col">Training</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">LIBERO</th><td>MuJoCo (EGL)</td><td>7-DoF Franka Panda</td><td>2</td><td>Cartesian impedance</td><td>4</td><td>Both stages</td></tr>
+                <tr><th scope="row">RoboLab-120</th><td>Isaac Lab (PhysX 5 / RTX)</td><td>7-DoF Franka with Robotiq 2F-85</td><td>2</td><td>TCP servo and binary gripper</td><td>4</td><td>Both stages</td></tr>
+                <tr><th scope="row">ManiSkill 3</th><td>SAPIEN (Vulkan)</td><td>Panda, WidowX-AI, SO-100, Stick, dual Panda</td><td>1–3</td><td>Joint or Cartesian PD</td><td>4</td><td>Both stages</td></tr>
+                <tr><th scope="row">Meta-World</th><td>MuJoCo (EGL)</td><td>4-DoF Sawyer, fixed wrist</td><td>2</td><td>XYZ position</td><td>4</td><td>Both stages</td></tr>
+                <tr><th scope="row">RoboPaint</th><td>Unity Canvas</td><td>7-DoF Panda with brush</td><td>3</td><td>Timed trajectory</td><td>16</td><td>Both stages</td></tr>
+                <tr><th scope="row">RoboTwin 2.0</th><td>SAPIEN and cuRobo</td><td>Dual 6-DoF Aloha-AgileX</td><td>3</td><td>Collision-free planning</td><td>4</td><td>Stage 2</td></tr>
+                <tr><th scope="row">RoboDojo</th><td>Isaac Sim and cuRobo</td><td>Dual 6-DoF ARX X5</td><td>3</td><td>Bimanual planning</td><td>4</td><td>Stage 2</td></tr>
+                <tr><th scope="row">LIBERO-PRO</th><td>MuJoCo (EGL)</td><td>7-DoF Franka Panda</td><td>2</td><td>Cartesian impedance</td><td>4</td><td>Test only</td></tr>
+                <tr><th scope="row">RoboUniverse</th><td>Isaac Sim (RTX)</td><td>7-DoF Franka and dual 6-DoF AgileX Piper</td><td>2</td><td>Multi-start inverse kinematics</td><td>4</td><td>Test only</td></tr>
+                <tr><th scope="row">Physical robots</th><td>Real hardware</td><td>Single and dual Franka FR3, dual ARX X5, single YAM</td><td>2–3</td><td>10 Hz impedance or joint servo</td><td>4</td><td>Test only</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="hardware" class="chapter">
+      <div class="container">
+        <div class="cycle-slot"><div class="label">03 &nbsp;/&nbsp; Real-world experiments</div></div>
+        <div class="study-lead">
+          <h2>Zero-shot transfer to real robots</h2>
+          <p class="intro">After training in simulation, we tested the same model on 12 tasks without fine-tuning. The four setups used one or two Franka FR3 arms, two ARX X5 arms or a single YAM arm.</p>
+        </div>
+        <div class="hardware-shots" role="group" aria-label="Eight real-world task photos from Figure 1b">
+          <div class="routes" aria-hidden="true">
+            <img src="assets/infinity.png" alt="" width="56" height="56">
+            <svg viewBox="0 0 900 56" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="route-ink" gradientUnits="userSpaceOnUse" x2="0" y2="56">
+                  <stop stop-color="#497dff"/><stop offset="1" stop-color="#860b9b"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="robot">
+            <figure>
+              <button class="expand" aria-label="Enlarge Franka FR3 · Place a block">
+                <img loading="lazy" width="423" height="288" src="media/intro/franka-fr3.png" alt="A Franka gripper places a yellow block on a green plate.">
+                <span><svg><use href="#more"/></svg></span>
+              </button>
+              <figcaption><b>Franka FR3</b><span>Place a block</span></figcaption>
+            </figure>
+            <div class="task-choices" role="group" aria-label="Franka FR3 tasks"></div>
+          </div>
+          <div class="robot">
+            <figure>
+              <button class="expand" aria-label="Enlarge ARX X5 · Hang a mug">
+                <img loading="lazy" width="423" height="288" src="media/intro/arx-x5.png" alt="An ARX X5 holds a glass mug next to a wooden mug rack.">
+                <span><svg><use href="#more"/></svg></span>
+              </button>
+              <figcaption><b>ARX X5</b><span>Hang a mug</span></figcaption>
+            </figure>
+            <div class="task-choices" role="group" aria-label="ARX X5 tasks"></div>
+          </div>
+          <div class="robot">
+            <figure>
+              <button class="expand" aria-label="Enlarge YAM · Stack blocks">
+                <img loading="lazy" width="642" height="289" src="media/intro/yam.png" alt="A YAM gripper places a yellow block on a tower of colored blocks.">
+                <span><svg><use href="#more"/></svg></span>
+              </button>
+              <figcaption><b>YAM</b><span>Stack blocks</span></figcaption>
+            </figure>
+            <div class="task-choices" role="group" aria-label="YAM tasks"></div>
+          </div>
+        </div>
+        <figure class="task-times" id="task-time">
+          <figcaption><b><span data-count>3.1</span>× faster than GPT-6 Astra</b><span>Mean time to place all yellow objects on the green plate. Each model completed all three trials.</span></figcaption>
+          <dl>
+            <div style="--time:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
+            <div style="--time:46.31%"><dt>Base model</dt><dd>96.0 s</dd></div>
+            <div style="--time:100%"><dt>GPT-6 Astra</dt><dd>207.3 s</dd></div>
+          </dl>
+        </figure>
+        <div class="trial-outcomes">
+          <div class="trial-score"><span>Open the top drawer</span><strong>8/10</strong><small>Base model 3/10</small></div>
+          <div class="trial-score"><span>Nest two cups</span><strong>10/10</strong><small>Base model 2/10</small></div>
+          <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">Compare models · Fig. 11 <svg aria-hidden="true"><use href="#more"/></svg></button>
+        </div>
+        <details class="paper-data" id="figure-10">
+          <summary><span>Figure 10</span>12 tasks across four robot setups<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <figure>
+            <div class="trial-grid" id="demo-photos"></div>
+            <figcaption>Each row shows a different robot setup. The same policy performs all twelve tasks without real-world training.</figcaption>
+          </figure>
+        </details>
+        <details class="paper-data" id="figure-11">
+          <summary><span>Figure 11</span>Three tasks from start to finish<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <figure>
+            <div class="trial-grid" id="quant-photos"></div>
+            <figcaption>Each row follows one trial from start to finish. We measured success for the drawer and cup tasks and completion time for sorting yellow objects.</figcaption>
+          </figure>
+        </details>
+      </div>
+    </section>
     <section id="results" class="chapter">
       <div class="container">
-        <div class="label">02 &nbsp;/&nbsp; Results</div>
+        <div class="label">04 &nbsp;/&nbsp; Results</div>
         <div class="study-lead">
           <h2>Simulation results</h2>
-          <p class="intro">We tested RUA-R1 on nine benchmarks. On the four shared by all models, reinforcement learning raised mean success from <strong>19.9% to <span data-count>80.0</span>%</strong>, <a href="#comparison" data-baseline="lento">9.7 percentage points above Lento 1.0</a>.</p>
+          <p class="intro">We evaluated RUA-R1 on nine simulation benchmarks. On the four with scores for every model, reinforcement learning raised mean success from <strong>19.9% to <span data-count>80.0</span>%</strong> with the same robot interface. RUA-R1 leads <a href="#comparison" data-baseline="lento">Lento 1.0 by 9.7 percentage points</a>.</p>
         </div>
         <figure class="result-layout" id="comparison">
           <div class="score-heading">
@@ -318,7 +484,7 @@
           </div>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Simulation scores">
             <table aria-labelledby="model-results-title" aria-describedby="table-notes">
-              <caption><span>RUA-R1 gains the most between stages on RoboTwin 2.0, where success rises from 54.2% to 75.9%.</span></caption>
+              <caption><span>The nine benchmarks cover the seven training simulators and two additional tests. LIBERO-PRO changes familiar tasks, while RoboUniverse uses a simulator the model never saw during training.</span></caption>
               <thead></thead><tbody></tbody>
             </table>
           </div>
@@ -329,7 +495,7 @@
         </details>
 
         <div class="explorer" id="experiments">
-          <h3>Effects of training</h3>
+          <h3>Where does training help?</h3>
           <div class="findings" role="group" aria-label="Choose an experiment">
             <button aria-controls="scaling" aria-pressed="true">
               <span>Scaling</span><b>+<span data-count>12.7</span> pp</b><small>Training on 7 simulators vs. 1</small>
@@ -486,8 +652,8 @@
             </figure>
           </div>
           <div id="analysis" class="study-panel" hidden>
-            <div id="result-figures" class="figure-set" data-figures="efficiency robustness reasoning">
-              <h3>Inference and generalization</h3>
+            <div id="result-figures" class="figure-set" data-figures="efficiency robustness reasoning roadmap">
+              <h3>Efficiency and generalization</h3>
             </div>
             <details class="paper-data" id="table-6">
               <summary id="efficiency-title">Success rates and inference efficiency on LIBERO-PRO<svg aria-hidden="true"><use href="#down"/></svg></summary>
@@ -511,178 +677,9 @@
             </details>
           </div>
         </div>
-      </div>
-    </section>
-    <section id="hardware" class="chapter">
-      <div class="container">
-        <div class="cycle-slot"><div class="label">03 &nbsp;/&nbsp; Real-world transfer</div></div>
-        <div class="study-lead">
-          <h2>Zero-shot transfer to real robots</h2>
-          <p class="intro">We tested 12 tasks on four setups using single- and dual-arm Franka FR3, bimanual ARX X5 and single-arm YAM.</p>
-        </div>
-        <div class="hardware-shots" role="group" aria-label="Eight real-world task photos from Figure 1b">
-          <div class="routes" aria-hidden="true">
-            <img src="assets/infinity.png" alt="" width="56" height="56">
-            <svg viewBox="0 0 900 56" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="route-ink" gradientUnits="userSpaceOnUse" x2="0" y2="56">
-                  <stop stop-color="#497dff"/><stop offset="1" stop-color="#860b9b"/>
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div class="robot">
-            <figure>
-              <button class="expand" aria-label="Enlarge Franka FR3 · Place a block">
-                <img loading="lazy" width="423" height="288" src="media/intro/franka-fr3.png" alt="A Franka gripper places a yellow block on a green plate.">
-                <span><svg><use href="#more"/></svg></span>
-              </button>
-              <figcaption><b>Franka FR3</b><span>Place a block</span></figcaption>
-            </figure>
-            <div class="task-choices" role="group" aria-label="Franka FR3 tasks"></div>
-          </div>
-          <div class="robot">
-            <figure>
-              <button class="expand" aria-label="Enlarge ARX X5 · Hang a mug">
-                <img loading="lazy" width="423" height="288" src="media/intro/arx-x5.png" alt="An ARX X5 holds a glass mug next to a wooden mug rack.">
-                <span><svg><use href="#more"/></svg></span>
-              </button>
-              <figcaption><b>ARX X5</b><span>Hang a mug</span></figcaption>
-            </figure>
-            <div class="task-choices" role="group" aria-label="ARX X5 tasks"></div>
-          </div>
-          <div class="robot">
-            <figure>
-              <button class="expand" aria-label="Enlarge YAM · Stack blocks">
-                <img loading="lazy" width="642" height="289" src="media/intro/yam.png" alt="A YAM gripper places a yellow block on a tower of colored blocks.">
-                <span><svg><use href="#more"/></svg></span>
-              </button>
-              <figcaption><b>YAM</b><span>Stack blocks</span></figcaption>
-            </figure>
-            <div class="task-choices" role="group" aria-label="YAM tasks"></div>
-          </div>
-        </div>
-        <figure class="task-times" id="task-time">
-          <figcaption><b><span data-count>3.1</span>× faster than GPT-6 Astra</b><span>Mean time to place all yellow objects on the green plate. Each model completed all three trials.</span></figcaption>
-          <dl>
-            <div style="--time:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
-            <div style="--time:46.31%"><dt>Base model</dt><dd>96.0 s</dd></div>
-            <div style="--time:100%"><dt>GPT-6 Astra</dt><dd>207.3 s</dd></div>
-          </dl>
-        </figure>
-        <div class="trial-outcomes">
-          <div class="trial-score"><span>Open the top drawer</span><strong>8/10</strong><small>Base model 3/10</small></div>
-          <div class="trial-score"><span>Nest two cups</span><strong>10/10</strong><small>Base model 2/10</small></div>
-          <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">Compare models · Fig. 11 <svg aria-hidden="true"><use href="#more"/></svg></button>
-        </div>
-        <details class="paper-data" id="figure-10">
-          <summary><span>Figure 10</span>12 tasks across four robot setups<svg aria-hidden="true"><use href="#down"/></svg></summary>
-          <figure>
-            <div class="trial-grid" id="demo-photos"></div>
-            <figcaption>Each row shows a different robot setup. The same policy performs all twelve tasks without real-world training.</figcaption>
-          </figure>
-        </details>
-        <details class="paper-data" id="figure-11">
-          <summary><span>Figure 11</span>Three tasks from start to finish<svg aria-hidden="true"><use href="#down"/></svg></summary>
-          <figure>
-            <div class="trial-grid" id="quant-photos"></div>
-            <figcaption>Each row follows one trial from start to finish. We measured success for the drawer and cup tasks and completion time for sorting yellow objects.</figcaption>
-          </figure>
-        </details>
-      </div>
-    </section>
-    <section id="method" class="chapter">
-      <div class="container">
-        <div class="label">04 &nbsp;/&nbsp; Method</div>
-        <div class="study-lead">
-          <h2>How RUA-R1 learns</h2>
-          <p class="intro">We train Qwen3.8-27B with online reinforcement learning. The simulator checks task success and supplies the reward.</p>
-        </div>
-        <div class="pillars">
-          <article>
-            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
-              <path d="M6 19v-9h10m0 52H6v-9m61-34v-9H57m0 52h10v-9"/>
-              <path class="fill" d="M25 30l11-6 11 6v12l-11 6-11-6Z"/><path d="m25 30 11 6 11-6M36 36v12"/>
-              <path class="scan" d="M13 36h46"/>
-              <path class="ink" d="M75 36h39m-6-6 6 6-6 6"/>
-              <path class="claw" d="M140 7v12h18V7m-18 8h-10v20h7m21-20h10v20h-7"/>
-              <rect class="fill" x="139" y="40" width="20" height="20" rx="2"/>
-            </svg>
-            <div class="meta">01 &nbsp; / &nbsp; Perception</div>
-            <h3>RUA-Harness</h3>
-            <p>Combines object masks with depth to locate targets in 3D across different robot arms.</p>
-            <div class="evidence"><b>1.6% → 13.0%</b><span>LIBERO before RL, without and with the harness</span></div>
-          </article>
-          <article>
-            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
-              <path class="ink" d="M20 36h12c20 0 15-20 35-20h21m-68 20h12c20 0 15 20 35 20h21M103 16h16c20 0 15 20 35 20h13m-64 20h16c20 0 15-20 35-20h13"/>
-              <circle cx="13" cy="36" r="7"/><circle class="fill" cx="95" cy="16" r="7"/><rect class="fill" x="88" y="49" width="14" height="14" rx="2"/><circle cx="174" cy="36" r="7"/>
-              <circle class="agent-dot" cx="13" cy="36" r="4"/>
-            </svg>
-            <div class="meta">02 &nbsp; / &nbsp; Policy learning</div>
-            <h3>DAGPO</h3>
-            <p>Assigns credit to both looking and acting, so the agent learns when to check the scene between moves.</p>
-            <div class="evidence"><b>38.0 → 22.9 turns</b><span>LIBERO-PRO, one vs. up to four actions</span></div>
-          </article>
-          <article>
-            <svg class="sketch" viewBox="0 0 190 72" aria-hidden="true">
-              <path class="tracks" d="M5 15h178M5 36h178M5 57h178"/>
-              <path class="jobs" d="M8 15h38m16 0h63m16 0h36"/>
-              <path class="jobs" d="M8 36h90m16 0h23m16 0h24"/>
-              <path class="jobs" d="M8 57h24m16 0h28m16 0h85"/>
-            </svg>
-            <div class="meta">03 &nbsp; / &nbsp; Simulation</div>
-            <h3>RUA-Infra</h3>
-            <p>Starts a new task as soon as a simulator finishes, even while slower robots are still working.</p>
-            <div class="evidence"><b>20.4×</b><span>Median episode time on RoboDojo vs. LIBERO</span></div>
-          </article>
-        </div>
-        <div id="training" class="curriculum">
-          <h3>Two training stages</h3>
-          <p class="training-cost">200 updates · 11,000 H100 GPU-hours including simulation</p>
-          <div class="training-track" aria-hidden="true">
-            <span>5 simulators</span><span>7 simulators</span>
-          </div>
-          <div class="stages">
-            <article>
-              <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
-              <h4>Locate and move objects</h4>
-              <p>5 simulators · 8 robot morphologies · 70.8% mean success</p>
-            </article>
-            <article>
-              <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
-              <h4>Add dual-arm tasks</h4>
-              <p>7 simulators · 10 robot morphologies · 80.0% mean success</p>
-            </article>
-          </div>
-        </div>
-        <div id="figure-2" class="figure-set" data-figures="method roadmap optimization">
-          <h3>Training and inference</h3>
-        </div>
-        <details class="paper-data" id="table-1">
-          <summary id="platforms-title">Simulators and robots used for training and testing<svg aria-hidden="true"><use href="#down"/></svg></summary>
-          <div class="data-scroll" role="region" tabindex="0" aria-label="Simulators and robot platforms">
-            <table class="platforms" aria-labelledby="platforms-title">
-              <caption><span>LIBERO and LIBERO-PRO share a simulator. RoboUniverse adds an eighth simulator and an eleventh robot morphology at test time.</span></caption>
-              <thead><tr><th scope="col">Environment</th><th scope="col">Engine or runtime</th><th scope="col">Robot</th><th scope="col">RGB-D views</th><th scope="col">Control</th><th scope="col">Max actions per call</th><th scope="col">Training</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">LIBERO</th><td>MuJoCo (EGL)</td><td>7-DoF Franka Panda</td><td>2</td><td>Cartesian impedance</td><td>4</td><td>Both stages</td></tr>
-                <tr><th scope="row">RoboLab-120</th><td>Isaac Lab (PhysX 5 / RTX)</td><td>7-DoF Franka with Robotiq 2F-85</td><td>2</td><td>TCP servo and binary gripper</td><td>4</td><td>Both stages</td></tr>
-                <tr><th scope="row">ManiSkill 3</th><td>SAPIEN (Vulkan)</td><td>Panda, WidowX-AI, SO-100, Stick, dual Panda</td><td>1–3</td><td>Joint or Cartesian PD</td><td>4</td><td>Both stages</td></tr>
-                <tr><th scope="row">Meta-World</th><td>MuJoCo (EGL)</td><td>4-DoF Sawyer, fixed wrist</td><td>2</td><td>XYZ position</td><td>4</td><td>Both stages</td></tr>
-                <tr><th scope="row">RoboPaint</th><td>Unity Canvas</td><td>7-DoF Panda with brush</td><td>3</td><td>Timed trajectory</td><td>16</td><td>Both stages</td></tr>
-                <tr><th scope="row">RoboTwin 2.0</th><td>SAPIEN and cuRobo</td><td>Dual 6-DoF Aloha-AgileX</td><td>3</td><td>Collision-free planning</td><td>4</td><td>Stage 2</td></tr>
-                <tr><th scope="row">RoboDojo</th><td>Isaac Sim and cuRobo</td><td>Dual 6-DoF ARX X5</td><td>3</td><td>Bimanual planning</td><td>4</td><td>Stage 2</td></tr>
-                <tr><th scope="row">LIBERO-PRO</th><td>MuJoCo (EGL)</td><td>7-DoF Franka Panda</td><td>2</td><td>Cartesian impedance</td><td>4</td><td>Test only</td></tr>
-                <tr><th scope="row">RoboUniverse</th><td>Isaac Sim (RTX)</td><td>7-DoF Franka and dual 6-DoF AgileX Piper</td><td>2</td><td>Multi-start inverse kinematics</td><td>4</td><td>Test only</td></tr>
-                <tr><th scope="row">Physical robots</th><td>Real hardware</td><td>Single and dual Franka FR3, dual ARX X5, single YAM</td><td>2–3</td><td>10 Hz impedance or joint servo</td><td>4</td><td>Test only</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </details>
         <details class="abstract">
           <summary>Limitations <svg><use href="#down"/></svg></summary>
-          <p>Training requires simulator rewards. The interface supports parallel-jaw grippers and lacks tactile feedback. Inference remains slower than for lightweight specialist policies.</p>
+          <p>Training requires simulator rewards. The model controls parallel-jaw grippers without tactile feedback and takes longer to choose actions than lightweight specialist policies.</p>
         </details>
       </div>
     </section>
@@ -725,9 +722,9 @@
           <p>No rollouts match these filters.</p>
           <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>
         </div>
-        <p class="gallery-note">Ten selected successes per benchmark. <a href="#model-results">All evaluation scores</a></p>
+        <p class="gallery-note">We selected ten successful trials from each benchmark. <a href="#model-results">See all benchmark scores</a></p>
         <div id="cases" class="explorer">
-          <h3>Inside a rollout</h3>
+          <h3>How the model handles each task</h3>
           <div class="figure-tabs" role="group" aria-label="Choose a task">
             <button aria-pressed="true" aria-controls="block-alignment">Align blocks</button>
             <button aria-pressed="false" aria-controls="phone-case">Place a phone</button>

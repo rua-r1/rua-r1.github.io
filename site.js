@@ -473,13 +473,15 @@ function revealTarget(hash) {
   const panel = target.closest('.explorer > [hidden]');
   if (panel) $('.explorer button[aria-controls="' + panel.id + '"]').click();
   if (target.matches('details')) target.open = true;
+  if (target.matches('figure[data-figure]')) {
+    target.closest('.figure-set').querySelector('button[data-figure="' + target.dataset.figure + '"]').click();
+  }
 }
 for (const link of $$('a[href^="#"]')) {
   link.addEventListener('click', () => revealTarget(link.hash));
 }
 const followSection = () => revealTarget(location.hash);
 window.addEventListener('hashchange', followSection);
-followSection();
 
 // The table and dot plot share the same data. Sorting only moves rows and always puts missing scores last.
 const tableScroll = $('.table-scroll');
@@ -1339,12 +1341,12 @@ addPhotos('quant', [
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figureFile = key => 'assets/figures/' + key + '.png?v=paper-4';
 const figures = {
-  roadmap: [2, 'Ablations', 'Success and token use by training configuration',
-    'Dark bars show mean success across four benchmarks. Light bars show LIBERO-PRO success, and the dashed line tracks tokens per episode.'],
+  roadmap: [2, 'Training choices', 'Success and token use by training configuration',
+    'Before training, adding RUA-Harness raises mean success on the four shared benchmarks from 4.1% to 19.9%. After reinforcement learning, the same model reaches 80.0%.'],
   method: [3, 'Architecture', 'Perception, action and policy updates',
     'RUA-Harness connects perception and action. DAGPO learns from task outcomes, and RUA-Infra balances rollouts across simulators.'],
   optimization: [12, 'Training dynamics', 'Learning from differences in reward',
-    'The share of rollout groups with identical rewards falls from 55.3% at the end of Stage 1 to below 39% in Stage 2.'],
+    'The model learns by comparing attempts at the same task. In Stage 2, fewer than 39% of groups receive identical rewards across all attempts, down from 55.3% at the end of Stage 1.'],
   robustness: [7, 'Robustness', 'LIBERO-PRO success by type of change',
     'On LIBERO-PRO, RUA-R1 succeeds on 84.9% of trials with new task goals and 93.5% with rephrased instructions.'],
   efficiency: [8, 'Efficiency', 'Generated tokens per episode on LIBERO-PRO',
@@ -1368,6 +1370,7 @@ for (const panel of $$('.figure-set')) {
     const [width, height] = figureSizes[key];
     const label = 'Figure ' + number;
     const page = document.createElement('figure');
+    page.id = 'figure-' + number;
     page.className = 'paper-figure';
     page.dataset.figure = key;
     page.innerHTML = `
@@ -1387,6 +1390,8 @@ for (const panel of $$('.figure-set')) {
   }
   tabs.firstElementChild.click();
 }
+// Open the requested chart after the method and result tabs exist.
+followSection();
 
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
@@ -1716,7 +1721,7 @@ function autoCycle(section, target, label, duration, choices, advance) {
 }
 
 for (const panel of $$('.figure-set')) {
-  const method = panel.id === 'figure-2';
+  const method = panel.id === 'method-figures';
   autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
     method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
 }
