@@ -899,6 +899,54 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 .scale-note { color: var(--muted); font-size: 14px; max-width: 900px }
 .study-link { margin: 0; gap: 7px; font-size: 13px; font-weight: 550 }
 .study-link:hover svg { scale: 1.16 }
+.scale-figures { display: flex; gap: 6px 20px; align-items: center; flex: none; flex-wrap: wrap }
+.trial-outcomes { display: flex; align-items: center; gap: 12px 32px; margin: 24px 0 14px; justify-content: space-between; color: var(--muted); font-size: 15px }
+.trial-outcomes p { max-width: 76ch }
+.trial-outcomes strong { color: var(--accent) }
+.trial-outcomes button { flex: none }
+.paper-data { border-block: 1px solid var(--line); margin-top: 25px }
+.paper-data + .paper-data { margin-top: 0; border-top: 0 }
+.paper-data summary { cursor: pointer; display: grid; grid-template-columns: 88px 1fr 18px; align-items: center; gap: 16px; padding: 17px 0; font: 600 17px/1.3 var(--display); letter-spacing: -.016em }
+.paper-data summary span { color: var(--accent); font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em }
+.paper-data summary svg { color: var(--accent); transition: transform .2s }
+.paper-data[open] summary, .paper-data summary:hover { color: var(--accent) }
+.paper-data > p { color: var(--muted); margin: 12px 0 22px; font-size: 14px; text-wrap: pretty }
+.data-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: #c6adce transparent; margin-top: 5px; border: 1px solid var(--line); border-radius: 12px }
+.data-scroll table { width: 100%; border-spacing: 0; font-size: 13px; line-height: 1.45; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.data-scroll :is(th,td) { padding: 12px 14px; background: var(--row,white) }
+.data-scroll th { font-weight: 600 }
+.data-scroll tr > :first-child { text-align: left; position: sticky; left: 0; border-right: 1px solid var(--line) }
+.data-scroll thead tr { --row: var(--hero); color: var(--dark) }
+.data-scroll tbody :is(td,th) { border-top: 1px solid var(--line) }
+.data-scroll tbody tr:hover { --row: var(--panel) }
+.data-scroll table:not(.platforms) tbody tr:last-child, .efficiency-data tbody tr:nth-child(4) { --row: var(--soft); font-weight: 600; color: var(--accent) }
+.efficiency-data tbody tr:nth-child(5) > *, .platforms tbody tr:nth-child(8) > * { border-top: 2px solid var(--accent-mid) }
+.data-scroll .platforms { text-align: left; min-width: 955px; white-space: normal }
+.platforms tr > :first-child { white-space: nowrap }
+.platforms tr > :nth-child(3) { width: 23% }
+.results-table tbody small { display: block; font: 400 11px/1.45 var(--mono); color: var(--muted); margin-top: 3px }
+.trial-grid { display: grid; gap: 24px; padding: 4px 0 24px }
+.trial-grid figure { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)) }
+.trial-grid figcaption { grid-column: 1 / -1; font: 600 16px var(--display) }
+#demo-photos .expand { display: flex; flex-direction: column; align-items: stretch }
+.trial-grid img { width: 100%; height: auto; display: block }
+.trial-grid small { display: block; padding: 10px 4px; font: 500 14px/1.35 Inter, sans-serif }
+#figure-10 + .task-times { margin-top: 0; border: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-data[open] :is(.data-scroll,.trial-grid) { animation: arrive .42s ease-out backwards }
+  .trial-grid img { transition: scale .35s }
+  .trial-grid .expand:hover img { scale: 1.035 }
+}
+@media (max-width: 760px) {
+  .trial-outcomes { flex-direction: column; align-items: flex-start }
+  .paper-data summary { grid-template-columns: 70px 1fr 16px; font-size: 15px; gap: 8px }
+  .paper-data summary span { font-size: 11px }
+  .trial-grid figure { gap: 7px }
+  .trial-grid .expand { border-radius: 8px }
+  .trial-grid small { font-size: 12px; padding: 7px 4px; text-wrap: balance; margin: auto 0 }
+  .data-scroll :is(th,td) { font-size: 12px; padding: 10px }
+  .data-scroll .efficiency-data tr > :first-child { white-space: normal; max-width: 122px; min-width: 110px }
+}
 .test-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 20px }
 .test-heading .study-link { padding: 0 }
 @media (prefers-reduced-motion: no-preference) {

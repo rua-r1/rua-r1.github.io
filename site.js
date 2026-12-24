@@ -424,7 +424,7 @@ const scores = {
   bare:   [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5],
   ours:   [89.0, 88.3, 66.7, 75.9, 13.7, 76.4, 66.8, 42.0, 34.0],
   lento:  [84.9, 76.7, 55.5, 64.0],
-  stage1: [73.0, 70.8, 65.8, 47.8, 8.0, 69.0, 61.8, 37.6, 31.5],
+  stage1: [82.5, 78.5, 67.9, 54.2, 12.2, 73.0, 65.0, 37.9, 23.0],
   base:   [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5],
   pear:   [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0],
   pyr:    [88.5, 80.6, 61.2, 57.1, 34.1],
@@ -432,14 +432,14 @@ const scores = {
 };
 // Both views use the four-benchmark mean from the paper, even when all nine benchmarks are visible.
 const rows = [
-  ['GPT-6 Astra', 'astra', 85.7],
-  ['Lento 1.0', 'lento', 70.3],
-  ['PyRUA-Coder 1.0', 'pyr', 71.9],
-  ['Qwen3.8-27B (Bare-EEF)', 'bare', 4.1],
-  ['PEAR-27B', 'pear', 48.1],
-  ['Qwen3.8-27B + Harness', 'base', 19.9],
-  ['RUA-R1 (Stage 1)', 'stage1', 64.4],
-  ['RUA-R1 (Stage 2)', 'ours', 80.0]
+  ['GPT-6 Astra', 'astra', 85.7, ''],
+  ['Lento 1.0', 'lento', 70.3, 'SFT (6.6k)'],
+  ['PyRUA-Coder 1.0', 'pyr', 71.9, 'SFT (2.0k) + RL (195)'],
+  ['Qwen3.8-27B (Bare-EEF)', 'bare', 4.1, 'Base'],
+  ['PEAR-27B', 'pear', 48.1, 'RL (340)'],
+  ['Qwen3.8-27B + Harness', 'base', 19.9, 'Base'],
+  ['RUA-R1 (Stage 1)', 'stage1', 70.8, 'RL (65)'],
+  ['RUA-R1 (Stage 2)', 'ours', 80.0, 'RL (200)']
 ];
 const allScores = $('#all-scores'), baseline = $('#baseline');
 for (const [label, key] of rows) {
@@ -463,10 +463,12 @@ const columns = ['Average', ...Object.values(names)];
 for (const link of $$('a[href="#model-results"]')) {
   link.onclick = () => { $('#model-results').open = true; };
 }
-const modelRows = rows.map(([name, key, mean]) => {
+const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
-  const model = '<span>' + name.replace(/ (\(.+\)|\+ Harness)$/, ' <span class="variant">$1</span>') + '</span>';
+  const marker = key === 'astra' || key === 'pyr' ? '<sup>†</sup>' : '';
+  const model = '<span>' + name.replace(/ (\(.+\)|\+ Harness)$/, ' <span class="variant">$1</span>') + marker +
+    (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
   const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
     '<button aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
   const values = [mean, ...scores[key]];
@@ -681,12 +683,11 @@ tasks[0].click();
 const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',
   'robopaint-02','robotwin-01','robodojo-03'].map(id => episodes.find(ep => ep.id === id));
 const training = trainingClips.map(ep => ep.env);
-const configs = [
-  {updates:65, sims:['libero']},
-  {updates:65, sims:['libero','robodojo']},
-  {updates:78, sims:training.slice(0,5)},
-  {updates:200, sims:training}
-];
+// Read the four trained runs directly from Table 3 so the chart and table stay in sync.
+const runs = $$('#table-3 tbody tr').slice(1);
+const runColumn = index => runs.map(row => Number(row.cells[index].textContent));
+const mixes = [['libero'], ['libero','robodojo'], training.slice(0,5), training];
+const configs = runColumn(1).map((updates, i) => ({updates, sims:mixes[i]}));
 const mix = trainingClips.map((ep, i) => {
   const item = document.createElement('button');
   item.dataset.benchmark = ep.env;
@@ -698,10 +699,10 @@ const mix = trainingClips.map((ep, i) => {
   return item;
 });
 const series = [
-  ['Four-benchmark average', [67.3,68.6,71.4,80.0]],
-  ['LIBERO-PRO', [79.0,83.1,80.5,88.3]],
-  ['RoboLab-120', [59.6,62.5,70.4,66.7]],
-  ['RoboTwin 2.0', [49.0,47.0,53.0,75.9]]
+  ['Four-benchmark average', runColumn(2)],
+  ['LIBERO-PRO', runColumn(6)],
+  ['RoboLab-120', runColumn(7)],
+  ['RoboTwin 2.0', runColumn(8)]
 ];
 const curve = $('#curve');
 let metric = 0, chosen = reduced ? 3 : 0, lastValues = series[0][1], chartFrame;
@@ -1278,23 +1279,55 @@ $('#copy').onclick = async () => {
   }, 1800);
 };
 
+// Figure 10 shows distinct tasks. Each row in Figure 11 follows one trial over time.
+function addPhotos(prefix, groups) {
+  const grid = $('#' + prefix + '-photos');
+  groups.forEach(([heading, ...shots], row) => {
+    const group = document.createElement('figure');
+    group.innerHTML = '<figcaption>' + heading + '</figcaption>';
+    shots.forEach((description, col) => {
+      const file = prefix + '_r' + (row + 1) + '_c' + (col + 1) + '.jpg';
+      const label = heading + ' · ' + description;
+      const button = document.createElement('button');
+      button.className = 'expand';
+      button.setAttribute('aria-label', 'Enlarge ' + label);
+      button.innerHTML = '<img width="1200" height="900" loading="lazy" src="media/hardware/trials/' + file +
+        '" alt="' + label + '"><small>' + description + '</small>';
+      group.append(button);
+    });
+    grid.append(group);
+  });
+}
+addPhotos('demo', [
+  ['Single-arm Franka FR3', 'Play tic-tac-toe', 'Restore the block order', 'Stand a bottle upright'],
+  ['Dual-arm Franka FR3', 'Stack three colors in order', 'Solve a Rubik’s Cube', 'Take the yellow block out of a cup'],
+  ['Bimanual ARX X5', 'Hang a mug', 'Deliver checkmate', 'Uncap a pen'],
+  ['Single-arm YAM', 'Build a six-layer tower', 'Sort blocks by color', 'Insert a peg']
+]);
+addPhotos('quant', [
+  ['Open the top drawer', 'Start', 'In progress', 'Finish'],
+  ['Nest one cup inside another', 'Start', 'In progress', 'Finish'],
+  ['Place yellow objects on the green plate', 'Start', 'In progress', 'Finish']
+]);
+
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
+const figureFile = key => 'assets/figures/' + key + '.png?v=paper-4';
 const figures = {
-  method: [2, 'Full method', 'RUA-Harness, DAGPO and RUA-Infra',
-    'To lift the red cube, the agent locates it in 3D and plans a sequence of movements. DAGPO assigns credit to perception and action. RUA-Infra collects completed rollouts from simulators that run at different speeds.'],
-  harness: [3, 'RUA-Harness', 'One coordinate system for every arm',
-    'A segmentation mask identifies the object. Depth turns its image position into a 3D target. The robot can then execute up to four movements before the model looks again. The initial view stays in context throughout the task.'],
-  training: [4, 'DAGPO & RUA-Infra', 'Training across simulators with different speeds',
-    'DAGPO updates a single policy for perception and action. RUA-Infra releases a simulator slot as soon as an episode ends, so other robots can start work while slower episodes finish.'],
-  robustness: [6, 'Robustness', 'What happens when the instruction or scene changes?',
+  roadmap: [2, 'Roadmap', 'How each design choice affects success and token use',
+    'The dark bars show mean success on the four shared benchmarks. The light bars show LIBERO-PRO success. The dashed line tracks tokens per episode on LIBERO-PRO.'],
+  method: [3, 'Architecture', 'RUA-Harness, DAGPO and RUA-Infra',
+    'RUA-Harness uses masks and depth to locate objects in 3D. DAGPO assigns credit to perception and action. RUA-Infra collects completed episodes as each simulator finishes.'],
+  optimization: [12, 'Training dynamics', 'How the curriculum changes the training signal',
+    'When every rollout in a group earns the same reward, the group provides no relative ranking. After the switch to seven simulators at step 66, fewer groups are discarded.'],
+  robustness: [7, 'Robustness', 'What happens when the instruction or scene changes?',
     'On LIBERO-PRO, RUA-R1 scores 87.2% on object changes, 87.5% on position changes, 93.5% on rephrased instructions, and 84.9% on recombined goals.'],
-  efficiency: [7, 'Efficiency', 'Fewer decisions per episode',
-    'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode, compared with 47,000 for PEAR-27B.']
+  efficiency: [8, 'Efficiency', 'Token use and actions per call',
+    'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode compared with 47,000 for PEAR-27B, a reduction of 78.5%.']
 };
-// Stack slides in one grid. Size the image, caption and description rows to their tallest entries.
+// Reserve the height of the tallest diagram so the page stays still as slides change.
 const figureSizes = {
-  method:[3136,1696], harness:[2150,716], training:[2150,779],
-  robustness:[2150,802], efficiency:[2150,758]
+  roadmap:[2150,944], method:[3136,1674], optimization:[2150,849],
+  robustness:[2150,777], efficiency:[2150,785]
 };
 for (const panel of $$('.figure-set')) {
   panel.insertAdjacentHTML('beforeend', `
@@ -1310,7 +1343,7 @@ for (const panel of $$('.figure-set')) {
     page.className = 'paper-figure';
     page.dataset.figure = key;
     page.innerHTML = `
-      <button class="expand"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="assets/figures/${key}.png" alt="${title}"></i></button>
+      <button class="expand"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="${figureFile(key)}" alt="${title}"></i></button>
       <figcaption>${label ? '<b>' + label + '</b> ' : ''}${title} <button class="text-btn">Enlarge ${icon('more')}</button></figcaption>
       <p>${description}</p>`;
     page.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + (label ? label + ' · ' : '') + title);
@@ -1330,11 +1363,15 @@ for (const panel of $$('.figure-set')) {
 
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
-  transfer:   [[9,10,87,78.45,5]],
-  scaling:    [[5.3,14,39.7,76.4,0], [56.3,14,43.5,76.4,0]],
-  robustness: [[6.1,14,49.9,75.7,5], [66.1,14,33.7,75.7,2]],
-  efficiency: [[5.2,12,26,77.8,3], [39.5,12,26,77.8,3], [73.7,12,26,77.8,4]],
-  reasoning:  [[6.1,13,93.7,77,8]],
+  roadmap:    [[28.3,11,53.6,78,0], [84.7,13,15,61,0]],
+  transfer:   [[7,9,92.6,79.4,5]],
+  scaling:    [[6.5,19,39.5,64,0], [56,19,42.6,64,0]],
+  dynamics:   [[6.1,21,26,60,0], [36.1,21,28.1,60,0], [71.2,21,27.8,60,0]],
+  robustness: [[6.5,21,54.3,63.7,5], [66.8,21,32.5,63.7,2]],
+  efficiency: [[5.3,20,21.8,60.9,3], [33.4,24.5,21.6,56.4,3], [60.5,18.6,38.8,62.3,4]],
+  reasoning:  [[5.7,17,93.5,70.6,8]],
+  physical:   [[4.8,21,25.6,61.6,3], [38,21,25.8,61.6,3], [73.5,21,25.4,61.6,3]],
+  optimization: [[6.4,25,40.6,58.5,0], [56.7,25,41.7,58.5,0]],
   recovery:   [[7.2,12,40.6,77.2,0], [59.2,12,40.6,77.2,2]]
 };
 function revealDiagram(page) {
@@ -1379,7 +1416,7 @@ const viewport = $('#paper-image');
 const full = $('#paper-image img');
 const regions = $('#figure-regions'), info = $('#region-info');
 const regionNotes = {
-  Training: ['From five simulators to seven', 'The first 65 updates cover single-arm manipulation and painting. RoboTwin 2.0 and RoboDojo join at step 66, adding tasks that require two arms.'],
+  Training: ['From five simulators to seven', 'The first 65 updates use five simulators. Adding RoboTwin 2.0 and RoboDojo at step 66 brings the training set to 10 robot morphologies, 332 tasks and 13,890 scenes.'],
   Method: ['How the agent learns', 'RUA-Harness turns observations into 3D targets and groups actions into short sequences. DAGPO trains the policy while RUA-Infra runs the simulators asynchronously.'],
   Hardware: ['The same policy on real robots', 'After training in simulation, the agent controls Franka FR3, ARX X5 and YAM robots without further training. Examples include placing a block, hanging a mug and stacking blocks.']
 };
@@ -1439,10 +1476,10 @@ function openFigure(src, title, origin) {
   regions.hidden = !origin.closest('#overview');
   info.hidden = true;
   viewport.style.width = viewport.style.height = '';
-  figureViewer.classList.toggle('photo-view', !!origin.closest('.hardware-shots'));
+  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand'));
   full.onload = () => {
     setZoom(1);
-    const plots = plotRegions[origin.dataset.study];
+    const plots = plotRegions[origin.dataset.study || origin.closest('[data-figure]')?.dataset.figure];
     if (plots && !reduced && figureViewer.open) revealPlots(viewport, plots);
   };
   full.style.width = '100%';
@@ -1460,16 +1497,18 @@ for (const b of $$('.expand')) {
   b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
 }
 const studyTitles = {
-  scaling: 'Figure 5 · Training across one, two, five and seven simulators',
-  transfer: 'LIBERO and LIBERO-PRO · Success by model',
-  reasoning: 'Figure 8 · General capabilities after robot training',
-  recovery: 'Figure 12 · Recovery after an empty grasp'
+  transfer: 'Figure 4 · Success on LIBERO and LIBERO-PRO',
+  scaling: 'Figure 5 · Transfer on matched tasks and success across simulators',
+  dynamics: 'Figure 6 · Learning curves and sample efficiency',
+  reasoning: 'Figure 9 · General capabilities after robot training',
+  physical: 'Figure 11 · Task success and completion time on real robots',
+  phone: 'Figure 13 · Phone placement on RoboTwin 2.0',
+  recovery: 'Figure 15 · Recovery after an empty grasp'
 };
 for (const button of $$('[data-study]')) {
   const key = button.dataset.study;
-  button.onclick = () => openFigure('assets/figures/' + key + '.png', studyTitles[key], button);
+  button.onclick = () => openFigure(figureFile(key), studyTitles[key], button);
 }
-$('#open-phone').onclick = () => openFigure('assets/figures/phone.png', 'Figure 10 · Phone placement on RoboTwin 2.0', $('#open-phone'));
 $('#larger').onclick = () => setZoom(zoom + 1);
 $('#smaller').onclick = () => setZoom(zoom - 1);
 $('#fit').onclick = () => setZoom(1);
@@ -1477,7 +1516,7 @@ $('#close-figure').onclick = () => figureViewer.close();
 figureViewer.onclick = e => { if (e.target === figureViewer) figureViewer.close(); };
 figureViewer.onclose = updateMotion;
 
-// Pair the originals and paintings by their Figure 11 indices and display them without interpolation.
+// Pair the originals and paintings by their Figure 14 indices and display them without interpolation.
 const split = $('.comparison');
 const wipe = $('#wipe');
 let comparisonMotion;
