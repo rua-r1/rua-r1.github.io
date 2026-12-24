@@ -251,25 +251,31 @@ const rows = [
   ['RUA-R1 (Stage 2)', 'ours', 80.0, 'RL (200)']
 ];
 const allScores = $('#all-scores'), baseline = $('#baseline');
-const baselines = rows.filter(([,key]) => key !== 'ours').map(([name, key, mean]) => {
-  const option = document.createElement('label');
-  option.innerHTML = `<input type="radio" name="baseline" value="${key}">
-    <span>${name}</span><b>${mean.toFixed(1)}%</b>`;
-  baseline.append(option);
-  const radio = option.querySelector('input');
-  radio.checked = key === 'lento';
-  return radio;
-});
 const means = Object.fromEntries(rows.map(([,key,mean]) => [key,mean]));
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
-for (const wave of $$('.signal')) {
-  for (let n = -12; n <= 12; n++) {
-    wave.insertAdjacentHTML('beforeend', '<path pathLength="1" d="M0 50 C44 ' + (48+n*2.5) +
-      ' 46 ' + (39-n*6) + ' 90 50 S139 ' + (50+n*3.5) + ' 180 50"/>');
+const isClosed = key => key === 'astra' || key === 'pyr';
+
+// The ranking is also the selector. Keep the detailed table in paper order.
+const baselines = [];
+for (const [name,key,mean] of rows.slice().sort((a,b) => b[2]-a[2])) {
+  const ours = key === 'ours';
+  const entry = document.createElement(ours ? 'div' : 'label');
+  entry.className = ours ? 'rank ours' : 'rank';
+  const status = isClosed(key) ? '<small title="Closed source or closed weights">Closed</small>' : '';
+  entry.innerHTML = (ours ? '<i aria-hidden="true"></i>' :
+    '<input type="radio" name="baseline" value="' + key + '">') +
+    '<span>' + (ours ? 'RUA-R1' : name) + status + '</span>' +
+    '<span class="rank-track" aria-hidden="true"><i style="width:' + mean + '%"></i></span>' +
+    '<b>' + mean.toFixed(1) + '%</b>';
+  baseline.append(entry);
+  if (!ours) {
+    const radio = entry.querySelector('input');
+    radio.checked = key === 'lento';
+    baselines.push(radio);
   }
 }
 
-// The table and dot plot share the same data. Sorting only moves rows and always puts missing scores last.
+// The table and bar chart share the same data. Sorting only moves rows and always puts missing scores last.
 const tableScroll = $('.table-scroll');
 const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
@@ -278,7 +284,7 @@ const columns = ['Average', ...Object.values(names)];
 const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
-  const marker = key === 'astra' || key === 'pyr' ? '<sup>†</sup>' : '';
+  const marker = isClosed(key) ? '<sup>†</sup>' : '';
   const model = '<span>' + name.replace(/ (\(.+\)|\+ Harness)$/, ' <span class="variant">$1</span>') + marker +
     (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
   const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
@@ -347,77 +353,61 @@ nextColumn.onclick = () => shiftColumns(1);
 tableScroll.onscroll = syncColumns;
 new ResizeObserver(syncColumns).observe(tableScroll);
 
-const scoreRows = Object.entries(names).map(([key, name], i) => {
-  const el = document.createElement('div');
-  el.className = 'score-grid score';
-  el.innerHTML = '<a href="tasks.html#rollouts-' + key + '" aria-label="Watch ' + name + ' rollouts">' +
-    '<span>' + icon('play') + '</span>' +
-    name + (key === 'robopaint' ? '*' : '') + '</a>' +
-    '<div class="plot"><svg aria-hidden="true"><line/><path d="M0 -7 7 0 0 7 -7 0Z"/><circle r="6.5"/></svg></div>' +
-    '<span class="our-score">' + scores.ours[i].toFixed(1) + '</span><span class="peer-score"></span><span class="gap"></span>';
-  $('#scores').append(el);
-  return { el, line: el.querySelector('line'), mark: el.querySelector('path'), dot: el.querySelector('circle') };
+// Keep the same zero-based scale when the baseline changes or more benchmarks are shown.
+for (const chart of $$('.score-chart')) {
+  for (const tick of [0,25,50,75,100]) {
+    chart.insertAdjacentHTML('beforeend',
+      '<span class="score-tick" aria-hidden="true" style="bottom:'+tick+'%">'+tick+'</span>');
+  }
+}
+const scoreRows = Object.entries(names).map(([key,name],i) => {
+  const link = document.createElement('a');
+  link.href = 'tasks.html#rollouts-' + key;
+  link.className = 'score-pair';
+  link.style.setProperty('--order',i<4 ? i : i-4);
+  link.innerHTML = '<span class="score-bars" aria-hidden="true">' +
+    '<span class="score-bar" style="--value:' + scores.ours[i] + '%"><b>' + scores.ours[i].toFixed(1) + '</b></span>' +
+    '<span class="score-bar peer-bar"><b></b></span></span>' +
+    '<span class="score-name">' + icon('play') + name + '</span><span class="score-gap"></span>';
+  $(i<4 ? '#scores' : '#extra-scores').append(link);
+  return { link, name, bar:link.querySelector('.peer-bar'), gap:link.querySelector('.score-gap') };
 });
 
-// Separate nearby markers vertically to preserve their exact positions on the shared 0 to 100 scale.
-function placeMarkers({line, mark, dot}, a, b) {
-  const dy = b == null ? 0 : Math.max(0, Math.min(8, (4.7 - Math.abs(a-b)) * 3));
-  dot.setAttribute('cx', a + '%');
-  dot.setAttribute('cy', 16 - dy);
-  if (b == null) return;
-  mark.style.transform = 'translate(' + b + '%, ' + (16+dy) + 'px)';
-  line.setAttribute('x1', a + '%');
-  line.setAttribute('x2', b + '%');
-  line.setAttribute('y1', 16 - dy);
-  line.setAttribute('y2', 16 + dy);
-}
-let lastModel = 'lento', plotFrame;
-function drawResults(animate = false, entering = false) {
-  const expanded = allScores.getAttribute('aria-expanded') === 'true';
-  const selected = baseline.querySelector(':checked');
-  const key = selected.value, other = scores[key], prev = scores[lastModel];
-  const mean = means[key], oldMean = means[lastModel];
-  lastModel = key;
+function drawResults() {
+  const key = baseline.querySelector(':checked').value;
+  const peer = rows.find(row => row[1] === key)[0];
+  const gap = means.ours - means[key];
+  $('.breakdown .peer-name').textContent = peer;
+  const extraKey = $('#other-scores .peer-name');
+  const hasExtra = scores[key].length > 4;
+  extraKey.textContent = hasExtra ? peer : peer + ' scores unavailable';
+  extraKey.classList.toggle('no-report', !hasExtra);
+  $('#mean-gap').textContent = Math.abs(gap).toFixed(1) + ' points ' + (gap>0 ? 'above ' : 'below ') + peer;
   for (const {row} of modelRows) {
     const active = row.dataset.model === key;
     row.classList.toggle('selected', active);
     row.querySelector('button')?.setAttribute('aria-pressed', String(active));
   }
-  $('#peer-name').textContent = selected.labels[0].querySelector('span').textContent;
-  scoreRows.forEach(({el}, i) => {
-    el.hidden = !expanded && i >= 4;
-    const reported = other[i] != null;
-    el.classList.toggle('unreported', !reported);
-    el.querySelector('.peer-score').textContent = reported ? other[i].toFixed(1) : '—';
-    el.querySelector('.gap').textContent = reported ? signed(scores.ours[i] - other[i]) : '—';
+  scoreRows.forEach(({link,name,bar,gap},i) => {
+    const a = scores.ours[i], b = scores[key][i];
+    const unit = name === 'RoboPaint' ? ' pts' : ' pp';
+    bar.style.setProperty('--value', (b ?? 0) + '%');
+    bar.querySelector('b').textContent = b == null ? '—' : b.toFixed(1);
+    gap.textContent = b == null ? '—' : signed(a-b) + unit;
+    gap.classList.toggle('behind', b != null && b>a);
+    link.classList.toggle('unreported', b == null);
+    const unitName = name === 'RoboPaint' ? ' points' : '%';
+    link.setAttribute('aria-label', 'Watch ' + name + ' rollouts. RUA-R1 ' + a.toFixed(1) + unitName +
+      ', ' + peer + ' ' + (b == null ? 'not reported' : b.toFixed(1) + unitName));
   });
-  allScores.innerHTML = (expanded ? 'Show 4 shared benchmarks' : 'Show all 9 benchmarks') + icon('down');
-  $('#score-note').textContent = expanded
-    ? 'The mean still covers the four shared benchmarks. *RoboPaint measures similarity (0–100). A dash marks an unreported score.'
-    : 'Gaps are in percentage points. Positive values favor RUA-R1. Select a benchmark to watch its rollouts.';
-
-  cancelAnimationFrame(plotFrame);
-  const start = performance.now();
-  function frame(now) {
-    const t = reduced || !animate ? 1 : 1 - Math.pow(1 - Math.min(1, Math.max(0,(now-start)/660)), 3);
-    const ours = means.ours * (entering ? t : 1);
-    const peer = entering ? mean * t : oldMean + (mean-oldMean)*t;
-    $('#our-mean').textContent = ours.toFixed(1);
-    $('#peer-mean').textContent = peer.toFixed(1);
-    $('#mean-gap').textContent = signed(ours-peer);
-    scoreRows.forEach((row,i) => {
-      if (row.el.hidden) return;
-      const a = scores.ours[i], b = other[i], old = prev[i] ?? a;
-      placeMarkers(row, entering ? a*t : a, b == null ? null : entering ? b*t : old+(b-old)*t);
-    });
-    if (t < 1) plotFrame = requestAnimationFrame(frame);
-  }
-  frame(start);
 }
-baseline.onchange = () => drawResults(true);
+baseline.onchange = drawResults;
 allScores.onclick = () => {
-  allScores.setAttribute('aria-expanded', String(allScores.getAttribute('aria-expanded') !== 'true'));
-  drawResults();
+  const extra = $('#other-scores');
+  extra.hidden = !extra.hidden;
+  allScores.setAttribute('aria-expanded', String(!extra.hidden));
+  allScores.innerHTML = (extra.hidden ? 'Show all 9 benchmarks' : 'Hide additional benchmarks') + icon('down');
+  if (!extra.hidden) extra.scrollIntoView({block:'nearest'});
 };
 drawResults();
 
@@ -633,33 +623,32 @@ trialSteps.forEach((button, i) => {
   };
 });
 const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
-const modelCycle = autoCycle($('#comparison'), $('.means'), 'autoplay for baseline comparisons', 9000, baselines, next => {
+const modelCycle = autoCycle($('#comparison'), $('#scores'), 'autoplay for baseline comparisons', 9000, baselines, next => {
   baselines[next].checked = true;
-  drawResults(true);
+  drawResults();
 });
-// Manual choices stay in place until the reader explicitly resumes autoplay.
-function chooseBaseline(key) {
-  baselines.find(radio => radio.value === key).click();
-}
+// Preserve a manual comparison until the reader restarts autoplay.
 baseline.addEventListener('click', e => {
   if (e.target.matches('input')) modelCycle.pause();
 });
-for (const link of $$('[data-baseline]')) {
-  link.onclick = () => chooseBaseline(link.dataset.baseline);
+function chooseBaseline(key) {
+  const radio = baselines.find(option => option.value === key);
+  radio.click();
+  radio.focus({preventScroll:true});
+  $('#comparison').scrollIntoView({block:'start'});
 }
 
 function observeSections() {
   onArrival($$(`
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
     .transfer, .finding-row, .analysis-grid figure, .real-examples figure, .bar-list,
-    .model-comparison, .trials-heading, .overview-lead .project-stats b,
+    .trials-heading, .overview-lead .project-stats b,
     #figure-1, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-tests, .recovery, .cite-tools
   `), target => {
     if (target.matches('.project-stats b')) countUp(target);
-    if (target.matches('.result-layout')) drawResults(true, true);
     if (target === tableScroll) {
       Array.from(tableBody.rows).forEach((row,i) => row.animate(
         [{opacity:0, translate:'0 10px'}, {opacity:1, translate:'0 0'}],

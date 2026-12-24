@@ -514,7 +514,7 @@ h2 { color: var(--accent); font-size: clamp(40px,4vw,66px); letter-spacing: -.05
 h3 { font-size: 25px; letter-spacing: -.035em }
 .intro, .pillars p, .events p, #instruction { color: var(--muted); line-height: 1.7; text-wrap: pretty }
 .intro { margin-top: 18px; max-width: 760px; font-size: clamp(16px,1.3vw,19px) }
-.trace, .result-layout { margin-top: clamp(35px,3.6vw,58px) }
+.trace { margin-top: clamp(35px,3.6vw,58px) }
 .trace { display: grid; grid-template-columns: clamp(45%,72vh,52%) 1fr; align-items: center; gap: 7% }
 .trace { scroll-margin-top: 18px }
 @media (min-width: 841px) {
@@ -613,100 +613,151 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .text-btn svg { width: 16px; height: 16px }
 .text-btn[aria-expanded="true"] svg { transform: rotate(180deg) }
 
-/* Table 2 means across four benchmarks and per-benchmark differences */
-.result-layout { scroll-margin-top: 26px; container-type: inline-size }
-.score-heading, .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px }
-.score-heading h3 { font-size: clamp(19px,1.6vw,24px) }
-#baseline-metric { margin-right: auto; font-size: 14px; color: var(--muted) }
-#baseline { display: grid; grid-template-columns: repeat(7,auto); gap: 8px; margin-top: 12px }
-#baseline label {
-  display: grid; grid-template-columns: auto auto; gap: 6px 7px; place-content: space-between center;
-  align-items: center; padding: 10px 7px; border: 1px solid var(--line); border-radius: 12px;
-  text-align: center; cursor: pointer; background: white; transition: background .2s, color .2s, border-color .2s;
+/* Average success selects the comparison. The four shared tests always stay together. */
+#comparison { scroll-margin-top: 0; container-type: inline-size }
+#comparison .intro { margin-top: 12px; max-width: none; font-size: clamp(16px,1.22vw,18px) }
+#comparison .intro strong { color: var(--accent); font-weight: 640 }
+#comparison #mean-gap { color: var(--ink); font-weight: 560; white-space: normal }
+.result-layout {
+  display: grid; grid-template-columns: 38% minmax(0,1fr); column-gap: 6%;
+  margin-top: clamp(26px,3vw,42px); font-variant-numeric: tabular-nums;
 }
-#baseline label:hover { border-color: var(--accent-mid); background: var(--panel) }
-#baseline label:has(:checked) { border-color: var(--accent); background: var(--accent); color: white }
-#baseline label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
-#baseline span { grid-area: 1 / 1 / 2 / -1; font-size: 13px; font-weight: 550; line-height: 1.25; text-wrap: pretty }
-#baseline b { font: 600 20px/1.1 var(--display); letter-spacing: -.03em; justify-self: start }
-#baseline input {
-  appearance: none; margin: 0; width: 14px; height: 14px; justify-self: end; outline: none;
-  border-radius: 50%; border: 1.5px solid #bba6c2;
+.score-heading, .score-key, .chart-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-#baseline input:checked { border-color: white; background: white; box-shadow: inset 0 0 0 2px var(--accent) }
-#comparison .cycle-control {
-  min-height: 40px; padding: 3px 14px 3px 5px; gap: 7px; border: 1px solid #d9ccdf;
-  font-size: 13px; font-weight: 550; white-space: nowrap;
-}
+.score-heading, .score-key { min-height: 42px; margin-bottom: 10px }
+#comparison h4 { margin: 0; font: 600 clamp(19px,1.6vw,23px)/1.2 var(--display); letter-spacing: -.035em }
+#comparison .cycle-control { gap: 6px; font-size: 13px; font-weight: 540; white-space: nowrap }
 #comparison .cycle-control svg { width: 30px; height: 30px }
-#comparison .cycle-control:hover { background: var(--soft); border-color: var(--accent-mid) }
-@container (max-width: 970px) {
-  #baseline { grid-template-columns: repeat(12,minmax(0,1fr)); gap: 6px }
-  #baseline label { grid-column: span 3; padding: 8px 4px }
-  #baseline label:nth-child(n+5) { grid-column: span 4 }
-  #baseline b { font-size: 18px }
+#comparison .cycle-count { display: none }
+.point { width: 10px; height: 10px; flex: none; display: inline-block; border-radius: 50%; background: var(--accent) }
+
+#baseline {
+  display: grid; grid-template-columns: 24px 13em 1fr 4.3em; gap: 2px 11px;
+  font-size: 14px; font-weight: 500; line-height: 1.25;
 }
-@container (max-width: 760px) {
-  .score-heading { flex-wrap: wrap }
-  #baseline-title { margin-right: auto }
-  #baseline-metric { order: 1; flex-basis: 100%; font-size: 13px }
-  #baseline span { font-size: 12px }
+.rank {
+  --fill: #cfcad8;
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center;
+  min-height: 42px; border-radius: 7px; padding: 0 10px; color: var(--muted);
+  transition: background-color .22s, color .22s;
 }
-@container (max-width: 610px) {
-  #baseline label { grid-column: span 4; border-radius: 9px; gap: 4px 6px }
-  #baseline label:nth-child(n+4) { grid-column: span 6 }
-  #baseline input { width: 12px; height: 12px }
-  #baseline b { font-size: 16px }
-  #comparison .cycle-control { font-size: 12px; padding-right: 10px; gap: 4px }
+label.rank { cursor: pointer }
+.rank small { color: var(--muted); font-weight: 500; font-size: .79em; margin-left: .6em;
+  background: #efedf2; padding: .16em .4em; border-radius: 4px; vertical-align: .06em }
+.rank b { color: var(--ink); justify-self: end; font-weight: 580 }
+.rank input, .rank.ours > i {
+  appearance: none; width: 13px; height: 13px; border: 1.5px solid #bab2c3;
+  border-radius: 50%; margin: auto; outline: none;
 }
-@container (max-width: 365px) {
-  #baseline span { font-size: 11px }
-  #comparison .cycle-control svg { height: 25px; width: 25px }
-  #comparison .cycle-control { font-size: 11px }
+.rank-track { display: block; background: #f2f0f5; height: 9px; border-radius: 2px }
+.rank-track i { display: block; height: 100%; background: var(--fill); border-radius: inherit; transition: background-color .23s }
+label.rank:hover { --fill: #8bbfbb; background: #f6f9fa; color: var(--ink) }
+label.rank:hover input { border-color: var(--teal) }
+.rank:has(:focus-visible) { outline: 2px solid var(--teal); outline-offset: -1px }
+.rank.ours { --fill: var(--accent); background: var(--panel) }
+.rank.ours > i { background: var(--fill); border-color: transparent; border-radius: 3px }
+.rank:has(:checked) { --fill: var(--teal); background: #edf8f6 }
+.rank input:checked { border-color: var(--teal); background: var(--teal); box-shadow: inset 0 0 0 2.5px white }
+.rank.ours, .rank:has(:checked), .rank:is(.ours,:has(:checked)) b { color: var(--fill); font-weight: 650 }
+
+.score-key { justify-content: flex-start; gap: 24px; font-size: 15px; font-weight: 600 }
+.score-key span { display: inline-flex; align-items: center; gap: 8px; color: var(--accent) }
+.score-key span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--accent); flex: none }
+.score-key .peer-name { color: var(--teal) }
+.score-key .peer-name::before { background: #89c2bb }
+.score-key .peer-name.no-report { color: var(--muted); font-weight: 450; font-size: 13px }
+.score-key .peer-name.no-report::before { display: none }
+.score-key small { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 440 }
+.score-chart {
+  --height: 240px;
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+  margin: 45px 0 76px 42px; height: var(--height); font-variant-numeric: tabular-nums;
 }
-.means { margin: 19px 0 22px; padding: 20px 2.5% 25px; display: grid; grid-template-columns: minmax(0,1fr) 15% .7fr 15% minmax(0,1fr); align-items: center; text-align: center; border-radius: 21px; background: linear-gradient(107deg,var(--soft),#fbf9fc 38%,#fbfafc 53%,#eff8f7); border: 1px solid #ede6ef; font-variant-numeric: tabular-nums }
-.mean { min-width: 0; color: var(--accent) }
-.mean.peer { color: var(--teal) }
-.model-name, .difference span { color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; font-size: 15px; font-weight: 600; line-height: 1.25 }
-.peer .model-name { max-width: 100%; text-wrap: balance }
-.means strong { display: block; font: 600 clamp(52px,5.1vw,76px)/1 var(--display); letter-spacing: -.06em; margin-top: 8px; white-space: nowrap }
-.means b { font-weight: inherit }
-.means small { font-size: .52em; margin-left: .06em; font-weight: 500; letter-spacing: -.05em }
-.difference span { color: var(--muted); font-size: 14px; font-weight: 500 }
-.difference strong { font-size: clamp(34px,3.5vw,49px); line-height: 1.44 }
-.signal { width: 100%; height: 90px; margin-top: 18px; stroke: var(--accent); stroke-width: .82px; opacity: .44 }
-.signal:nth-of-type(2) { transform: scaleX(-1); stroke: var(--teal) }
-.point, .diamond { width: 10px; height: 10px; flex: none; display: inline-block; border-radius: 50%; background: var(--accent) }
-.diamond { height: 9px; width: 9px; transform: rotate(45deg); border-radius: 1px; background: var(--teal) }
-.score-grid { display: grid; grid-template-columns: 20% minmax(0,1fr) 9% 9% 8%; align-items: center; text-align: right; font-variant-numeric: tabular-nums }
-.score-head { color: var(--muted); font-weight: 500; font-size: 13px; padding: 8px 0 11px }
-.score-head > span:first-child { text-align: left }
-.score-head i { margin-right: 4px; vertical-align: 1px; height: 8px; width: 8px }
-.axis, .plot { position: relative; min-width: 0; margin: 0 clamp(18px,2vw,32px) }
-.axis { font: 12px var(--mono); display: flex; justify-content: space-between; color: var(--secondary) }
-.axis span { width: 0; display: flex; justify-content: center }
-.score { min-height: 56px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 550; transition: background .25s }
-.score:last-child { border-bottom: 1px solid var(--line) }
-.score a { display: flex; gap: clamp(10px,1.2vw,17px); align-items: center; font-size: 15px; font-weight: 550; text-align: left; padding-block: 10px }
-.score a span { position: relative; flex: none; width: 31px; height: 31px; color: var(--accent); border-radius: 50%; background: var(--panel); border: 1px solid var(--line); transition: scale .35s, background-color .3s }
-.score a svg { position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; transition: scale .25s }
-.score:hover, .score:focus-within { background: #faf7fb }
-.score a:hover, .score a:focus-visible { color: var(--accent) }
-.score a:is(:hover,:focus-visible) span { scale: 1.09; background: var(--soft) }
-.score a:hover svg { scale: 1.24 }
-.plot { display: grid; align-items: center; align-self: stretch; background: linear-gradient(90deg, #e6deeb 1px, transparent 1px) 0 0/20% 100%; box-shadow: 1px 0 #e6deeb }
-.plot::before { content: ""; position: absolute; width: 100%; height: 1px; background: #e1d7e6 }
-.plot svg { position: relative; overflow: visible; width: 100%; height: 32px; stroke: white; stroke-width: 1.5 }
-.plot circle { fill: var(--accent) }
-.plot path { fill: var(--teal) }
-.plot line { stroke: #9771a6; stroke-width: 3 }
-.our-score { color: var(--accent) }
-.peer-score { color: var(--teal) }
-.gap { font: 600 15px var(--mono) }
-.unreported .plot line, .unreported .plot path { display: none }
-.unreported .peer-score, .unreported .gap { color: var(--secondary) }
-.chart-footer { margin-top: 9px }
-#score-note { font-size: 13px; color: var(--muted) }
+.score-tick {
+  position: absolute; width: 100%; height: 0; border-bottom: 1px dashed #e0dce7;
+  color: var(--secondary); font: 12px/0 var(--mono); text-indent: -38px; pointer-events: none;
+}
+.score-tick:first-child { border-bottom: 1px solid #bcb4c7 }
+.score-pair { position: relative; display: block; color: var(--ink); text-align: center; height: fit-content; border-radius: 7px }
+.score-bars { display: flex; height: var(--height); justify-content: center; gap: 5px; align-items: end }
+.score-bar {
+  position: relative; display: block; height: var(--value); width: min(32%,49px);
+  background: var(--accent); color: var(--accent); border-radius: 4px 4px 0 0;
+  transition: height .58s cubic-bezier(.22,.72,.25,1), width .58s cubic-bezier(.22,.72,.25,1);
+}
+.peer-bar { background: #89c2bb; color: var(--teal) }
+.score-bar b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; background: white; padding-inline: 2px; font-size: 14px; font-weight: 650 }
+.score-name, .score-gap { display: flex; align-items: center; justify-content: center; line-height: 1.4 }
+.score-name { gap: 5px; margin-top: 16px; font-size: 14px; font-weight: 600; white-space: nowrap }
+.score-name svg { width: 13px; height: 13px; color: var(--accent); transition: transform .2s }
+.score-gap { color: var(--accent); margin-top: 5px; font-size: 13px; font-weight: 580 }
+.score-gap.behind { color: var(--teal) }
+.unreported .peer-bar { display: none }
+.unreported .score-gap { visibility: hidden }
+.score-pair:is(:hover,:focus-visible) .score-name { color: var(--accent); text-decoration: underline; text-underline-offset: 4px }
+.score-pair:hover .score-name svg { transform: scale(1.2) }
+.score-pair:is(:hover,:focus-visible) .score-bar { filter: saturate(1.2) brightness(1.06) }
+.chart-footer, #other-scores figcaption { color: var(--muted); font-size: 13px; line-height: 1.55 }
+.chart-footer { margin-top: 20px; gap: 16px }
+#other-scores { margin-top: 22px; padding-top: 26px; border-top: 1px solid var(--line) }
+#extra-scores { --height: 180px; margin-top: 30px }
+#other-scores figcaption { margin-top: 18px }
+.extra-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap }
+.extra-heading .score-key { margin: 0; min-height: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .entered .rank-track i { animation: extend .72s cubic-bezier(.22,.72,.25,1) backwards; transform-origin: left }
+  .entered .score-bar, #extra-scores .score-bar {
+    animation: rise-score .72s cubic-bezier(.22,.72,.25,1) calc(65ms * var(--order)) backwards;
+  }
+  @keyframes rise-score { from { height: 0 } }
+}
+@container (max-width: 1030px) {
+  .result-layout { grid-template-columns: 40% minmax(0,1fr); column-gap: 4% }
+  #baseline { font-size: 13px; column-gap: 7px }
+  .rank { padding: 0 8px }
+  .score-name { font-size: 12px; gap: 3px }
+  .score-name svg { width: 11px }
+  .score-key { font-size: 14px; gap: 15px }
+  .score-bar b { font-size: 12px }
+}
+@container (max-width: 850px) {
+  .result-layout { grid-template-columns: 1fr; gap: 24px }
+  #baseline { column-gap: 12px; font-size: 14px }
+  .score-chart { --height: 205px }
+  .chart-footer { flex-wrap: wrap; gap: 4px }
+  #comparison .intro { min-height: 3.4em; text-wrap: balance }
+}
+@container (max-width: 585px) {
+  #comparison h4 { font-size: 18px }
+  #baseline { font-size: 13px; column-gap: 8px }
+  .rank { padding: 0 7px }
+  .score-key { font-size: 13px; min-height: 34px; gap: 12px }
+  .score-key small, .score-tick { display: none }
+  .score-key span { gap: 6px }
+  .score-chart, #extra-scores {
+    grid-auto-flow: row; grid-template-columns: 1fr; height: auto; margin: 0; row-gap: 18px;
+  }
+  .score-pair { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 8px }
+  .score-bars { grid-column: 1 / -1; grid-row: 2; height: 29px; justify-content: center; flex-direction: column; align-items: start; margin-right: 40px }
+  .score-name, .score-gap { font-size: 13px; margin: 0; gap: 6px }
+  .score-name { justify-content: flex-start }
+  .score-bar { width: var(--value); height: 12px; border-radius: 0 2px 2px 0 }
+  .score-bar b { left: 100%; bottom: 50%; margin: 0 0 0 6px; transform: translateY(50%); font-size: 12px }
+  #extra-scores { margin-top: 18px }
+  #comparison .intro { min-height: 5.1em; text-wrap: pretty }
+  #comparison .cycle-control { font-size: 12px; gap: 4px }
+  @media (prefers-reduced-motion: no-preference) {
+    .entered .score-bar, #extra-scores .score-bar { animation-name: extend; transform-origin: left }
+  }
+}
+@container (max-width: 330px) {
+  #baseline { font-size: 12px; column-gap: 6px }
+  #comparison .intro { min-height: 6.8em }
+  #comparison h4 { font-size: 16px }
+  #comparison .cycle-control svg { width: 24px; height: 24px }
+  .score-key { font-size: 12px; gap: 10px }
+}
 
 /* Use one ring per benchmark and focus on one set of clips at a time. */
 @media (min-width: 841px) {
@@ -1065,7 +1116,7 @@ details[open] summary svg { transform: rotate(180deg) }
   .cycle-control:hover use { transform: scale(1.1) }
 }
 @media (max-width: 700px) {
-  .cycle-heading, #comparison .score-heading { gap: 10px }
+  .cycle-heading { gap: 10px }
   .cycle-control { gap: 6px; min-width: 40px }
   .cycle-count { display: none }
   #result-figures .figure-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px }
@@ -1104,8 +1155,6 @@ details[open] summary svg { transform: rotate(180deg) }
   font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
 }
 .finding-row .expand { padding: 12px }
-.model-comparison a { color: var(--accent); font-weight: 600; text-decoration: underline var(--line); text-underline-offset: 4px }
-.model-comparison a:hover { text-decoration-color: currentColor }
 .bar-pair { display: grid; gap: 18px; margin-top: 16px }
 .bar-pair b { font-size: 14px; font-weight: 600 }
 .bar-pair .bar-list { margin: 6px 0; gap: 7px }
@@ -1562,11 +1611,6 @@ table caption span {
   .transfer.entered .paths .output { animation-delay: .95s }
   .transfer.entered .paths img { animation: settle .4s .8s ease backwards }
   .transfer.entered .unseen { animation: settle .5s 1.38s ease backwards }
-  .entered .signal path { stroke-dasharray: 1; animation: connect 1s .05s ease-in-out backwards }
-  .entered .score { animation: arrive .45s var(--delay,0s) ease-out backwards }
-  .entered .score:nth-child(2) { --delay: .07s }
-  .entered .score:nth-child(3) { --delay: .14s }
-  .entered .score:nth-child(4) { --delay: .21s }
   #region-info:not([hidden]) { animation: arrive .35s ease-out backwards }
   #mask:not([hidden]) { animation: fade .28s ease-out }
   #copy.copied svg { animation: settle .22s ease-out }
@@ -1610,9 +1654,6 @@ table caption span {
   .events p, #moments button { font-size: 14px }
   #moments button { gap: 9px; padding: 10px 3px }
   #moments { margin-top: 0 }
-  .means { grid-template-columns: minmax(0,1fr) 10% .74fr 10% minmax(0,1fr) }
-  .score-grid { grid-template-columns: 22% minmax(0,1fr) 11% 11% 8% }
-  .score a { font-size: 14px }
 }
 @media (max-width: 840px) {
   .transfer { width: min(100%,420px); margin-inline: auto }
@@ -1671,16 +1712,6 @@ table caption span {
   .select { height: 38px }
   .select select { font-size: 13px; padding-right: 30px; padding-left: 13px }
   .select svg { right: 10px }
-  .score-heading { gap: 12px }
-  .means { margin: 15px 0; padding: 15px 1% 18px; border-radius: 15px; grid-template-columns: minmax(0,1fr) 7% .76fr 7% minmax(0,1fr) }
-  .model-name, .difference span { min-height: 31px; font-size: 13px; gap: 7px }
-  .means strong { font-size: clamp(37px,6vw,52px) }
-  .difference strong { font-size: clamp(25px,4.5vw,36px) }
-  .score-grid { grid-template-columns: 24% minmax(0,1fr) 12% 12% 9% }
-  .score { min-height: 61px; font-size: 14px }
-  .score a { font-size: 13px; gap: 8px }
-  .score-head, .axis { font-size: 11px }
-  .gap { font-size: 14px }
   .cite-tools { padding-top: 14px; margin-top: 23px }
   .bibtex summary { font-size: 14px; min-height: 36px }
   #copy { top: 14px; height: 36px; min-width: 120px; padding: 0 12px; gap: 6px; font-size: 13px }
@@ -1698,28 +1729,7 @@ table caption span {
   .video-modes button { font-size: 12px; padding: 5px 9px }
 }
 @media (max-width: 680px) {
-  .means { grid-template-columns: 34% 28% 38%; align-items: end }
-  .signal { display: none }
-  .mean, .difference { display: flex; align-items: center; flex-direction: column; justify-content: end }
-  .mean strong, .difference strong { display: flex; align-items: baseline; justify-content: center; height: clamp(34px,8.9vw,46px); line-height: 1.1 }
-  .mean strong { font-size: clamp(30px,8.5vw,46px) }
-  .difference strong { font-size: clamp(22px,6.4vw,35px); line-height: 1.45; gap: 3px }
-  .model-name, .difference span { gap: 5px; min-height: 30px; font-size: clamp(11px,2.9vw,13px) }
-  .point, .diamond { width: 7px; height: 7px }
-  .score-heading h3 { font-size: 17px }
-  .score-grid { grid-template-columns: minmax(0,1fr) 18% 19% 15%; row-gap: 0 }
-  .score-head { padding: 7px 0 }
-  .axis { display: none }
-  .score-head i { height: 6px; width: 6px; margin-right: 1px }
-  .score { padding: 10px 0 5px; min-height: 0 }
-  .score a { padding: 0; font-size: 13px }
-  .score a span { width: 25px; height: 25px }
-  .score a svg { width: 12px; height: 12px }
-  .plot { grid-row: 2; grid-column: 1 / -1; margin: 3px 8px 0 }
-  .chart-footer { flex-wrap: wrap; gap: 0 }
-  .chart-footer .text-btn { margin-bottom: 0 }
   .results-table { margin-top: 20px }
-  #score-note { font-size: 12px }
 }
 @media (max-width: 540px) {
   .hero-lead { padding-bottom: 2dvh }
@@ -1739,16 +1749,11 @@ table caption span {
 @media (max-width: 374px) {
   .hero-finding { margin-top: 6px; line-height: 1.35 }
   .hero .resources { margin-top: .8dvh }
-  .score-head { font-size: 10px }
-  .score a { font-size: 12px }
-  .score-head i, .score a span { display: none }
-  .score, .gap { font-size: 13px }
   .filters select, .switch { font-size: 12px }
   .task-search { padding-inline: 9px; gap: 6px }
   .task-search input::placeholder { font-size: 13px }
   #figure-regions button { font-size: 11px; padding-inline: 6px }
   #method-figures .figure-tabs button { font-size: 11px; padding-inline: 4px }
-  .peer .model-name .diamond { display: none }
   .bibtex summary, #copy { font-size: 12px }
   #copy { min-width: 104px; padding: 0 8px }
   .training-track { font-size: 11px }
@@ -1773,13 +1778,6 @@ table caption span {
   .figure-deck .expand { padding: clamp(12px,1.9vh,24px) clamp(16px,1.8vw,24px) }
   .diagram-art { max-width: calc(var(--chart-height) * var(--ratio)) }
   .figure-deck figcaption { margin-top: 12px }
-}
-/* Allow room for longer model names so changing the baseline keeps the plot and following content in place. */
-@media (min-width: 841px) and (max-width: 1180px), (max-width: 700px) {
-  .means .model-name, .means .difference span { min-height: calc(2lh + 12px) }
-}
-@media (max-width: 350px) {
-  .means .model-name, .means .difference span { min-height: calc(3lh + 10px) }
 }
 /* Keep motion tied to the selected example or a single section entrance. */
 @media (prefers-reduced-motion: no-preference) {
