@@ -536,22 +536,66 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .text-btn[aria-expanded="true"] svg { transform: rotate(180deg) }
 
 /* Table 2 means across four benchmarks and per-benchmark differences */
-.result-layout { scroll-margin-top: 26px }
+.result-layout { scroll-margin-top: 26px; container-type: inline-size }
 .score-heading, .chart-footer { display: flex; align-items: center; justify-content: space-between; gap: 18px }
 .score-heading h3 { font-size: clamp(19px,1.6vw,24px) }
 .score-heading .meta { flex: none; font-size: 12px }
 .table-link { color: var(--accent); display: flex; align-items: center; gap: 5px }
 .table-link:hover { text-decoration: underline; text-underline-offset: 4px }
 .table-link svg { height: 14px; width: 14px }
+#baseline-metric { margin-right: auto; font-size: 14px; color: var(--muted) }
+#baseline { display: grid; grid-template-columns: repeat(7,auto); gap: 8px; margin-top: 12px }
+#baseline label {
+  display: grid; grid-template-columns: auto auto; gap: 6px 7px; place-content: space-between center;
+  align-items: center; padding: 10px 7px; border: 1px solid var(--line); border-radius: 12px;
+  text-align: center; cursor: pointer; background: white; transition: background .2s, color .2s, border-color .2s;
+}
+#baseline label:hover { border-color: var(--accent-mid); background: var(--panel) }
+#baseline label:has(:checked) { border-color: var(--accent); background: var(--accent); color: white }
+#baseline label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px }
+#baseline span { grid-area: 1 / 1 / 2 / -1; font-size: 13px; font-weight: 550; line-height: 1.25; text-wrap: pretty }
+#baseline b { font: 600 20px/1.1 var(--display); letter-spacing: -.03em; justify-self: start }
+#baseline input {
+  appearance: none; margin: 0; width: 14px; height: 14px; justify-self: end; outline: none;
+  border-radius: 50%; border: 1.5px solid #bba6c2;
+}
+#baseline input:checked { border-color: white; background: white; box-shadow: inset 0 0 0 2px var(--accent) }
+#comparison .cycle-control {
+  min-height: 40px; padding: 3px 14px 3px 5px; gap: 7px; border: 1px solid #d9ccdf;
+  font-size: 13px; font-weight: 550; white-space: nowrap;
+}
+#comparison .cycle-control svg { width: 30px; height: 30px }
+#comparison .cycle-control:hover { background: var(--soft); border-color: var(--accent-mid) }
+@container (max-width: 970px) {
+  #baseline { grid-template-columns: repeat(12,minmax(0,1fr)); gap: 6px }
+  #baseline label { grid-column: span 3; padding: 8px 4px }
+  #baseline label:nth-child(n+5) { grid-column: span 4 }
+  #baseline b { font-size: 18px }
+}
+@container (max-width: 760px) {
+  .score-heading { flex-wrap: wrap }
+  .score-heading .meta { display: none }
+  #baseline-title { margin-right: auto }
+  #baseline-metric { order: 1; flex-basis: 100%; font-size: 13px }
+  #baseline span { font-size: 12px }
+}
+@container (max-width: 610px) {
+  #baseline label { grid-column: span 4; border-radius: 9px; gap: 4px 6px }
+  #baseline label:nth-child(n+4) { grid-column: span 6 }
+  #baseline input { width: 12px; height: 12px }
+  #baseline b { font-size: 16px }
+  #comparison .cycle-control { font-size: 12px; padding-right: 10px; gap: 4px }
+}
+@container (max-width: 365px) {
+  #baseline span { font-size: 11px }
+  #comparison .cycle-control svg { height: 25px; width: 25px }
+  #comparison .cycle-control { font-size: 11px }
+}
 .means { margin: 19px 0 22px; padding: 20px 2.5% 25px; display: grid; grid-template-columns: minmax(0,1fr) 15% .7fr 15% minmax(0,1fr); align-items: center; text-align: center; border-radius: 21px; background: linear-gradient(107deg,var(--soft),#fbf9fc 38%,#fbfafc 53%,#eff8f7); border: 1px solid #ede6ef; font-variant-numeric: tabular-nums }
 .mean { min-width: 0; color: var(--accent) }
 .mean.peer { color: var(--teal) }
 .model-name, .difference span { color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 34px; font-size: 15px; font-weight: 600; line-height: 1.25 }
-.peer .model-name { position: relative; padding: 5px 10px; gap: 8px; border-radius: 20px; max-width: 100%; border: 1px solid #c6dfdc; background: #ffffffab; transition: background .2s, border-color .2s }
-.peer .model-name:hover { background: white; border-color: var(--teal) }
-.peer .model-name:focus-within { outline: 2px solid var(--teal); outline-offset: 3px }
-.peer .model-name svg { width: 14px; height: 14px }
-#baseline { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 15px }
+.peer .model-name { max-width: 100%; text-wrap: balance }
 .means strong { display: block; font: 600 clamp(52px,5.1vw,76px)/1 var(--display); letter-spacing: -.06em; margin-top: 8px; white-space: nowrap }
 .means b { font-weight: inherit }
 .means small { font-size: .52em; margin-left: .06em; font-weight: 500; letter-spacing: -.05em }
@@ -914,7 +958,6 @@ details[open] summary svg { transform: rotate(180deg) }
 .plot-cover { position: absolute; background: white; pointer-events: none }
 #result-figures { scroll-margin-top: 16px }
 .cycle-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-#comparison .score-heading h3 { margin-right: auto }
 .cycle-control {
   display: inline-flex; flex: none; gap: 12px; align-items: center; border-radius: 24px;
   color: var(--accent); padding: 2px; min-height: 42px; justify-content: center;
@@ -1459,7 +1502,6 @@ table caption span {
   .score-heading .meta { font-size: 10px }
   .means { margin: 15px 0; padding: 15px 1% 18px; border-radius: 15px; grid-template-columns: minmax(0,1fr) 7% .76fr 7% minmax(0,1fr) }
   .model-name, .difference span { min-height: 31px; font-size: 13px; gap: 7px }
-  .peer .model-name { padding: 4px 8px; gap: 6px }
   .means strong { font-size: clamp(37px,6vw,52px) }
   .difference strong { font-size: clamp(25px,4.5vw,36px) }
   .score-grid { grid-template-columns: 24% minmax(0,1fr) 12% 12% 9% }
@@ -1489,9 +1531,7 @@ table caption span {
   .mean strong, .difference strong { display: flex; align-items: baseline; justify-content: center; height: clamp(34px,8.9vw,46px); line-height: 1.1 }
   .mean strong { font-size: clamp(30px,8.5vw,46px) }
   .difference strong { font-size: clamp(22px,6.4vw,35px); line-height: 1.45; gap: 3px }
-  .peer .model-name, .model-name, .difference span { gap: 5px; min-height: 30px; font-size: clamp(11px,2.9vw,13px) }
-  .peer .model-name { padding: 4px 6px }
-  .peer .model-name svg { width: 12px }
+  .model-name, .difference span { gap: 5px; min-height: 30px; font-size: clamp(11px,2.9vw,13px) }
   .point, .diamond { width: 7px; height: 7px }
   .score-heading h3 { font-size: 17px }
   .score-grid { grid-template-columns: minmax(0,1fr) 18% 19% 15%; row-gap: 0 }

@@ -436,10 +436,15 @@ const rows = [
   ['RUA-R1 (Stage 2)', 'ours', 80.0, 'RL (200)']
 ];
 const allScores = $('#all-scores'), baseline = $('#baseline');
-for (const [label, key] of rows) {
-  if (key !== 'ours') baseline.add(new Option(label, key));
-}
-baseline.value = 'lento';
+const baselines = rows.filter(([,key]) => key !== 'ours').map(([name, key, mean]) => {
+  const option = document.createElement('label');
+  option.innerHTML = `<input type="radio" name="baseline" value="${key}">
+    <span>${name}</span><b>${mean.toFixed(1)}%</b>`;
+  baseline.append(option);
+  const radio = option.querySelector('input');
+  radio.checked = key === 'lento';
+  return radio;
+});
 const means = Object.fromEntries(rows.map(([,key,mean]) => [key,mean]));
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
 for (const wave of $$('.signal')) {
@@ -492,10 +497,7 @@ const modelRows = rows.map(([name, key, mean, postTrain]) => {
     '<button aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
   const values = [mean, ...scores[key]];
   row.innerHTML = '<th scope="row">' + label + '</th>';
-  if (key !== 'ours') row.querySelector('button').onclick = () => {
-    baseline.value = key;
-    drawResults(true);
-  };
+  if (key !== 'ours') row.querySelector('button').onclick = () => chooseBaseline(key);
   for (let i = 0; i < columns.length; i++) {
     const cell = row.insertCell();
     const star = ['pear','bare'].includes(key) && [2,4,6,7,8,9].includes(i);
@@ -584,7 +586,8 @@ function placeMarkers({line, mark, dot}, a, b) {
 let lastModel = 'lento', plotFrame;
 function drawResults(animate = false, entering = false) {
   const expanded = allScores.getAttribute('aria-expanded') === 'true';
-  const key = baseline.value, other = scores[key], prev = scores[lastModel];
+  const selected = baseline.querySelector(':checked');
+  const key = selected.value, other = scores[key], prev = scores[lastModel];
   const mean = means[key], oldMean = means[lastModel];
   lastModel = key;
   for (const {row} of modelRows) {
@@ -592,7 +595,7 @@ function drawResults(animate = false, entering = false) {
     row.classList.toggle('selected', active);
     row.querySelector('button')?.setAttribute('aria-pressed', String(active));
   }
-  $('#peer-name').textContent = baseline.selectedOptions[0].text;
+  $('#peer-name').textContent = selected.labels[0].querySelector('span').textContent;
   scoreRows.forEach(({el}, i) => {
     el.hidden = !expanded && i >= 4;
     const reported = other[i] != null;
@@ -1642,7 +1645,9 @@ function autoCycle(section, target, label, duration, choices, advance) {
   );
   clock.pause();
   let enabled = !reduced, showing = false, reading = false, keyboard = false;
-  const active = () => choices.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+  const cycleLabel = heading.querySelector('.cycle-label');
+  if (cycleLabel) toggle.append(cycleLabel);
+  const active = () => choices.findIndex(b => b.checked || b.getAttribute('aria-pressed') === 'true');
   const canPlay = () => enabled && showing && !reading && !keyboard && !document.hidden && !$('dialog[open]');
   function sync() {
     if (canPlay()) clock.play();
@@ -1650,12 +1655,14 @@ function autoCycle(section, target, label, duration, choices, advance) {
   }
   function restart() {
     clock.currentTime = 0;
-    if (choices) toggle.querySelector('.cycle-count').textContent = pad(active()+1) + ' / ' + pad(choices.length);
+    if (!cycleLabel) toggle.querySelector('.cycle-count').textContent = pad(active()+1) + ' / ' + pad(choices.length);
     sync();
   }
   function setEnabled(on) {
     enabled = on;
-    const title = (on ? 'Pause ' : 'Play ') + label;
+    const action = on ? 'Pause' : cycleLabel ? 'Start' : 'Play';
+    if (cycleLabel) cycleLabel.textContent = action + ' autoplay';
+    const title = action + ' ' + label;
     toggle.title = title;
     toggle.setAttribute('aria-label',title);
     toggle.querySelector('use').setAttribute('href',on ? '#pause' : '#play');
@@ -1668,12 +1675,9 @@ function autoCycle(section, target, label, duration, choices, advance) {
   };
   clock.onfinish = () => {
     if (canPlay()) {
-      if (advance) advance();
-      else if (choices) choices[wrap(active()+1, choices.length)].click();
-      else {
-        baseline.selectedIndex = wrap(baseline.selectedIndex + 1, baseline.options.length);
-        drawResults(true);
-      }
+      const next = wrap(active()+1, choices.length);
+      if (advance) advance(next);
+      else choices[next].click();
     }
     restart();
   };
@@ -1725,15 +1729,19 @@ autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 2600, marks, () =>
 });
 const artCycle = autoCycle($('.art-study'), split, 'painting examples', 6500, $$('.paint-options button'));
 wipe.addEventListener('input', artCycle.pause);
-const modelCycle = autoCycle($('#comparison'), $('.means'), 'model comparisons', 9000);
-baseline.addEventListener('change', modelCycle.pause);
-tableBody.addEventListener('click', e => { if (e.target.closest('button')) modelCycle.pause(); });
+const modelCycle = autoCycle($('#comparison'), $('.means'), 'autoplay for baseline comparisons', 9000, baselines, next => {
+  baselines[next].checked = true;
+  drawResults(true);
+});
+// Manual choices stay in place until the reader explicitly resumes autoplay.
+function chooseBaseline(key) {
+  baselines.find(radio => radio.value === key).click();
+}
+baseline.addEventListener('click', e => {
+  if (e.target.matches('input')) modelCycle.pause();
+});
 for (const link of $$('[data-baseline]')) {
-  link.onclick = () => {
-    baseline.value = link.dataset.baseline;
-    drawResults(true);
-    modelCycle.pause();
-  };
+  link.onclick = () => chooseBaseline(link.dataset.baseline);
 }
 
 function observeSections() {
