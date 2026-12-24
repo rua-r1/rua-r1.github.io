@@ -7,7 +7,6 @@ const cycleChecks = [];
 const viewer = $('#viewer');
 const trace = $('#trace-video');
 const film = $('#film > video');
-const filmPreview = $('#film-preview');
 const phone = $('#phone-preview');
 const wrap = (index, length) => (index + length) % length;
 const pad = n => String(n).padStart(2, '0');
@@ -151,7 +150,7 @@ const shots = featured.map((ep, i) => {
 });
 
 // Pause offscreen previews and give the main video and open dialogs priority.
-let sampleVisible = false, phoneVisible = false, traceVisible = false, autoTrace = true;
+let phoneVisible = false, traceVisible = false, autoTrace = true;
 function updateMotion() {
   cycleChecks.forEach(sync => sync());
   const blocked = document.hidden || !!$('dialog[open]');
@@ -163,10 +162,6 @@ function updateMotion() {
   }
   scheduleSpin();
   const autoplay = !blocked && !paused && film.paused;
-  if (sampleVisible && autoplay && hoverShot == null && !film.hasAttribute('src')) {
-    if (!filmPreview.hasAttribute('src')) filmPreview.src = file({id: filmPreview.parentElement.dataset.episode});
-    filmPreview.play().catch(() => {});
-  } else filmPreview.pause();
   if (phoneVisible && autoplay) {
     if (!phone.hasAttribute('src')) phone.src = 'media/clips/robotwin-08.mp4#t=58,67.5';
     if (phone.currentTime < 67.4) phone.play().catch(() => {});
@@ -387,15 +382,15 @@ trace.ontimeupdate = showFrame;
 trace.onloadeddata = () => { showFrame(); updateMotion(); };
 showFrame();
 
-const movie = $('#film'), reading = $('#reading-progress');
+const movie = film.hasAttribute('src') ? $('#film') : $('.reel'), reading = $('#reading-progress');
 function scrollEffects() {
   const total = document.documentElement.scrollHeight - innerHeight;
   const y = movie.getBoundingClientRect().top;
   reading.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / total)) + ')';
   if (!reduced && y < innerHeight && y > -innerHeight) {
     const q = Math.min(1,Math.max(0, (y/innerHeight - .25)/.68));
-    movie.style.setProperty('--screen', 1 - .16*q);
-    movie.style.setProperty('--trim', (innerWidth<700?3:8)*q + '%');
+    movie.style.setProperty('--screen', 1 - .08*q);
+    movie.style.setProperty('--trim', 4*q + '%');
   }
 }
 window.addEventListener('scroll', scrollEffects, {passive:true});
@@ -406,7 +401,6 @@ const mediaObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     const el = entry.target, inView = entry.isIntersecting;
     if (el === reel) visible = inView;
-    if (el === filmPreview) sampleVisible = entry.intersectionRatio >= .4;
     if (el === phone) phoneVisible = entry.intersectionRatio >= .4;
     if (el === trace) {
       traceVisible = entry.intersectionRatio >= .4;
@@ -417,7 +411,7 @@ const mediaObserver = new IntersectionObserver(entries => {
   }
   updateMotion();
 }, {threshold: [0, .4], rootMargin: '-65px 0px 0px'});
-for (const el of [reel, phone, trace, film, filmPreview]) mediaObserver.observe(el);
+for (const el of [reel, phone, trace, film]) mediaObserver.observe(el);
 
 // Table 2 follows the key order in names. Missing entries indicate that the paper reports no comparable score.
 const scores = {
@@ -454,15 +448,40 @@ for (const wave of $$('.signal')) {
       ' 46 ' + (39-n*6) + ' 90 50 S139 ' + (50+n*3.5) + ' 180 50"/>');
   }
 }
+
+// The summary buttons keep related charts together. Deep links reveal their enclosing panel first.
+for (const group of $$('.explorer')) {
+  const choices = Array.from(group.querySelectorAll(':scope > [role="group"] > button[aria-controls]'));
+  for (const choice of choices) {
+    choice.onclick = () => {
+      for (const button of choices) {
+        const selected = button === choice;
+        button.setAttribute('aria-pressed', String(selected));
+        document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+      }
+    };
+  }
+}
+function revealTarget(hash) {
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+  const panel = target.closest('.explorer > [hidden]');
+  if (panel) $('.explorer button[aria-controls="' + panel.id + '"]').click();
+  if (target.matches('details')) target.open = true;
+}
+for (const link of $$('a[href^="#"]')) {
+  link.addEventListener('click', () => revealTarget(link.hash));
+}
+const followSection = () => revealTarget(location.hash);
+window.addEventListener('hashchange', followSection);
+followSection();
+
 // The table and dot plot share the same data. Sorting only moves rows and always puts missing scores last.
 const tableScroll = $('.table-scroll');
 const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
 tableHead.innerHTML = '<th scope="col">Model</th>';
 const columns = ['Average', ...Object.values(names)];
-for (const link of $$('a[href="#model-results"], .hero .project-stats a')) {
-  link.onclick = () => { $(link.hash).open = true; };
-}
 const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
@@ -802,7 +821,7 @@ const entrance = new IntersectionObserver(entries => {
     if (!isIntersecting) continue;
     entrance.unobserve(target);
     target.classList.add('entered');
-    if (target.matches('.findings div')) countUp(target.querySelector('dd span'));
+    if (target.matches('[data-count]')) countUp(target);
     if (target.matches('.result-layout')) drawResults(true, true);
     if (target.matches('.comparison')) revealPainting();
     if (target === tableScroll) {
@@ -1313,21 +1332,23 @@ addPhotos('quant', [
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figureFile = key => 'assets/figures/' + key + '.png?v=paper-4';
 const figures = {
-  roadmap: [2, 'Roadmap', 'How each design choice affects success and token use',
-    'The dark bars show mean success on the four shared benchmarks. The light bars show LIBERO-PRO success. The dashed line tracks tokens per episode on LIBERO-PRO.'],
-  method: [3, 'Architecture', 'RUA-Harness, DAGPO and RUA-Infra',
-    'RUA-Harness uses masks and depth to locate objects in 3D. DAGPO assigns credit to perception and action. RUA-Infra collects completed episodes as each simulator finishes.'],
-  optimization: [12, 'Training dynamics', 'How the curriculum changes the training signal',
-    'When every rollout in a group earns the same reward, the group provides no relative ranking. After the switch to seven simulators at step 66, fewer groups are discarded.'],
-  robustness: [7, 'Robustness', 'What happens when the instruction or scene changes?',
-    'On LIBERO-PRO, RUA-R1 scores 87.2% on object changes, 87.5% on position changes, 93.5% on rephrased instructions, and 84.9% on recombined goals.'],
-  efficiency: [8, 'Efficiency', 'Token use and actions per call',
-    'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode compared with 47,000 for PEAR-27B, a reduction of 78.5%.']
+  roadmap: [2, 'Ablations', 'Success and token use by training configuration',
+    'Dark bars show four-benchmark means. Light bars and the dashed line show LIBERO-PRO success and token use.'],
+  method: [3, 'Architecture', 'Perception, action and policy updates',
+    'The agent locates a target, chooses a sequence of moves and checks the result. Completed episodes feed the next policy update.'],
+  optimization: [12, 'Training dynamics', 'Learning from differences in reward',
+    'After step 65, fewer groups receive identical rewards across all rollouts.'],
+  robustness: [7, 'Robustness', 'LIBERO-PRO success by type of change',
+    'Success ranges from 84.9% on recombined goals to 93.5% on rephrased instructions.'],
+  efficiency: [8, 'Efficiency', 'Generated tokens per episode on LIBERO-PRO',
+    'RUA-R1 uses 10,100 tokens per episode compared with 47,000 for PEAR-27B.'],
+  reasoning: [9, 'Reasoning', 'General capabilities after robot training',
+    'Mean accuracy across seven vision, reasoning and coding tests changes from 81.82% to 81.96%.']
 };
 // Reserve the height of the tallest diagram so the page stays still as slides change.
 const figureSizes = {
   roadmap:[2150,944], method:[3136,1674], optimization:[2150,849],
-  robustness:[2150,777], efficiency:[2150,785]
+  robustness:[2150,777], efficiency:[2150,785], reasoning:[2150,855]
 };
 for (const panel of $$('.figure-set')) {
   panel.insertAdjacentHTML('beforeend', `
@@ -1500,7 +1521,6 @@ const studyTitles = {
   transfer: 'Figure 4 · Success on LIBERO and LIBERO-PRO',
   scaling: 'Figure 5 · Transfer on matched tasks and success across simulators',
   dynamics: 'Figure 6 · Learning curves and sample efficiency',
-  reasoning: 'Figure 9 · General capabilities after robot training',
   physical: 'Figure 11 · Task success and completion time on real robots',
   phone: 'Figure 13 · Phone placement on RoboTwin 2.0',
   recovery: 'Figure 15 · Recovery after an empty grasp'
@@ -1686,11 +1706,7 @@ for (const panel of $$('.figure-set')) {
   autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
     method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
 }
-const hardwareCycle = autoCycle($('#hardware'), $('.hardware-shots'), 'real robot photos', 4000, tasks);
-$('#see-board').onclick = () => {
-  tasks[3].click();
-  hardwareCycle.pause();
-};
+autoCycle($('#hardware'), $('.hardware-shots'), 'real robot photos', 4000, tasks);
 autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 2600, marks, () => {
   if (chosen === configs.length - 1) {
     chosen = 0;
@@ -1706,17 +1722,17 @@ for (const link of $$('[data-baseline]')) {
   link.onclick = () => {
     baseline.value = link.dataset.baseline;
     drawResults(true);
-    modelCycle.restart();
+    modelCycle.pause();
   };
 }
 
 function observeSections() {
   onArrival($$(`
-    #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings div,
+    #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings button, [data-count],
     #figure-1, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .sim-mix button, .result-layout, .results-table, .table-scroll,
-    .hardware-shots, .task-times, .sim-mix, .scale-layout, .case-feature, .art-study, .comparison, .transfer-tests, .recovery, .cognition, .filters,
-    .cite-author, .cite-inst, .cite-tools
+    .hardware-shots, .task-times, .sim-mix, .scale-layout, .case-feature, .art-study, .comparison,
+    .transfer-tests, .recovery, .filters, .cite-tools
   `));
 }
 if (intro.open) intro.addEventListener('close', observeSections, {once: true});
