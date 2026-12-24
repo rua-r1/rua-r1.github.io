@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=transfer-1">
+  <link rel="stylesheet" href="style.css?v=studies-2">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=transfer-1"></script>
+  <script defer src="site.js?v=studies-2"></script>
   <script defer src="arm.js"></script>
 </head>
 <body>
@@ -73,7 +73,7 @@
           </defs>
           <image width="2376" height="576" href="assets/rua-r1.png" mask="url(#logo-ink)"/>
         </svg>
-        <p>One policy across seven simulators</p>
+        <p>Learning by trial and error</p>
       </div>
       <div class="real-scenes">
         <figure><img src="media/intro/arx-x5.png" alt=""><figcaption>ARX X5</figcaption></figure>
@@ -176,7 +176,6 @@
               <ul aria-labelledby="soon-label">
                 <li>Public paper</li>
                 <li>Model weights</li>
-                <li>3-min film</li>
                 <li>Dataset</li>
                 <li>Docs</li>
               </ul>
@@ -195,11 +194,11 @@
         <div class="overview-lead">
           <div>
             <h2>Can robots learn without demonstrations?</h2>
-            <p class="intro">We train a vision-language model, Qwen3.8-27B, by trial and error in seven simulators. Online reinforcement learning gives the agent feedback on its own attempts. We then test the same policy on four real robot setups without further training.</p>
+            <p class="intro">We train Qwen3.8-27B through online reinforcement learning in simulation. The resulting policy controls real robots without fine-tuning.</p>
             <p class="intro">RUA-R1 reaches <a href="#comparison">80.0% mean success</a> on four shared manipulation benchmarks, 9.7 percentage points above Lento 1.0.</p>
           </div>
           <div class="transfer" role="group" aria-label="Seven training simulators feed one policy, tested on RoboUniverse without further training">
-            <div class="inputs" aria-hidden="true"></div>
+            <div class="inputs" aria-hidden="true">Online RL</div>
             <div class="paths" aria-hidden="true">
               <svg viewBox="0 0 160 210" preserveAspectRatio="none"><path class="output" d="M80 105H160" pathLength="1"/></svg>
               <img src="assets/infinity.png" width="448" height="448" alt="">
@@ -245,22 +244,22 @@
             <span><svg><use href="#play"/></svg> RoboDojo simulation &nbsp; 0:10</span>
           </button>
           <figcaption>
-            <span class="film-meta"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg> Project film <span>3 min</span></span>
-            <strong>Seven simulators.<br>One policy.</strong>
+            <span class="film-meta"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg> Full film <span>3 min</span></span>
+            <strong>From simulation<br>to the lab</strong>
             <span class="coming">Coming soon</span>
           </figcaption>
         </figure>
       </div>
-      <div id="showcase" role="region" aria-roledescription="carousel" aria-label="Featured simulation rollouts">
+      <div id="showcase" role="region" aria-roledescription="carousel" aria-label="Selected robot skills in simulation">
         <div class="reel-heading container">
-          <span class="label">Simulation previews</span>
+          <span class="label">Skills in simulation</span>
           <a class="text-btn" href="#demos">Explore all 90 <svg><use href="#right"/></svg></a>
         </div>
         <div class="reel"></div>
         <div class="reel-controls">
-          <button class="round prev" aria-label="Previous benchmark"><svg><use href="#left"/></svg></button>
+          <button class="round prev" aria-label="Previous skill"><svg><use href="#left"/></svg></button>
           <div class="dots"></div>
-          <button class="round next" aria-label="Next benchmark"><svg><use href="#right"/></svg></button>
+          <button class="round next" aria-label="Next skill"><svg><use href="#right"/></svg></button>
           <button id="motion" aria-label="Pause previews" class="round"><svg><use href="#pause"/></svg></button>
         </div>
       </div>
@@ -270,7 +269,7 @@
         <div class="cycle-slot"><div class="label">03 &nbsp;/&nbsp; Real-world transfer</div></div>
         <div class="study-lead">
           <h2>One policy, four real robot setups</h2>
-          <p class="intro">We test zero-shot transfer on single- and dual-arm Franka FR3, bimanual ARX X5 and bimanual YAM. All four setups use the same policy without further training. Select a task to explore the photos from Figure 1b.</p>
+          <p class="intro">We test zero-shot transfer on single- and dual-arm Franka FR3, bimanual ARX X5 and bimanual YAM. Explore eight real-world tasks from Figure 1b.</p>
         </div>
         <div class="hardware-shots" role="group" aria-label="Eight real-world task photos from Figure 1b">
           <div class="routes" aria-hidden="true">
@@ -329,7 +328,7 @@
         <div class="cycle-slot"><div class="label">04 &nbsp;/&nbsp; Scaling</div></div>
         <div class="study-lead">
           <h2>Why train across simulators?</h2>
-          <p class="intro">In a single simulator, a robot can overfit to one camera angle or gripper. Across four benchmarks, mean success rises from <strong>67.3% with one simulator to 80.0% with seven.</strong></p>
+          <p class="intro">Training in a single simulator risks overfitting to one camera angle or gripper. Across four benchmarks, mean success rises from <strong>67.3% to 80.0%</strong> between the one- and seven-simulator runs.</p>
         </div>
         <div class="figure-tabs" id="measures" role="group" aria-label="Select a success metric"></div>
         <div class="scale-layout">
@@ -357,8 +356,11 @@
             <div class="axis-label">Training simulators</div>
           </div>
         </div>
-        <div class="sim-mix" aria-label="Training environments in the selected run" role="group"></div>
-        <p class="scale-note"><b>Table 3</b> &nbsp; Each point represents a separate run. Both the training mix and number of updates vary. The two-simulator run includes only two RoboDojo tasks.</p>
+        <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
+        <div class="scale-source">
+          <p class="scale-note"><b>Table 3</b> &nbsp; Each point is a separate run with its own mix and update budget. The two-simulator run includes only two RoboDojo tasks.</p>
+          <button class="text-btn study-link" data-study="scaling" aria-haspopup="dialog">View Figure 5 <svg aria-hidden="true"><use href="#more"/></svg></button>
+        </div>
       </div>
     </section>
     <section id="method" class="chapter">
@@ -449,15 +451,14 @@
             <article>
               <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
               <h4>Learn to locate and move objects</h4>
-              <p>The agent starts with five simulators. It learns how image coordinates relate to physical positions as it grasps, stacks, and paints.</p>
+              <p>In five simulators, the agent learns to map image coordinates to physical positions as it grasps, stacks and paints.</p>
             </article>
             <article>
               <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
               <h4>Coordinate two arms</h4>
-              <p>RoboTwin 2.0 and RoboDojo join the original five. The sampler favors tasks near the edge of the agent’s current ability.</p>
+              <p>RoboTwin 2.0 and RoboDojo add bimanual tasks. The sampler favors tasks near the edge of the agent’s current ability.</p>
             </article>
           </div>
-          <div class="training-sims" aria-label="Browse rollouts by training simulator"></div>
         </div>
       </div>
     </section>
@@ -465,14 +466,17 @@
       <div class="container">
         <div class="label">06 &nbsp;/&nbsp; Benchmark results</div>
         <h2>Generalization across simulators</h2>
-        <p class="intro">We test transfer in two ways. LIBERO-PRO changes the instructions, objects and layout of familiar tasks. RoboUniverse introduces a simulator the agent never trained in.</p>
+        <p class="intro">LIBERO-PRO varies instructions, objects and layouts across 780 episodes. RoboUniverse tests transfer to a simulator held out of training.</p>
         <div class="transfer-tests">
           <div>
-            <div class="meta">New conditions &nbsp; / &nbsp; Same policy</div>
+            <div class="test-heading">
+              <div class="meta">New conditions</div>
+              <button class="text-btn study-link" data-study="transfer" aria-haspopup="dialog">Transfer chart <svg aria-hidden="true"><use href="#more"/></svg></button>
+            </div>
             <div class="evidence"><span>LIBERO <b>89.0%</b></span><svg><use href="#right"/></svg><span>LIBERO-PRO <b>88.3%</b></span></div>
           </div>
           <div>
-            <div class="meta">Unseen simulator &nbsp; / &nbsp; RoboUniverse</div>
+            <div class="meta">Unseen environment &nbsp; / &nbsp; RoboUniverse</div>
             <div class="evidence"><span>Base + harness <b>10.5%</b></span><svg><use href="#right"/></svg><span>RUA-R1 <b>34.0%</b></span></div>
           </div>
         </div>
@@ -532,8 +536,8 @@
             <p><b>—</b> Not reported <span><b>*</b> PEAR’s native 256k context workflow</span></p>
           </div>
         </details>
-        <div id="result-figures" class="figure-set" data-figures="transfer scaling robustness efficiency reasoning recovery">
-          <h3>Transfer, efficiency, and recovery</h3>
+        <div id="result-figures" class="figure-set" data-figures="robustness efficiency">
+          <h3>Robustness and efficiency</h3>
         </div>
       </div>
     </section>
@@ -545,8 +549,7 @@
           <div>
             <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; Bimanual manipulation</div>
             <h3>Putting a phone on a stand</h3>
-            <p>With the stand near the limit of the arm’s reach, a straight downward approach falls short. RUA-R1 moves to an intermediate position and tilts the wrist forward 45° to seat the phone.</p>
-            <p>RUA-R1 completes all five held-out trials of this task. The base model completes none. Figure 10 compares one run from each model.</p>
+            <p>When a straight approach falls short, RUA-R1 moves closer and tilts its wrist 45° to seat the phone. It succeeds in all five held-out trials. The base model succeeds in none.</p>
             <div class="case-actions">
               <button class="btn" id="open-phone">View Figure 10 <svg><use href="#more"/></svg></button>
             </div>
@@ -573,8 +576,7 @@
           <div>
             <div class="meta">RoboPaint &nbsp; / &nbsp; Continuous strokes</div>
             <h3>Painting from an unfamiliar image</h3>
-            <p>The robot plans up to 16 brush waypoints at a time. Between strokes it checks the canvas against the reference before choosing its next color and path.</p>
-            <p>Pick a drawing and drag the divider to compare the original with the robot’s brushwork.</p>
+            <p>RUA-R1 plans up to 16 brush waypoints at a time and checks the canvas between strokes. Drag the divider to compare the painting with the reference.</p>
             <div class="paint-options" role="group" aria-label="Choose a reference image"></div>
             <button class="text-btn" data-benchmark="robopaint">Explore painting videos <svg><use href="#right"/></svg></button>
           </div>
@@ -583,8 +585,8 @@
           <div>
             <div class="meta">LIBERO-PRO &nbsp; / &nbsp; Error recovery</div>
             <h3>What if the gripper misses?</h3>
-            <p>Closing the gripper on air need not end a trial. We count how often the agent still finishes the task after at least one empty grasp.</p>
-            <a class="text-btn" id="see-recovery" href="#result-figures">See the recovery study <svg><use href="#right"/></svg></a>
+            <p>We measure the share of LIBERO-PRO trials that end in success after at least one empty grasp.</p>
+            <button class="text-btn study-link" data-study="recovery" aria-haspopup="dialog" id="see-recovery">View Figure 12 <svg aria-hidden="true"><use href="#more"/></svg></button>
           </div>
           <div class="recovery-plot">
             <div class="recovery-gain">
@@ -608,16 +610,17 @@
         </div>
         <div class="cognition">
           <div>
-            <div class="meta">Real robots &nbsp; / &nbsp; Reasoning and memory</div>
+            <div class="meta">Real robots &nbsp; / &nbsp; Working memory</div>
             <h3>Keeping track across moves</h3>
-            <p>Remembering a stacking sequence and writing the solution to an equation on a whiteboard both put reasoning to work on a real robot. In tic-tac-toe, the robot has to read the board, choose its move and place the mark.</p>
+            <p>Stacking blocks from memory and solving equations on a whiteboard both require planning. In tic-tac-toe the robot must read the board, choose a move and place its mark.</p>
             <a class="text-btn" id="see-board" href="#hardware">View tic-tac-toe <svg><use href="#right"/></svg></a>
           </div>
           <div>
-            <div class="meta">General reasoning &nbsp; / &nbsp; Figure 8</div>
+            <div class="meta">Beyond robotics</div>
             <h3>Does robot training affect reasoning?</h3>
-            <p>Across seven tests covering vision, reasoning, coding and instruction following, average accuracy stays close to the base model’s score.</p>
+            <p>Across seven tests of vision, reasoning, coding and instruction following, mean accuracy stays close to the base model’s score.</p>
             <div class="evidence"><span>Base <b>81.82%</b></span><svg><use href="#right"/></svg><span>RUA-R1 <b>81.96%</b></span></div>
+            <button class="text-btn study-link" data-study="reasoning" aria-haspopup="dialog">View Figure 8 <svg aria-hidden="true"><use href="#more"/></svg></button>
           </div>
         </div>
         <details class="abstract">

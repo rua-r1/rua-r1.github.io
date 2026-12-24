@@ -97,20 +97,29 @@ const waveObserver = new ResizeObserver(entries => entries.forEach(entry => draw
 waveObserver.observe($('#waves'));
 
 
-// Show one clip per benchmark. Only the center clip plays automatically.
-const featured = ['robouniverse-03','robodojo-01','robopaint-04','libero-05','robotwin-06',
-  'liberopro-09','maniskill-03','robolab-01','metaworld-01'].map(id => episodes.find(e => e.id === id));
+// Feature distinct skills here. The full gallery still groups every rollout by benchmark.
+const highlights = [
+  ['robouniverse-08', 'Two-arm handoff'],
+  ['robodojo-04', 'Equation solving'],
+  ['maniskill-10', 'Tracing a triangle'],
+  ['robotwin-02', 'Weighing a bell'],
+  ['robolab-05', 'Counting objects'],
+  ['metaworld-04', 'Opening a hinged door'],
+  ['liberopro-01', 'Filing a book']
+];
+const featured = highlights.map(([id]) => episodes.find(ep => ep.id === id));
 let current = 0, paused = reduced, visible = false, hoverShot = null, dragStart = null;
 const reel = $('.reel');
 const shots = featured.map((ep, i) => {
   const shot = document.createElement('button');
   shot.className = 'shot';
+  const skill = highlights[i][1];
   shot.innerHTML = '<video muted playsinline preload="none" poster="' + poster(ep) + '"></video>' +
-    '<span class="scene-name">' + names[ep.env] + '</span><svg class="open"><use href="#more"/></svg>';
+    '<span class="scene-name"><small>' + names[ep.env] + '</small>' + skill + '</span><svg class="open"><use href="#more"/></svg>';
   shot.onclick = () => i === current ? openViewer(featured, i, 'clips', shot) : focusShot(i);
   reel.append(shot);
   const dot = document.createElement('button');
-  dot.setAttribute('aria-label', 'Preview ' + names[ep.env]);
+  dot.setAttribute('aria-label', 'Preview ' + skill);
   dot.onclick = () => focusShot(i);
   $('.dots').append(dot);
   const video = shot.querySelector('video');
@@ -127,7 +136,7 @@ const shots = featured.map((ep, i) => {
     hoverShot = i;
     updateMotion();
   };
-  return { shot, video, dot };
+  return { shot, video, dot, skill };
 });
 
 // Pause offscreen previews and give the main video and open dialogs priority.
@@ -174,13 +183,14 @@ function updateMotion() {
 function focusShot(index) {
   hoverShot = null;
   current = wrap(index, featured.length);
-  shots.forEach(({shot, video, dot}, i) => {
-    const offset = wrap(i - current + 4, featured.length) - 4;
+  const middle = Math.floor(featured.length / 2);
+  shots.forEach(({shot, video, dot, skill}, i) => {
+    const offset = wrap(i - current + middle, featured.length) - middle;
     const depth = Math.abs(offset);
     shot.style.setProperty('--dir', Math.sign(offset) || 1);
     shot.dataset.depth = depth;
     shot.tabIndex = depth === 0 ? 0 : -1;
-    shot.setAttribute('aria-label', (depth ? 'Preview ' : 'Open ') + names[featured[i].env]);
+    shot.setAttribute('aria-label', (depth ? 'Preview ' : 'Open ') + skill + ' in ' + names[featured[i].env]);
     shot.setAttribute('aria-hidden', depth > 2 ? 'true' : 'false');
     if (depth === 0) dot.setAttribute('aria-current', 'true');
     else dot.removeAttribute('aria-current');
@@ -516,11 +526,10 @@ tableScroll.onscroll = syncColumns;
 new ResizeObserver(syncColumns).observe(tableScroll);
 
 const scoreRows = Object.entries(names).map(([key, name], i) => {
-  const ep = featured.find(item => item.env === key);
   const el = document.createElement('div');
   el.className = 'score-grid score';
   el.innerHTML = '<button data-benchmark="' + key + '" aria-label="Watch ' + name + ' rollouts">' +
-    '<span><img loading="lazy" alt="" src="' + poster(ep) + '">' + icon('play') + '</span>' +
+    '<span>' + icon('play') + '</span>' +
     name + (key === 'robopaint' ? '*' : '') + '</button>' +
     '<div class="plot"><svg aria-hidden="true"><line/><path d="M0 -7 7 0 0 7 -7 0Z"/><circle r="6.5"/></svg></div>' +
     '<span class="our-score">' + scores.ours[i].toFixed(1) + '</span><span class="peer-score"></span><span class="gap"></span>';
@@ -657,19 +666,23 @@ stations.forEach((station, index) => {
 });
 tasks[0].click();
 
-// Use the same seven inputs as the training list. RoboUniverse is the held-out simulator.
-const training = ['libero','robolab','maniskill','metaworld','robopaint','robotwin','robodojo'];
+// Keep the five first-stage simulators first. RoboUniverse is held out.
+const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',
+  'robopaint-02','robotwin-01','robodojo-03'].map(id => episodes.find(ep => ep.id === id));
+const training = trainingClips.map(ep => ep.env);
 const configs = [
   {updates:65, sims:['libero']},
   {updates:65, sims:['libero','robodojo']},
   {updates:78, sims:training.slice(0,5)},
   {updates:200, sims:training}
 ];
-const mix = training.map((key, i) => {
-  const item = document.createElement('div');
-  const image = featured.find(ep => ep.env === key);
+const mix = trainingClips.map((ep, i) => {
+  const item = document.createElement('button');
+  item.dataset.benchmark = ep.env;
+  item.dataset.rollout = ep.id;
+  item.title = 'Watch ' + names[ep.env] + ' rollouts';
   item.style.setProperty('--delay', i * 48 + 'ms');
-  item.innerHTML = '<img src="' + poster(image) + '" alt="" loading="lazy"><span>' + names[key] + '</span>';
+  item.innerHTML = '<img src="' + poster(ep) + '" alt="" loading="lazy"><span>' + names[ep.env] + '</span>';
   $('.sim-mix').append(item);
   return item;
 });
@@ -711,7 +724,7 @@ function selectConfig(i) {
   mix.forEach((item, k) => {
     const active = sims.includes(training[k]);
     item.classList.toggle('used',active);
-    item.setAttribute('aria-hidden',String(!active));
+    item.setAttribute('aria-label', item.title + (active ? ', used in this run' : ', held out of this run'));
   });
   chosen = i;
   marks.forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
@@ -719,7 +732,7 @@ function selectConfig(i) {
   const score = $('#scale-score');
   if (score.textContent !== value && !reduced) score.animate([{opacity:.25, translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:280});
   score.textContent = value;
-  $('#scale-label').textContent = series[metric][0];
+  $('#scale-label').textContent = metric ? series[metric][0] + ' success' : 'Mean success';
   $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
   const delta = series[metric][1][i] - series[metric][1][0];
   $('#scale-delta').textContent = i ? signed(delta) + ' pp vs. one simulator' : 'Single-simulator reference';
@@ -1214,7 +1227,7 @@ $('#copy').onclick = async () => {
   }, 1800);
 };
 
-// Figure 2 now shows the method. Keep the LIBERO comparison in Results without reusing its figure number.
+// Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figures = {
   method: [2, 'Full method', 'RUA-Harness, DAGPO and RUA-Infra',
     'To lift the red cube, the agent locates it in 3D and plans a sequence of movements. DAGPO assigns credit to perception and action. RUA-Infra collects completed rollouts from simulators that run at different speeds.'],
@@ -1222,24 +1235,15 @@ const figures = {
     'A segmentation mask identifies the object. Depth turns its image position into a 3D target. The robot can then execute up to four movements before the model looks again. The initial view stays in context throughout the task.'],
   training: [4, 'DAGPO & RUA-Infra', 'Training across simulators with different speeds',
     'DAGPO updates a single policy for perception and action. RUA-Infra releases a simulator slot as soon as an episode ends, so other robots can start work while slower episodes finish.'],
-  transfer: [null, 'Transfer', 'Success rates on LIBERO and LIBERO-PRO',
-    'Across 780 LIBERO-PRO episodes, RUA-R1 succeeds 88.3% of the time. Its standard LIBERO score is 89.0%. Lento 1.0 scores 76.7% and 84.9% on those same benchmarks.'],
-  scaling: [5, 'Scaling', 'Training in one, two, five, or seven simulators',
-    'The mean success rate on the four common benchmarks rises from 67.3% with LIBERO alone to 80.0% with seven simulators. The seven-simulator run uses 200 updates, compared with 65 for the single-simulator run.'],
   robustness: [6, 'Robustness', 'What happens when the instruction or scene changes?',
     'On LIBERO-PRO, RUA-R1 scores 87.2% on object changes, 87.5% on position changes, 93.5% on rephrased instructions, and 84.9% on recombined goals.'],
   efficiency: [7, 'Efficiency', 'Fewer decisions per episode',
-    'Allowing four actions per call reduces the average number of turns from 38.0 to 22.9 on LIBERO-PRO. RUA-R1 generates 10,100 tokens per episode, compared with 47,000 for PEAR-27B.'],
-  reasoning: [8, 'Reasoning', 'General capabilities after robot training',
-    'Across seven multimodal, reasoning, coding, and instruction-following benchmarks, the macro average is 81.96% for RUA-R1 and 81.82% for the original Qwen3.8-27B. Results vary by task.'],
-  recovery: [12, 'Recovery', 'How often does a failed grasp lead to another attempt that works?',
-    'On LIBERO-PRO, 61.1% of episodes with an empty grasp end in success after seven-simulator training. The corresponding rate for the LIBERO-only policy is 46.2%.']
+    'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode, compared with 47,000 for PEAR-27B.']
 };
 // Stack slides in one grid. Size the image, caption and description rows to their tallest entries.
 const figureSizes = {
   method:[3136,1696], harness:[2150,716], training:[2150,779],
-  transfer:[2150,976], scaling:[2150,842], robustness:[2150,802],
-  efficiency:[2150,758], reasoning:[2150,811], recovery:[2150,876]
+  robustness:[2150,802], efficiency:[2150,758]
 };
 for (const panel of $$('.figure-set')) {
   panel.insertAdjacentHTML('beforeend', `
@@ -1299,7 +1303,11 @@ function revealDiagram(page) {
       {duration:760, easing:'cubic-bezier(.22,.65,.25,1)'});
     return;
   }
-  // Reveal bars from the bottom and lines from the left, then remove the overlays to show the original figure.
+  revealPlots(art, plots);
+}
+
+// Use the same animated axes and plot regions in the carousel and in the zoom viewer.
+function revealPlots(art, plots) {
   art.querySelectorAll('.plot-cover').forEach(el => el.remove());
   plots.forEach(([x,y,w,h,groups], panelIndex) => {
     const count = groups || 1;
@@ -1326,6 +1334,7 @@ const regionNotes = {
 };
 let zoom = 1;
 function setZoom(value, region) {
+  viewport.querySelectorAll('.plot-cover').forEach(el => el.remove());
   if (!full.naturalWidth) return;
   const x = region ? Number(region.dataset.x) : (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
   const y = region ? Number(region.dataset.y || .326) : (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
@@ -1380,7 +1389,11 @@ function openFigure(src, title, origin) {
   info.hidden = true;
   viewport.style.width = viewport.style.height = '';
   figureViewer.classList.toggle('photo-view', !!origin.closest('.hardware-shots'));
-  full.onload = () => setZoom(1);
+  full.onload = () => {
+    setZoom(1);
+    const plots = plotRegions[origin.dataset.study];
+    if (plots && !reduced && figureViewer.open) revealPlots(viewport, plots);
+  };
   full.style.width = '100%';
   full.src = src;
   full.alt = title;
@@ -1394,6 +1407,16 @@ window.addEventListener('resize', () => {
 });
 for (const b of $$('.expand')) {
   b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
+}
+const studyTitles = {
+  scaling: 'Figure 5 · Training across one, two, five and seven simulators',
+  transfer: 'LIBERO and LIBERO-PRO · Success by model',
+  reasoning: 'Figure 8 · General capabilities after robot training',
+  recovery: 'Figure 12 · Recovery after an empty grasp'
+};
+for (const button of $$('[data-study]')) {
+  const key = button.dataset.study;
+  button.onclick = () => openFigure('assets/figures/' + key + '.png', studyTitles[key], button);
 }
 $('#open-phone').onclick = () => openFigure('assets/figures/phone.png', 'Figure 10 · Phone placement on RoboTwin 2.0', $('#open-phone'));
 $('#larger').onclick = () => setZoom(zoom + 1);
@@ -1446,30 +1469,26 @@ for (const btn of $$('[data-enlarge]')) {
   };
 }
 
-training.forEach((key, i) => {
-  const b = document.createElement('button');
-  const image = featured.find(ep => ep.env === key);
-  b.dataset.benchmark = key;
-  b.innerHTML = '<img loading="lazy" src="' + poster(image) + '" alt=""><span>' + names[key] + '</span>';
-  b.title = 'Watch ' + names[key] + ' rollouts';
-  $('.training-sims').append(b);
-  $('.inputs').append(b.firstChild.cloneNode());
+// Seven animated inputs converge on one policy before transfer to the unseen simulator.
+training.forEach((_, i) => {
   const y = 15 + i * 30;
   $('.paths svg').insertAdjacentHTML('beforeend',
-    '<path pathLength="1" d="M0 ' + y + ' C47 ' + y + ' 40 105 80 105"/>');
+    `<g style="--order:${i}"><path pathLength="1" d="M5 ${y} C47 ${y} 40 105 80 105"/>
+      <circle cx="5" cy="${y}" r="4"/></g>`);
 });
-function visitRing(env) {
+function visitRing(env, rollout) {
   if (!reelOrder.includes(env)) return;
   if (benchmark.value !== 'all' || annotated.checked || taskQuery.value) resetGallery();
   const ring = rings.find(r => r.env === env);
-  selectRing(ring,0);
+  const index = rollout ? ring.items.findIndex(ep => ep.id === rollout) : 0;
+  selectRing(ring, index);
   gallery.scrollIntoView({block:'center'});
 }
 for (const b of $$('[data-benchmark]')) {
   b.onclick = () => {
     const key = b.dataset.benchmark;
     if (location.hash !== '#rollouts-' + key) history.pushState(null, '', '#rollouts-' + key);
-    visitRing(key);
+    visitRing(key, b.dataset.rollout);
   };
 }
 window.addEventListener('hashchange', () => {
@@ -1574,12 +1593,8 @@ function autoCycle(section, target, label, duration, choices, advance) {
 
 for (const panel of $$('.figure-set')) {
   const method = panel.id === 'figure-2';
-  const cycle = autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
+  autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
     method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
-  if (!method) $('#see-recovery').onclick = () => {
-    panel.querySelector('button[data-figure="recovery"]').click();
-    cycle.pause();
-  };
 }
 const hardwareCycle = autoCycle($('#hardware'), $('.hardware-shots'), 'real robot photos', 4000, tasks);
 $('#see-board').onclick = () => {
@@ -1607,7 +1622,7 @@ function observeSections() {
   onArrival($$(`
     #showcase, .label, .chapter h2, .chapter .intro, .abstract, .transfer, .findings div,
     #figure-1, .trace, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
-    .training-track, .stages article, .training-sims button, .result-layout, .results-table, .table-scroll,
+    .training-track, .stages article, .sim-mix button, .result-layout, .results-table, .table-scroll,
     .hardware-shots, .task-times, .sim-mix, .scale-layout, .case-feature, .art-study, .comparison, .transfer-tests, .recovery, .cognition, .filters,
     .cite-author, .cite-inst, .cite-tools
   `));

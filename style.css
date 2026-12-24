@@ -119,9 +119,8 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .upcoming ul { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; gap: 4px 17px }
 .upcoming li { position: relative; white-space: nowrap }
 .upcoming li+li::before { content: ""; position: absolute; width: 3px; height: 3px; top: 50%; left: -10px; border-radius: 50%; background: #ad92b2 }
-@container (max-width: 585px) {
-  .upcoming ul { display: grid; grid-template-columns: repeat(3,max-content) }
-  .upcoming li:nth-child(3n+1)::before { content: none }
+@container (max-width: 460px) {
+  .upcoming { flex-direction: column }
 }
 .arm-art { order: -1; position: relative; isolation: isolate; height: var(--arm-space); width: min(87vw,var(--arm-space) * 1.25) }
 #arm { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none }
@@ -187,10 +186,11 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .reel.dragging, .reel.dragging .shot { cursor: grabbing; transition: none }
 .shot:hover, .shot:focus-visible { opacity: 1; filter: brightness(1.08) }
 .shot video { height: 100%; width: 100%; object-fit: cover; pointer-events: none }
-.shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff36; background: linear-gradient(0deg, #03030ad9, transparent 36%) }
+.shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #ffffff36; background: linear-gradient(0deg, #03030ad9, transparent 50%) }
 .shot[data-depth="0"]::after { box-shadow: inset 0 0 0 1px #ffffff88 }
-.shot .scene-name { display: flex; align-items: center; gap: 10px; position: absolute; left: 21px; bottom: 17px; font-size: 17px; font-weight: 540; z-index: 1; text-shadow: 0 1px 5px #0008; letter-spacing: -.025em }
-.scene-name::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f6d0ff; box-shadow: 0 0 10px #660874bb }
+.shot .scene-name { display: grid; gap: 5px; position: absolute; left: 21px; right: 46px; bottom: 17px; font: 600 clamp(18px,1.6vw,25px)/1.15 var(--display); z-index: 1; text-shadow: 0 1px 5px #0008; letter-spacing: -.03em }
+.scene-name small { display: flex; align-items: center; gap: 8px; font: 500 12px/1.2 var(--mono); letter-spacing: .07em; text-transform: uppercase }
+.scene-name small::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f6d0ff; box-shadow: 0 0 10px #660874bb }
 .shot .open { position: absolute; z-index: 1; bottom: 21px; right: 20px; width: 20px; height: 20px; opacity: 0 }
 .shot[data-depth="0"] .open { opacity: 1 }
 .shot::before { position: absolute; content: ""; height: 3px; bottom: 0; left: 0; width: 100%; background: #e6b2fc; z-index: 1; transform: scaleX(var(--played,0)); transform-origin: left; transition: transform .23s linear }
@@ -504,15 +504,14 @@ h3 { font-size: 25px; letter-spacing: -.035em }
 .axis, .plot { position: relative; min-width: 0; margin: 0 clamp(18px,2vw,32px) }
 .axis { font: 12px var(--mono); display: flex; justify-content: space-between; color: var(--secondary) }
 .axis span { width: 0; display: flex; justify-content: center }
-.score { min-height: 67px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 550; transition: background .25s }
+.score { min-height: 56px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 550; transition: background .25s }
 .score:last-child { border-bottom: 1px solid var(--line) }
 .score button { display: flex; gap: clamp(10px,1.2vw,17px); align-items: center; font-size: 15px; font-weight: 550; text-align: left; padding-block: 10px }
-.score button span { position: relative; color: white; flex: none; overflow: hidden; border-radius: 8px; background: #190f24 }
-.score button img { width: 65px; height: 43px; object-fit: cover; opacity: .78; transition: scale .45s, opacity .3s }
-.score button svg { position: absolute; inset: 0; width: 15px; height: 15px; margin: auto; filter: drop-shadow(0 1px 3px #211425b3); transition: scale .25s }
+.score button span { position: relative; flex: none; width: 31px; height: 31px; color: var(--accent); border-radius: 50%; background: var(--panel); border: 1px solid var(--line); transition: scale .35s, background-color .3s }
+.score button svg { position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; transition: scale .25s }
 .score:hover, .score:focus-within { background: #faf7fb }
 .score button:hover, .score button:focus-visible { color: var(--accent) }
-.score button:hover img { scale: 1.09; opacity: .62 }
+.score button:is(:hover,:focus-visible) span { scale: 1.09; background: var(--soft) }
 .score button:hover svg { scale: 1.24 }
 .plot { display: grid; align-items: center; align-self: stretch; background: linear-gradient(90deg, #e6deeb 1px, transparent 1px) 0 0/20% 100%; box-shadow: 1px 0 #e6deeb }
 .plot::before { content: ""; position: absolute; width: 100%; height: 1px; background: #e1d7e6 }
@@ -786,11 +785,11 @@ figcaption { margin-top: 8px; font-size: 13px }
 .overview-lead .intro a, .gallery-note a { white-space: nowrap; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #c7a6cd }
 .overview-lead .intro a:hover, .gallery-note a:hover { text-decoration-color: currentColor }
 .overview-lead { display: grid; grid-template-columns: 1.22fr 1fr; align-items: center; gap: 6% }
-.transfer { display: grid; grid-template-columns: 12% 43% 45%; align-items: center }
-.inputs { display: grid; gap: 3px }
-.inputs img { width: 100%; aspect-ratio: 1.9; object-fit: cover; border-radius: 4px }
-.paths { position: relative; height: 100% }
-.paths svg { width: 100%; height: 100%; position: absolute; inset: 0; color: #a670ac; stroke-width: 1.5 }
+.transfer { display: grid; grid-template-columns: 18% 38% 44%; align-items: center }
+.inputs { font: 600 clamp(12px,1.2vw,17px)/1.18 var(--display); letter-spacing: -.025em; text-align: right; color: var(--accent); padding-right: 12px }
+.paths { position: relative; aspect-ratio: 160/210 }
+.paths svg { width: 100%; height: 100%; position: absolute; inset: 0; color: #a670ac; stroke-width: 1.5; overflow: visible }
+.paths circle { fill: var(--accent); stroke: var(--soft); stroke-width: 4; transform-origin: center; transform-box: fill-box }
 .paths .output { stroke: var(--accent); stroke-width: 2 }
 .paths img { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: 35%; height: auto; padding: 5%; background: white; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 16px #66087415 }
 .unseen { position: relative; overflow: hidden; border-radius: 13px }
@@ -872,17 +871,13 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 .training-track span { display: grid; gap: 10px }
 .training-track span::after { content: ""; height: 6px; background: currentColor; border-radius: 6px; transform-origin: left }
 .training-track span+span { color: var(--accent-mid) }
-.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin: 33px 0 }
+.stages { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 33px }
 .stages article { border-left: 3px solid var(--accent); padding-left: 22px }
 .stages article:last-child { border-color: var(--accent-mid) }
 .stages .meta, #cases .meta { color: var(--accent); font-weight: 600 }
 .stages article:last-child .meta, #cases .art-study .meta { color: var(--accent-mid) }
 .stages h4 { font: 600 21px/1.3 var(--display); letter-spacing: -.03em; margin: 10px 0 }
 .stages p { margin-top: 0; font-size: 15px }
-.training-sims { display: grid; grid-template-columns: repeat(7,1fr); gap: 12px }
-.training-sims button { font-size: 13px; font-weight: 550 }
-.training-sims button:hover { color: var(--accent); text-decoration: underline }
-.training-sims img { display: block; aspect-ratio: 1.44; width: 100%; object-fit: cover; border-radius: 9px; margin: 0 0 9px }
 .scale-layout { display: grid; grid-template-columns: 30% 1fr; gap: 8%; align-items: center; margin-top: 46px }
 .chart-area { margin: 0 20px 0 53px }
 #curve { position: relative; height: clamp(210px,20vw,280px); margin: 8px 0 42px }
@@ -907,7 +902,12 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #curve i::after { font-size: 11px; bottom: 19px }
   #curve button:last-child i::after { translate: -63% 0 }
 }
-.scale-note { color: var(--muted); font-size: 14px; max-width: 820px; margin-top: 32px }
+.scale-source { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 20px }
+.scale-note { color: var(--muted); font-size: 14px; max-width: 900px }
+.study-link { margin: 0; gap: 7px; font-size: 13px; font-weight: 550 }
+.study-link:hover svg { scale: 1.16 }
+.test-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 20px }
+.test-heading .study-link { padding: 0 }
 @media (prefers-reduced-motion: no-preference) {
   .entered #trend { stroke-dasharray: 1; animation: connect 1.25s ease-in-out backwards }
   .entered #area-fill { animation: fade .72s .5s backwards }
@@ -924,7 +924,8 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #curve > span { font-size: 11px; right: calc(100% + 9px) }
   #curve i { width: 12px; height: 12px }
   #scale-training { font-size: clamp(10px,2.8vw,13px); margin: 3px 0 }
-  .scale-note { margin-top: 18px; font-size: 13px }
+  .scale-source { flex-direction: column; align-items: flex-start; gap: 8px }
+  .scale-note { font-size: 13px }
 }
 /* Keep full column names on desktop, pin the model column on narrow screens and match the dot plot colors. */
 .results-table { margin-top: 34px; border-block: 1px solid var(--line); padding-block: 22px; scroll-margin-top: 14px }
@@ -1038,7 +1039,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .study-lead h2 { font-size: clamp(38px,3.3vw,46px) }
   .study-lead .intro { font-size: 16px }
   #scaling .sim-mix { margin-block: 21px 0 }
-  .sim-mix > div img { aspect-ratio: 2.1 }
+  .sim-mix > button img { aspect-ratio: 2.1 }
   #hardware .hardware-shots { margin-top: 0 }
   #hardware .task-times { margin-top: 28px; padding-top: 19px }
 }
@@ -1078,12 +1079,12 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 /* The curve, selected score and simulator thumbnails represent the same run. */
 #scaling .intro strong { color: var(--accent); font-weight: 600 }
 .sim-mix { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: clamp(8px,1vw,14px); margin: 33px 0 23px }
-.sim-mix div { position: relative; text-align: center; font-size: clamp(11px,1vw,14px); color: var(--secondary); font-weight: 550 }
+.sim-mix button { position: relative; min-width: 0; border-radius: 9px; text-align: center; font-size: clamp(11px,1vw,14px); color: var(--secondary); font-weight: 550 }
 .sim-mix img { width: 100%; object-fit: cover; aspect-ratio: 1.78; border-radius: 9px; margin-bottom: 8px; opacity: .38; filter: grayscale(1); transition: opacity .44s, filter .44s, box-shadow .44s, translate .44s }
 .sim-mix .used { color: var(--accent) }
 .sim-mix .used img { opacity: 1; filter: none; translate: 0 -4px; box-shadow: 0 0 0 2px white,0 0 0 4px var(--accent),0 7px 14px #42064f2a; transition-delay: var(--delay) }
 .sim-mix .used::before { content: ""; position: absolute; z-index: 1; top: 3px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: white; box-shadow: 0 0 0 3px var(--accent) }
-#scaling .scale-note { margin-top: 18px; max-width: 950px }
+.sim-mix button:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
 .scale-note b { color: var(--accent) }
 
 /* Decisions, results and transfer */
@@ -1137,7 +1138,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 .zoom-tools .round { font-size: 21px }
 .zoom-tools .btn { padding: 0 13px; height: 34px }
 #close-figure { margin-left: 12px }
-#paper-image { display: flex; width: 100%; max-height: min(1000px,94dvh - 84px); overflow: auto; background: white; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; scrollbar-width: thin; scrollbar-color: #c6adce transparent }
+#paper-image { position: relative; display: flex; width: 100%; max-height: min(1000px,94dvh - 84px); overflow: auto; background: white; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom; scrollbar-width: thin; scrollbar-color: #c6adce transparent }
 #figure-stage { display: flex; justify-content: center; align-items: center; gap: 5% }
 #figure-regions:not([hidden]) + #figure-stage #paper-image { max-height: min(1000px,94dvh - 140px) }
 #figure-regions:has([aria-pressed=true]) + #figure-stage #paper-image { scrollbar-width: none; overflow-y: hidden }
@@ -1167,13 +1168,16 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .entered:not(.comparison), details[open] > :not(summary) { animation: arrive .55s cubic-bezier(.2,.72,.25,1) calc(var(--order,0) * 65ms) backwards }
   .label.entered::before, .training-track.entered span::after { animation: grow .7s ease-out backwards; transform-origin: left }
   .training-track.entered span+span::after { animation-delay: .6s }
-  .findings div:nth-child(2), .training-sims button:nth-child(2), .pillars article:nth-child(2), .cite-inst { --order: 1 }
-  .findings div:nth-child(3), .training-sims button:nth-child(3), .pillars article:nth-child(3), .cite-tools { --order: 2 }
-  .findings div:nth-child(4), .training-sims button:nth-child(4), .stages article+article { --order: 3 }
-  .training-sims button:nth-child(5) { --order: 4 }
-  .training-sims button:nth-child(6) { --order: 6 }
-  .training-sims button:nth-child(7) { --order: 8 }
-  .transfer.entered .paths path { stroke-dasharray: 1; animation: connect 1s .1s ease-in-out both }
+  .findings div:nth-child(2), .sim-mix button:nth-child(2), .pillars article:nth-child(2), .cite-inst { --order: 1 }
+  .findings div:nth-child(3), .sim-mix button:nth-child(3), .pillars article:nth-child(3), .cite-tools { --order: 2 }
+  .findings div:nth-child(4), .sim-mix button:nth-child(4), .stages article+article { --order: 3 }
+  .sim-mix button:nth-child(5) { --order: 4 }
+  .sim-mix button:nth-child(6) { --order: 6 }
+  .sim-mix button:nth-child(7) { --order: 8 }
+  .transfer.entered .paths g { animation: fade .45s calc(var(--order) * 55ms) backwards }
+  .transfer.entered .paths circle { animation: arrive-node .48s ease-out calc(var(--order) * 55ms) backwards }
+  @keyframes arrive-node { from { transform: scale(.25) } 65% { transform: scale(1.35) } }
+  .transfer.entered .paths path { stroke-dasharray: 1; animation: connect .88s calc(.1s + var(--order, 0) * 55ms) ease-in-out both }
   .transfer.entered .paths .output { animation-delay: .95s }
   .transfer.entered .paths img { animation: settle .4s .8s ease backwards }
   .transfer.entered .unseen { animation: settle .5s 1.38s ease backwards }
@@ -1196,8 +1200,8 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .figure-tabs button { transition: transform .2s, color .2s, background-color .2s }
   .figure-tabs button:hover { transform: translateY(-2px) }
   .figure-tabs button:active { transform: scale(.96) }
-  .training-sims button img { transition: translate .32s, box-shadow .32s }
-  .training-sims button:hover img { translate: 0 -5px; box-shadow: 0 6px 18px -6px #4b055760 }
+  .sim-mix button:is(:hover,:focus-visible) img { translate: 0 -6px; transition-delay: 0s; filter: none; opacity: 1; box-shadow: 0 7px 18px -6px #4b055760 }
+  .sim-mix .used:is(:hover,:focus-visible) img { box-shadow: 0 0 0 2px white,0 0 0 4px var(--accent),0 7px 18px #4b055740 }
   body:not(:has(#intro[open])) #waves { animation: drift 15s ease-in-out infinite alternate, fade 1s ease-out backwards }
   @keyframes drift { from { transform: translateY(-2%) scaleY(.94) } to { transform: translateY(4%) scaleY(1.1) } }
 }
@@ -1228,8 +1232,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 }
 @media (max-width: 980px) {
   .unseen span { font-size: 12px; gap: 4px }
-  .training-sims { grid-template-columns: repeat(4,minmax(0,1fr)) }
-  .training-sims button { font-size: 12px }
   .case-feature, .art-study { gap: 4% }
   .findings dt { font-size: 13px }
   .findings div { padding: 0 8px }
@@ -1249,7 +1251,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .means { grid-template-columns: minmax(0,1fr) 10% .74fr 10% minmax(0,1fr) }
   .score-grid { grid-template-columns: 22% minmax(0,1fr) 11% 11% 8% }
   .score button { font-size: 14px }
-  .score button img { width: 53px; height: 38px }
 }
 @media (max-width: 840px) {
   .nav-actions { min-width: 0 }
@@ -1307,7 +1308,8 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #showcase { --w: min(74vw,390px); --gap: 12px; margin-top: 40px }
   .reel { height: calc(var(--w)*.70) }
   .shot { height: calc(var(--w)*.70); margin-top: calc(var(--w)*-.35); border-radius: 13px }
-  .shot .scene-name { font-size: 14px; left: 15px; bottom: 12px }
+  .shot .scene-name { font-size: 17px; left: 15px; bottom: 12px }
+  .scene-name small { font-size: 11px }
   .shot .open { right: 15px; bottom: 14px; width: 17px; height: 17px }
   .reel-controls { gap: 10px }
   #motion { left: calc(100% + 4px) }
@@ -1336,7 +1338,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .score-grid { grid-template-columns: 24% minmax(0,1fr) 12% 12% 9% }
   .score { min-height: 61px; font-size: 14px }
   .score button { font-size: 13px; gap: 8px }
-  .score button img { width: 42px; height: 33px }
   .score-head, .axis { font-size: 11px }
   .gap { font-size: 14px }
   .cite-inst { font-size: 14px }
@@ -1372,8 +1373,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .score-head i { height: 6px; width: 6px; margin-right: 1px }
   .score { padding: 10px 0 5px; min-height: 0 }
   .score button { padding: 0; font-size: 13px }
-  .score button span { border-radius: 6px }
-  .score button img { width: 37px; height: 28px }
+  .score button span { width: 25px; height: 25px }
   .score button svg { width: 12px; height: 12px }
   .plot { grid-row: 2; grid-column: 1 / -1; margin: 3px 8px 0 }
   .chart-footer { flex-wrap: wrap; gap: 0 }
@@ -1391,8 +1391,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .institutions { gap: 14px; margin-top: 1.25dvh }
   .institutions img { height: 4.5dvh }
   .institutions img:nth-child(2) { padding-inline: 14px; height: 2.8dvh }
-  .training-sims { gap: 13px 9px; grid-template-columns: repeat(3, minmax(0,1fr)) }
-  .training-sims button { font-size: 11.5px }
   .film-cover strong { font-size: clamp(22px,6.1vw,30px) }
   .film-meta { font-size: 9px }
   .reel-heading .label { font-size: 10px; gap: 6px; letter-spacing: .05em }
@@ -1406,7 +1404,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .actions svg, .actions img { width: 15px; height: 15px }
 }
 @media (max-width: 540px) and (max-height: 785px) {
-  .upcoming { flex-flow: row nowrap; font-size: 11px; gap: 6px }
+  .upcoming { font-size: 11px; gap: 6px }
   #soon-label { font-size: 11px; padding: 4px 6px; gap: 3px }
   .upcoming ul { column-gap: 13px }
   .upcoming li+li::before { left: -8px }
@@ -1540,7 +1538,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .evidence { margin-top: 8px; font-size: 13px; gap: 5vw }
   .evidence b { font-size: 30px }
   .recovery-gain { font-size: 12px }
-  .sim-mix div { font-size: clamp(9px,2.5vw,12px) }
+  .sim-mix button { font-size: clamp(9px,2.5vw,12px) }
   .scale-summary { grid-template-columns: 35% 1fr; gap: 0 4% }
   .scale-summary .stat { font-size: 10.5vw }
   #scale-label { min-height: 2lh; display: flex; align-items: end }
@@ -1556,13 +1554,12 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   .actions .btn:nth-child(-n+2) { grid-column: span 3 }
   .actions .btn:last-child { white-space: nowrap }
   .upcoming ul { display: flex; justify-content: center; font-size: 11px; column-gap: 13px }
-  .upcoming li:nth-child(3n+1)::before { content: "" }
   .upcoming li+li::before { left: -8px }
 }
-@media (max-width: 374px), (max-width: 465px) and (max-height: 785px) {
-  .upcoming { flex-direction: column }
-  .upcoming ul { max-width: 260px }
-  .upcoming li:nth-child(4)::before { content: none }
+@media (max-width: 360px) {
+  .upcoming ul { column-gap: 10px; font-size: 10px }
+  .upcoming li+li::before { left: -6px }
+  .inputs { font-size: 11px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
