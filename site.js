@@ -1364,8 +1364,8 @@ for (const panel of $$('.figure-set')) {
     page.className = 'paper-figure';
     page.dataset.figure = key;
     page.innerHTML = `
-      <button class="expand"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="${figureFile(key)}" alt="${title}"></i></button>
-      <figcaption>${label ? '<b>' + label + '</b> ' : ''}${title} <button class="text-btn">Enlarge ${icon('more')}</button></figcaption>
+      <button class="expand" aria-haspopup="dialog"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="${figureFile(key)}" alt="${title}"></i></button>
+      <figcaption>${label ? '<b>' + label + '</b> ' : ''}${title}</figcaption>
       <p>${description}</p>`;
     page.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + (label ? label + ' · ' : '') + title);
     const tab = document.createElement('button');
@@ -1479,9 +1479,6 @@ function setZoom(value, region) {
   $('#larger').disabled = zoom === 6;
 }
 for (const button of regions.children) button.onclick = () => setZoom(1, button);
-for (const figure of $$('.paper-figure')) {
-  figure.querySelector('figcaption button').onclick = () => figure.querySelector('.expand').click();
-}
 viewport.onpointerdown = e => {
   if (!viewport.classList.contains('zoomed') || e.pointerType !== 'mouse' || e.button !== 0) return;
   const {scrollLeft,scrollTop} = viewport;

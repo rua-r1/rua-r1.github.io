@@ -902,8 +902,6 @@ details[open] summary svg { transform: rotate(180deg) }
 .expand span { display: grid; place-items: center; position: absolute; top: 9px; right: 9px; background: #fffc; color: var(--accent); width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 50%; box-shadow: 0 3px 10px #4b055711 }
 .expand:hover, .expand:hover span { border-color: var(--accent) }
 #figure-1, #figure-2 { scroll-margin-top: 25px }
-.paper-figure .text-btn { margin: 0 0 0 14px; vertical-align: middle }
-.paper-figure .text-btn svg { width: 14px }
 /* Reserve a stable frame for figures of different proportions so slide changes leave the text below in place. */
 .figure-deck { display: grid; grid-template-columns: minmax(0,1fr) }
 .figure-deck figure {
@@ -1407,7 +1405,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #close-figure { margin-left: 3px }
   #figure-regions { gap: 4px }
   #figure-regions button { padding: 6px 8px; font-size: 12px }
-  .paper-figure .text-btn { display: flex; margin: 0 auto; font-size: 13px }
   #figure-2 .figure-tabs { gap: 5px }
   #figure-2 .figure-tabs button { padding-inline: 2.5vw; font-size: 12px }
   .paper-figure figcaption, .paintings figcaption { font-size: 13px; line-height: 1.45; margin-top: 12px }
