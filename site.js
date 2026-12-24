@@ -601,9 +601,9 @@ function drawResults(animate = false, entering = false) {
     el.querySelector('.gap').textContent = reported ? signed(scores.ours[i] - other[i]) : '—';
   });
   allScores.innerHTML = (expanded ? 'Show 4 shared benchmarks' : 'Show all 9 benchmarks') + icon('down');
-  $('#score-note').textContent = 'Success rate (%). ' + (expanded
-    ? '*RoboPaint uses visual similarity (0–100). A dash means no score was reported.'
-    : 'Select a benchmark to watch its rollouts.');
+  $('#score-note').textContent = expanded
+    ? 'The mean still covers the four shared benchmarks. *RoboPaint measures similarity (0–100). A dash marks an unreported score.'
+    : 'Gaps are in percentage points. Positive values favor RUA-R1. Select a benchmark to watch its rollouts.';
 
   cancelAnimationFrame(plotFrame);
   const start = performance.now();
@@ -772,6 +772,10 @@ function selectConfig(i) {
 function changeMetric(i) {
   metric=i;
   const from=lastValues, to=series[i][1], start=performance.now();
+  const peak = Math.max(...to);
+  const count = configs[to.indexOf(peak)].sims.length;
+  const measure = i ? series[i][0] + ' success' : 'Mean success across the four benchmarks';
+  $('#scale-finding').textContent = `${measure} peaks at ${peak.toFixed(1)}% in the ${count}-simulator run.`;
   $$('#measures button').forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
   marks.forEach((b,k) => {
     b.setAttribute('aria-label', configs[k].sims.length + (k ? ' simulators, ' : ' simulator, ') + to[k].toFixed(1) + '% success');
@@ -1333,17 +1337,17 @@ addPhotos('quant', [
 const figureFile = key => 'assets/figures/' + key + '.png?v=paper-4';
 const figures = {
   roadmap: [2, 'Ablations', 'Success and token use by training configuration',
-    'Dark bars show four-benchmark means. Light bars and the dashed line show LIBERO-PRO success and token use.'],
+    'Dark bars show mean success across four benchmarks. Light bars show LIBERO-PRO success, and the dashed line tracks tokens per episode.'],
   method: [3, 'Architecture', 'Perception, action and policy updates',
-    'The agent locates a target, chooses a sequence of moves and checks the result. Completed episodes feed the next policy update.'],
+    'RUA-Harness connects perception and action. DAGPO learns from task outcomes, and RUA-Infra balances rollouts across simulators.'],
   optimization: [12, 'Training dynamics', 'Learning from differences in reward',
-    'After step 65, fewer groups receive identical rewards across all rollouts.'],
+    'The share of rollout groups with identical rewards falls from 55.3% at the end of Stage 1 to below 39% in Stage 2.'],
   robustness: [7, 'Robustness', 'LIBERO-PRO success by type of change',
-    'Success ranges from 84.9% on recombined goals to 93.5% on rephrased instructions.'],
+    'On LIBERO-PRO, RUA-R1 succeeds on 84.9% of trials with new task goals and 93.5% with rephrased instructions.'],
   efficiency: [8, 'Efficiency', 'Generated tokens per episode on LIBERO-PRO',
-    'RUA-R1 uses 10,100 tokens per episode compared with 47,000 for PEAR-27B.'],
+    'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode on average, 78.5% fewer than PEAR-27B.'],
   reasoning: [9, 'Reasoning', 'General capabilities after robot training',
-    'Mean accuracy across seven vision, reasoning and coding tests changes from 81.82% to 81.96%.']
+    'Across seven general benchmarks, mean accuracy stays nearly unchanged after robot training, moving from 81.82% to 81.96%.']
 };
 // Reserve the height of the tallest diagram so the page stays still as slides change.
 const figureSizes = {
@@ -1359,15 +1363,14 @@ for (const panel of $$('.figure-set')) {
   for (const key of panel.dataset.figures.split(' ')) {
     const [number, name, title, description] = figures[key];
     const [width, height] = figureSizes[key];
-    const label = number ? 'Figure ' + number : '';
+    const label = 'Figure ' + number;
     const page = document.createElement('figure');
     page.className = 'paper-figure';
     page.dataset.figure = key;
     page.innerHTML = `
       <button class="expand" aria-haspopup="dialog"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="${figureFile(key)}" alt="${title}"></i></button>
-      <figcaption>${label ? '<b>' + label + '</b> ' : ''}${title}</figcaption>
-      <p>${description}</p>`;
-    page.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + (label ? label + ' · ' : '') + title);
+      <figcaption><b>${label}.</b> <span>${description}</span></figcaption>`;
+    page.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + label + ' · ' + title);
     const tab = document.createElement('button');
     tab.textContent = name;
     tab.onclick = () => {
@@ -1433,6 +1436,7 @@ function revealPlots(art, plots) {
 }
 
 const figureViewer = $('#figure-viewer');
+const figureCaption = $('#figure-caption');
 const viewport = $('#paper-image');
 const full = $('#paper-image img');
 const regions = $('#figure-regions'), info = $('#region-info');
@@ -1447,6 +1451,7 @@ function setZoom(value, region) {
   if (!full.naturalWidth) return;
   const x = region ? Number(region.dataset.x) : (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
   const y = region ? Number(region.dataset.y || .326) : (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
+  viewport.style.setProperty('--caption-space', figureCaption.offsetHeight + 'px');
   const maxHeight = parseFloat(getComputedStyle(viewport).maxHeight);
   const ratio = full.naturalWidth / full.naturalHeight;
   const available = $('#figure-stage').clientWidth;
@@ -1489,8 +1494,10 @@ viewport.onpointerdown = e => {
   };
 };
 viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
-function openFigure(src, title, origin) {
+function openFigure(src, title, origin, description) {
   $('#figure-name').textContent = title;
+  const inlineCaption = origin.closest('.paper-figure, .paintings')?.querySelector('figcaption > span');
+  figureCaption.textContent = description || inlineCaption?.textContent || '';
   regions.hidden = !origin.closest('#overview');
   info.hidden = true;
   viewport.style.width = viewport.style.height = '';
@@ -1514,17 +1521,23 @@ window.addEventListener('resize', () => {
 for (const b of $$('.expand')) {
   b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
 }
-const studyTitles = {
-  transfer: 'Figure 4 · Success on LIBERO and LIBERO-PRO',
-  scaling: 'Figure 5 · Transfer on matched tasks and success across simulators',
-  dynamics: 'Figure 6 · Learning curves and sample efficiency',
-  physical: 'Figure 11 · Task success and completion time on real robots',
-  phone: 'Figure 13 · Phone placement on RoboTwin 2.0',
-  recovery: 'Figure 15 · Recovery after an empty grasp'
+const studies = {
+  transfer: ['Figure 4 · Success on LIBERO and LIBERO-PRO'],
+  scaling: ['Figure 5 · Transfer on matched tasks and success across simulators',
+    'On matched tasks, LIBERO-PRO success trails LIBERO by 6.4 points with one simulator and exceeds it by 2.0 points with seven.'],
+  dynamics: ['Figure 6 · Learning curves and sample efficiency',
+    'With five simulators, mean success stays at 71.4% from updates 78 to 130. The seven-simulator run reaches 80.0% at update 200.'],
+  physical: ['Figure 11 · Task success and completion time on real robots',
+    'The first two charts show successes in ten trials per task. The third shows mean time over three trials placing yellow objects on a plate.'],
+  phone: ['Figure 13 · Phone placement on RoboTwin 2.0',
+    'RUA-R1 tilts its wrist by 45° to place the phone on the stand. It succeeds in all five trials, while the base model succeeds in none.'],
+  recovery: ['Figure 15 · Recovery on LIBERO-PRO',
+    'The left panel measures task completion after a stall or missed grasp. The right compares reasoning tokens on routine turns and turns following an error.']
 };
 for (const button of $$('[data-study]')) {
   const key = button.dataset.study;
-  button.onclick = () => openFigure(figureFile(key), studyTitles[key], button);
+  const [title, description] = studies[key];
+  button.onclick = () => openFigure(figureFile(key), title, button, description);
 }
 $('#larger').onclick = () => setZoom(zoom + 1);
 $('#smaller').onclick = () => setZoom(zoom - 1);
