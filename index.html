@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=tasks-1">
+  <link rel="stylesheet" href="style.css?v=rl-overview-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=tasks-1"></script>
   <script defer src="site.js?v=tasks-1"></script>
@@ -76,7 +76,7 @@
           </defs>
           <image width="2376" height="576" href="assets/rua-r1.png" mask="url(#logo-ink)"/>
         </svg>
-        <p>Learning by trial and error</p>
+        <p>Scaling RL across simulators</p>
       </div>
       <div class="real-scenes">
         <figure><img src="media/intro/arx-x5.png" alt=""><figcaption>ARX X5</figcaption></figure>
@@ -198,9 +198,9 @@
         <div class="overview-lead">
           <div>
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
-            <h2>Can one model control different robots?</h2>
-            <p class="intro">RUA-R1 learns by trial and error in seven simulators with different cameras, grippers and physics. It needs <strong>no expert demonstrations</strong>.</p>
-            <p class="intro">With <strong>no real-world fine-tuning</strong>, the same model stacks blocks with one arm and solves a Rubik’s Cube with two.</p>
+            <h2>Can scaling RL <span class="model">across simulators</span> <span class="model">help robots generalize?</span></h2>
+            <p class="intro">We scale online RL across seven simulators with different physics, cameras and grippers. RUA-R1 learns <strong>without expert demonstrations</strong>.</p>
+            <p class="intro">LIBERO-PRO tests changes in objects, layouts, instructions and goals. Success rises from <strong>79.0% with one training simulator</strong> to <strong>88.3% with seven</strong>.</p>
             <div class="project-stats" role="group" aria-label="Project scale">
               <a href="#table-4"><b>7</b><span>Training simulators</span></a>
               <a href="#table-1" title="10 robot morphologies in training and 1 additional morphology in testing"><b>11</b><span>Morphologies <small>(10 train + 1 test)</small></span></a>
@@ -216,7 +216,7 @@
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Figure 1 · Overview of RUA-R1">
               <img loading="lazy" src="assets/figures/overview.png?v=paper-4" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
             </button>
-            <figcaption><b>Figure 1.</b> <span>RUA-R1 trains in seven simulators (a) and transfers to Franka, ARX and YAM robots without fine-tuning (b). Panel (c) compares accuracy, execution time and token use.</span></figcaption>
+            <figcaption><b>Figure 1.</b> <span>RUA-R1 transfers from simulation (a) to real robots (b) without fine-tuning. It stacks blocks with a YAM arm and solves a Rubik’s Cube with two Franka arms. Panel (c) compares accuracy, execution time and token use.</span></figcaption>
           </figure>
         </div>
       </div>

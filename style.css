@@ -911,7 +911,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 .overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px); text-align: center }
 .overview-lead .label { justify-content: center; margin-bottom: 14px }
 .overview-lead .label::after { content: ""; height: 2px; width: 27px; background: var(--accent) }
-.overview-lead h2 { font-size: clamp(38px,3.7vw,58px); text-wrap: balance }
+.overview-lead h2 { font-size: clamp(min(38px,8.4vw),3.7vw,58px); text-wrap: balance }
 .overview-lead .intro { max-width: 43em; margin: 14px auto 0; line-height: 1.55; font-size: clamp(16px,1.25vw,19px); text-wrap: balance }
 .overview-lead .intro + .intro { margin-top: .5em }
 .overview-lead .intro strong, #results .intro strong { color: var(--accent); font-weight: 620 }
