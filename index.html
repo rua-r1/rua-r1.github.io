@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=rl-overview-1">
+  <link rel="stylesheet" href="style.css?v=real-tasks-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=tasks-1"></script>
-  <script defer src="site.js?v=tasks-1"></script>
+  <script defer src="shared.js?v=real-tasks-1"></script>
+  <script defer src="site.js?v=real-tasks-1"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
 </head>
@@ -362,81 +362,64 @@
         </details>
       </div>
     </section>
-    <section id="hardware" class="chapter">
+    <section id="hardware" class="chapter" aria-labelledby="hardware-title">
       <div class="container">
-        <div class="cycle-slot"><div class="label">03 &nbsp;/&nbsp; Real-world experiments</div></div>
+        <div class="label">03 &nbsp;/&nbsp; Real-world experiments</div>
         <div class="study-lead">
-          <h2>Zero-shot transfer to real robots</h2>
-          <p class="intro">After training in simulation, we tested the same model on 12 tasks without fine-tuning. The four setups used one or two Franka FR3 arms, two ARX X5 arms or a single YAM arm.</p>
+          <h2 id="hardware-title">Trained in simulation, tested on real robots</h2>
+          <p class="intro">The same RUA-R1 model controlled robots with one or two arms <strong>without further training</strong>.</p>
         </div>
-        <div class="hardware-shots" role="group" aria-label="Eight real-world task photos from Figure 1b">
-          <div class="routes" aria-hidden="true">
-            <img src="assets/infinity.png" alt="" width="56" height="56">
-            <svg viewBox="0 0 900 56" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="route-ink" gradientUnits="userSpaceOnUse" x2="0" y2="56">
-                  <stop stop-color="#497dff"/><stop offset="1" stop-color="#860b9b"/>
-                </linearGradient>
-              </defs>
-            </svg>
+        <div id="figure-11">
+          <div class="cycle-slot">
+            <div class="trial-steps" role="group" aria-label="Show the same stage for all three tasks">
+              <button>Start</button>
+              <button>In progress</button>
+              <button aria-pressed="true">Finish</button>
+            </div>
           </div>
-          <div class="robot">
+          <div class="trial-results">
             <figure>
-              <button class="expand" aria-label="Enlarge Franka FR3 · Place a block">
-                <img loading="lazy" width="423" height="288" src="media/intro/franka-fr3.png" alt="A Franka gripper places a yellow block on a green plate.">
-                <span><svg><use href="#more"/></svg></span>
+              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge drawer task">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c1.jpg" alt="The gripper starts above the closed drawer." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c2.jpg" alt="The gripper takes hold of the drawer." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c3.jpg" alt="The top drawer is open.">
               </button>
-              <figcaption><b>Franka FR3</b><span>Place a block</span></figcaption>
+              <figcaption>
+                <h3>Open the top drawer</h3>
+                <p><strong>8/10</strong> successful trials</p>
+                <small>Up from 3/10 before RL</small>
+              </figcaption>
             </figure>
-            <div class="task-choices" role="group" aria-label="Franka FR3 tasks"></div>
-          </div>
-          <div class="robot">
             <figure>
-              <button class="expand" aria-label="Enlarge ARX X5 · Hang a mug">
-                <img loading="lazy" width="423" height="288" src="media/intro/arx-x5.png" alt="An ARX X5 holds a glass mug next to a wooden mug rack.">
-                <span><svg><use href="#more"/></svg></span>
+              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge cup task">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c1.jpg" alt="Two cups stand side by side." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c2.jpg" alt="The gripper lifts one cup toward the other." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c3.jpg" alt="One cup sits inside the other.">
               </button>
-              <figcaption><b>ARX X5</b><span>Hang a mug</span></figcaption>
+              <figcaption>
+                <h3>Put one cup inside another</h3>
+                <p><strong>10/10</strong> successful trials</p>
+                <small>Up from 2/10 before RL</small>
+              </figcaption>
             </figure>
-            <div class="task-choices" role="group" aria-label="ARX X5 tasks"></div>
-          </div>
-          <div class="robot">
-            <figure>
-              <button class="expand" aria-label="Enlarge YAM · Stack blocks">
-                <img loading="lazy" width="642" height="289" src="media/intro/yam.png" alt="A YAM gripper places a yellow block on a tower of colored blocks.">
-                <span><svg><use href="#more"/></svg></span>
+            <figure id="task-time">
+              <button class="expand" aria-haspopup="dialog" aria-label="Enlarge sorting task">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c1.jpg" alt="Yellow objects sit among other colors beside a green plate." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c2.jpg" alt="The gripper lifts a yellow cube." aria-hidden="true">
+                <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c3.jpg" alt="The gripper places the last yellow object on the green plate.">
               </button>
-              <figcaption><b>YAM</b><span>Stack blocks</span></figcaption>
+              <figcaption>
+                <h3>Put yellow objects on the plate</h3>
+                <p><strong>67.5 s</strong> mean of 3 trials</p>
+                <small>3.1× faster than GPT-6 Astra</small>
+              </figcaption>
             </figure>
-            <div class="task-choices" role="group" aria-label="YAM tasks"></div>
           </div>
-        </div>
-        <figure class="task-times" id="task-time">
-          <figcaption><b><span data-count>3.1</span>× faster than GPT-6 Astra</b><span>Mean time to place all yellow objects on the green plate. Each model completed all three trials.</span></figcaption>
-          <dl>
-            <div style="--time:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
-            <div style="--time:46.31%"><dt>Base model</dt><dd>96.0 s</dd></div>
-            <div style="--time:100%"><dt>GPT-6 Astra</dt><dd>207.3 s</dd></div>
-          </dl>
-        </figure>
-        <div class="trial-outcomes">
-          <div class="trial-score"><span>Open the top drawer</span><strong>8/10</strong><small>Base model 3/10</small></div>
-          <div class="trial-score"><span>Nest two cups</span><strong>10/10</strong><small>Base model 2/10</small></div>
-          <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">Compare models · Fig. 11 <svg aria-hidden="true"><use href="#more"/></svg></button>
+          <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">Compare models <svg aria-hidden="true"><use href="#more"/></svg></button>
         </div>
         <details class="paper-data" id="figure-10">
-          <summary><span>Figure 10</span>12 tasks across four robot setups<svg aria-hidden="true"><use href="#down"/></svg></summary>
-          <figure>
-            <div class="trial-grid" id="demo-photos"></div>
-            <figcaption>Each row shows a different robot setup. The same policy performs all twelve tasks without real-world training.</figcaption>
-          </figure>
-        </details>
-        <details class="paper-data" id="figure-11">
-          <summary><span>Figure 11</span>Three tasks from start to finish<svg aria-hidden="true"><use href="#down"/></svg></summary>
-          <figure>
-            <div class="trial-grid" id="quant-photos"></div>
-            <figcaption>Each row follows one trial from start to finish. We measured success for the drawer and cup tasks and completion time for sorting yellow objects.</figcaption>
-          </figure>
+          <summary>See 12 more tasks on four robot setups<svg aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="trial-grid" id="demo-photos"></div>
         </details>
       </div>
     </section>

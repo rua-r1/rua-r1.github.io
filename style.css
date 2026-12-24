@@ -1010,13 +1010,12 @@ details[open] summary svg { transform: rotate(180deg) }
   #result-figures .figure-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px }
   #result-figures .figure-tabs button { padding-inline: 3px; font-size: clamp(11px,3.15vw,13px) }
 }
-.paper-figure figcaption, .paintings figcaption, .trial-grid + figcaption, #figure-caption {
+.paper-figure figcaption, .paintings figcaption, #figure-caption {
   max-width: 880px; margin: 16px auto 0; text-align: center; text-wrap: balance;
   font-size: 15px; line-height: 1.55; color: var(--muted);
 }
 .paper-figure figcaption b, .paintings figcaption b { color: var(--accent); white-space: nowrap; margin-right: .22em; font-weight: 650 }
-.trial-grid + figcaption { margin: 0 auto 20px }
-.task-times figcaption, .recovery figcaption { margin: 0; font-size: inherit }
+.recovery figcaption { margin: 0; font-size: inherit }
 .figure-set, .curriculum, .recovery { border-top: 1px solid var(--line); padding-top: clamp(32px,4vw,58px); margin-top: clamp(45px,5.5vw,80px) }
 .figure-set h3, .curriculum h3, #cases h3 { font-size: clamp(26px,2.5vw,40px); letter-spacing: -.04em; color: var(--dark) }
 .figure-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 25px 0 }
@@ -1064,11 +1063,6 @@ details[open] summary svg { transform: rotate(180deg) }
 .study-link { margin: 0; gap: 7px; font-size: 13px; font-weight: 550 }
 .study-link:hover svg { scale: 1.16 }
 .scale-figures { display: flex; gap: 6px 20px; align-items: center; flex: none; flex-wrap: wrap }
-.trial-outcomes { display: flex; align-items: center; gap: 12px 32px; margin: 24px 0 14px; justify-content: space-between; color: var(--muted); font-size: 15px }
-.trial-score { display: grid; align-items: center; grid-template-columns: auto auto; gap: 3px 16px; font-weight: 550; color: var(--ink) }
-.trial-score strong { grid-area: 1/1/3/2; font: 600 clamp(28px,2.5vw,46px)/1 var(--display); letter-spacing: -.045em; color: var(--accent) }
-.trial-score small { color: var(--muted); font-size: 13px; font-weight: 400 }
-.trial-outcomes button { flex: none }
 .paper-data { border-block: 1px solid var(--line); margin-top: 25px; scroll-margin-top: 20px }
 .paper-data + .paper-data { margin-top: 0; border-top: 0 }
 .paper-data summary { cursor: pointer; display: flex; align-items: center; gap: 16px; padding: 17px 0; font: 600 17px/1.3 var(--display); letter-spacing: -.016em; text-wrap: balance }
@@ -1104,16 +1098,12 @@ table caption span {
 #demo-photos .expand { display: flex; flex-direction: column; align-items: stretch }
 .trial-grid img { width: 100%; height: auto; display: block }
 .trial-grid small { display: block; padding: 10px 4px; font: 500 14px/1.35 Inter, sans-serif }
-#task-time b [data-count] { display: inline; color: inherit; font-size: inherit }
-#task-time dd { white-space: nowrap }
 @media (prefers-reduced-motion: no-preference) {
   .paper-data[open] :is(.data-scroll,.trial-grid) { animation: arrive .42s ease-out backwards }
   .trial-grid img { transition: scale .35s }
   .trial-grid .expand:hover img { scale: 1.035 }
 }
 @media (max-width: 760px) {
-  .trial-outcomes { flex-direction: column; align-items: flex-start; gap: 18px }
-  .trial-score { grid-template-columns: 82px 1fr }
   .paper-data summary { font-size: 15px; gap: 8px }
   .paper-data summary span { flex-basis: 70px; font-size: 11px }
   .trial-grid figure { gap: 7px }
@@ -1256,41 +1246,63 @@ table caption span {
   .study-lead .intro { font-size: 16px }
   #scaling .sim-mix { margin-block: 21px 0 }
   .sim-mix > a img { aspect-ratio: 2.1 }
-  #hardware .hardware-shots { margin-top: 0 }
-  #hardware .task-times { margin-top: 28px; padding-top: 19px }
 }
 
 /* Real-world transfer */
 .cycle-slot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -10px 0 10px }
-.cycle-slot .label { margin: 0 }
-#hardware { background: radial-gradient(ellipse at 50% 52%,var(--hero),transparent 68%) }
-.hardware-shots { margin-top: 12px; display: grid; gap: 0 clamp(14px,1.8vw,24px); grid-template-columns: repeat(3,minmax(0,1fr)) }
-.routes { grid-column: 1/-1; display: grid; justify-items: center }
-.routes img { width: 54px; height: 54px; filter: drop-shadow(0 3px 12px #9d55ff46); z-index: 1 }
-.routes svg { width: 100%; height: clamp(40px,6vh,66px); margin-top: -13px; overflow: visible; stroke: #954dbb; stroke-width: .85 }
-.routes path { opacity: .19 }
-.routes path:last-child { opacity: .8; stroke: url(#route-ink); stroke-linecap: round; stroke-width: 2; stroke-dasharray: .2 1; stroke-dashoffset: .2; filter: drop-shadow(0 0 3px #9b63ff) }
+#hardware .intro strong { color: var(--accent); font-weight: 600 }
+#figure-11 { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; margin-top: clamp(22px,3vw,38px); scroll-margin-top: 16px }
+#figure-11 .study-link { grid-area: 1/2; font-size: 14px; min-height: 42px }
+#figure-11 .cycle-slot { justify-content: flex-start; gap: 14px; margin: 0 }
+#figure-11 .cycle-control { order: -1 }
+#figure-11 .cycle-count { display: none }
+.trial-steps { display: flex; align-items: center; gap: 10px; color: var(--muted) }
+.trial-steps button { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 550; min-height: 42px }
+.trial-steps button + button::before { content: ""; width: clamp(18px,2.5vw,40px); height: 1px; background: var(--line) }
+.trial-steps button:is(:hover,[aria-pressed=true]) { color: var(--accent); text-decoration: underline 2px; text-underline-offset: 6px }
+.trial-results { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(14px,2vw,28px) }
+.trial-results .expand { display: grid; grid-template-columns: 100%; border: 0; background: var(--panel) }
+.trial-results img { grid-area: 1/1; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover }
+.trial-results img[aria-hidden=true] { opacity: 0 }
+.trial-results figcaption { margin-top: 19px; color: var(--muted); font-size: clamp(13px,1.1vw,15px) }
+.trial-results h3 { font-size: clamp(17px,1.55vw,22px); line-height: 1.25; color: var(--ink) }
+.trial-results p { margin: 13px 0 6px; display: flex; align-items: baseline; gap: 10px; line-height: 1.3 }
+.trial-results strong { font: 600 clamp(32px,3.2vw,46px)/1 var(--display); color: var(--accent); letter-spacing: -.055em; white-space: nowrap }
+.trial-results small { font-size: .94em }
+#figure-10 { margin-top: clamp(28px,3vw,42px) }
+#figure-10 summary { color: var(--accent) }
+@media (prefers-reduced-motion: no-preference) {
+  .trial-results img { transition: opacity .42s ease, scale .5s }
+  .trial-results .expand:hover img { scale: 1.03 }
+  .trial-results figure:nth-child(2) { --order: 1 }
+  .trial-results figure:nth-child(3) { --order: 2 }
+}
+@media (min-width: 761px) and (max-width: 915px) {
+  .trial-results h3 { min-height: 2lh }
+}
+@media (max-width: 760px) {
+  #hardware-title { font-size: clamp(min(34px,9.3vw),7.8vw,46px) }
+  #figure-11 { grid-template-columns: 1fr; gap: 12px }
+  #figure-11 .study-link { grid-area: auto; justify-self: center }
+  #figure-11 .cycle-slot { justify-content: center; gap: 7px }
+  .trial-steps, .trial-steps button { gap: 7px; font-size: 13px }
+  .trial-results { grid-template-columns: 1fr; gap: 18px }
+  .trial-results figure { display: grid; grid-template-columns: 38% 1fr; align-items: center; gap: 4% }
+  .trial-results .expand { border-radius: 10px }
+  .trial-results figcaption { margin: 0; line-height: 1.4 }
+  .trial-results h3 { font-size: clamp(15px,4.2vw,20px); text-wrap: pretty }
+  .trial-results p { gap: 7px; align-items: center; margin: 6px 0 }
+  .trial-results strong { font-size: clamp(23px,6.8vw,34px) }
+  .trial-results small { display: block; text-wrap: pretty }
+  #figure-10 { margin-top: 8px }
+}
 
-.robot .expand { transition: box-shadow .55s, border-color .55s; background: var(--hero) center / cover }
-.robot.active .expand { box-shadow: 0 0 0 3px white,0 0 0 5px var(--accent),0 12px 28px #66087424; border-color: transparent }
-.robot .expand img { width: 100%; aspect-ratio: 1.5; height: auto; object-fit: cover; transition: scale .6s }
-.robot .expand:hover img { scale: 1.045 }
-.robot figcaption { display: flex; justify-content: space-between; align-items: center; gap: 2px; margin: 16px 0 10px; font-size: 14px; color: var(--muted) }
-.robot b { font: 600 clamp(18px,1.55vw,22px) var(--display); letter-spacing: -.035em; color: var(--dark) }
-.task-choices { display: flex; gap: 8px; align-items: center }
-.task-choices button { width: clamp(48px,4.4vw,61px); border-radius: 6px; transition: opacity .3s, box-shadow .3s, translate .3s; opacity: .68 }
-.task-choices img { width: 100%; aspect-ratio: 1.4; object-fit: cover; border-radius: inherit; background: white }
-.task-choices button:hover { translate: 0 -3px; opacity: 1 }
-.task-choices [aria-pressed=true] { opacity: 1; box-shadow: 0 0 0 2px white,0 0 0 4px var(--accent) }
-.task-times { border-top: 1px solid var(--line); margin-top: 38px; padding-top: 23px; display: grid; grid-template-columns: 1fr 2fr; align-items: center; gap: 15px }
-.task-times b { font: 600 clamp(21px,1.8vw,27px) var(--display); letter-spacing: -.035em }
-.task-times span { display: block; color: var(--muted); font-size: 14px }
-.task-times dl, .recovery dl { margin: 0; display: grid; gap: 12px }
-.task-times dl div, .recovery dl div { display: grid; grid-template-columns: 7em 1fr 5em; gap: 12px; align-items: center; font-size: 14px; color: var(--muted) }
-.task-times dl div:first-child, .recovery dl div:last-child { color: var(--accent); font-weight: 650 }
-.task-times dd, .recovery dd { margin: 0; grid-column: 3; text-align: right; font: 600 14px var(--mono) }
-.task-times dl div::after, .recovery dl div::after { content: ""; grid-area: 1/2; height: 5px; border-radius: 5px; background: var(--line); width: var(--time); transform-origin: left }
-.task-times dl div:first-child::after, .recovery dl div:last-child::after { background: linear-gradient(90deg,var(--accent),#9640e1) }
+.recovery dl { margin: 0; display: grid; gap: 12px }
+.recovery dl div { display: grid; grid-template-columns: 8.5em 1fr 3.2em; gap: 12px; align-items: center; font-size: 14px; color: var(--muted) }
+.recovery dl div:last-child { color: var(--accent); font-weight: 650 }
+.recovery dd { margin: 0; grid-column: 3; text-align: right; font: 600 14px var(--mono) }
+.recovery dl div::after { content: ""; grid-area: 1/2; height: 5px; border-radius: 5px; background: #b7a3bf; width: var(--rate); transform-origin: left }
+.recovery dl div:last-child::after { background: linear-gradient(90deg,var(--accent),#9640e1) }
 
 /* The curve, selected score and simulator thumbnails represent the same run. */
 .sim-mix { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: clamp(8px,1vw,14px); margin: 33px 0 23px }
@@ -1338,8 +1350,6 @@ table caption span {
 .grip .jaw:nth-child(2) { --close: 6px }
 .grip .jaw:last-child { --close: -6px }
 .block { fill: var(--soft) }
-.recovery dl div { grid-template-columns: 8.5em 1fr 3.2em }
-.recovery dl div::after { width: var(--rate); background: #b7a3bf }
 #figure-viewer.photo-view { width: min(760px,94vw) }
 
 /* Paper figure viewer */
@@ -1489,7 +1499,7 @@ table caption span {
   #method-figures .figure-tabs { gap: 5px }
   #method-figures .figure-tabs button { padding-inline: 2.5vw; font-size: 12px }
   .paper-figure figcaption, .paintings figcaption { margin-top: 12px }
-  .paper-figure figcaption, .paintings figcaption, .trial-grid + figcaption, table caption span, #figure-caption {
+  .paper-figure figcaption, .paintings figcaption, table caption span, #figure-caption {
     font-size: 13px; line-height: 1.5; text-align: left; text-wrap: pretty;
   }
   #replay { font-size: 12px }
@@ -1574,8 +1584,6 @@ table caption span {
   #score-note { font-size: 12px }
 }
 @media (max-width: 540px) {
-  .hardware-shots .expand span { width: 25px; height: 25px; top: 5px; right: 5px }
-  .hardware-shots .expand svg { width: 15px }
   .hero-lead { padding-bottom: 2dvh }
   .grasp { left: auto; right: -3% }
   .resources { margin-top: 1.85dvh }
@@ -1643,16 +1651,7 @@ table caption span {
 }
 /* Keep motion tied to the selected example or a single section entrance. */
 @media (prefers-reduced-motion: no-preference) {
-  .hardware-shots.entered .routes img { animation: settle .64s .1s ease-out backwards }
-  .hardware-shots.entered .routes path:not(:last-child) { stroke-dasharray: 1; animation: connect .9s .15s ease-in-out backwards }
-  .hardware-shots.entered .robot { animation: arrive .67s .5s cubic-bezier(.2,.7,.16,1) backwards }
-  .hardware-shots.entered .robot:nth-child(3) { animation-delay: .61s }
-  .hardware-shots.entered .robot:last-child { animation-delay: .72s }
-  .hardware-shots.entered:has(.robot:nth-child(2).active) g:nth-of-type(1) path:last-child,
-  .hardware-shots.entered:has(.robot:nth-child(3).active) g:nth-of-type(2) path:last-child,
-  .hardware-shots.entered:has(.robot:last-child.active) g:last-child path:last-child { animation: route 1.65s .15s ease-in-out 2 }
-  @keyframes route { to { stroke-dashoffset: -1 } }
-  .task-times.entered dl div::after, .recovery.entered dl div::after { animation: extend 1.05s .21s cubic-bezier(.25,.8,.22,1) backwards }
+  .recovery.entered dl div::after { animation: extend 1.05s .21s cubic-bezier(.25,.8,.22,1) backwards }
   @keyframes extend { from { transform: scaleX(0) } }
   #curve [aria-pressed=true] i::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--accent); animation: echo 1.2s ease-out 2 both }
   @keyframes echo { from { transform: scale(.7); opacity: .62 } to { transform: scale(2.25); opacity: 0 } }
@@ -1679,33 +1678,16 @@ table caption span {
   @keyframes lift-block { 0%, 74%, 93%, 100% { translate: 0 } 85% { translate: 0 -27px } }
 }
 @media (max-width: 1040px) {
-  .robot figcaption { display: block; font-size: 13px }
-  .robot b { display: block; margin-bottom: 4px }
   .transfer-tests { gap: 4% }
 }
 @media (max-width: 840px) {
   .recovery { grid-template-columns: 1fr; gap: 27px }
   .sim-mix { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px 10px }
   .sim-mix img { margin-bottom: 3px }
-  .task-times { gap: 14px; grid-template-columns: 1fr }
-  .task-times > figcaption { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap }
 }
 @media (max-width: 680px) {
-  .hardware-shots { grid-template-columns: 3fr 3fr 2fr; gap: 12px; margin: 24px 0 0 }
-  .routes { display: none }
-  .robot { display: contents }
-  .robot:not(.active) figure { display: none }
-  .robot.active figure { grid-area: 1/1/2/-1 }
-  .robot.active .expand { box-shadow: 0 7px 22px #66087418; border-color: var(--line) }
-  .robot figcaption { display: flex; margin: 12px 0 2px }
-  .robot b { margin: 0 }
-  .task-choices { gap: 5px }
-  .task-choices button { width: 100%; min-width: 0 }
-  .task-choices img { aspect-ratio: 1 }
-  .task-choices [aria-pressed=true] { box-shadow: 0 0 0 1px white,0 0 0 3px var(--accent) }
-  .task-times span { font-size: 12px }
-  .task-times dl div, .recovery dl div { font-size: 12px; gap: 7px }
-  .task-times dd, .recovery dd { font-size: 12px }
+  .recovery dl div { font-size: 12px; gap: 7px }
+  .recovery dd { font-size: 12px }
   .transfer-tests { grid-template-columns: 1fr; gap: 20px }
   .transfer-tests > div + div { border: 0; border-top: 1px solid var(--line); padding: 20px 0 0 }
   .evidence { margin-top: 8px; font-size: 13px; gap: 5vw }

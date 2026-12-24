@@ -421,74 +421,6 @@ allScores.onclick = () => {
 };
 drawResults();
 
-// Plot the four independent runs in Table 3 by simulator count, keeping the same vertical scale across metrics.
-// Each photo is an original frame from Figure 1b. Keep all three setups visible on wide screens.
-const stations = $$('.robot');
-// Fan out one stream from the policy to each physical platform.
-const routes = $('.routes svg');
-[145, 450, 755].forEach(x => {
-  const paths = [];
-  for (let strand = -3; strand <= 3; strand++) {
-    const bend = strand * 5;
-    const curve = x === 450
-      ? `M450 0 C${x + bend} 18 ${x + bend} 38 450 56`
-      : `M450 0 C${450 + bend} ${40 + bend} ${x + bend} ${4 + bend} ${x} 56`;
-    paths.push('<path d="' + curve + '" pathLength="1"/>');
-  }
-  routes.insertAdjacentHTML('beforeend', '<g>' + paths.join('') + paths[3] + '</g>');
-});
-const extraShots = [
-  [
-    ['franka-tic-tac-toe', 'Play tic-tac-toe', 'A Franka holds a marker over a tic-tac-toe board.'],
-    ['franka-cube', 'Turn a puzzle cube', 'Two Franka grippers hold opposite sides of a puzzle cube.']
-  ], [
-    ['arx-xiangqi', 'Play Chinese chess', 'An ARX X5 gripper moves a piece on a Chinese chessboard.'],
-    ['arx-pen', 'Uncap a pen', 'Two ARX grippers hold a pen and its cap.']
-  ], [
-    ['yam-sort', 'Sort by color', 'A YAM gripper sorts colored blocks among three dishes.']
-  ]
-];
-const tasks = [];
-stations.forEach((station, index) => {
-  const name = station.querySelector('b').textContent;
-  const caption = station.querySelector('figcaption span');
-  const expand = station.querySelector('.expand');
-  const image = expand.querySelector('img');
-  const shots = [[image.getAttribute('src'), caption.textContent, image.alt],
-    ...extraShots[index].map(([id, title, alt]) => ['media/hardware/' + id + '.png', title, alt])];
-  shots.forEach(([src, title, alt], i) => {
-    const b = document.createElement('button');
-    b.title = name + ' · ' + title;
-    b.setAttribute('aria-label', b.title);
-    b.innerHTML = '<img loading="lazy" src="' + src + '" alt="">';
-    function showPhoto() {
-      image.src = src;
-      image.alt = alt;
-      expand.setAttribute('aria-label', 'Enlarge ' + b.title);
-      caption.textContent = title;
-    }
-    b.onclick = () => {
-      stations.forEach(el => el.classList.toggle('active', el === station));
-      tasks.forEach(choice => choice.setAttribute('aria-pressed', String(choice === b)));
-      if (image.getAttribute('src') === src) return;
-      expand.style.backgroundImage = 'url("' + image.src + '")';
-      showPhoto();
-      if (!reduced && !matchMedia('(max-width: 680px)').matches) {
-        caption.animate([{opacity:0, translate:'0 5px'}, {opacity:1, translate:'0 0'}], {duration:400});
-      }
-      if (!reduced) image.animate([
-        {clipPath:'inset(0 100% 0 0)', scale:1.08},
-        {clipPath:'inset(0)', scale:1}
-      ], {duration:640, easing:'cubic-bezier(.22,.78,.2,1)'});
-    };
-    station.querySelector('.task-choices').append(b);
-    if (index > 0 && i === 1) showPhoto();
-    // Interleave platforms as the automatic tour moves from one task to the next.
-    tasks[i * stations.length + index] = b;
-  });
-});
-tasks[0].click();
-
 // Keep the five first-stage simulators first. RoboUniverse is held out.
 const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',
   'robopaint-02','robotwin-01','robodojo-03'].map(id => episodes.find(ep => ep.id === id));
@@ -640,36 +572,41 @@ $('#copy').onclick = async () => {
   }, 1800);
 };
 
-// Figure 10 shows distinct tasks. Each row in Figure 11 follows one trial over time.
-function addPhotos(prefix, groups) {
-  const grid = $('#' + prefix + '-photos');
-  groups.forEach(([heading, ...shots], row) => {
-    const group = document.createElement('figure');
-    group.innerHTML = '<figcaption>' + heading + '</figcaption>';
-    shots.forEach((description, col) => {
-      const file = prefix + '_r' + (row + 1) + '_c' + (col + 1) + '.jpg';
-      const label = heading + ' · ' + description;
-      const button = document.createElement('button');
-      button.className = 'expand';
-      button.setAttribute('aria-label', 'Enlarge ' + label);
-      button.innerHTML = '<img width="1200" height="900" loading="lazy" src="media/hardware/trials/' + file +
-        '" alt="' + label + '"><small>' + description + '</small>';
-      group.append(button);
-    });
-    grid.append(group);
-  });
-}
-addPhotos('demo', [
+// The four groups are examples, separate from the three measured tasks.
+const robotExamples = [
   ['Single-arm Franka FR3', 'Play tic-tac-toe', 'Restore the block order', 'Stand a bottle upright'],
-  ['Dual-arm Franka FR3', 'Stack three colors in order', 'Solve a Rubik’s Cube', 'Take the yellow block out of a cup'],
-  ['Bimanual ARX X5', 'Hang a mug', 'Deliver checkmate', 'Uncap a pen'],
+  ['Dual-arm Franka FR3', 'Stack three blocks in order', 'Solve a Rubik’s Cube', 'Take the yellow block out of a cup'],
+  ['Dual-arm ARX X5', 'Hang a mug', 'Checkmate in Chinese chess', 'Uncap a pen'],
   ['Single-arm YAM', 'Build a six-layer tower', 'Sort blocks by color', 'Insert a peg']
-]);
-addPhotos('quant', [
-  ['Open the top drawer', 'Start', 'In progress', 'Finish'],
-  ['Nest one cup inside another', 'Start', 'In progress', 'Finish'],
-  ['Place yellow objects on the green plate', 'Start', 'In progress', 'Finish']
-]);
+];
+robotExamples.forEach(([heading, ...shots], row) => {
+  const group = document.createElement('figure');
+  group.innerHTML = '<figcaption>' + heading + '</figcaption>';
+  shots.forEach((task, col) => {
+    const file = `media/hardware/trials/demo_r${row+1}_c${col+1}.jpg`;
+    const label = heading + ' · ' + task;
+    const button = document.createElement('button');
+    button.className = 'expand';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', 'Enlarge ' + label);
+    button.innerHTML = `<img width="1200" height="900" loading="lazy" src="${file}" alt="${label}"><small>${task}</small>`;
+    group.append(button);
+  });
+  $('#demo-photos').append(group);
+});
+
+// Only the photos advance. A task and its measured result stay together.
+const trialSteps = $$('.trial-steps button');
+const trialPhotos = $$('.trial-results .expand');
+function showTrialStep(step) {
+  trialSteps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
+  for (const photo of trialPhotos) {
+    const task = photo.closest('figure').querySelector('h3').textContent;
+    photo.setAttribute('aria-label', 'Enlarge ' + task + ' · ' + trialSteps[step].textContent);
+    photo.querySelectorAll('img').forEach((img, i) => img.setAttribute('aria-hidden', String(i !== step)));
+  }
+}
+showTrialStep(reduced ? 2 : 0);
 
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figures = {
@@ -724,7 +661,7 @@ for (const panel of $$('.figure-set')) {
 }
 // Open the requested chart after the method and result tabs exist.
 for (const b of $$('.expand')) {
-  b.onclick = () => openFigure(b.querySelector('img').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
+  b.onclick = () => openFigure(b.querySelector('img:not([aria-hidden="true"])').src, b.getAttribute('aria-label').replace('Enlarge ', ''), b);
 }
 followSection();
 
@@ -741,7 +678,13 @@ for (const panel of $$('.figure-set')) {
   autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
     method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
 }
-autoCycle($('#hardware'), $('.hardware-shots'), 'real robot photos', 4000, tasks);
+const trialCycle = autoCycle($('#figure-11'), $('.trial-results'), 'task photos', 2800, trialSteps, showTrialStep);
+trialSteps.forEach((button, i) => {
+  button.onclick = () => {
+    showTrialStep(i);
+    trialCycle.pause();
+  };
+});
 autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 2600, marks, () => {
   if (chosen === configs.length - 1) {
     chosen = 0;
@@ -769,7 +712,7 @@ function observeSections() {
     .abstract, .transfer, .findings button, [data-count],
     #figure-1, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
     .training-track, .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
-    .hardware-shots, .task-times, .sim-mix, .scale-layout,
+    .trial-results figure, .sim-mix, .scale-layout,
     .transfer-tests, .recovery, .cite-tools
   `), target => {
     if (target.matches('[data-count]')) countUp(target);
