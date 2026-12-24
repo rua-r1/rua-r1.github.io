@@ -1416,7 +1416,7 @@ const viewport = $('#paper-image');
 const full = $('#paper-image img');
 const regions = $('#figure-regions'), info = $('#region-info');
 const regionNotes = {
-  Training: ['From five simulators to seven', 'The first 65 updates use five simulators. Adding RoboTwin 2.0 and RoboDojo at step 66 brings the training set to 10 robot morphologies, 332 tasks and 13,890 scenes.'],
+  Training: ['From five simulators to seven', 'The first 65 updates use 5 simulators and 8 robot morphologies. At step 66, RoboTwin 2.0 and RoboDojo expand training to 7 simulators and 10 robot morphologies, covering 332 tasks and 13,890 scenes.'],
   Method: ['How the agent learns', 'RUA-Harness turns observations into 3D targets and groups actions into short sequences. DAGPO trains the policy while RUA-Infra runs the simulators asynchronously.'],
   Hardware: ['The same policy on real robots', 'After training in simulation, the agent controls Franka FR3, ARX X5 and YAM robots without further training. Examples include placing a block, hanging a mug and stacking blocks.']
 };

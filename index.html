@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="style.css?v=paper-4">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=paper-4"></script>
+  <script defer src="site.js?v=paper-5"></script>
   <script defer src="arm.js"></script>
 </head>
 <body>
@@ -210,9 +210,9 @@
         </div>
         <details class="abstract">
           <summary>Read the research summary <svg><use href="#down"/></svg></summary>
-          <p>RUA-R1 learns from the outcomes of its own actions, without expert demonstrations. Training spans <strong>seven simulators, ten robot morphologies, 332 tasks and 13,890 scenes</strong>. With RoboUniverse reserved for testing, <strong>RUA-Harness</strong> supports eight simulators and eleven robot morphologies in total.</p>
-          <p>Even before reinforcement learning, the harness raises Qwen3.8-27B’s success on LIBERO from <strong>1.6% to 13.0%</strong>. During training, <strong>DAGPO</strong> teaches the policy when to gather more information and when to execute a sequence of actions. <strong>RUA-Infra</strong> collects episodes as they finish so faster simulators can start new tasks while slower ones continue.</p>
-          <p>We evaluate RUA-R1 on <strong>nine benchmarks</strong> across those eight simulators. LIBERO and LIBERO-PRO share a simulator. When LIBERO-PRO changes objects, layouts, instructions and goals, success falls by just <strong>0.7 percentage points</strong>, from 89.0% to 88.3%.</p>
+          <p>RUA-R1 learns from the outcomes of its own actions, without expert demonstrations. Training starts with <strong>5 simulators and 8 robot morphologies</strong> and expands to <strong>7 simulators and 10 robot morphologies</strong> across 332 tasks and 13,890 scenes.</p>
+          <p>Even before reinforcement learning, <strong>RUA-Harness</strong> raises Qwen3.8-27B’s success on LIBERO from <strong>1.6% to 13.0%</strong>. During training, <strong>DAGPO</strong> teaches the policy when to gather more information and when to execute a sequence of actions. <strong>RUA-Infra</strong> collects episodes as they finish so faster simulators can start new tasks while slower ones continue.</p>
+          <p>For evaluation, we add RoboUniverse as an eighth simulator. We report results on <strong>nine benchmarks</strong> because LIBERO and LIBERO-PRO share a simulator. When LIBERO-PRO changes objects, layouts, instructions and goals, success falls by just <strong>0.7 percentage points</strong>, from 89.0% to 88.3%.</p>
           <p>We average success on the four benchmarks that Lento 1.0 also reports. RUA-R1 achieves <strong>80.0% mean success</strong>, beating the base model with the same harness by <strong>60.1 percentage points</strong> and Lento 1.0 by <strong>9.7 percentage points</strong>.</p>
           <p>The policy transfers to four physical robot platforms without fine-tuning. In a sorting task, RUA-R1 places all yellow objects on a green plate in 67.5 seconds on average. GPT-6 Astra takes 207.3 seconds. Both models completed all three trials, giving RUA-R1 a <strong>3.1× speedup</strong> on this task.</p>
         </details>
@@ -408,7 +408,7 @@
           <summary><span>Table 4</span>What changes as training expands?<svg aria-hidden="true"><use href="#down"/></svg></summary>
           <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
             <table aria-label="Table 4 · What changes as training expands?">
-              <thead><tr><th scope="col">Simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
+              <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
               <tbody>
                 <tr><th scope="row">1</th><td>1</td><td>1</td><td>30</td><td>1,500</td><td>100.0%</td></tr>
                 <tr><th scope="row">2</th><td>2</td><td>2</td><td>32</td><td>1,818</td><td>63.8%</td></tr>
@@ -484,7 +484,7 @@
             </svg>
             <div class="meta">01 &nbsp; / &nbsp; Starting from sparse rewards</div>
             <h3>RUA-Harness</h3>
-            <p>RUA-Harness gives eleven robot morphologies the same tools for 3D perception and control. It supports the seven training simulators and RoboUniverse, which we use only for testing.</p>
+            <p>RUA-Harness provides the same 3D perception and control tools for all 10 robot morphologies used in training. We also test the policy on RoboUniverse without further training.</p>
             <div class="evidence"><b>1.6% → 13.0%</b><span>LIBERO before RL, without and with the harness</span></div>
           </article>
           <article>
@@ -524,12 +524,12 @@
             <article>
               <div class="meta">Stage 1 &nbsp; / &nbsp; Steps 1–65</div>
               <h4>Learn to locate and move objects</h4>
-              <p>After 65 updates in five simulators, RUA-R1 reaches 70.8% mean success on the four shared benchmarks.</p>
+              <p>Training starts with 5 simulators and 8 robot morphologies. After 65 updates, mean success on the four shared benchmarks reaches 70.8%.</p>
             </article>
             <article>
               <div class="meta">Stage 2 &nbsp; / &nbsp; Steps 66–200</div>
               <h4>Coordinate two arms</h4>
-              <p>RoboTwin 2.0 and RoboDojo add bimanual tasks. At update 200, mean success on the same benchmarks reaches 80.0%.</p>
+              <p>Adding RoboTwin 2.0 and RoboDojo brings training to 7 simulators and 10 robot morphologies. At update 200, mean success reaches 80.0%.</p>
             </article>
           </div>
         </div>
@@ -552,7 +552,7 @@
               </tbody>
             </table>
           </div>
-          <p>LIBERO and LIBERO-PRO share a simulator. RoboUniverse adds the eighth simulator at evaluation time. Max actions gives the limit per call.</p>
+          <p>LIBERO and LIBERO-PRO share a simulator. Including RoboUniverse, which is used only for testing, RUA-Harness covers 8 simulators and 11 robot morphologies in total. Max actions gives the limit per call.</p>
         </details>
       </div>
     </section>
