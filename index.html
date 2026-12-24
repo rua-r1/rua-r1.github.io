@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=paper-4">
+  <link rel="stylesheet" href="style.css?v=scale-1">
   <script defer src="episodes.js"></script>
-  <script defer src="site.js?v=paper-5"></script>
-  <script defer src="arm.js"></script>
+  <script defer src="site.js?v=scale-1"></script>
+  <script defer src="arm.js?v=scale-1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -37,7 +37,7 @@
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   </svg>
-  <dialog id="intro" aria-label="RUA-R1 trains in five, then seven simulators and transfers to real robots." autofocus>
+  <dialog id="intro" aria-label="RUA-R1 simulation scale and zero-shot transfer to real robots" autofocus>
     <div class="intro-stage" aria-hidden="true">
       <div class="sim-scenes">
         <figure class="second-stage"><img src="media/stills/robotwin-06.webp" alt=""><figcaption>RoboTwin 2.0</figcaption></figure>
@@ -48,10 +48,7 @@
         <figure><img src="media/stills/maniskill-03.webp" alt=""><figcaption>ManiSkill 3</figcaption></figure>
         <figure class="second-stage"><img src="media/stills/robodojo-01.webp" alt=""><figcaption>RoboDojo</figcaption></figure>
       </div>
-      <div class="sim-count">
-        <div><span><b>5</b><b>7</b></span>simulators</div>
-        <span class="step-range"><span>Steps 1–65</span><span>Steps 66–200</span></span>
-      </div>
+      <div class="intro-stats" inert></div>
       <div class="intro-art">
         <canvas id="arm"></canvas>
         <div class="target-lock"></div>
@@ -149,7 +146,16 @@
             </svg>
           </h1>
           <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agent</span></p>
-          <p class="thesis"><a href="#hardware">One policy.</a> <a href="#scaling">Seven training simulators.</a> <a href="#method">Zero demonstrations.</a></p>
+          <div class="project-stats" role="group" aria-label="Project scale">
+            <a href="#table-4"><b>7</b><span>Training simulators</span></a>
+            <a href="#table-1" title="10 robot morphologies in training and 1 additional morphology in testing"><b>11</b><span>Morphologies <small>(10 train + 1 test)</small></span></a>
+            <a href="#table-4"><b>332</b><span>Training tasks</span></a>
+            <a href="#table-4"><b>13,890</b><span>Training scenes</span></a>
+          </div>
+          <script>
+            // Use the same figures in the opening animation and the permanent row.
+            intro.querySelector('.intro-stats').append(document.querySelector('.hero .project-stats').cloneNode(true));
+          </script>
           <div class="byline">
             <strong>RUA-R1 Team</strong>
             <span><sup>1</sup>Tsinghua University</span>

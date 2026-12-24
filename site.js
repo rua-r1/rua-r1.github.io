@@ -460,8 +460,8 @@ const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
 tableHead.innerHTML = '<th scope="col">Model</th>';
 const columns = ['Average', ...Object.values(names)];
-for (const link of $$('a[href="#model-results"]')) {
-  link.onclick = () => { $('#model-results').open = true; };
+for (const link of $$('a[href="#model-results"], .hero .project-stats a')) {
+  link.onclick = () => { $(link.hash).open = true; };
 }
 const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const row = tableBody.insertRow();

@@ -268,7 +268,8 @@
       gold=ease((phase-.51)/.065);
       angle=-.58+1.04*ease((phase-.315)/.22)-.35*lift;
       tilt=.32-.16*ease((phase-.39)/.24);
-      scale=Math.min(w*(.91-.29*lift),h*(1.11-.1*lift))/6.7;
+      // Leave room below the grasp for the project statistics.
+      scale=Math.min(w*(.91-.29*lift),h*(.78+.23*lift))/6.7;
     } else if (moving) {
       const elapsed = replay ? ((now-replay)/1000)%9 : t%9-5.9;
       close=1-ease((elapsed-.86)/.32)+ease((elapsed-1.54)/.47);
@@ -283,7 +284,7 @@
       const px=k*x*cos(angle), py=k*(x*sin(angle)*sin(tilt)+y*cos(tilt));
       const pan=ease((phase-.55)/.13);
       shiftX=(targetX-px)*pan;
-      shiftY=(targetY-py)*pan;
+      shiftY=h*.115*(1-pan)+(targetY-py)*pan;
       lock.style.left=(50+(px+shiftX)/w*100)+'%';
       lock.style.top=(50-(py+shiftY)/h*100)+'%';
       lock.style.fontSize=(k*1.24/w*100)+'vw';

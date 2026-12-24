@@ -92,9 +92,49 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .stat { color: var(--accent) }
 .subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; color: var(--ink); text-wrap: balance; max-width: 26em }
 .byline, .institutions, .actions, .upcoming { justify-content: center }
-.thesis { display: flex; justify-content: center; gap: .65em; margin-top: 1.12dvh; font: 600 clamp(14px,min(1.35vw,2.1dvh),21px)/1.25 var(--display); color: var(--accent) }
-.thesis a { transition: translate .2s }
-.thesis a:hover { translate: 0 -2px; text-decoration: underline; text-underline-offset: 4px }
+.project-stats {
+  --digits: clamp(28px,min(3.3vw,4.5dvh),50px);
+  display: grid; grid-template-columns: 1fr 1.28fr .9fr 1fr;
+  width: min(100%,840px); margin: 1.9dvh auto 0;
+  font: 520 clamp(12px,1vw,15px)/1.3 Inter,sans-serif; color: var(--muted);
+}
+.project-stats a { position: relative; display: grid; justify-items: center; align-content: start; gap: .32em }
+.project-stats a + a::before {
+  content: ""; position: absolute; left: 0; top: 9%; height: 82%; width: 1px;
+  background: linear-gradient(transparent,#6608744d 24% 76%,transparent);
+}
+.project-stats b { font: 670 var(--digits)/1 var(--display); letter-spacing: -.05em; color: var(--accent) }
+.project-stats span { text-wrap: balance }
+.project-stats small { font-size: .93em }
+.project-stats a:nth-child(2) { --order: 1 }
+.project-stats a:nth-child(2) b { letter-spacing: .005em }
+.project-stats a:nth-child(3) { --order: 2 }
+.project-stats a:nth-child(4) { --order: 3 }
+.hero .project-stats a { transition: translate .2s, color .2s }
+.hero .project-stats a:is(:hover,:focus-visible) { translate: 0 -2px; color: var(--accent) }
+@media (max-width: 720px) {
+  .project-stats { --digits: clamp(22px,6.4vw,32px); font-size: clamp(10px,2.95vw,13px); grid-template-columns: .96fr 1.29fr .83fr 1.08fr }
+  .hero .project-stats a:not(:nth-child(2)) span { max-width: 6em }
+  .project-stats small { display: block }
+}
+@media (max-height: 940px) {
+  .hero .project-stats { margin-top: 1.45dvh }
+  .hero .byline, .hero .institutions, .hero .resources { margin-top: 1.15dvh }
+  .hero .upcoming { margin-top: .9dvh }
+}
+@media (min-width: 981px) {
+  .hero .resources { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap }
+  .hero .upcoming { margin-top: 0 }
+  .hero #soon-label { height: 39px; padding-inline: 14px }
+}
+@media (min-width: 981px) and (min-height: 710px) and (max-height: 940px) {
+  .hero .byline, .hero .institutions, .hero .resources { margin-top: 1.6dvh }
+}
+@media (max-width: 540px) and (max-height: 750px) {
+  .hero .subtitle { font-size: 16px }
+  .hero .project-stats, .hero .byline, .hero .institutions, .hero .resources { margin-top: 1dvh }
+  .hero .actions .btn { height: 34px }
+}
 .byline { display: grid; grid-template-columns: repeat(3,max-content); gap: 3px 13px; margin-top: 1.38dvh; font-size: clamp(12px,1.04vw,15px); line-height: 1.3; color: var(--muted); letter-spacing: -.013em }
 .byline strong { grid-column: 1/-1; font-size: max(14px,1.08em); font-weight: 650; color: var(--accent) }
 .byline sup { color: var(--accent); margin-right: 3px; font-size: .72em; font-weight: 600 }
@@ -217,7 +257,7 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   color: var(--ink); background: var(--hero);
 }
 #intro::backdrop { background: var(--hero); backdrop-filter: none }
-#intro form { position: absolute; bottom: max(15px,4.8vh); right: max(14px,4vw); animation: finish-label var(--duration) ease both }
+#intro form { position: absolute; top: 3dvh; right: max(14px,4vw); animation: finish-label var(--duration) ease both }
 .skip-intro { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: 14px; font-weight: 550; padding: 9px 12px; border-radius: 30px }
 .skip-intro:hover { background: var(--soft) }
 .skip-intro:focus:not(:focus-visible) { outline: none }
@@ -261,23 +301,31 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   34%,100% { opacity: 0; scale: .32; translate: 0 30% }
 }
 @keyframes add-arms {
-  0%,13% { opacity: 0; translate: calc(var(--lane)*35%) -36%; scale: .8; rotate: calc(var(--slant)*3) }
-  22%,26% { opacity: 1; translate: 0; scale: 1; rotate: var(--slant); animation-timing-function: ease-in-out }
+  0%,6% { opacity: 0; translate: calc(var(--lane)*35%) -36%; scale: .8; rotate: calc(var(--slant)*3) }
+  17%,26% { opacity: 1; translate: 0; scale: 1; rotate: var(--slant); animation-timing-function: ease-in-out }
   34%,100% { opacity: 0; scale: .32; translate: 0 30% }
 }
-.sim-count { position: absolute; width: 100%; top: 58%; font: 600 min(7.4vw,11vh,135px)/1 var(--display); letter-spacing: -.06em; animation: step-title var(--duration) var(--ease) both }
-.sim-count > div { display: flex; gap: .21em; justify-content: center; align-items: center }
-.sim-count > div > span { height: 1em; line-height: 1; overflow: hidden; padding-right: .045em; color: var(--accent) }
-.sim-count b { display: block; font-weight: inherit; animation: step-number var(--duration) var(--ease) both }
-.step-range { display: grid; justify-content: center; overflow: hidden; margin-top: .95em; color: var(--accent); font: 500 clamp(11px,1.05vw,18px)/1.4 var(--mono); text-transform: uppercase; letter-spacing: .14em }
-.step-range span { grid-area: 1/1; animation: step-number var(--duration) var(--ease) both }
-.step-range span+span { position: relative; top: 100% }
-@keyframes step-title {
-  0% { opacity: 0; translate: 0 25% }
-  8%,25.5% { opacity: 1; translate: 0 0 }
-  28.5%,100% { opacity: 0; translate: 0 20% }
+.intro-stats {
+  position: absolute; inset: 0; z-index: 1; display: grid; justify-items: center; align-items: start;
+  animation: carry-stats var(--duration) var(--ease) both;
 }
-@keyframes step-number { 0%,15% { translate: 0 0 } 21%,100% { translate: 0 -100% } }
+.intro-stats .project-stats {
+  --digits: min(7.2vw,10.5dvh,122px);
+  width: min(91vw,1320px); margin: 0; color: var(--ink);
+  font: 540 clamp(13px,min(1.62vw,2.65dvh),26px)/1.25 var(--display);
+  letter-spacing: -.02em;
+}
+.intro-stats a { gap: .58em; animation: stat-in .58s calc(.18s + var(--order,0) * .09s) var(--ease) backwards }
+.intro-stats small { color: var(--muted) }
+@keyframes stat-in {
+  from { opacity: 0; transform: translateY(.6em) scale(.96); clip-path: inset(100% 0 0) }
+  to { opacity: 1; transform: none; clip-path: inset(0) }
+}
+@keyframes carry-stats {
+  0%,24% { transform: translateY(59%); opacity: 1 }
+  39%,57% { transform: translateY(74%); opacity: 1 }
+  65%,100% { transform: translateY(77%); opacity: 0 }
+}
 .intro-art { position: absolute; inset: 0; animation: arm-scene var(--duration) ease-in-out both }
 .target-lock { position: absolute; inset: 0 auto auto 0; width: 1em; height: 1em; translate: -50% -50%; animation: lock-on var(--duration) var(--ease) both }
 .target-lock::before {
@@ -293,7 +341,7 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   50%,66% { opacity: .83; scale: 1 }
   72%,100% { opacity: 0; scale: 1.52 }
 }
-@keyframes ping { 0%,51% { opacity: 0; scale: .78 } 53% { opacity: .9 } 62%,100% { opacity: 0; scale: 2.7 } }
+@keyframes ping { 0%,51% { opacity: 0; scale: .78 } 53% { opacity: .9 } 62%,100% { opacity: 0; scale: 2 } }
 
 /* Align the block with its position in the Franka photo for the transition. */
 .intro-heading { --start: -24dvh; position: absolute; z-index: 2; top: 50%; translate: 0 -50%; width: 100%; animation: finish-word var(--duration) var(--ease) both }
@@ -337,7 +385,16 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   .sim-scenes figure:is(:nth-child(-n+2), :nth-last-child(-n+2)) { top: calc(23% + var(--tile)*1.14 + var(--rise)) }
   .intro-stage figcaption { font-size: clamp(9px,2.4vw,15px); margin-top: 6px }
   .intro-stage figure img { border-radius: 2.4vw }
-  .sim-count { top: 59%; font-size: min(12vw,9.5vh) }
+  .intro-stats { animation-name: carry-stats-tall }
+  .intro-stats .project-stats { --digits: min(11vw,6.8dvh); width: 96vw; grid-template-columns: 1fr 1fr; row-gap: 2dvh; font-size: min(3.6vw,2.1dvh) }
+  .intro-stats a { gap: .28em }
+  .intro-stats a:nth-child(3)::before { display: none }
+  .intro-stats small { display: block }
+  @keyframes carry-stats-tall {
+    0%,24% { transform: translateY(54%); opacity: 1 }
+    39%,57% { transform: translateY(68%); opacity: 1 }
+    65%,100% { transform: translateY(70%); opacity: 0 }
+  }
   .intro-heading { --start: min(-26dvh,calc(-24dvh - var(--word-size) / 2)) }
   .intro-heading p { font-size: min(4.6vw,3vh) }
   .real-scenes { --photo: min(42vw,28vh) }
@@ -347,8 +404,9 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   .skip-intro { font-size: 12px; padding: 6px }
-  #intro form { bottom: 8px }
+  #intro form { top: 8px }
   .real-caption { top: 87% }
+  .intro-stats .project-stats { --digits: 9dvh; width: 81vw; font-size: min(1.78vw,3dvh) }
   .intro-stage figcaption { font-size: 10px }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1488,9 +1546,7 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
 }
 /* Keep motion tied to the selected example or a single section entrance. */
 @media (prefers-reduced-motion: no-preference) {
-  body:not(:has(#intro[open])) .thesis a { animation: arrive .72s cubic-bezier(.2,.76,.2,1) var(--stagger,0s) backwards }
-  .thesis a:nth-child(2) { --stagger: .18s }
-  .thesis a:nth-child(3) { --stagger: .32s }
+  body:not(:has(#intro[open])) .hero .project-stats a { animation: arrive .62s calc(.12s + var(--order,0) * .075s) cubic-bezier(.2,.76,.2,1) backwards }
   .hardware-shots.entered .routes img { animation: settle .64s .1s ease-out backwards }
   .hardware-shots.entered .routes path:not(:last-child) { stroke-dasharray: 1; animation: connect .9s .15s ease-in-out backwards }
   .hardware-shots.entered .robot { animation: arrive .67s .5s cubic-bezier(.2,.7,.16,1) backwards }
@@ -1571,8 +1627,6 @@ figcaption b { color: var(--accent); margin-right: 8px; font-weight: 600 }
   #scale-delta { font-size: clamp(10px,2.9vw,12px) }
   .sim-mix .used img { box-shadow: 0 0 0 1px white,0 0 0 3px var(--accent) }
   .sim-mix img { aspect-ratio: 1.38 }
-  .thesis { gap: 1.3vw; font-size: clamp(10px,3vw,14px) }
-  .thesis a { letter-spacing: -.025em }
 }
 @media (max-width: 740px) {
   .actions { display: grid; grid-template-columns: repeat(3,1fr); max-width: 436px; margin: auto }
