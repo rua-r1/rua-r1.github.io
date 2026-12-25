@@ -51,7 +51,7 @@
   preview.muted = true;
   preview.playsInline = true;
   preview.setAttribute('aria-hidden', 'true');
-  let enabled = !reduced && !navigator.connection?.saveData;
+  let enabled = !calm && !navigator.connection?.saveData;
   let current = -1;
 
   // A single video element plays short excerpts. Full recordings load only on request.

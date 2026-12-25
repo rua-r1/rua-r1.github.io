@@ -11,7 +11,7 @@
   ].flatMap(row => row.split(' ')).map(id => episodes.find(ep => ep.id === id));
 
   const pane = $('#cube'), canvas = $('#cube canvas'), ctx = canvas.getContext('2d');
-  const hint = $('#cube-hint'), prompt = hint.textContent;
+  const hint = $('#cube-hint'), prompt = 'Drag to rotate · Tap to play';
   const toggle = $('#cube-motion'), shuffle = $('#turn-layer');
   const modes = $$('.preview-modes button');
   const still = new Image(), video = document.createElement('video');
@@ -43,7 +43,7 @@
   }
 
   let yaw = .63, pitch = .46, turn = null, lastAxis = -1, delay = 1550;
-  let enabled = !reduced, visible = false, active = false, request = 0;
+  let enabled = !calm, visible = false, active = false, request = 0;
   let clock = 0, lastTick = 0, lastDraw = 0, dirty = true;
   let drag = null, cursor = null, hovered = -1;
   const hits = [];

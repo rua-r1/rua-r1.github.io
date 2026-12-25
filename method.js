@@ -675,8 +675,8 @@
     const [toggle,replay] = figure.querySelectorAll('.round');
     const beats = figure.querySelectorAll('.beat');
     const end = index=>steps[index+1]?.[0] ?? duration;
-    let views = [], current = -1, visible = false, playing = !reduced;
-    let time = reduced ? (paired ? end(0) : duration)-1 : 0, frame, last;
+    let views = [], current = -1, visible = false, playing = !calm;
+    let time = calm ? (paired ? end(0) : duration)-1 : 0, frame, last;
 
     function paint() {
       if (!views.length) return;

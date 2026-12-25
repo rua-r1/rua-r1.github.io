@@ -19,45 +19,6 @@ document.addEventListener('keydown', event => {
   if (step && visible && !$('dialog[open]')) focusShot(current + step);
 });
 
-// Redraw the curves on resize and keep the center clear for the paper title.
-function drawWaves(canvas) {
-  const pen = canvas.getContext('2d');
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (!w || !h) return;
-  const ratio = Math.min(2, devicePixelRatio);
-  canvas.width = w * ratio;
-  canvas.height = h * ratio;
-  pen.scale(w * ratio / 1600, h * ratio / 650);
-  const fade = pen.createLinearGradient(0, 0, 1600, 0);
-  const purple = getComputedStyle(canvas).getPropertyValue('--accent').trim();
-  for (const [x, alpha] of [[0,'ff'], [.12,'d0'], [.32,'16'], [.48,'00'], [.65,'12'], [.88,'d0'], [1,'ff']]) {
-    fade.addColorStop(x, purple + alpha);
-  }
-  pen.strokeStyle = fade;
-  for (let i = 0; i < 74; i++) {
-    const t = i/73;
-    pen.globalAlpha = .125 + .47 * t * t;
-    pen.lineWidth = i % 9 === 0 ? 1.6 : .82;
-    pen.beginPath();
-    pen.moveTo(-50, 70 + 425*t);
-    pen.bezierCurveTo(135, 155 + 420*t, 245, 515 - 305*t, 555, 434 - 68*t);
-    pen.bezierCurveTo(895, 330 + 145*t, 1000, 535 - 120*t, 1210, 203 + 191*t);
-    pen.bezierCurveTo(1440, -65 + 447*t, 1460, 335 + 109*t, 1680, 240 - 236*t);
-    pen.stroke();
-  }
-  pen.fillStyle = purple;
-  let seed = 53;
-  for (let i = 0; i < 1150; i++) {
-    seed = (seed * 16807) % 2147483647;
-    const x = seed % 1600, y = Math.floor(seed / 1600) % 600;
-    pen.globalAlpha = Math.min(.58, Math.abs(x - 800) / 1400) * Math.sin(Math.PI * y / 600);
-    const size = i % 13 === 0 ? 2.2 : 1.1;
-    pen.fillRect(x, y, size, size);
-  }
-}
-const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
-waveObserver.observe($('#waves'));
-
 // Feature distinct skills here. The full gallery still groups every rollout by benchmark.
 const highlights = [
   ['robouniverse-08', 'Two-arm handoff'],
@@ -69,7 +30,7 @@ const highlights = [
   ['liberopro-01', 'Filing a book']
 ];
 const featured = highlights.map(([id]) => episodes.find(ep => ep.id === id));
-let current = 0, paused = reduced, visible = false, hoverShot = null, dragStart = null;
+let current = 0, paused = calm, visible = false, hoverShot = null, dragStart = null;
 const reel = $('.reel');
 const shots = featured.map((ep, i) => {
   const shot = document.createElement('button');
@@ -177,26 +138,18 @@ window.addEventListener('pointerup', releaseReel);
 reel.onpointercancel = releaseReel;
 film.onplay = film.onpause = updateMotion;
 intro.addEventListener('close', updateMotion);
-$('#replay').onclick = () => {
+// The intro plays only on request. Skip, Escape or the end of the sequence returns to the page.
+const introButtons = $$('.play-intro');
+for (const button of introButtons) button.onclick = () => {
   history.replaceState(null, '', '#home');
   window.scrollTo({top: 0, behavior: 'instant'});
   intro.showModal();
   updateMotion();
 };
+intro.addEventListener('close', () => {
+  for (const button of introButtons) button.lastChild.textContent = 'Replay intro';
+}, {once: true});
 
-const movie = $('#film');
-function scrollEffects() {
-  const y = movie.getBoundingClientRect().top;
-  if (!reduced && y < innerHeight && y > -innerHeight) {
-    const q = Math.min(1,Math.max(0, (y/innerHeight - .25)/.68));
-    movie.style.setProperty('--screen', 1 - .08*q);
-    movie.style.setProperty('--trim', 4*q + '%');
-  }
-}
-window.addEventListener('scroll', scrollEffects, {passive:true});
-window.addEventListener('resize', scrollEffects);
-intro.addEventListener('close',scrollEffects);
-scrollEffects();
 const mediaObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     const el = entry.target, inView = entry.isIntersecting;
@@ -495,8 +448,8 @@ function setupSchedule() {
     sync();
   },{threshold:.4}).observe(panel);
   cycleChecks.push(sync);
-  seek(reduced ? end : 1);
-  if (!reduced) setPlaying(true);
+  seek(calm ? end : 1);
+  if (!calm) setPlaying(true);
 }
 setupSchedule();
 
@@ -570,7 +523,7 @@ const gapPath = gaps.map((gap,i) => {
 // Only the first two runs have the same update budget.
 $('#trend').setAttribute('d', 'M' + gapPath.slice(0, 2).join(' L'));
 $('#longer-runs').setAttribute('d', 'M' + gapPath.slice(1).join(' L'));
-selectConfig(reduced ? 3 : 0);
+selectConfig(calm ? 3 : 0);
 
 // Animate each section once on entry and finish at the reported values.
 function countUp(node) {
@@ -628,7 +581,7 @@ function showTrialStep(step) {
     photo.querySelectorAll('img').forEach((img, i) => img.setAttribute('aria-hidden', String(i !== step)));
   }
 }
-showTrialStep(reduced ? 2 : 0);
+showTrialStep(calm ? 2 : 0);
 
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figures = {
@@ -724,7 +677,7 @@ function chooseBaseline(key) {
 }
 
 // Start each guide when its image is visible and ready. Keep the source image intact.
-if (!reduced) {
+if (!calm) {
   const guides = new IntersectionObserver(entries=>{
     for (const entry of entries) {
       if (entry.intersectionRatio<.35) continue;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-motion="manual">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,14 +9,14 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=results-1">
+  <link rel="stylesheet" href="style.css?v=editorial-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=hardware-1"></script>
-  <script defer src="hardware.js?v=1"></script>
-  <script defer src="site.js?v=links-1"></script>
-  <script defer src="method.js?v=2"></script>
-  <script defer src="cube.js?v=1"></script>
-  <script defer src="arm.js?v=scale-1"></script>
+  <script defer src="shared.js?v=editorial-1"></script>
+  <script defer src="hardware.js?v=2"></script>
+  <script defer src="site.js?v=editorial-1"></script>
+  <script defer src="method.js?v=3"></script>
+  <script defer src="cube.js?v=2"></script>
+  <script defer src="arm.js?v=intro-2"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -100,7 +100,7 @@
     routeTaskLink();
     window.addEventListener('hashchange', routeTaskLink);
 
-    // Open the intro before parsing the navigation and page content to prevent a flash on reload.
+    // The intro never opens by itself. The Play intro controls below the title and in the footer start it.
     const intro = document.getElementById('intro');
     document.getElementById('intro-progress').onanimationend = () => intro.close();
     // Override scroll restoration before revealing the home page, but preserve direct links to sections.
@@ -115,7 +115,7 @@
       window.addEventListener('load', () => requestAnimationFrame(() => {
         document.documentElement.style.scrollBehavior = '';
       }));
-    } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) intro.showModal();
+    }
   </script>
   <a class="skip" href="#overview">Skip to the research</a>
   <header>
@@ -139,105 +139,106 @@
   </header>
   <main>
     <section id="home" class="hero" aria-labelledby="title">
-      <div class="hero-lead">
-        <canvas id="waves" aria-hidden="true"></canvas>
-        <div class="hero-copy">
-          <h1 id="title">
-            <img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1">
-            <svg class="logo-flow" aria-hidden="true" viewBox="0 0 2376 576">
-              <defs>
-                <mask id="logo-shape" style="mask-type:alpha">
-                  <image width="2376" height="576" href="assets/rua-r1.png"/>
-                </mask>
-                <linearGradient id="logo-sheen" x1="15%" y1="38%" x2="85%" y2="62%">
-                  <stop stop-color="white" stop-opacity="0"/>
-                  <stop offset=".5" stop-color="white" stop-opacity=".49"/>
-                  <stop offset="1" stop-color="white" stop-opacity="0"/>
-                </linearGradient>
-              </defs>
-              <g mask="url(#logo-shape)"><rect width="560" height="576" fill="url(#logo-sheen)" stroke="none"/></g>
-              <use href="#rua-loop" stroke-width="44" style="--tail:.18; --light:.18"/>
-              <use href="#rua-loop" stroke-width="28" style="--tail:.11; --light:.38"/>
-              <use href="#rua-loop" stroke-width="15" style="--tail:.048; --light:.95"/>
-            </svg>
-          </h1>
-          <p class="subtitle">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agents</span></p>
-          <p class="hero-finding">Online RL in seven simulators teaches one policy to control real robots without fine-tuning.</p>
-          <div class="resources" role="group" aria-label="Project resources">
-            <div class="actions">
-              <a class="btn" id="paper" href="https://arxiv.org/abs/2612.41437" target="_blank" rel="noopener" title="View the paper on arXiv"><svg aria-hidden="true"><use href="#pdf"/></svg>Paper<svg class="small"><use href="#out"/></svg></a>
-              <a class="btn" href="https://github.com/RLinf/RLinf/tree/reproduce/rua-r1" target="_blank" rel="noopener" title="RUA-R1 code and reproduction instructions"><svg><use href="#github"/></svg>Code<svg class="small"><use href="#out"/></svg></a>
-              <a class="btn" href="https://huggingface.co/RLinf/RUA-R1" target="_blank" rel="noopener" title="RUA-R1 model weights on Hugging Face"><svg aria-hidden="true"><use href="#hugging-face"/></svg>Model<svg class="small"><use href="#out"/></svg></a>
-              <a class="btn" href="#results">Results<svg class="small"><use href="#down"/></svg></a>
-              <a class="btn" href="tasks.html" title="Explore 90 recorded rollouts"><svg><use href="#play"/></svg>Tasks</a>
-            </div>
-            <div class="upcoming">
-              <span id="soon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Docs coming soon</span>
+      <div class="container">
+        <div class="hero-lead">
+          <div class="hero-copy">
+            <h1 id="title">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agents</span></h1>
+            <p class="hero-finding">Trained in seven simulators, RUA-R1 averages <strong>80.0% success</strong> on four shared benchmarks. The same policy controls four real robot setups <strong>without fine-tuning</strong>.</p>
+            <div class="resources" role="group" aria-label="Project resources">
+              <div class="actions">
+                <a class="btn primary" id="paper" href="https://arxiv.org/abs/2612.41437" target="_blank" rel="noopener" title="View the paper on arXiv"><svg aria-hidden="true"><use href="#pdf"/></svg>Paper</a>
+                <a class="btn" href="https://github.com/RLinf/RLinf/tree/reproduce/rua-r1" target="_blank" rel="noopener" title="RUA-R1 code and reproduction instructions"><svg aria-hidden="true"><use href="#github"/></svg>Code</a>
+                <a class="btn" href="https://huggingface.co/RLinf/RUA-R1" target="_blank" rel="noopener" title="RUA-R1 model weights on Hugging Face"><svg aria-hidden="true"><use href="#hugging-face"/></svg>Model</a>
+              </div>
+              <div class="more-links">
+                <a href="#results">Results</a>
+                <a href="tasks.html" title="Explore 90 recorded rollouts">Task gallery</a>
+                <button type="button" class="play-intro">Play intro</button>
+              </div>
             </div>
           </div>
-          <div class="byline" id="authors">
-            <h2>RUA-R1 Team</h2>
-            <dl>
-              <dt>Equal Contributors<sup>*</sup></dt>
-              <dd class="author-list">
-                <span>Zhexuan Xu<sup>1,*</sup></span>,
-                <span>Yuchen Yan<sup>3,*</sup></span>
-              </dd>
-              <dt>Contributors</dt>
-              <dd class="author-list">
-                <span>Zuojun Li<sup>1,2</sup></span>,
-                <span>Ke Cheng<sup>1</sup></span>,
-                <span>Changwei Peng<sup>1</sup></span>,
-                <span>Hao Lin<sup>3</sup></span>,
-                <span>Chunyang Zhu<sup>3</sup></span>,
-                <span>Zhen Guo<sup>3</sup></span>,
-                <span>Zhanpeng Huang<sup>1</sup></span>,
-                <span>Ranwen Jia<sup>1</sup></span>,
-                <span>Caizimu Shen<sup>1</sup></span>,
-                <span>Jialin Zhang<sup>3</sup></span>,
-                <span>Xu Fu<sup>3</sup></span>,
-                <span>Lei Ke<sup>3</sup></span>,
-                <span>Zhijun Chen<sup>3</sup></span>,
-                <span>Yanghao Li<sup>3</sup></span>,
-                <span>Wenhao Tang<sup>1,2</sup></span>,
-                <span>Wenbo Li<sup>1,2</sup></span>,
-                <span>Yinuo Chen<sup>1,2</sup></span>,
-                <span>Qi Yao<sup>3</sup></span>,
-                <span>Ke Yang<sup>3</sup></span>,
-                <span>Weiyang Wang<sup>3</sup></span>,
-                <span>Shengbang Liu<sup>1,2</sup></span>,
-                <span>Yufan Chen<sup>1</sup></span>,
-                <span>Haoyang Yu<sup>1</sup></span>,
-                <span>Tianlin Li<sup>1</sup></span>,
-                <span>Quanlu Zhang<sup>3</sup></span>,
-                <span>Boxun Li<sup>3</sup></span>,
-                <span>Feng Gao<sup>2</sup></span>
-              </dd>
-              <dt>Corresponding Authors<sup>†</sup></dt>
-              <dd class="author-list">
-                <span>Chao Yu<sup>1,†</sup></span>,
-                <span>Yu Wang<sup>1,†</sup></span>
-              </dd>
-              <dt>Affiliations</dt>
-              <dd>
-                <div class="affiliations">
-                  <span><sup>1</sup>Tsinghua University</span>
-                  <span><sup>2</sup>Striding AI</span>
-                  <span><sup>3</sup>Infinigence-AI</span>
-                </div>
-                <div class="institutions" role="group" aria-label="Affiliation logos">
-                  <img src="assets/institutions/logo_tsinghua_horizontal.webp" alt="Tsinghua University" title="1 · Tsinghua University" width="428" height="127" loading="lazy">
-                  <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" title="2 · Striding AI" width="1633" height="388" loading="lazy">
-                  <img src="assets/institutions/logo_infinigence_horizontal.webp" alt="Infinigence-AI" title="3 · Infinigence-AI" width="300" height="98" loading="lazy">
-                </div>
-              </dd>
-            </dl>
-          </div>
+          <figure class="hero-figure">
+            <a href="#hardware" aria-label="Real-robot results">
+              <img src="media/hardware/trials/demo_r1_c1.jpg" width="1200" height="900" decoding="async" alt="A Franka FR3 arm playing tic-tac-toe">
+              <img src="media/hardware/trials/demo_r4_c1.jpg" width="1200" height="900" decoding="async" alt="A YAM arm building a six-layer block tower">
+              <img src="media/hardware/trials/demo_r2_c2.jpg" width="1200" height="900" decoding="async" alt="Two Franka FR3 arms turning a Rubik’s Cube">
+              <img src="media/hardware/trials/demo_r3_c3.jpg" width="1200" height="900" decoding="async" alt="Two ARX X5 arms uncapping a pen">
+            </a>
+            <figcaption>Tic-tac-toe, block stacking, cube turning and pen uncapping.</figcaption>
+          </figure>
         </div>
-        <div class="arm-art">
-          <button class="grasp round" aria-label="Replay the animated grasp" title="Replay grasp"><svg><use href="#restart"/></svg></button>
+        <div class="byline" id="authors">
+          <h2>RUA-R1 Team</h2>
+          <dl>
+            <dt>Equal Contributors<sup>*</sup></dt>
+            <dd class="author-list">
+              <span>Zhexuan Xu<sup>1,*</sup></span>,
+              <span>Yuchen Yan<sup>3,*</sup></span>
+            </dd>
+            <dt>Contributors</dt>
+            <dd>
+              <details class="author-more" open>
+                <summary>27 contributors<svg aria-hidden="true"><use href="#down"/></svg></summary>
+                <div class="author-list">
+                  <span>Zuojun Li<sup>1,2</sup></span>,
+                  <span>Ke Cheng<sup>1</sup></span>,
+                  <span>Changwei Peng<sup>1</sup></span>,
+                  <span>Hao Lin<sup>3</sup></span>,
+                  <span>Chunyang Zhu<sup>3</sup></span>,
+                  <span>Zhen Guo<sup>3</sup></span>,
+                  <span>Zhanpeng Huang<sup>1</sup></span>,
+                  <span>Ranwen Jia<sup>1</sup></span>,
+                  <span>Caizimu Shen<sup>1</sup></span>,
+                  <span>Jialin Zhang<sup>3</sup></span>,
+                  <span>Xu Fu<sup>3</sup></span>,
+                  <span>Lei Ke<sup>3</sup></span>,
+                  <span>Zhijun Chen<sup>3</sup></span>,
+                  <span>Yanghao Li<sup>3</sup></span>,
+                  <span>Wenhao Tang<sup>1,2</sup></span>,
+                  <span>Wenbo Li<sup>1,2</sup></span>,
+                  <span>Yinuo Chen<sup>1,2</sup></span>,
+                  <span>Qi Yao<sup>3</sup></span>,
+                  <span>Ke Yang<sup>3</sup></span>,
+                  <span>Weiyang Wang<sup>3</sup></span>,
+                  <span>Shengbang Liu<sup>1,2</sup></span>,
+                  <span>Yufan Chen<sup>1</sup></span>,
+                  <span>Haoyang Yu<sup>1</sup></span>,
+                  <span>Tianlin Li<sup>1</sup></span>,
+                  <span>Quanlu Zhang<sup>3</sup></span>,
+                  <span>Boxun Li<sup>3</sup></span>,
+                  <span>Feng Gao<sup>2</sup></span>
+                </div>
+              </details>
+              <script>
+                // Small screens start with the long list folded. It stays one tap away and open everywhere else.
+                (() => {
+                  const more = document.querySelector('.author-more'), narrow = matchMedia('(max-width: 720px)');
+                  const fit = () => { more.open = !narrow.matches; };
+                  fit();
+                  narrow.addEventListener('change', fit);
+                })();
+              </script>
+            </dd>
+            <dt>Corresponding Authors<sup>†</sup></dt>
+            <dd class="author-list">
+              <span>Chao Yu<sup>1,†</sup></span>,
+              <span>Yu Wang<sup>1,†</sup></span>
+            </dd>
+            <dt>Affiliations</dt>
+            <dd>
+              <div class="affiliations">
+                <span><sup>1</sup>Tsinghua University</span>
+                <span><sup>2</sup>Striding AI</span>
+                <span><sup>3</sup>Infinigence-AI</span>
+              </div>
+              <div class="institutions" role="group" aria-label="Affiliation logos">
+                <img src="assets/institutions/logo_tsinghua_horizontal.webp" alt="Tsinghua University" title="1 · Tsinghua University" width="428" height="127" loading="lazy">
+                <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" title="2 · Striding AI" width="1633" height="388" loading="lazy">
+                <img src="assets/institutions/logo_infinigence_horizontal.webp" alt="Infinigence-AI" title="3 · Infinigence-AI" width="300" height="98" loading="lazy">
+              </div>
+            </dd>
+          </dl>
         </div>
-        <a href="#overview" class="scroll-cue" aria-label="Read the research overview"><svg><use href="#down"/></svg></a>
       </div>
     </section>
     <section id="overview" class="chapter">
@@ -294,36 +295,36 @@
         <div id="showcase" role="region" aria-label="Simulation highlights">
           <div class="media-bar">
             <div class="preview-modes" role="group" aria-label="Simulation preview">
-              <button aria-pressed="true" aria-controls="cube">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Task cube
-              </button>
-              <button aria-pressed="false" aria-controls="highlights">
+              <button aria-pressed="true" aria-controls="highlights">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 5v14M18 5v14"/></svg>Reel
               </button>
+              <button aria-pressed="false" aria-controls="cube">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Task cube
+              </button>
             </div>
-            <div class="cube-controls">
+            <div class="cube-controls" hidden>
               <button id="turn-layer" class="round" aria-label="Turn a random layer" title="Turn a random layer">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.6 0 3-1.6 4.2-3.4M14 9c1.4-2.1 2.6-3 4-3h3m-3-3 3 3-3 3"/></svg>
               </button>
-              <button id="cube-motion" class="round" aria-label="Pause cube"><svg><use href="#pause"/></svg></button>
+              <button id="cube-motion" class="round" aria-label="Play cube"><svg><use href="#pause"/></svg></button>
             </div>
           </div>
           <div class="preview-stage">
-            <div id="cube">
+            <div id="cube" hidden>
               <canvas tabindex="0" role="button" aria-label="Robot task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
             </div>
-            <div id="highlights" hidden>
+            <div id="highlights">
               <div class="reel"></div>
               <div class="reel-controls">
                 <button class="round prev" aria-label="Previous skill"><svg><use href="#left"/></svg></button>
                 <div class="dots"></div>
                 <button class="round next" aria-label="Next skill"><svg><use href="#right"/></svg></button>
-                <button id="motion" aria-label="Pause previews" class="round"><svg><use href="#pause"/></svg></button>
+                <button id="motion" aria-label="Play previews" class="round"><svg><use href="#play"/></svg></button>
               </div>
             </div>
           </div>
           <div class="reel-heading">
-            <span id="cube-hint">Drag to rotate · Tap to play</span>
+            <span id="cube-hint">Drag to explore the reel</span>
             <a class="btn tasks-link" href="tasks.html">Explore tasks <svg><use href="#right"/></svg></a>
           </div>
         </div>
@@ -948,8 +949,9 @@
       <span>Frameworks</span>
       <a href="https://github.com/RLinf/RLinf" target="_blank" rel="noopener" title="Reinforcement learning and distributed training">RLinf<svg class="small"><use href="#out"/></svg></a>
       <a href="https://github.com/RLinf/RPent" target="_blank" rel="noopener" title="Robot interaction, evaluation and deployment">RPent<svg class="small"><use href="#out"/></svg></a>
+      <span id="soon-label">Docs coming soon</span>
     </div>
-    <button id="replay" class="text-btn"><svg><use href="#restart"/></svg>Replay intro</button>
+    <button type="button" class="text-btn play-intro"><svg aria-hidden="true"><use href="#play"/></svg>Play intro</button>
     <a class="top" href="#home">Back to top<svg><use href="#right"/></svg></a>
   </footer>
 

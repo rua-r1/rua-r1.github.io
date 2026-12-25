@@ -3,6 +3,8 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => Array.from(document.querySelectorAll(selector));
 const icon = id => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A page can ask for manual motion. Demos, charts and previews then start still and move only on request.
+const calm = reduced || document.documentElement.dataset.motion === 'manual';
 const cycleChecks = [];
 
 // Both pages use the same media dialogs and keyboard controls.
@@ -159,7 +161,7 @@ window.addEventListener('hashchange', followSection);
 
 // Reveal each section once and run the animation for this page.
 function onArrival(nodes, animate) {
-  if (reduced) return;
+  if (calm) return;
   const entrance = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
@@ -288,7 +290,7 @@ const plotRegions = {
   recovery:   [[7,11,44.5,78.5,0], [63,11,36.5,78.5,2]]
 };
 function revealDiagram(page) {
-  if (reduced) return;
+  if (calm) return;
   const art = page.querySelector('.diagram-art');
   const img = art.querySelector('img');
   if (!img.naturalWidth) {
@@ -394,7 +396,7 @@ function openFigure(src, title, origin, description) {
   full.onload = () => {
     setZoom(1);
     const plots = plotRegions[origin.dataset.study || origin.closest('[data-figure]')?.dataset.figure];
-    if (plots && !reduced && figureViewer.open) revealPlots(viewport, plots);
+    if (plots && !calm && figureViewer.open) revealPlots(viewport, plots);
   };
   full.style.width = '100%';
   full.src = src;
@@ -461,7 +463,7 @@ function autoCycle(section, target, label, duration, choices, advance) {
     [{strokeDashoffset:'100'}, {strokeDashoffset:'0'}], {duration, fill:'both'}
   );
   clock.pause();
-  let enabled = !reduced, showing = false, reading = false, keyboard = false;
+  let enabled = !calm, showing = false, reading = false, keyboard = false;
   const cycleLabel = heading.querySelector('.cycle-label');
   if (cycleLabel) toggle.append(cycleLabel);
   const active = () => choices.findIndex(b => b.checked || b.getAttribute('aria-pressed') === 'true');
