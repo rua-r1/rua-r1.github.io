@@ -1,26 +1,5 @@
 'use strict';
 const film = $('#film > video');
-const paper = $('#paper');
-const paperInfo = $('#paper-info');
-paperInfo.onclick = e => {
-  if (e.target.closest('a')) paperInfo.hidePopover();
-};
-
-// Keep the PDF local until a public paper URL is available.
-const localPaper = 'local/RUA_R1.pdf';
-function enableLocalPaper() {
-  paper.removeAttribute('popovertarget');
-  paper.title = 'Open local PDF in a new tab';
-  paper.onclick = () => window.open(localPaper, '_blank', 'noopener');
-}
-if (location.protocol === 'file:') {
-  enableLocalPaper();
-} else if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  fetch(localPaper, { method: 'HEAD' }).then(r => {
-    if (r.ok && r.headers.get('Content-Type')?.includes('application/pdf')) enableLocalPaper();
-  }).catch(() => {});
-}
-
 const menu = $('#menu');
 function toggleNav(open) {
   menu.setAttribute('aria-expanded', String(open));

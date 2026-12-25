@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=final-1">
+  <link rel="stylesheet" href="style.css?v=links-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=final-1"></script>
-  <script defer src="site.js?v=final-1"></script>
+  <script defer src="site.js?v=links-1"></script>
   <script defer src="method.js?v=2"></script>
   <script defer src="cube.js?v=1"></script>
   <script defer src="arm.js?v=scale-1"></script>
@@ -165,16 +165,12 @@
           <p class="hero-finding">Online RL in seven simulators teaches one policy to control real robots without fine-tuning.</p>
           <div class="resources" role="group" aria-label="Project resources">
             <div class="actions">
-              <button class="btn" id="paper" type="button" popovertarget="paper-info"><svg aria-hidden="true"><use href="#pdf"/></svg>Paper</button>
+              <a class="btn" id="paper" href="https://arxiv.org/abs/2612.41437" target="_blank" rel="noopener" title="View the paper on arXiv"><svg aria-hidden="true"><use href="#pdf"/></svg>Paper<svg class="small"><use href="#out"/></svg></a>
+              <a class="btn" href="https://rua-r1.github.io" target="_blank" rel="noopener" title="Open the RUA-R1 project website"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 2l9 8M5 9v12h5v-7h4v7h5V9"/></svg>Project<svg class="small"><use href="#out"/></svg></a>
+              <a class="btn" href="https://github.com/RLinf/RLinf/tree/reproduce/rua-r1" target="_blank" rel="noopener" title="RUA-R1 code and reproduction instructions"><svg><use href="#github"/></svg>Code<svg class="small"><use href="#out"/></svg></a>
+              <a class="btn" href="https://huggingface.co/RLinf/RUA-R1" target="_blank" rel="noopener" title="RUA-R1 model weights on Hugging Face"><svg aria-hidden="true"><use href="#hugging-face"/></svg>Model<svg class="small"><use href="#out"/></svg></a>
               <a class="btn" href="#results">Results<svg class="small"><use href="#down"/></svg></a>
               <a class="btn" href="tasks.html" title="Explore 90 recorded rollouts"><svg><use href="#play"/></svg>Tasks</a>
-              <a class="btn" href="https://github.com/RLinf/RLinf/tree/reproduce/rua-r1" target="_blank" rel="noopener" title="RUA-R1 code and reproduction instructions"><svg><use href="#github"/></svg>Code<svg class="small"><use href="#out"/></svg></a>
-              <a class="btn" href="https://huggingface.co/RLinf/RUA-R1" target="_blank" rel="noopener" title="RUA-R1 model weights on Hugging Face"><svg aria-hidden="true"><use href="#hugging-face"/></svg>Hugging Face<svg class="small"><use href="#out"/></svg></a>
-            </div>
-            <div id="paper-info" popover>
-              <p>The paper PDF is coming soon.</p>
-              <a class="text-btn" href="#overview">Read overview</a>
-              <a class="text-btn" href="#citation">View BibTeX</a>
             </div>
             <div class="upcoming">
               <span id="soon-label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg>Docs coming soon</span>
@@ -182,72 +178,50 @@
           </div>
           <div class="byline" id="authors">
             <h2>RUA-R1 Team</h2>
-            <dl>
-              <dt>Equal contribution<sup>*</sup></dt>
-              <dd class="author-list">
-                <span>Zhexuan Xu<sup>1*</sup></span>,
-                <span>Yuchen Yan<sup>3*</sup></span>
-              </dd>
-              <dt>Co-authors</dt>
-              <dd class="author-list">
-                <span>Zuojun Li<sup>1</sup></span>,
-                <span>Ke Cheng<sup>1</sup></span>,
-                <span>Changwei Peng<sup>4</sup></span>,
-                <span>Hao Lin<sup>3</sup></span>,
-                <span>Chunyang Zhu<sup>3</sup></span>,
-                <span>Zhen Guo<sup>3</sup></span>,
-                <span>Zhanpeng Huang<sup>5</sup></span>,
-                <span>Ranwen Jia<sup>1</sup></span>,
-                <span>Caizimu Shen<sup>6</sup></span>,
-                <span>Jialin Zhang<sup>3</sup></span>,
-                <span>Xu Fu<sup>3</sup></span>,
-                <span>Lei Ke<sup>3</sup></span>,
-                <span>Zhijun Chen<sup>3</sup></span>,
-                <span>Yanghao Li<sup>3</sup></span>,
-                <span>Wenhao Tang<sup>1</sup></span>,
-                <span>Wenbo Li<sup>1</sup></span>,
-                <span>Yinuo Chen<sup>1</sup></span>,
-                <span>Qi Yao<sup>3</sup></span>,
-                <span>Ke Yang<sup>3</sup></span>,
-                <span>Weiyang Wang<sup>3</sup></span>,
-                <span>Shengbang Liu<sup>1</sup></span>,
-                <span>Yufan Chen<sup>7</sup></span>,
-                <span>Haoyang Yu<sup>8</sup></span>,
-                <span>Tianlin Li<sup>9</sup></span>,
-                <span>Quanlu Zhang<sup>3</sup></span>,
-                <span>Boxun Li<sup>3</sup></span>,
-                <span>Feng Gao<sup>2</sup></span>
-              </dd>
-              <dt>Corresponding authors<sup>†</sup></dt>
-              <dd class="author-list">
-                <span>Chao Yu<sup>1†</sup></span>,
-                <span>Yu Wang<sup>1†</sup></span>
-              </dd>
-              <dt>Affiliations</dt>
-              <dd class="affiliations">
-                <span><sup>1</sup>Tsinghua University</span>
-                <span><sup>2</sup>Striding AI</span>
-                <span><sup>3</sup>Infinigence-AI</span>
-                <span><sup>4</sup>Sichuan University</span>
-                <span><sup>5</sup>Xi'an Jiaotong University</span>
-                <span><sup>6</sup>Nanjing University</span>
-                <span><sup>7</sup>Huazhong University of Science and Technology</span>
-                <span><sup>8</sup>Shandong University</span>
-                <span><sup>9</sup>Peking University</span>
-              </dd>
-            </dl>
+            <p class="author-list">
+              <span>Zhexuan Xu<sup>1,*</sup></span>,
+              <span>Yuchen Yan<sup>3,*</sup></span>,
+              <span>Zuojun Li<sup>1,2</sup></span>,
+              <span>Ke Cheng<sup>1</sup></span>,
+              <span>Changwei Peng<sup>1</sup></span>,
+              <span>Hao Lin<sup>3</sup></span>,
+              <span>Chunyang Zhu<sup>3</sup></span>,
+              <span>Zhen Guo<sup>3</sup></span>,
+              <span>Zhanpeng Huang<sup>1</sup></span>,
+              <span>Ranwen Jia<sup>1</sup></span>,
+              <span>Caizimu Shen<sup>1</sup></span>,
+              <span>Jialin Zhang<sup>3</sup></span>,
+              <span>Xu Fu<sup>3</sup></span>,
+              <span>Lei Ke<sup>3</sup></span>,
+              <span>Zhijun Chen<sup>3</sup></span>,
+              <span>Yanghao Li<sup>3</sup></span>,
+              <span>Wenhao Tang<sup>1,2</sup></span>,
+              <span>Wenbo Li<sup>1,2</sup></span>,
+              <span>Yinuo Chen<sup>1,2</sup></span>,
+              <span>Qi Yao<sup>3</sup></span>,
+              <span>Ke Yang<sup>3</sup></span>,
+              <span>Weiyang Wang<sup>3</sup></span>,
+              <span>Shengbang Liu<sup>1,2</sup></span>,
+              <span>Yufan Chen<sup>1</sup></span>,
+              <span>Haoyang Yu<sup>1</sup></span>,
+              <span>Tianlin Li<sup>1</sup></span>,
+              <span>Quanlu Zhang<sup>3</sup></span>,
+              <span>Boxun Li<sup>3</sup></span>,
+              <span>Feng Gao<sup>2</sup></span>,
+              <span>Chao Yu<sup>1,†</sup></span>,
+              <span>Yu Wang<sup>1,†</sup></span>
+            </p>
+            <p class="affiliations">
+              <span><sup>1</sup>Tsinghua University</span>
+              <span><sup>2</sup>Striding AI</span>
+              <span><sup>3</sup>Infinigence-AI</span>
+            </p>
+            <p class="author-notes"><sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Corresponding authors</p>
           </div>
           <div class="institutions" role="group" aria-label="Affiliation logos">
-            <!-- Horizontal marks from the RUABench affiliation list and the XJTU, NJU and PKU identity pages. -->
             <img src="assets/institutions/logo_tsinghua_horizontal.webp" alt="Tsinghua University" title="1 · Tsinghua University" width="428" height="127" loading="lazy">
             <img src="assets/institutions/logo_striding_lento.png" alt="Striding AI" title="2 · Striding AI" width="1633" height="388" loading="lazy">
             <img src="assets/institutions/logo_infinigence_horizontal.webp" alt="Infinigence-AI" title="3 · Infinigence-AI" width="300" height="98" loading="lazy">
-            <img src="assets/institutions/logo_scu.webp" alt="Sichuan University" title="4 · Sichuan University" width="338" height="93" loading="lazy">
-            <img src="assets/institutions/logo_xjtu.png" alt="Xi'an Jiaotong University" title="5 · Xi'an Jiaotong University" width="2935" height="786" loading="lazy">
-            <img src="assets/institutions/logo_nju.png" alt="Nanjing University" title="6 · Nanjing University" width="439" height="135" loading="lazy">
-            <img src="assets/institutions/logo_hust.webp" alt="Huazhong University of Science and Technology" title="7 · Huazhong University of Science and Technology" width="370" height="89" loading="lazy">
-            <img src="assets/institutions/logo_sdu.webp" alt="Shandong University" title="8 · Shandong University" width="300" height="98" loading="lazy">
-            <img src="assets/institutions/logo_pku.png" alt="Peking University" title="9 · Peking University" width="394" height="111" loading="lazy">
           </div>
         </div>
         <div class="arm-art">
@@ -937,17 +911,20 @@
         <div class="cite-tools">
           <button class="btn" id="copy"><svg><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
           <details class="bibtex" open>
-            <summary>Provisional BibTeX <svg><use href="#down"/></svg></summary>
-            <pre><code id="bib">@misc{ruar1,
-  title  = {{RUA-R1}: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents},
+            <summary>BibTeX <svg><use href="#down"/></svg></summary>
+            <pre><code id="bib">@misc{xu2026ruar1scalingreinforcementlearning,
+  title = {{RUA-R1}: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents},
   author = {Xu, Zhexuan and Yan, Yuchen and Li, Zuojun and Cheng, Ke and Peng, Changwei and Lin, Hao
             and Zhu, Chunyang and Guo, Zhen and Huang, Zhanpeng and Jia, Ranwen and Shen, Caizimu
             and Zhang, Jialin and Fu, Xu and Ke, Lei and Chen, Zhijun and Li, Yanghao
             and Tang, Wenhao and Li, Wenbo and Chen, Yinuo and Yao, Qi and Yang, Ke
             and Wang, Weiyang and Liu, Shengbang and Chen, Yufan and Yu, Haoyang and Li, Tianlin
             and Zhang, Quanlu and Li, Boxun and Gao, Feng and Yu, Chao and Wang, Yu},
-  note   = {Technical report},
-  url    = {<a href="https://rua-r1.github.io" target="_blank" rel="noopener">https://rua-r1.github.io</a>}
+  year = {2026},
+  eprint = {2612.41437},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.RO},
+  url = {<a href="https://arxiv.org/abs/2612.41437" target="_blank" rel="noopener">https://arxiv.org/abs/2612.41437</a>}
 }</code></pre>
           </details>
         </div>

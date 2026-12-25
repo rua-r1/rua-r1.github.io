@@ -141,37 +141,21 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   background: linear-gradient(to right,transparent,var(--accent-mid));
 }
 .byline h2::after { transform: scaleX(-1) }
-.byline dl {
-  display: grid; grid-template-columns: max-content minmax(0,1fr); align-items: baseline;
-  gap: 13px clamp(20px,3vw,44px); margin: 24px 0 0; text-align: left;
-  font-size: clamp(14px,1.12vw,15.5px); line-height: 1.8;
-}
-.byline dt { font-size: .88em; font-weight: 600; color: var(--accent) }
-.byline dd { margin: 0 }
-.byline sup { color: var(--accent); font-size: .7em; font-weight: 600; line-height: 0; margin-left: .17em }
-.author-list { word-spacing: .25em; text-wrap: balance }
-.author-list:first-of-type { font-weight: 600 }
-.author-list span { white-space: nowrap; word-spacing: normal }
-.affiliations { display: flex; flex-wrap: wrap; column-gap: 1.25em; font-size: .9em; color: var(--muted) }
+.byline sup { color: var(--accent); font-size: .72em; font-weight: 600; line-height: 0; margin-left: .17em }
+.author-list { margin: 18px auto 0; max-width: 68em; font-size: clamp(14px,1.12vw,15.5px); line-height: 1.95; word-spacing: .2em; text-wrap: balance }
+.author-list span { white-space: nowrap; word-spacing: normal; font-weight: 540 }
+.affiliations { display: flex; justify-content: center; flex-wrap: wrap; gap: .25em 1.25em; margin: 14px auto 0; font-size: 14px }
 .affiliations sup { margin: 0 .24em 0 0 }
-@media (max-width: 720px) {
-  .byline dl { display: block; margin-top: 18px }
-  .byline dt { margin: 14px 0 3px; font-size: 13px }
-  .affiliations { column-gap: 1em; row-gap: .3em; line-height: 1.6 }
-}
+.author-notes { margin: 7px auto 0; font-size: 13px; color: var(--muted) }
 .institutions {
-  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1.18fr 1fr 1.25fr 1fr 1fr;
-  align-items: center; gap: clamp(14px,1.45vw,22px);
-  width: min(94%,1160px); margin: 22px auto 0; padding: 20px 24px;
-  background: white; border: 1px solid var(--line); border-radius: 16px;
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center;
+  width: min(94%,620px); margin: 20px auto 0; padding: clamp(14px,3vw,22px);
+  gap: clamp(12px,4.5vw,40px); background: white; border: 1px solid var(--line); border-radius: 16px;
 }
-.institutions img { width: 100%; height: 36px; object-fit: contain }
-@media (max-width: 1040px) {
-  .institutions {
-    grid-template-columns: repeat(3,minmax(0,1fr)); width: min(94%,620px);
-    gap: clamp(16px,4vw,26px) clamp(12px,4.5vw,40px); padding: clamp(14px,4vw,28px);
-  }
-  .institutions img { height: clamp(26px,8vw,42px) }
+.institutions img { width: 100%; height: clamp(26px,8vw,42px); object-fit: contain }
+@media (max-width: 540px) {
+  .hero .actions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 380px; margin-inline: auto }
+  .hero .actions .btn { padding-inline: 3px }
 }
 .resources { width: 100%; margin-top: 2.05dvh }
 .actions { display: flex; gap: 9px; flex-wrap: wrap }
@@ -184,15 +168,6 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .actions svg { width: 18px; height: 18px }
 .actions .small { width: 13px; height: 13px }
 .actions [href="#results"]:hover .small { translate: 0 2px }
-#paper-info {
-  width: min(294px,92vw); margin: auto; padding: 18px 16px 12px; text-align: center;
-  color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 16px;
-  box-shadow: 0 8px 32px #390d4b1a; font-size: 15px;
-}
-#paper-info .text-btn { margin: 6px 8px 0 }
-@supports (position-area: top) {
-  #paper-info { inset: auto; position-area: top; position-try-fallbacks: flip-block; margin: 10px min(3vw,16px) }
-}
 .upcoming { display: flex; margin-top: 1.55dvh }
 #soon-label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; padding: 5px 10px; font-size: 12px; font-weight: 520 }
 #soon-label svg { height: 15px; width: 15px }
@@ -494,7 +469,6 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   body:not(:has(#intro[open])) .hero-copy .byline { animation-delay: .22s }
   body:not(:has(#intro[open])) .hero-copy .institutions { animation-delay: .28s }
   body:not(:has(#intro[open])) .upcoming { animation: arrive .52s .44s ease-out backwards }
-  #paper-info:popover-open { animation: arrive .2s ease-out }
   body:not(:has(#intro[open])) #soon-label path { transform-origin: 12px 12px; animation: clock-in 1.1s .48s cubic-bezier(.15,.75,.28,1) backwards }
   @keyframes clock-in { from { transform: rotate(-180deg) } }
   body:not(:has(#intro[open])) .scroll-cue { animation: fade .65s .6s backwards }
