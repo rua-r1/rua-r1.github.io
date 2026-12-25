@@ -166,7 +166,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   .affiliations { gap: .2em 1em }
 }
 @media (max-width: 540px) {
-  .hero .actions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); max-width: 380px; margin-inline: auto }
+  .hero .actions { max-width: 380px }
   .hero .actions .btn { padding-inline: 3px }
 }
 .resources { width: 100%; margin-top: 2.05dvh }
@@ -2019,7 +2019,7 @@ table caption span {
 }
 @media (max-width: 740px) {
   .actions { max-width: 436px; margin: auto }
-  .actions .btn { flex: 1 0 28% }
+  .actions .btn { flex: 0 0 31% }
 }
 @media (max-width: 360px) {
   .inputs { font-size: 11px }
