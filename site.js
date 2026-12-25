@@ -6,17 +6,17 @@ paperInfo.onclick = e => {
   if (e.target.closest('a')) paperInfo.hidePopover();
 };
 
-// Keep the draft PDF local until a public paper URL is available.
-const draft = 'local/RUA_R1.pdf';
+// Keep the PDF local until a public paper URL is available.
+const localPaper = 'local/RUA_R1.pdf';
 function enableLocalPaper() {
   paper.removeAttribute('popovertarget');
   paper.title = 'Open local PDF in a new tab';
-  paper.onclick = () => window.open(draft, '_blank', 'noopener');
+  paper.onclick = () => window.open(localPaper, '_blank', 'noopener');
 }
 if (location.protocol === 'file:') {
   enableLocalPaper();
 } else if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  fetch(draft, { method: 'HEAD' }).then(r => {
+  fetch(localPaper, { method: 'HEAD' }).then(r => {
     if (r.ok && r.headers.get('Content-Type')?.includes('application/pdf')) enableLocalPaper();
   }).catch(() => {});
 }
@@ -242,11 +242,11 @@ const scores = {
 // Both views use the four-benchmark mean from the paper, even when all nine benchmarks are visible.
 const rows = [
   ['GPT-6 Astra', 'astra', 85.7, ''],
-  ['Lento 1.0', 'lento', 70.3, 'SFT (6.6k)'],
-  ['PyRUA-Coder 1.0', 'pyr', 71.9, 'SFT (2.0k) + RL (195)'],
-  ['Qwen3.8-27B (Bare-EEF)', 'bare', 4.1, 'Base'],
+  ['Lento 1.0 (27B)', 'lento', 70.3, 'SFT (6.6k)'],
+  ['PyRUA-Coder 1.0 (27B)', 'pyr', 71.9, 'SFT (2.0k) + RL (390)'],
+  ['Qwen3.8-27B (PEAR Bare-EEF)', 'bare', 4.1, 'Base'],
   ['PEAR-27B', 'pear', 48.1, 'RL (340)'],
-  ['Qwen3.8-27B + Harness', 'base', 19.9, 'Base'],
+  ['Qwen3.8-27B (RUA-Harness)', 'base', 19.9, 'Base'],
   ['RUA-R1 (Stage 1)', 'stage1', 70.8, 'RL (65)'],
   ['RUA-R1 (Stage 2)', 'ours', 80.0, 'RL (200)']
 ];
@@ -261,16 +261,16 @@ for (const [name,key,mean] of rows.slice().sort((a,b) => b[2]-a[2])) {
   const ours = key === 'ours';
   const entry = document.createElement(ours ? 'div' : 'label');
   entry.className = ours ? 'rank ours' : 'rank';
-  const status = isClosed(key) ? '<small title="Closed source or closed weights">Closed</small>' : '';
+  const status = isClosed(key) ? '<small title="Closed weights">Closed</small>' : '';
   entry.innerHTML = (ours ? '<i aria-hidden="true"></i>' :
     '<input type="radio" name="baseline" value="' + key + '">') +
-    '<span>' + (ours ? 'RUA-R1' : name) + status + '</span>' +
+    '<span>' + (ours ? 'RUA-R1' : name.replace(' (27B)', '')) + status + '</span>' +
     '<span class="rank-track" aria-hidden="true"><i style="width:' + mean + '%"></i></span>' +
     '<b>' + mean.toFixed(1) + '%</b>';
   baseline.append(entry);
   if (!ours) {
     const radio = entry.querySelector('input');
-    radio.checked = key === 'lento';
+    radio.checked = key === 'base';
     baselines.push(radio);
   }
 }
@@ -285,7 +285,7 @@ const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
   const marker = isClosed(key) ? '<sup>†</sup>' : '';
-  const model = '<span>' + name.replace(/ (\(.+\)|\+ Harness)$/, ' <span class="variant">$1</span>') + marker +
+  const model = '<span>' + (name + marker).replace(/ (\(.+\).*)$/, ' <span class="variant">$1</span>') +
     (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
   const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
     '<button aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
@@ -373,6 +373,12 @@ const scoreRows = Object.entries(names).map(([key,name],i) => {
   return { link, name, bar:link.querySelector('.peer-bar'), gap:link.querySelector('.score-gap') };
 });
 
+const comparisonNote = $('#comparison-note');
+const defaultNote = comparisonNote.textContent;
+const protocolNotes = {
+  lento: 'Lento tested only Position and Task on LIBERO-PRO. On those subsets, RUA-R1 scores 86.2% versus 76.7% (+9.5 pp). The chart shows the published scores.',
+  pyr: 'On LIBERO-PRO, PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.'
+};
 function drawResults() {
   const key = baseline.querySelector(':checked').value;
   const peer = rows.find(row => row[1] === key)[0];
@@ -383,6 +389,7 @@ function drawResults() {
   extraKey.textContent = hasExtra ? peer : peer + ' scores unavailable';
   extraKey.classList.toggle('no-report', !hasExtra);
   $('#mean-gap').textContent = Math.abs(gap).toFixed(1) + ' points ' + (gap>0 ? 'above ' : 'below ') + peer;
+  comparisonNote.textContent = protocolNotes[key] || defaultNote;
   for (const {row} of modelRows) {
     const active = row.dataset.model === key;
     row.classList.toggle('selected', active);
@@ -393,7 +400,9 @@ function drawResults() {
     const unit = name === 'RoboPaint' ? ' pts' : ' pp';
     bar.style.setProperty('--value', (b ?? 0) + '%');
     bar.querySelector('b').textContent = b == null ? '—' : b.toFixed(1);
-    gap.textContent = b == null ? '—' : signed(a-b) + unit;
+    const differentSubsets = name === 'LIBERO-PRO' && key === 'lento';
+    gap.textContent = differentSubsets ? 'Different subsets' : b == null ? '—' : signed(a-b) + unit;
+    if (name === 'LIBERO-PRO') link.setAttribute('aria-describedby', 'comparison-note');
     gap.classList.toggle('behind', b != null && b>a);
     link.classList.toggle('unreported', b == null);
     const unitName = name === 'RoboPaint' ? ' points' : '%';
@@ -424,7 +433,7 @@ function setupSchedule() {
   const stages = $$('.schedule-stages button');
   const notes = $$('.stages article');
   const end = Number(range.max), boundary = 65;
-  const sets = $$('#table-4 tbody tr').slice(-2);
+  const sets = $$('#table-3 tbody tr').slice(-2);
   const startCount = Number(sets[0].cells[0].textContent);
   panel.style.setProperty('--split', boundary / end * 100 + '%');
   for (const [i,ep] of trainingClips.entries()) {
@@ -513,7 +522,7 @@ function setupSchedule() {
 setupSchedule();
 
 // Read the four trained runs directly from the results table so the chart and table stay in sync.
-const runs = $$('#table-3 tbody tr').slice(1);
+const runs = $$('#table-4 tbody tr').slice(1);
 const runColumn = index => runs.map(row => Number(row.cells[index].textContent.replace('−', '-')));
 const mixes = [['libero'], ['libero','robodojo'], training.slice(0,5), training];
 const configs = runColumn(1).map((updates, i) => ({updates, sims:mixes[i]}));
@@ -644,13 +653,13 @@ showTrialStep(reduced ? 2 : 0);
 
 // Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
 const figures = {
-  roadmap: [2, 'Training choices', 'Training across engines and within a single pipeline',
-    'With the same Qwen3.8-27B backbone, RUA-R1 reaches 88.3% on LIBERO-PRO across five engines. RoMA-27B trains in one SAPIEN pipeline and reaches 56.1%.'],
+  roadmap: [2, 'Training choices', 'Effects of the interface, simulator diversity and inference budget',
+    'With Qwen3.8-27B, switching from the bare interface to RUA-Harness raises mean success from 4.1% to 19.9%. Online RL brings it to 80.0%. The right panel tracks token use on LIBERO-PRO.'],
   method: [3, 'Architecture', 'Perception, action and policy updates',
     'RUA-Harness connects perception and action. DAGPO learns from task outcomes, and RUA-Infra balances rollouts across simulators.'],
-  optimization: [12, 'Training dynamics', 'Learning from differences in reward',
+  optimization: [15, 'Training dynamics', 'Learning from differences in reward',
     'The model learns by comparing attempts at the same task. In Stage 2, fewer than 39% of groups receive identical rewards across all attempts, down from 55.3% at the end of Stage 1.'],
-  robustness: [7, 'Robustness', 'LIBERO-PRO success by type of change',
+  robustness: [5, 'Robustness', 'LIBERO-PRO success by type of change',
     'On LIBERO-PRO, RUA-R1 succeeds on 84.9% of trials with new task goals and 93.5% with rephrased instructions.'],
   efficiency: [8, 'Efficiency', 'Generated tokens per episode on LIBERO-PRO',
     'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode on average, 78.5% fewer than PEAR-27B.'],
@@ -659,8 +668,8 @@ const figures = {
 };
 // Reserve the height of the tallest diagram so the page stays still as slides change.
 const figureSizes = {
-  roadmap:[2150,937], method:[3136,1674], optimization:[2150,849],
-  robustness:[2150,777], efficiency:[2150,785], reasoning:[2150,855]
+  roadmap:[2150,944], method:[3136,1674], optimization:[2150,849],
+  robustness:[2150,1167], efficiency:[2150,785], reasoning:[2150,855]
 };
 for (const panel of $$('.figure-set')) {
   panel.insertAdjacentHTML('beforeend', `

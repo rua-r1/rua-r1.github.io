@@ -513,7 +513,7 @@ viewer.addEventListener('close', () => {
   if (queue === activeRing?.items && index !== front) rotateTo(index);
 });
 
-// Pair the originals and paintings by their Figure 14 indices and display them without interpolation.
+// Pair the originals and paintings by their Figure 16 indices and display them without interpolation.
 const split = $('.comparison');
 const wipe = $('#wipe');
 let comparisonMotion;

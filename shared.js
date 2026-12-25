@@ -242,19 +242,19 @@ for (const b of $$('[data-episode]')) {
   b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
 }
 
-const figureFile = key => 'assets/figures/' + key + '.png?v=diversity-1';
+const figureFile = key => 'assets/figures/' + key + '.png?v=final-1';
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
-  roadmap:    [[28.3,11,53.6,78,0], [84.7,13,15,61,0]],
+  roadmap:    [[28,10,54,80,0], [83,13,16.8,50,0]],
   transfer:   [[7,9,92.6,79.4,5]],
-  scaling:    [[6.5,19,39.5,64,0], [56,19,42.6,64,0]],
+  scaling:    [[6.6,21,39.5,69.5,0], [56,21,42.6,69.5,0]],
   dynamics:   [[6.1,21,26,60,0], [36.1,21,28.1,60,0], [71.2,21,27.8,60,0]],
-  robustness: [[6.5,21,54.3,63.7,5], [66.8,21,32.5,63.7,2]],
+  robustness: [[9.4,20,89.6,68,5]],
   efficiency: [[5.3,20,21.8,60.9,3], [33.4,24.5,21.6,56.4,3], [60.5,18.6,38.8,62.3,4]],
   reasoning:  [[5.7,17,93.5,70.6,8]],
   physical:   [[4.8,21,25.6,61.6,3], [38,21,25.8,61.6,3], [73.5,21,25.4,61.6,3]],
   optimization: [[6.4,25,40.6,58.5,0], [56.7,25,41.7,58.5,0]],
-  recovery:   [[7.2,12,40.6,77.2,0], [59.2,12,40.6,77.2,2]]
+  recovery:   [[7,11,44.5,78.5,0], [63,11,36.5,78.5,2]]
 };
 function revealDiagram(page) {
   if (reduced) return;
@@ -384,16 +384,16 @@ window.addEventListener('resize', () => {
 });
 const studies = {
   transfer: ['Figure 4 · Success on LIBERO and LIBERO-PRO'],
-  scaling: ['Figure 5 · Transfer on matched tasks and success across simulators',
+  scaling: ['Figure 6 · Transfer on matched tasks and success across simulators',
     'On matched tasks, LIBERO-PRO success trails LIBERO by 6.4 points with one simulator and exceeds it by 2.0 points with seven.'],
-  dynamics: ['Figure 6 · Learning curves and sample efficiency',
+  dynamics: ['Figure 7 · Learning curves and sample efficiency',
     'With five simulators, mean success stays at 71.4% from updates 78 to 130. The seven-simulator run reaches 80.0% at update 200.'],
-  physical: ['Task success and completion time on real robots',
+  physical: ['Figure 11 · Task success and completion time on real robots',
     'Each model attempted the drawer and cup tasks ten times. All three models completed all three sorting trials. RUA-R1 averaged 67.5 seconds, compared with 96.0 for the base model (Qwen3.8-27B) and 207.3 for GPT-6 Astra.'],
   phone: ['Figure 13 · Phone placement on RoboTwin 2.0',
     'RUA-R1 tilts its wrist by 45° to place the phone on the stand. It succeeds in all five trials, while the base model succeeds in none.'],
-  recovery: ['Figure 15 · Recovery on LIBERO-PRO',
-    'The left panel measures task completion after a stall or missed grasp. The right compares reasoning tokens on routine turns and turns following an error.']
+  recovery: ['Figure 12 · Recovery on matched LIBERO-PRO tasks',
+    'From one to seven training simulators, success after an empty grasp rises from 60.6% to 81.4%. After a stalled move, it rises from 84.4% to 94.4%. The right panel compares reasoning tokens on routine turns and turns after an error.']
 };
 for (const button of $$('[data-study]')) {
   const key = button.dataset.study;

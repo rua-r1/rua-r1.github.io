@@ -689,6 +689,7 @@ label.rank { cursor: pointer }
 .rank small { color: var(--muted); font-weight: 500; font-size: .79em; margin-left: .6em;
   background: #efedf2; padding: .16em .4em; border-radius: 4px; vertical-align: .06em }
 .rank b { color: var(--ink); justify-self: end; font-weight: 580 }
+.rank > span:first-of-type { text-wrap: balance }
 .rank input, .rank.ours > i {
   appearance: none; width: 13px; height: 13px; border: 1.5px solid #bab2c3;
   border-radius: 50%; margin: auto; outline: none;
@@ -1217,9 +1218,6 @@ details[open] summary svg { transform: rotate(180deg) }
   font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
 }
 .finding-row .expand { padding: 12px }
-.bar-pair { display: grid; gap: 18px; margin-top: 16px }
-.bar-pair b { font-size: 14px; font-weight: 600 }
-.bar-pair .bar-list { margin: 6px 0; gap: 7px }
 .bar-list { display: grid; gap: 11px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4 }
 .bar-list > div { display: grid; grid-template-columns: 6.8em 1fr 4.25em; align-items: center; gap: .65em }
 .bar-list dt { white-space: nowrap }
@@ -1505,7 +1503,8 @@ table caption span {
 .results-table .missing { color: var(--secondary) }
 .results-table p { font-size: 13px; color: var(--muted); text-wrap: pretty }
 #table-notes { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px }
-#table-notes p:last-child { flex: none }
+#table-notes > p { flex: none }
+#table-notes p + p { margin-top: 6px }
 #table-notes b { display: inline-block; width: 15px; color: var(--accent); text-align: center }
 #table-notes span { display: block }
 @container (max-width: 1110px) {
@@ -1528,7 +1527,7 @@ table caption span {
 }
 @media (max-width: 840px) {
   #table-notes { display: block }
-  #table-notes p+p { margin-top: 6px }
+  #table-notes > p { margin-top: 6px }
   #table-notes span { display: inline-block; margin-left: 6px }
   .results-table p { font-size: 12px }
   .table-tools { margin-bottom: 13px }
