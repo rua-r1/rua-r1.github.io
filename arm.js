@@ -1,22 +1,15 @@
 // The point-cloud arm uses a single vertex buffer for surfaces of revolution, joints and gripper fingers.
-// It appears only in the intro, so build it when the intro is first requested and draw only while it is open.
-// On ordinary visits the intro is already open when this script runs, so the arm is built right away.
 (() => {
-  let build = () => { build = null; setupArm(); };
-  new MutationObserver(() => { if (intro.open) build?.(); }).observe(intro,{attributes:true,attributeFilter:['open']});
-  for (const button of document.querySelectorAll('.play-intro')) {
-    button.addEventListener('pointerenter',() => build?.(),{once:true});
-    button.addEventListener('focus',() => build?.(),{once:true});
-  }
-  if (intro.open) build();
-function setupArm() {
   const canvas = document.querySelector('#arm');
+  const hero = document.querySelector('.arm-art');
+  const opening = document.querySelector('.intro-art');
   const progress = document.querySelector('#intro-progress');
   const sources = Array.from(intro.querySelectorAll('.sim-scenes figure'));
   const matchShot = intro.querySelector('.block-scene');
   const lock = intro.querySelector('.target-lock');
   const origins = new Float32Array(14);
   let shiftX=0, shiftY=0, targetX=0, targetY=0, gold=0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = canvas.getContext('webgl', {alpha: true, antialias: false, premultipliedAlpha: true});
   const {PI, cos, sin, hypot, atan2, acos} = Math;
   const points = [];
@@ -246,22 +239,27 @@ function setupArm() {
     x=Math.min(1,Math.max(0,x));
     return x*x*(3-2*x);
   }
-  let frame=0, last=-100;
+  let active=false, frame=0, last=-100, replay=0, pointerX=0, pointerY=0, yaw=0, pitch=0;
   function run(now) {
     frame=0;
-    if (document.hidden || !intro.open) return;
-    frame=requestAnimationFrame(run);
-    if (now-last<30) return;
+    if (document.hidden || (!intro.open && !active)) return;
+    const moving = intro.open || !reduce.matches;
+    if (moving) frame=requestAnimationFrame(run);
+    if (moving && now-last<30) return;
     last=now;
-    const openingTime = progress.getAnimations()[0];
+    const openingTime = intro.open ? progress.getAnimations()[0] : null;
     const phase = openingTime?.effect.getComputedTiming().progress ?? 0;
-    const t = (openingTime?.currentTime || 0)/1000;
-    const assembly = Math.max(0,Math.min(1,(phase-.214)/.242));
+    const t = (intro.open ? openingTime?.currentTime || 0 : now)/1000;
+    yaw += (pointerX-yaw)*.12;
+    pitch += (pointerY-pitch)*.12;
+    const assembly = intro.open ? Math.max(0,Math.min(1,(phase-.214)/.242)) : 1;
     let close=1, lift=1, approach=0;
     const w=canvas.width, h=canvas.height;
-    let scale, angle, tilt;
+    let scale=Math.min(w/6.7,h/5.35);
+    let angle = moving ? .34+yaw*.24+.085*sin(t*.85) : .34;
+    let tilt = .19+pitch*.13;
     shiftX=shiftY=gold=0;
-    {
+    if (intro.open) {
       // Skip point-cloud updates during the two static shots.
       if (phase<.20 || phase>.72) return;
       approach=.63*(1-ease((phase-.426)/.078));
@@ -272,9 +270,13 @@ function setupArm() {
       tilt=.32-.16*ease((phase-.39)/.24);
       // Leave room below the grasp for the project statistics.
       scale=Math.min(w*(.91-.29*lift),h*(.78+.23*lift))/6.7;
+    } else if (moving) {
+      const elapsed = replay ? ((now-replay)/1000)%9 : t%9-5.9;
+      close=1-ease((elapsed-.86)/.32)+ease((elapsed-1.54)/.47);
+      lift=1-ease(elapsed/.82)+ease((elapsed-2.04)/.83);
     }
     pose(close,lift,approach);
-    {
+    if (intro.open) {
       // Match the shader's camera to align the lifted block with the yellow block in the Franka photo.
       const x=transforms[24]-.12, y=transforms[25]-2.08;
       const z=y*sin(tilt)-x*sin(angle)*cos(tilt);
@@ -298,7 +300,7 @@ function setupArm() {
     const dpr=Math.min(devicePixelRatio,2,2400/Math.max(w,h));
     canvas.width=Math.round(w*dpr);
     canvas.height=Math.round(h*dpr);
-    {
+    if (intro.open) {
       sources.forEach((scene,i)=>{
         origins[2*i]=(scene.offsetLeft+scene.offsetWidth/2-w/2)*dpr;
         origins[2*i+1]=(h/2-scene.offsetTop-scene.offsetWidth*.88)*dpr;
@@ -309,8 +311,21 @@ function setupArm() {
     requestDraw();
   });
   resize.observe(canvas);
-  new MutationObserver(requestDraw).observe(intro,{attributes:true,attributeFilter:['open']});
-  requestDraw();
+  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;requestDraw();}).observe(hero);
+  function position() {
+    (intro.open?opening:hero).prepend(canvas);
+    requestDraw();
+  }
+  new MutationObserver(position).observe(intro,{attributes:true,attributeFilter:['open']});
+  position();
   document.addEventListener('visibilitychange',requestDraw);
-}
+  reduce.addEventListener('change',requestDraw);
+  hero.onpointermove=e=>{
+    if (reduce.matches || e.pointerType==='touch') return;
+    const r=hero.getBoundingClientRect();
+    pointerX=(e.clientX-r.left)/r.width*2-1;
+    pointerY=(e.clientY-r.top)/r.height*2-1;
+  };
+  hero.onpointerleave=()=>{pointerX=pointerY=0;};
+  hero.querySelector('button').onclick=()=>{ replay=performance.now(); requestDraw(); };
 })();

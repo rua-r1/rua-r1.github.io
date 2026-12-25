@@ -19,7 +19,7 @@ document.addEventListener('keydown', event => {
   if (step && visible && !$('dialog[open]')) focusShot(current + step);
 });
 
-// Redraw the curves on resize. They stay light behind the text column and grow stronger toward the page edges.
+// Redraw the curves on resize and keep the center clear for the paper title.
 function drawWaves(canvas) {
   const pen = canvas.getContext('2d');
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -30,7 +30,7 @@ function drawWaves(canvas) {
   pen.scale(w * ratio / 1600, h * ratio / 650);
   const fade = pen.createLinearGradient(0, 0, 1600, 0);
   const purple = getComputedStyle(canvas).getPropertyValue('--accent').trim();
-  for (const [x, alpha] of [[0,'ff'], [.12,'c0'], [.3,'62'], [.5,'4c'], [.66,'66'], [.88,'d0'], [1,'ff']]) {
+  for (const [x, alpha] of [[0,'ff'], [.12,'d0'], [.32,'16'], [.48,'00'], [.65,'12'], [.88,'d0'], [1,'ff']]) {
     fade.addColorStop(x, purple + alpha);
   }
   pen.strokeStyle = fade;
@@ -50,46 +50,13 @@ function drawWaves(canvas) {
   for (let i = 0; i < 1150; i++) {
     seed = (seed * 16807) % 2147483647;
     const x = seed % 1600, y = Math.floor(seed / 1600) % 600;
-    pen.globalAlpha = Math.min(.58, .09 + Math.abs(x - 800) / 1400) * Math.sin(Math.PI * y / 600);
+    pen.globalAlpha = Math.min(.58, Math.abs(x - 800) / 1400) * Math.sin(Math.PI * y / 600);
     const size = i % 13 === 0 ? 2.2 : 1.1;
     pen.fillRect(x, y, size, size);
   }
 }
 const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
 waveObserver.observe($('#waves'));
-
-// Show the navigation logo only after the hero wordmark has scrolled under the bar.
-const wordmark = $('.wordmark'), bar = $('header');
-new IntersectionObserver(([entry]) => bar.classList.toggle('at-hero', entry.isIntersecting), {
-  rootMargin: '-' + bar.offsetHeight + 'px 0px 0px'
-}).observe(wordmark);
-
-// Land the intro wordmark on the page wordmark. Measure the page as it will be at the top with its scrollbar back.
-function aimIntro() {
-  if (!intro.open) return;
-  const root = document.documentElement, heading = $('.intro-heading');
-  root.style.overflowY = 'scroll';
-  const mark = wordmark.getBoundingClientRect();
-  root.style.overflowY = '';
-  const drawn = Math.min(.94 * innerWidth, heading.offsetHeight * 4.125);
-  const x = mark.left + scrollX + mark.width/2 - intro.clientWidth/2;
-  // The sticky bar keeps its place while the page scrolls. The hero does not.
-  const y = mark.top + (bar.contains(wordmark) ? 0 : scrollY) + mark.height/2 - intro.clientHeight/2;
-  intro.style.setProperty('--land', 'translate(' + x + 'px,' + y + 'px) scale(' + mark.width/drawn + ')');
-}
-// Once the links fold into the menu, the animated wordmark takes the place of the static logo in the bar.
-// It stays there as the home link, so each layout shows a single logo.
-const compact = matchMedia('(max-width: 1060px)');
-function placeWordmark() {
-  if (compact.matches) $('header .brand').append(wordmark);
-  else $('.hero-copy').prepend(wordmark);
-  aimIntro();
-}
-placeWordmark();
-compact.addEventListener('change', placeWordmark);
-window.addEventListener('load', aimIntro);
-window.addEventListener('resize', aimIntro);
-document.fonts.ready.then(aimIntro);
 
 // Feature distinct skills here. The full gallery still groups every rollout by benchmark.
 const highlights = [
@@ -216,7 +183,6 @@ for (const button of introButtons) button.onclick = () => {
   history.replaceState(null, '', '#home');
   window.scrollTo({top: 0, behavior: 'instant'});
   intro.showModal();
-  aimIntro();
   updateMotion();
 };
 // After the first run the controls offer a replay.
