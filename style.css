@@ -1057,6 +1057,11 @@ figcaption { margin-top: 8px; font-size: 13px }
 .video-modes { display: flex; gap: 7px; margin-bottom: 18px; flex-wrap: wrap }
 .video-modes button { border: 1px solid var(--line); padding: 5px 13px; font-size: 13px; border-radius: 25px }
 .video-modes [aria-pressed="true"] { background: var(--soft); color: var(--accent); border-color: #ba8cc5 }
+.trial-playback { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; margin-top: 12px; font-size: 14px }
+.trial-playback label { display: flex; gap: 7px; align-items: center; cursor: pointer }
+.trial-playback .select { padding: 6px 10px }
+.trial-playback input { margin: 0; width: 16px; height: 16px }
+.trial-playback a { margin-left: auto; color: var(--accent) }
 #instruction { font-size: 14px; line-height: 1.55; margin-top: 9px }
 .browse { margin: 14px 0 22px }
 .viewer-caption:has(+ .browse[hidden]) { padding-bottom: 22px }
@@ -1412,20 +1417,17 @@ table caption span {
 .trial-grid { display: grid; gap: 24px; padding: 4px 0 24px }
 .trial-grid figure { display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)) }
 .trial-grid figcaption { grid-column: 1 / -1; font: 600 16px var(--display) }
-#demo-photos .expand { display: flex; flex-direction: column; align-items: stretch }
-.trial-grid img { width: 100%; height: auto; display: block }
-.trial-grid small { display: block; padding: 10px 4px; font: 500 14px/1.35 Inter, sans-serif }
+.trial-grid small { display: block; padding: 12px 8px; font: 500 15px/1.35 Inter, sans-serif; text-wrap: balance; align-self: center }
 @media (prefers-reduced-motion: no-preference) {
   .paper-data[open] .data-scroll { animation: arrive .42s ease-out backwards }
-  :is(.trial-grid,.real-examples) img { transition: scale .35s }
-  :is(.trial-grid,.real-examples) .expand:hover img { scale: 1.035 }
+  .film-frame video { transition: opacity .28s }
+  .trial-film, .film-play { transition: background .24s, border-color .24s, box-shadow .24s }
 }
 @media (max-width: 760px) {
   .paper-data summary { font-size: 15px; gap: 8px }
   .paper-data summary span { flex-basis: 70px; font-size: 11px }
   .trial-grid figure { gap: 7px }
-  .trial-grid .expand { border-radius: 8px }
-  .trial-grid small { font-size: 12px; padding: 7px 4px; text-wrap: balance; margin: auto 0 }
+  .trial-grid small { font-size: 14px }
   .data-scroll :is(th,td) { font-size: 12px; padding: 10px }
   .data-scroll .efficiency-data tr > :first-child { white-space: normal; max-width: 122px; min-width: 110px }
 }
@@ -1566,7 +1568,35 @@ table caption span {
 }
 
 /* Real-world transfer */
-/* The photographs illustrate behavior. Only the separate trials below report scores. */
+/* The videos illustrate behavior. Only the separate trials below report scores. */
+.trial-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap }
+#hardware .trial-actions { margin-top: 22px; justify-content: center }
+.trial-actions .example-link { margin: 0 }
+.preview-toggle { color: var(--muted); min-height: 36px; font-size: 13px }
+.preview-toggle svg { width: 15px; height: 15px }
+.preview-toggle:hover { color: var(--accent) }
+.trial-film { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; text-align: center; background: white }
+.trial-film:is(:hover,:focus-visible) { border-color: var(--accent); box-shadow: 0 6px 24px #49054d14 }
+.film-frame { display: block; position: relative; isolation: isolate; aspect-ratio: 4/3; background: var(--panel); overflow: hidden }
+.film-frame img, .film-frame video { width: 100%; height: 100%; object-fit: cover }
+.film-frame video { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 1 }
+.film-frame video.playing { opacity: 1 }
+.film-play, .film-speed { display: inline-flex; align-items: center; position: absolute; z-index: 2; bottom: 10px; left: 10px; gap: 6px; color: white; background: #17101ecf; border-radius: 30px; padding: 6px 10px; font: 500 12px/1.2 var(--mono) }
+.film-play svg { width: 13px; height: 13px }
+.film-speed { display: none; inset: 10px 10px auto auto; font: 500 11px/1.3 Inter, sans-serif; padding: 4px 9px }
+.film-frame .playing ~ .film-speed { display: block }
+.trial-film:is(:hover,:focus-visible) .film-play, .film-frame .playing ~ .film-play { background: var(--accent) }
+@media (max-width: 620px) {
+  .trial-grid figure { grid-template-columns: 1fr; gap: 12px }
+  .trial-grid .trial-film { grid-template-columns: 47% 1fr; grid-template-rows: auto; text-align: left }
+  .trial-grid small { padding: 10px 14px }
+  .film-play, .film-speed { padding: 4px 7px; font-size: 11px }
+  .film-play { bottom: 6px; left: 6px }
+  .film-speed { top: 6px; right: 6px }
+  .trial-playback { gap: 8px 12px; font-size: 13px }
+  .trial-playback .select { padding-inline: 6px }
+  .trial-playback :is(.select, a) { font-size: 13px }
+}
 .real-examples { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px clamp(12px,1.5vw,20px) }
 .real-examples img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover }
 .real-examples figcaption { margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.4 }
@@ -1578,10 +1608,10 @@ table caption span {
 .policy-flow .compact { display: none }
 .policy-flow path { vector-effect: non-scaling-stroke; stroke-width: 1.6; transition: stroke .25s }
 .policy-flow path:is(:first-child,:last-child) { animation-delay: .13s }
-.real-examples:has(figure:nth-of-type(1) button:is(:hover,:focus-visible)) path:nth-child(1),
-.real-examples:has(figure:nth-of-type(2) button:is(:hover,:focus-visible)) path:nth-child(2),
-.real-examples:has(figure:nth-of-type(3) button:is(:hover,:focus-visible)) path:nth-child(3),
-.real-examples:has(figure:nth-of-type(4) button:is(:hover,:focus-visible)) path:nth-child(4) {
+.real-examples:has(figure:nth-of-type(1) :is(.playing,.trial-film:hover,.trial-film:focus-visible)) path:nth-child(1),
+.real-examples:has(figure:nth-of-type(2) :is(.playing,.trial-film:hover,.trial-film:focus-visible)) path:nth-child(2),
+.real-examples:has(figure:nth-of-type(3) :is(.playing,.trial-film:hover,.trial-film:focus-visible)) path:nth-child(3),
+.real-examples:has(figure:nth-of-type(4) :is(.playing,.trial-film:hover,.trial-film:focus-visible)) path:nth-child(4) {
   stroke: var(--accent); stroke-width: 2.5;
 }
 @media (prefers-reduced-motion: no-preference) {

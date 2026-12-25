@@ -562,29 +562,6 @@ $('.paint-options').addEventListener('click', event => {
   if (event.isTrusted) artCycle.pause();
 });
 
-// The four groups are examples, separate from the three measured tasks.
-const robotExamples = [
-  ['Single-Arm Franka FR3', 'Play tic-tac-toe', 'Restore the block order', 'Stand a bottle upright'],
-  ['Dual-Arm Franka FR3', 'Stack three blocks in order', 'Solve a Rubik’s Cube', 'Take the yellow block out of a cup'],
-  ['Bimanual ARX X5', 'Hang a mug', 'Checkmate in Chinese chess', 'Uncap a pen'],
-  ['Single-Arm YAM', 'Build a six-layer tower', 'Sort blocks by color', 'Insert a peg']
-];
-robotExamples.forEach(([heading, ...shots], row) => {
-  const group = document.createElement('figure');
-  group.innerHTML = '<figcaption>' + heading + '</figcaption>';
-  shots.forEach((task, col) => {
-    const file = `media/hardware/trials/demo_r${row+1}_c${col+1}.jpg`;
-    const label = heading + ' · ' + task;
-    const button = document.createElement('button');
-    button.className = 'expand';
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.setAttribute('aria-label', 'Enlarge ' + label);
-    button.innerHTML = `<img width="1200" height="900" loading="lazy" src="${file}" alt="${label}"><small>${task}</small>`;
-    group.append(button);
-  });
-  $('#demo-photos').append(group);
-});
-
 onArrival($$('.gallery-tools, .filters, .trace, .figure-tabs, .case-feature, .art-study, .comparison, .trial-grid figure'), target => {
   if (target.matches('.comparison')) revealPainting();
 });

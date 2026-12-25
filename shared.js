@@ -51,6 +51,18 @@ document.body.insertAdjacentHTML('beforeend', `
       <div class="video-modes"><button data-mode="clips">Original</button><button data-mode="annotated">Annotated</button><button data-mode="paint">Compare paintings</button></div>
       <h3 id="player-title"></h3>
       <p id="instruction"></p>
+      <div class="trial-playback" hidden>
+        <label>Speed
+          <select id="trial-speed" class="select">
+            <option value="1">1×</option>
+            <option value="2">2×</option>
+            <option value="4" selected>4×</option>
+            <option value="8">8×</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="trial-next" checked>Play next</label>
+        <a class="text-btn" id="trial-file" target="_blank" rel="noopener">Open MP4</a>
+      </div>
     </div>
     <div class="browse">
       <button class="round prev" aria-label="Previous video"><svg><use href="#left"/></svg></button>
@@ -162,6 +174,16 @@ function onArrival(nodes, animate) {
 // Full-screen playback and canvas comparison
 const player = $('#player');
 const paint = $('#paint');
+const trialSpeed = $('#trial-speed');
+const trialNext = $('#trial-next');
+if (reduced) {
+  trialSpeed.value = '1';
+  trialNext.checked = false;
+}
+trialSpeed.onchange = () => { player.playbackRate = Number(trialSpeed.value); };
+player.onended = () => {
+  if (viewer.open && mode === 'hardware' && trialNext.checked && index + 1 < queue.length) loadEpisode(index + 1);
+};
 let queue, index, mode;
 function setMode(tab) {
   mode = tab;
@@ -174,8 +196,10 @@ function setMode(tab) {
     $('#paint img').src = path + '-reference.webp';
     $('#paint figure:last-child img').src = path + '-final_canvas.webp';
   } else {
-    player.poster = poster(ep);
-    player.src = file(ep, mode);
+    const real = mode === 'hardware';
+    player.poster = real ? ep.poster : poster(ep);
+    player.src = real ? ep.src : file(ep, mode);
+    player.playbackRate = real ? Number(trialSpeed.value) : 1;
     player.play().catch(() => {});
   }
   for (const button of $$('.video-modes button')) {
@@ -186,9 +210,16 @@ for (const button of $$('.video-modes button')) button.onclick = () => setMode(b
 function loadEpisode(i) {
   index = wrap(i, queue.length);
   const ep = queue[index];
-  $('#video-info').textContent = names[ep.env] + '   /   Episode ' + ep.number + '   /   ' + ep.turns + ' turns';
-  $('#player-title').textContent = title(ep);
-  $('#instruction').textContent = ep.prompt;
+  const real = mode === 'hardware';
+  player.loop = !real;
+  player.controlsList?.toggle('noplaybackrate', real);
+  $('.trial-playback').hidden = !real;
+  if (real) $('#trial-file').href = ep.src;
+  $('#video-info').textContent = real ? 'Real robot   /   ' + ep.robot
+    : names[ep.env] + '   /   Episode ' + ep.number + '   /   ' + ep.turns + ' turns';
+  $('#player-title').textContent = real ? ep.task : title(ep);
+  $('#instruction').hidden = real;
+  $('#instruction').textContent = real ? '' : ep.prompt;
   $('#position').textContent = (index+1) + ' / ' + queue.length;
   $('.browse').hidden = queue.length === 1;
   const painting = ep.env === 'robopaint';
@@ -233,7 +264,7 @@ viewer.onclose = () => {
   updateMotion();
 };
 viewer.addEventListener('keydown', event => {
-  if (event.target.closest('video') || queue.length < 2) return;
+  if (event.target.closest('video, select, input') || queue.length < 2) return;
   if (event.key === 'ArrowLeft') loadEpisode(index - 1);
   if (event.key === 'ArrowRight') loadEpisode(index + 1);
 });
@@ -359,7 +390,7 @@ function openFigure(src, title, origin, description) {
   regions.hidden = !origin.closest('#overview');
   info.hidden = true;
   viewport.style.width = viewport.style.height = '';
-  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand, .trial-grid .expand'));
+  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand'));
   full.onload = () => {
     setZoom(1);
     const plots = plotRegions[origin.dataset.study || origin.closest('[data-figure]')?.dataset.figure];
@@ -372,7 +403,7 @@ function openFigure(src, title, origin, description) {
   expandMedia(figureViewer, origin);
   updateMotion();
 }
-// The diagram decks and task photographs are populated after this script runs.
+// The diagram decks are populated after this script runs.
 document.addEventListener('click', event => {
   const button = event.target.closest('button.expand:not([data-study])');
   if (!button) return;

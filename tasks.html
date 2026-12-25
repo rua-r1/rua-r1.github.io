@@ -9,10 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=final-1">
+  <link rel="stylesheet" href="style.css?v=hardware-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=final-1"></script>
-  <script defer src="tasks.js?v=final-1"></script>
+  <script defer src="shared.js?v=hardware-1"></script>
+  <script defer src="hardware.js?v=1"></script>
+  <script defer src="tasks.js?v=hardware-1"></script>
 </head>
 <body class="tasks-page">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -171,8 +172,11 @@
     </section>
     <section class="chapter" id="real-world" aria-labelledby="real-title">
       <div class="container">
-        <h2 id="real-title">Real-world tasks</h2>
-        <p class="intro">The same RUA-R1 policy operates four robot setups without fine-tuning. These 12 examples show the range of tasks it can perform.</p>
+        <div class="trial-actions">
+          <h2 id="real-title">Real-world tasks</h2>
+          <button class="text-btn preview-toggle" hidden></button>
+        </div>
+        <p class="intro">One policy controls four robot setups without fine-tuning. Select a task to watch the full recording.</p>
         <div class="trial-grid" id="demo-photos"></div>
         <a class="text-btn example-link" href="index.html#figure-11">See success rates and timing on real robots <svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
