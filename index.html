@@ -9,14 +9,14 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=editorial-1">
+  <link rel="stylesheet" href="style.css?v=hybrid-2">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=editorial-1"></script>
   <script defer src="hardware.js?v=2"></script>
-  <script defer src="site.js?v=editorial-1"></script>
+  <script defer src="site.js?v=hybrid-2"></script>
   <script defer src="method.js?v=3"></script>
-  <script defer src="cube.js?v=2"></script>
-  <script defer src="arm.js?v=intro-2"></script>
+  <script defer src="cube.js?v=3"></script>
+  <script defer src="arm.js?v=intro-3"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -100,7 +100,8 @@
     routeTaskLink();
     window.addEventListener('hashchange', routeTaskLink);
 
-    // The intro never opens by itself. The Play intro controls below the title and in the footer start it.
+    // Open the intro before parsing the navigation and page content to prevent a flash on reload.
+    // Section links and reduced motion skip it. The intro controls below the title and in the footer replay it.
     const intro = document.getElementById('intro');
     document.getElementById('intro-progress').onanimationend = () => intro.close();
     // Override scroll restoration before revealing the home page, but preserve direct links to sections.
@@ -115,10 +116,13 @@
       window.addEventListener('load', () => requestAnimationFrame(() => {
         document.documentElement.style.scrollBehavior = '';
       }));
+    } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      intro.dataset.played = 'true';
+      intro.showModal();
     }
   </script>
   <a class="skip" href="#overview">Skip to the research</a>
-  <header>
+  <header class="at-hero">
     <div class="navbar">
       <a aria-label="RUA-R1 home" class="brand" href="#home"><img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1"></a>
       <nav id="navigation" aria-label="Main">
@@ -139,11 +143,31 @@
   </header>
   <main>
     <section id="home" class="hero" aria-labelledby="title">
+      <canvas id="waves" aria-hidden="true"></canvas>
       <div class="container">
         <div class="hero-lead">
           <div class="hero-copy">
+            <div class="wordmark">
+              <img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1">
+              <svg class="logo-flow" aria-hidden="true" viewBox="0 0 2376 576">
+                <defs>
+                  <mask id="logo-shape" style="mask-type:alpha">
+                    <image width="2376" height="576" href="assets/rua-r1.png"/>
+                  </mask>
+                  <linearGradient id="logo-sheen" x1="15%" y1="38%" x2="85%" y2="62%">
+                    <stop stop-color="white" stop-opacity="0"/>
+                    <stop offset=".5" stop-color="white" stop-opacity=".49"/>
+                    <stop offset="1" stop-color="white" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <g mask="url(#logo-shape)"><rect width="560" height="576" fill="url(#logo-sheen)" stroke="none"/></g>
+                <use href="#rua-loop" stroke-width="44" style="--tail:.18; --light:.18"/>
+                <use href="#rua-loop" stroke-width="28" style="--tail:.11; --light:.38"/>
+                <use href="#rua-loop" stroke-width="15" style="--tail:.048; --light:.95"/>
+              </svg>
+            </div>
             <h1 id="title">Scaling Reinforcement Learning across Heterogeneous Simulators for <span class="model">Robot-Use Agents</span></h1>
-            <p class="hero-finding">Trained in seven simulators, RUA-R1 averages <strong>80.0% success</strong> on four shared benchmarks. The same policy controls four real robot setups <strong>without fine-tuning</strong>.</p>
+            <p class="hero-finding">RUA-R1 learned to control robots through online reinforcement learning in seven simulators. It achieved <strong>80.0% mean success</strong> on four shared benchmarks and transferred to four real robot setups <strong>without fine-tuning</strong>.</p>
             <div class="resources" role="group" aria-label="Project resources">
               <div class="actions">
                 <a class="btn primary" id="paper" href="https://arxiv.org/abs/2612.41437" target="_blank" rel="noopener" title="View the paper on arXiv"><svg aria-hidden="true"><use href="#pdf"/></svg>Paper</a>
@@ -246,9 +270,9 @@
         <div class="overview-lead">
           <div>
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
-            <h2>Does simulator diversity change <span>how physical RL scales?</span></h2>
-            <p class="intro">Thousands of tasks can share the same physics, cameras and grippers. We varied all three by training one policy on <strong>332 tasks across seven simulators</strong> using online RL without expert demonstrations.</p>
-            <p class="intro">At 65 updates, adding two tasks from a second simulator cut the success rate drop on altered LIBERO tasks from <strong>6.4 to 1.2 percentage points</strong>. With seven simulators and adaptive task sampling, RUA-R1 reached <strong>80.0% mean success</strong> across four benchmarks.</p>
+            <h2>Does scaling RL across simulators <span>improve generalization?</span></h2>
+            <p class="intro">Even thousands of tasks in one simulator can share the same assumptions about physics. We trained a single policy on <strong>332 tasks across seven simulators</strong>, varying the physics, cameras and grippers without using expert demonstrations.</p>
+            <p class="intro">With the same 65 training updates, adding two RoboDojo tasks to LIBERO reduced the drop in success on matched LIBERO-PRO tasks from <strong>6.4 to 1.2 percentage points</strong>. In longer runs, performance plateaued with five simulators but kept improving when we expanded to seven and prioritized tasks the policy could sometimes solve.</p>
             <div class="project-stats" role="group" aria-label="Training scale">
               <a href="#table-3"><b>7</b><span>Training simulators</span></a>
               <a href="#table-1"><b>5</b><span>Physics engines</span></a>
@@ -295,36 +319,36 @@
         <div id="showcase" role="region" aria-label="Simulation highlights">
           <div class="media-bar">
             <div class="preview-modes" role="group" aria-label="Simulation preview">
-              <button aria-pressed="true" aria-controls="highlights">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 5v14M18 5v14"/></svg>Reel
-              </button>
-              <button aria-pressed="false" aria-controls="cube">
+              <button aria-pressed="true" aria-controls="cube">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg>Task cube
               </button>
+              <button aria-pressed="false" aria-controls="highlights">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 5v14M18 5v14"/></svg>Reel
+              </button>
             </div>
-            <div class="cube-controls" hidden>
+            <div class="cube-controls">
               <button id="turn-layer" class="round" aria-label="Turn a random layer" title="Turn a random layer">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 8 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.6 0 3-1.6 4.2-3.4M14 9c1.4-2.1 2.6-3 4-3h3m-3-3 3 3-3 3"/></svg>
               </button>
-              <button id="cube-motion" class="round" aria-label="Play cube"><svg><use href="#pause"/></svg></button>
+              <button id="cube-motion" class="round" aria-label="Pause cube"><svg><use href="#pause"/></svg></button>
             </div>
           </div>
           <div class="preview-stage">
-            <div id="cube" hidden>
+            <div id="cube">
               <canvas tabindex="0" role="button" aria-label="Robot task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
             </div>
-            <div id="highlights">
+            <div id="highlights" hidden>
               <div class="reel"></div>
               <div class="reel-controls">
                 <button class="round prev" aria-label="Previous skill"><svg><use href="#left"/></svg></button>
                 <div class="dots"></div>
                 <button class="round next" aria-label="Next skill"><svg><use href="#right"/></svg></button>
-                <button id="motion" aria-label="Play previews" class="round"><svg><use href="#play"/></svg></button>
+                <button id="motion" aria-label="Pause previews" class="round"><svg><use href="#pause"/></svg></button>
               </div>
             </div>
           </div>
           <div class="reel-heading">
-            <span id="cube-hint">Drag to explore the reel</span>
+            <span id="cube-hint">Drag to rotate · Tap to play</span>
             <a class="btn tasks-link" href="tasks.html">Explore tasks <svg><use href="#right"/></svg></a>
           </div>
         </div>
@@ -335,7 +359,7 @@
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <div class="study-lead">
           <h2>How RUA-R1 learns</h2>
-          <p class="intro">We train Qwen3.8-27B with reinforcement learning (RL) across seven simulators. To see how it works, follow a robot as it learns to lift a red cube.</p>
+          <p class="intro">We trained Qwen3.8-27B using online RL. A simple grasp shows the three challenges of locating the object, learning which actions helped and keeping slow simulators in the training mix.</p>
         </div>
         <div class="pillars">
           <article id="rua-harness">
@@ -353,7 +377,7 @@
             <div>
               <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
               <h3>When is it worth looking?</h3>
-              <p>DAGPO compares <strong>eight attempts at the same task</strong>. When an attempt scores above average, the model learns to repeat the whole sequence, including the decision to measure before grasping.</p>
+              <p>DAGPO compares <strong>eight attempts at the same task</strong>. A higher score gives more weight to the decisions in that attempt, including whether to measure the cube before grasping it.</p>
               <p class="method-fact">The model can change before a trial finishes. DAGPO uses the model at the start of each update as a reference to correct for this delay and keep the update small.</p>
             </div>
             <figure class="method-demo" data-scene="credit" aria-label="DAGPO demonstration">
@@ -364,7 +388,7 @@
             <div>
               <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
               <h3>Keeping slow tasks in the mix</h3>
-              <p>Fast simulators could fill a training batch before slower ones finish. RUA-Infra reserves places for all seven simulators and limits how many of the <strong>128 groups</strong> each can contribute to an update.</p>
+              <p>Fast simulators can fill a batch before slow ones finish. RUA-Infra sorts completed attempts by simulator and uses quotas to keep slower tasks represented among the <strong>128 groups</strong> in each update.</p>
               <p class="method-fact">The median episode takes <strong>20.4×</strong> as long in RoboDojo as in LIBERO <span class="model">(946.8 s vs. 46.4 s)</span>.</p>
             </div>
             <figure class="method-demo" data-scene="batch" aria-label="RUA-Infra demonstration">
@@ -441,7 +465,7 @@
         <div class="label">03 &nbsp;/&nbsp; Results</div>
         <div class="study-lead">
           <h2 id="results-heading">Where RUA-R1 stands</h2>
-          <p class="intro">We evaluated RUA-R1 on <strong>nine simulation benchmarks</strong>. The average covers the four with scores for every model.</p>
+          <p class="intro">We evaluated RUA-R1 on <strong>nine simulation benchmarks</strong>. Only four have scores for every model, so the average uses those four.</p>
         </div>
         <details class="results-table" id="model-results" open>
           <summary id="model-results-title">Model scores across nine simulation benchmarks <svg aria-hidden="true"><use href="#down"/></svg></summary>
@@ -545,7 +569,7 @@
           <figcaption>
             <div class="meta">LIBERO-PRO</div>
             <h3>Recovery after a missed grasp</h3>
-            <p>We tested 590 altered LIBERO-PRO episodes across Spatial, Object and Goal. Among episodes with at least one empty grasp, task success rose from <strong>60.6% to 81.4%</strong>.</p>
+            <p>We examined 590 LIBERO-PRO episodes across Spatial, Object and Goal. Among episodes with a missed grasp, the one-simulator policy still completed <strong>60.6%</strong> of tasks, compared with <strong>81.4%</strong> for RUA-R1.</p>
             <button class="text-btn study-link" data-study="recovery" aria-haspopup="dialog" id="see-recovery">Compare recovery rates <svg aria-hidden="true"><use href="#more"/></svg></button>
           </figcaption>
           <div class="recovery-plot">
@@ -675,7 +699,7 @@
         <div class="label">05 &nbsp;/&nbsp; Real robots</div>
         <div class="study-lead">
           <h2 id="hardware-title">Trained in simulation, tested on real robots</h2>
-          <p class="intro">A single policy controls four real robot setups <strong>without fine-tuning</strong>. It takes turns in a game, plans a sequence of grasps and coordinates two arms.</p>
+          <p class="intro"><strong>Without further training</strong>, the same policy controls four single- and dual-arm robot setups. The videos show examples of what it can do. We report success rates and completion times in separate trials below.</p>
         </div>
         <div id="figure-10" class="real-examples">
           <div class="policy-flow" aria-hidden="true">
@@ -795,7 +819,7 @@
         <div class="label">06 &nbsp;/&nbsp; Emergence</div>
         <div class="study-lead">
           <h2 id="emergence-heading">What behaviors emerge through RL?</h2>
-          <p class="intro">RUA-R1 learns to <strong>correct its own mistakes</strong>. In these two RoboTwin tasks, the instructions specify the goal and leave the recovery steps to the robot.</p>
+          <p class="intro">After a mistake, RUA-R1 sometimes <strong>changes its grasp or switches arms</strong>. In these two RoboTwin examples, the instructions specify the goal but leave the recovery strategy to the robot.</p>
         </div>
         <figure class="method-demo behavior-demo" data-scene="adaptive" aria-label="RoboTwin comparison">
           <div class="behavior-pair">
@@ -835,8 +859,8 @@
       </div>
       <section class="container" id="analysis" aria-labelledby="analysis-title">
         <div class="study-lead sub-lead">
-          <h3 id="analysis-title">When more reasoning helps</h3>
-          <p class="intro">RUA-R1 uses fewer tokens per task than PEAR-27B. Giving it more turns and a longer context also helps it finish harder tasks.</p>
+          <h3 id="analysis-title">How RUA-R1 uses its interaction budget</h3>
+          <p class="intro">RUA-R1 uses fewer tokens per task than PEAR-27B. Raising both the turn limit and the context length, from 40 turns with a 64k context to 100 turns with 128k, helps it finish harder tasks.</p>
         </div>
         <div class="analysis-grid">
           <figure>

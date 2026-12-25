@@ -1,5 +1,6 @@
 // The point-cloud arm uses a single vertex buffer for surfaces of revolution, joints and gripper fingers.
 // It appears only in the intro, so build it when the intro is first requested and draw only while it is open.
+// On ordinary visits the intro is already open when this script runs, so the arm is built right away.
 (() => {
   let build = () => { build = null; setupArm(); };
   new MutationObserver(() => { if (intro.open) build?.(); }).observe(intro,{attributes:true,attributeFilter:['open']});
@@ -7,6 +8,7 @@
     button.addEventListener('pointerenter',() => build?.(),{once:true});
     button.addEventListener('focus',() => build?.(),{once:true});
   }
+  if (intro.open) build();
 function setupArm() {
   const canvas = document.querySelector('#arm');
   const progress = document.querySelector('#intro-progress');

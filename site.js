@@ -19,6 +19,78 @@ document.addEventListener('keydown', event => {
   if (step && visible && !$('dialog[open]')) focusShot(current + step);
 });
 
+// Redraw the curves on resize. They stay light behind the text column and grow stronger toward the page edges.
+function drawWaves(canvas) {
+  const pen = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const ratio = Math.min(2, devicePixelRatio);
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  pen.scale(w * ratio / 1600, h * ratio / 650);
+  const fade = pen.createLinearGradient(0, 0, 1600, 0);
+  const purple = getComputedStyle(canvas).getPropertyValue('--accent').trim();
+  for (const [x, alpha] of [[0,'ff'], [.12,'c0'], [.3,'62'], [.5,'4c'], [.66,'66'], [.88,'d0'], [1,'ff']]) {
+    fade.addColorStop(x, purple + alpha);
+  }
+  pen.strokeStyle = fade;
+  for (let i = 0; i < 74; i++) {
+    const t = i/73;
+    pen.globalAlpha = .125 + .47 * t * t;
+    pen.lineWidth = i % 9 === 0 ? 1.6 : .82;
+    pen.beginPath();
+    pen.moveTo(-50, 70 + 425*t);
+    pen.bezierCurveTo(135, 155 + 420*t, 245, 515 - 305*t, 555, 434 - 68*t);
+    pen.bezierCurveTo(895, 330 + 145*t, 1000, 535 - 120*t, 1210, 203 + 191*t);
+    pen.bezierCurveTo(1440, -65 + 447*t, 1460, 335 + 109*t, 1680, 240 - 236*t);
+    pen.stroke();
+  }
+  pen.fillStyle = purple;
+  let seed = 53;
+  for (let i = 0; i < 1150; i++) {
+    seed = (seed * 16807) % 2147483647;
+    const x = seed % 1600, y = Math.floor(seed / 1600) % 600;
+    pen.globalAlpha = Math.min(.58, .09 + Math.abs(x - 800) / 1400) * Math.sin(Math.PI * y / 600);
+    const size = i % 13 === 0 ? 2.2 : 1.1;
+    pen.fillRect(x, y, size, size);
+  }
+}
+const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
+waveObserver.observe($('#waves'));
+
+// Show the navigation logo only after the hero wordmark has scrolled under the bar.
+const wordmark = $('.wordmark'), bar = $('header');
+new IntersectionObserver(([entry]) => bar.classList.toggle('at-hero', entry.isIntersecting), {
+  rootMargin: '-' + bar.offsetHeight + 'px 0px 0px'
+}).observe(wordmark);
+
+// Land the intro wordmark on the page wordmark. Measure the page as it will be at the top with its scrollbar back.
+function aimIntro() {
+  if (!intro.open) return;
+  const root = document.documentElement, heading = $('.intro-heading');
+  root.style.overflowY = 'scroll';
+  const mark = wordmark.getBoundingClientRect();
+  root.style.overflowY = '';
+  const drawn = Math.min(.94 * innerWidth, heading.offsetHeight * 4.125);
+  const x = mark.left + scrollX + mark.width/2 - intro.clientWidth/2;
+  // The sticky bar keeps its place while the page scrolls. The hero does not.
+  const y = mark.top + (bar.contains(wordmark) ? 0 : scrollY) + mark.height/2 - intro.clientHeight/2;
+  intro.style.setProperty('--land', 'translate(' + x + 'px,' + y + 'px) scale(' + mark.width/drawn + ')');
+}
+// Once the links fold into the menu, the animated wordmark takes the place of the static logo in the bar.
+// It stays there as the home link, so each layout shows a single logo.
+const compact = matchMedia('(max-width: 1060px)');
+function placeWordmark() {
+  if (compact.matches) $('header .brand').append(wordmark);
+  else $('.hero-copy').prepend(wordmark);
+  aimIntro();
+}
+placeWordmark();
+compact.addEventListener('change', placeWordmark);
+window.addEventListener('load', aimIntro);
+window.addEventListener('resize', aimIntro);
+document.fonts.ready.then(aimIntro);
+
 // Feature distinct skills here. The full gallery still groups every rollout by benchmark.
 const highlights = [
   ['robouniverse-08', 'Two-arm handoff'],
@@ -30,7 +102,7 @@ const highlights = [
   ['liberopro-01', 'Filing a book']
 ];
 const featured = highlights.map(([id]) => episodes.find(ep => ep.id === id));
-let current = 0, paused = calm, visible = false, hoverShot = null, dragStart = null;
+let current = 0, paused = reduced, visible = false, hoverShot = null, dragStart = null;
 const reel = $('.reel');
 const shots = featured.map((ep, i) => {
   const shot = document.createElement('button');
@@ -138,17 +210,24 @@ window.addEventListener('pointerup', releaseReel);
 reel.onpointercancel = releaseReel;
 film.onplay = film.onpause = updateMotion;
 intro.addEventListener('close', updateMotion);
-// The intro plays only on request. Skip, Escape or the end of the sequence returns to the page.
+// The intro opens on ordinary visits and from these controls. Skip, Escape or the end of the sequence returns to the page.
 const introButtons = $$('.play-intro');
 for (const button of introButtons) button.onclick = () => {
   history.replaceState(null, '', '#home');
   window.scrollTo({top: 0, behavior: 'instant'});
   intro.showModal();
+  aimIntro();
   updateMotion();
 };
-intro.addEventListener('close', () => {
-  for (const button of introButtons) button.lastChild.textContent = 'Replay intro';
-}, {once: true});
+// After the first run the controls offer a replay.
+function offerReplay() {
+  for (const button of introButtons) {
+    button.lastChild.textContent = 'Replay intro';
+    button.querySelector('use')?.setAttribute('href', '#restart');
+  }
+}
+if (intro.dataset.played) offerReplay();
+else intro.addEventListener('close', offerReplay, {once: true});
 
 const mediaObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
