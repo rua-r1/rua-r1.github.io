@@ -12,7 +12,6 @@
 
   const pane = $('#cube'), canvas = $('#cube canvas'), ctx = canvas.getContext('2d');
   const hint = $('#cube-hint'), prompt = hint.textContent;
-  const toggle = $('#cube-motion'), shuffle = $('#turn-layer');
   const modes = $$('.preview-modes button');
   const still = new Image(), video = document.createElement('video');
   video.loop = video.muted = video.playsInline = true;
@@ -43,7 +42,7 @@
   }
 
   let yaw = .63, pitch = .46, turn = null, lastAxis = -1, delay = 1550;
-  let enabled = !reduced, visible = false, active = false, request = 0;
+  let visible = false, active = false, request = 0;
   let clock = 0, lastTick = 0, lastDraw = 0, dirty = true;
   let drag = null, cursor = null, hovered = -1;
   const hits = [];
@@ -57,12 +56,9 @@
     };
   };
   function startTurn() {
-    if (turn) return;
     const axis = lastAxis < 0 ? Math.floor(Math.random()*3) : (lastAxis+1+Math.floor(Math.random()*2))%3;
     lastAxis = axis;
     turn = {axis, layer: Math.random() < .5 ? -1 : 1, direction: Math.random() < .5 ? -1 : 1, time: 0};
-    if (reduced && !enabled) finishTurn();
-    refresh();
   }
   function finishTurn() {
     // Commit with integer coordinates, so seams stay aligned after many turns.
@@ -193,19 +189,19 @@
     request = 0;
     const dt = lastTick ? Math.min(now-lastTick,80) : 0;
     lastTick = now;
-    if (!drag) {
-      if (enabled) clock += dt;
+    if (!drag && !reduced) {
+      clock += dt;
       if (turn) {
         turn.time += dt;
         if (turn.time >= 1060) finishTurn();
-      } else if (enabled && (delay -= dt) <= 0) startTurn();
+      } else if ((delay -= dt) <= 0) startTurn();
     }
     if (dirty || now-lastDraw >= (turn ? 15 : 32)) {
       draw();
       dirty = false;
       lastDraw = now;
     }
-    if ((enabled || turn) && !request) request = requestAnimationFrame(tick);
+    if (!reduced && !request) request = requestAnimationFrame(tick);
   }
   function refresh() {
     dirty = true;
@@ -214,7 +210,7 @@
   function sync() {
     active = visible && !pane.hidden && !document.hidden && !document.querySelector('dialog[open]') && film.paused;
     if (active && !still.hasAttribute('src')) still.src = 'media/task-cube.webp';
-    if (active && enabled) {
+    if (active && !reduced) {
       if (!video.hasAttribute('src')) video.src = 'media/task-cube.mp4';
       if (video.paused) video.play().catch(() => {});
     } else video.pause();
@@ -238,23 +234,21 @@
   still.onload = refresh;
   video.onloadeddata = refresh;
 
-  function showMotion() {
-    toggle.title = enabled ? 'Pause cube' : 'Play cube';
-    toggle.setAttribute('aria-label',toggle.title);
-    toggle.innerHTML = icon(enabled ? 'pause' : 'play');
-  }
-  showMotion();
-  toggle.onclick = () => { enabled = !enabled; showMotion(); sync(); };
-  shuffle.onclick = startTurn;
-  for (const mode of modes) mode.onclick = () => {
+  const paired = matchMedia('(min-width: 720px)');
+  function layoutPreviews() {
     for (const button of modes) {
-      button.setAttribute('aria-pressed', String(button === mode));
-      document.getElementById(button.getAttribute('aria-controls')).hidden = button !== mode;
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      panel.hidden = !paired.matches && button.getAttribute('aria-pressed') !== 'true';
     }
-    $('.cube-controls').hidden = pane.hidden;
-    hint.textContent = pane.hidden ? 'Drag to explore the reel' : prompt;
+    clearHover();
     updateMotion();
+  }
+  for (const mode of modes) mode.onclick = () => {
+    for (const button of modes) button.setAttribute('aria-pressed', String(button === mode));
+    layoutPreviews();
   };
+  paired.addEventListener('change', layoutPreviews);
+  layoutPreviews();
 
   function point(e) {
     const r = canvas.getBoundingClientRect();

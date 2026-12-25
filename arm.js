@@ -6,9 +6,11 @@
   const progress = document.querySelector('#intro-progress');
   const sources = Array.from(intro.querySelectorAll('.sim-scenes figure'));
   const matchShot = intro.querySelector('.block-scene');
+  const photo = matchShot.querySelector('img');
   const lock = intro.querySelector('.target-lock');
   const origins = new Float32Array(14);
   let shiftX=0, shiftY=0, targetX=0, targetY=0, gold=0;
+  const halfBlock = .34;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const gl = canvas.getContext('webgl', {alpha: true, antialias: false, premultipliedAlpha: true});
   const {PI, cos, sin, hypot, atan2, acos} = Math;
@@ -84,7 +86,7 @@
     box(b,[dir*.04,-1.69,0],[.13,.5,.24],1);
     box(b,[-dir*.02,-1.89,0],[.17,.21,.24],2);
   }
-  box(6,[0,0,0],[.68,.68,.68],3);
+  box(6,[0,0,0],Array(3).fill(2*halfBlock),3);
   for (const [x,r] of [[0,1.09],[0,1.36],[-3.2,.74],[-3.2,.8]]) {
     for (let i=0;i<150;i++) {
       const a=i*2*PI/150;
@@ -239,6 +241,55 @@
     x=Math.min(1,Math.max(0,x));
     return x*x*(3-2*x);
   }
+
+  function introCamera(phase,lift) {
+    return {
+      angle:-.58+1.04*ease((phase-.315)/.22)-.35*lift,
+      tilt:.32-.16*ease((phase-.39)/.16)+.16*lift,
+      scale:Math.min(canvas.width*(.91-.29*lift),canvas.height*(.78+.23*lift))/6.7
+    };
+  }
+
+  // Project all eight corners with the same camera as the point cloud.
+  function blockBounds(angle, tilt, scale) {
+    const u=cos(angle), v=sin(angle), c=cos(tilt), s=sin(tilt);
+    let left=Infinity, right=-Infinity, low=Infinity, high=-Infinity;
+    for (let i=0; i<8; i++) {
+      const x=transforms[24]-.12+(i&1 ? halfBlock : -halfBlock);
+      const y=transforms[25]-2.08+(i&2 ? halfBlock : -halfBlock);
+      const z=i&4 ? halfBlock : -halfBlock;
+      const depth=z*u-x*v;
+      const k=gl ? scale*14/(14-y*s-depth*c) : scale;
+      const px=k*(x*u+z*v), py=k*(y*c-depth*s);
+      left=Math.min(left,px); right=Math.max(right,px);
+      low=Math.min(low,py); high=Math.max(high,py);
+    }
+    return {x:(left+right)/2, y:(low+high)/2, width:right-left, height:high-low};
+  }
+
+  // Cube bounds in the 1200 x 900 Franka shot, before the centered cover crop.
+  const cube = {x:619, y:558, width:90, height:112};
+  function locateCube(w,h,dpr) {
+    const image=getComputedStyle(photo), frame=getComputedStyle(matchShot);
+    const width=parseFloat(image.width), height=parseFloat(image.height);
+    const border=2*parseFloat(image.borderLeftWidth);
+    const photoScale=Math.max((width-border)/1200,(height-border)/900);
+    const focusX=width/2+(cube.x-600)*photoScale;
+    const focusY=height/2+(cube.y-450)*photoScale;
+    targetX=(parseFloat(frame.left)+focusX-w/2)*dpr;
+    targetY=(h/2-parseFloat(frame.top)-focusY)*dpr;
+    photo.style.transformOrigin=focusX+'px '+focusY+'px';
+    // Compute the final grip at layout time, even if frames are dropped during the lift.
+    pose(1,1);
+    const {angle,tilt,scale}=introCamera(1,1);
+    const block=blockBounds(angle,tilt,scale);
+    const bw=block.width/dpr, bh=block.height/dpr;
+    const zoomX=bw/(cube.width*photoScale), zoomY=bh/(cube.height*photoScale);
+    photo.style.setProperty('--cube-zoom',zoomX+' '+zoomY);
+    matchShot.style.setProperty('--cube-crop',
+      `inset(${focusY-bh/2}px calc(100% - ${focusX+bw/2}px) calc(100% - ${focusY+bh/2}px) ${focusX-bw/2}px round 4px)`);
+  }
+
   let active=false, frame=0, last=-100, replay=0, pointerX=0, pointerY=0, yaw=0, pitch=0;
   function run(now) {
     frame=0;
@@ -264,12 +315,9 @@
       if (phase<.20 || phase>.72) return;
       approach=.63*(1-ease((phase-.426)/.078));
       close=ease((phase-.50)/.048);
-      lift=ease((phase-.548)/.124);
+      lift=ease((phase-.548)/.102);
       gold=ease((phase-.51)/.065);
-      angle=-.58+1.04*ease((phase-.315)/.22)-.35*lift;
-      tilt=.32-.16*ease((phase-.39)/.24);
-      // Leave room below the grasp for the project statistics.
-      scale=Math.min(w*(.91-.29*lift),h*(.78+.23*lift))/6.7;
+      ({angle,tilt,scale}=introCamera(phase,lift));
     } else if (moving) {
       const elapsed = replay ? ((now-replay)/1000)%9 : t%9-5.9;
       close=1-ease((elapsed-.86)/.32)+ease((elapsed-1.54)/.47);
@@ -277,17 +325,13 @@
     }
     pose(close,lift,approach);
     if (intro.open) {
-      // Match the shader's camera to align the lifted block with the yellow block in the Franka photo.
-      const x=transforms[24]-.12, y=transforms[25]-2.08;
-      const z=y*sin(tilt)-x*sin(angle)*cos(tilt);
-      const k=gl ? scale*14/(14-z) : scale;
-      const px=k*x*cos(angle), py=k*(x*sin(angle)*sin(tilt)+y*cos(tilt));
-      const pan=ease((phase-.55)/.13);
-      shiftX=(targetX-px)*pan;
-      shiftY=h*.115*(1-pan)+(targetY-py)*pan;
-      lock.style.left=(50+(px+shiftX)/w*100)+'%';
-      lock.style.top=(50-(py+shiftY)/h*100)+'%';
-      lock.style.fontSize=(k*1.24/w*100)+'vw';
+      const block=blockBounds(angle,tilt,scale);
+      const pan=ease((phase-.55)/.10);
+      shiftX=(targetX-block.x)*pan;
+      shiftY=h*.115*(1-pan)+(targetY-block.y)*pan;
+      lock.style.left=(50+(block.x+shiftX)/w*100)+'%';
+      lock.style.top=(50-(block.y+shiftY)/h*100)+'%';
+      lock.style.fontSize=(block.height*1.37/w*100)+'vw';
     }
     paint(t,assembly,angle,tilt,scale);
   }
@@ -305,8 +349,7 @@
         origins[2*i]=(scene.offsetLeft+scene.offsetWidth/2-w/2)*dpr;
         origins[2*i+1]=(h/2-scene.offsetTop-scene.offsetWidth*.88)*dpr;
       });
-      targetX=(matchShot.offsetLeft+matchShot.offsetWidth*.507-w/2)*dpr;
-      targetY=(h/2-matchShot.offsetTop-matchShot.offsetWidth*.29)*dpr;
+      locateCube(w,h,dpr);
     }
     requestDraw();
   });

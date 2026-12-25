@@ -19,7 +19,7 @@ document.body.insertAdjacentHTML('beforeend', `
         <button class="round" id="close-figure" aria-label="Close figure" autofocus><svg><use href="#x"/></svg></button>
       </div>
     </div>
-    <div class="figure-tabs" id="figure-regions" role="group" aria-label="Enlarge a part of Figure 1" hidden>
+    <div class="figure-tabs" id="figure-regions" role="group" aria-label="Enlarge part of the overview" hidden>
       <button data-x=".167">Training</button>
       <button data-x=".50">Method</button>
       <button data-x=".833">Hardware</button>
@@ -129,9 +129,9 @@ window.addEventListener('scroll', showSection, { passive: true });
 window.addEventListener('resize', showSection);
 showSection();
 
-// The summary buttons keep related charts together. Deep links reveal their enclosing panel first.
-for (const group of $$('.explorer')) {
-  const choices = Array.from(group.querySelectorAll(':scope > [role="group"] > button[aria-controls]'));
+// Switch between related views in place. A direct link selects the matching view.
+for (const group of $$('.view-switch')) {
+  const choices = Array.from(group.querySelectorAll('button[aria-controls]'));
   for (const choice of choices) {
     choice.onclick = () => {
       for (const button of choices) {
@@ -142,26 +142,38 @@ for (const group of $$('.explorer')) {
     };
   }
 }
-function revealTarget(hash) {
+function revealTarget(hash, source) {
   const target = document.getElementById(hash.slice(1));
   if (!target) return;
-  const panel = target.closest('.explorer > [hidden]');
-  if (panel) $('.explorer button[aria-controls="' + panel.id + '"]').click();
-  const details = target.closest('details');
-  if (details) details.open = true;
-  if (target.matches('figure[data-figure]')) {
-    target.closest('.figure-set').querySelector('button[data-figure="' + target.dataset.figure + '"]').click();
+  const panel = target.closest(':is(.breakdown, .data-view) > [hidden]');
+  if (panel) $('button[aria-controls="' + panel.id + '"]')?.click();
+  const view = target.closest('.data-view');
+  if (view) {
+    // A bookmarked table should return to its section when closed.
+    if (!source) {
+      const link = $$('a.table-link[href^="#"]').find(a => view.contains($(a.hash)));
+      link.scrollIntoView({block:'center', behavior:'instant'});
+      link.focus({preventScroll:true});
+    }
+    if (!view.open) view.showModal();
+    view.scrollTop = 0;
+    updateMotion();
   }
+  if (target.matches('#figure-3, #figure-15') && !figureViewer.open) target.click();
 }
 for (const link of $$('a[href^="#"]')) {
-  link.addEventListener('click', () => revealTarget(link.hash));
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.getAttribute('aria-haspopup') === 'dialog') event.preventDefault();
+    revealTarget(link.hash, link);
+  });
 }
 const followSection = () => revealTarget(location.hash);
 window.addEventListener('hashchange', followSection);
 
 // Reveal each section once and run the animation for this page.
-function onArrival(nodes, animate) {
-  if (calm) return;
+function onArrival(nodes, animate = () => {}) {
+  if (reduced) return;
   const entrance = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
@@ -272,7 +284,10 @@ viewer.addEventListener('keydown', event => {
 });
 
 for (const b of $$('[data-episode]')) {
-  b.onclick = () => openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
+  b.onclick = () => {
+    openViewer(episodes.filter(ep => ep.id === b.dataset.episode), 0, 'clips', b);
+    if (b.dataset.start) player.currentTime = Number(b.dataset.start);
+  };
 }
 
 const figureFile = key => 'assets/figures/' + key + '.png?v=final-1';
@@ -289,27 +304,7 @@ const plotRegions = {
   optimization: [[6.4,25,40.6,58.5,0], [56.7,25,41.7,58.5,0]],
   recovery:   [[7,11,44.5,78.5,0], [63,11,36.5,78.5,2]]
 };
-function revealDiagram(page) {
-  if (calm) return;
-  const art = page.querySelector('.diagram-art');
-  const img = art.querySelector('img');
-  if (!img.naturalWidth) {
-    img.onload = () => {
-      img.onload = null;
-      if (page.getAttribute('aria-hidden') === 'false') revealDiagram(page);
-    };
-    return;
-  }
-  const plots = plotRegions[page.dataset.figure];
-  if (!plots) {
-    art.animate([{clipPath:'inset(0 100% 0 0)', opacity:.4}, {clipPath:'inset(0)', opacity:1}],
-      {duration:760, easing:'cubic-bezier(.22,.65,.25,1)'});
-    return;
-  }
-  revealPlots(art, plots);
-}
-
-// Use the same animated axes and plot regions in the carousel and in the zoom viewer.
+// Animate the plot regions in the enlarged view.
 function revealPlots(art, plots) {
   art.querySelectorAll('.plot-cover').forEach(el => el.remove());
   plots.forEach(([x,y,w,h,groups], panelIndex) => {
@@ -356,7 +351,7 @@ function setZoom(value, region) {
     let width = available * (available < 690 ? 2.46 : 1);
     if (panel) {
       const [heading, note] = regionNotes[region.textContent];
-      info.querySelector('.meta').textContent = 'Figure 1  /  ' + region.textContent;
+      info.querySelector('.meta').textContent = region.textContent;
       info.querySelector('h3').textContent = heading;
       info.querySelector('p').textContent = note;
       width = Math.min(available * (info.offsetWidth ? 1.6 : 3), maxHeight * ratio / .652);
@@ -395,7 +390,7 @@ function openFigure(src, title, origin, description) {
   figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand'));
   full.onload = () => {
     setZoom(1);
-    const plots = plotRegions[origin.dataset.study || origin.closest('[data-figure]')?.dataset.figure];
+    const plots = plotRegions[origin.dataset.study];
     if (plots && !calm && figureViewer.open) revealPlots(viewport, plots);
   };
   full.style.width = '100%';
@@ -405,7 +400,7 @@ function openFigure(src, title, origin, description) {
   expandMedia(figureViewer, origin);
   updateMotion();
 }
-// The diagram decks are populated after this script runs.
+// Standalone images use their original captions.
 document.addEventListener('click', event => {
   const button = event.target.closest('button.expand:not([data-study])');
   if (!button) return;
@@ -416,16 +411,30 @@ window.addEventListener('resize', () => {
   if (figureViewer.open && full.naturalHeight) setZoom(zoom, regions.querySelector('[aria-pressed="true"]'));
 });
 const studies = {
-  transfer: ['Figure 4 · Success on LIBERO and LIBERO-PRO'],
-  scaling: ['Figure 6 · Transfer on matched tasks and success across simulators',
+  method: ['RUA-R1 system architecture',
+    'RUA-Harness translates the policy’s requests into measurements and robot actions. RUA-Infra collects attempts from each simulator, and DAGPO uses their rewards to update the shared policy.'],
+  optimization: ['Training dynamics across both stages',
+    'DAGPO learns from differences in reward between attempts. The share of groups with identical rewards fell from 55.3% at the end of Stage 1 to below 39% in Stage 2.'],
+  roadmap: ['Effects of the interface, simulator diversity and inference budget',
+    'With Qwen3.8-27B, switching from the bare interface to RUA-Harness raises mean success from 4.1% to 19.9%. Online RL brings it to 80.0%. The right panel tracks token use on LIBERO-PRO.'],
+  robustness: ['LIBERO-PRO success by type of change',
+    'On LIBERO-PRO, RUA-R1 succeeds on 84.9% of trials with new task goals and 93.5% with rephrased instructions.'],
+  efficiency: ['Action limits and inference budgets on LIBERO-PRO',
+    'Increasing the turn limit from 40 to 100 and the context window from 64k to 128k tokens increases success by 4.7 percentage points for the base model, 8.5 for the single-simulator policy and 14.3 for RUA-R1.'],
+  reasoning: ['General capabilities after robot training',
+    'Across seven general benchmarks, mean accuracy stays nearly unchanged after robot training, moving from 81.82% to 81.96%.'],
+  transfer: ['Success on LIBERO and LIBERO-PRO'],
+  scaling: ['Transfer on matched tasks and success across simulators',
     'On matched tasks, LIBERO-PRO success trails LIBERO by 6.4 points with one simulator and exceeds it by 2.0 points with seven.'],
-  dynamics: ['Figure 7 · Learning curves and sample efficiency',
+  dynamics: ['Learning curves and sample efficiency',
     'With five simulators, mean success stays at 71.4% from updates 78 to 130. The seven-simulator run reaches 80.0% at update 200.'],
-  physical: ['Figure 11 · Task success and completion time on real robots',
+  physical: ['Task success and completion time on real robots',
     'Each model attempted the drawer and cup tasks ten times. All three models completed all three sorting trials. RUA-R1 averaged 67.5 seconds, compared with 96.0 for the base model (Qwen3.8-27B) and 207.3 for GPT-6 Astra.'],
-  phone: ['Figure 13 · Phone placement on RoboTwin 2.0',
+  correction: ['Self-correction on RoboTwin 2.0',
+    'The top row shows the base model. Below, RUA-R1 repositions the stapler and switches arms to put the bread in the skillet.'],
+  phone: ['Phone placement on RoboTwin 2.0',
     'RUA-R1 tilts its wrist by 45° to place the phone on the stand. It succeeds in all five trials, while the base model succeeds in none.'],
-  recovery: ['Figure 12 · Recovery on matched LIBERO-PRO tasks',
+  recovery: ['Recovery on matched LIBERO-PRO tasks',
     'From one to seven training simulators, success after an empty grasp rises from 60.6% to 81.4%. After a stalled move, it rises from 84.4% to 94.4%. The right panel compares reasoning tokens on routine turns and turns after an error.']
 };
 for (const button of $$('[data-study]')) {
@@ -444,8 +453,7 @@ figureViewer.onclose = updateMotion;
 function autoCycle(section, target, label, duration, choices, advance) {
   const toggle = document.createElement('button');
   toggle.className = 'cycle-control';
-  toggle.innerHTML = `<span class="cycle-count" aria-hidden="true"></span>
-    <svg viewBox="0 0 40 40" aria-hidden="true">
+  toggle.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="20" r="17"/>
       <circle class="cycle-clock" cx="20" cy="20" r="17" pathLength="100" transform="rotate(-90 20 20)"/>
       <use x="11" y="11" width="18" height="18"/>
@@ -464,24 +472,20 @@ function autoCycle(section, target, label, duration, choices, advance) {
   );
   clock.pause();
   let enabled = !calm, showing = false, reading = false, keyboard = false;
-  const cycleLabel = heading.querySelector('.cycle-label');
-  if (cycleLabel) toggle.append(cycleLabel);
-  const active = () => choices.findIndex(b => b.checked || b.getAttribute('aria-pressed') === 'true');
-  const canPlay = () => enabled && showing && !reading && !keyboard && !document.hidden && !$('dialog[open]');
+  const active = () => choices.findIndex(b => b.selected || b.getAttribute('aria-pressed') === 'true');
+  const canPlay = () => enabled && showing && !reading && !keyboard && !document.hidden &&
+    $$('dialog[open]').every(dialog => dialog.contains(section));
   function sync() {
     if (canPlay()) clock.play();
     else clock.pause();
   }
   function restart() {
     clock.currentTime = 0;
-    if (!cycleLabel) toggle.querySelector('.cycle-count').textContent = pad(active()+1) + ' / ' + pad(choices.length);
     sync();
   }
   function setEnabled(on) {
     enabled = on;
-    const action = on ? 'Pause' : cycleLabel ? 'Start' : 'Play';
-    if (cycleLabel) cycleLabel.textContent = action + ' autoplay';
-    const title = action + ' ' + label;
+    const title = (on ? 'Pause ' : 'Play ') + label;
     toggle.title = title;
     toggle.setAttribute('aria-label',title);
     toggle.querySelector('use').setAttribute('href',on ? '#pause' : '#play');
@@ -521,10 +525,6 @@ function autoCycle(section, target, label, duration, choices, advance) {
   section.addEventListener('input', restart);
   new IntersectionObserver(([entry]) => {
     showing = entry.isIntersecting && entry.intersectionRatio >= .35;
-    if (showing && target.classList.contains('figure-deck') && !target.classList.contains('ready')) {
-      target.classList.add('ready');
-      revealDiagram(target.querySelector('[aria-hidden="false"]'));
-    }
     if (!showing) reading = false;
     sync();
   }, {rootMargin:'-64px 0px 0px', threshold:.35}).observe(target);

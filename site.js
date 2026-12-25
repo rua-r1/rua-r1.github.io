@@ -177,23 +177,6 @@ window.addEventListener('pointerup', releaseReel);
 reel.onpointercancel = releaseReel;
 film.onplay = film.onpause = updateMotion;
 intro.addEventListener('close', updateMotion);
-// The intro opens on ordinary visits and from these controls. Skip, Escape or the end of the sequence returns to the page.
-const introButtons = $$('.play-intro');
-for (const button of introButtons) button.onclick = () => {
-  history.replaceState(null, '', '#home');
-  window.scrollTo({top: 0, behavior: 'instant'});
-  intro.showModal();
-  updateMotion();
-};
-// After the first run the controls offer a replay.
-function offerReplay() {
-  for (const button of introButtons) {
-    button.lastChild.textContent = 'Replay intro';
-    button.querySelector('use')?.setAttribute('href', '#restart');
-  }
-}
-if (intro.dataset.played) offerReplay();
-else intro.addEventListener('close', offerReplay, {once: true});
 
 const mediaObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
@@ -204,6 +187,26 @@ const mediaObserver = new IntersectionObserver(entries => {
   updateMotion();
 }, {threshold: [0, .4], rootMargin: '-65px 0px 0px'});
 for (const el of [reel, film]) mediaObserver.observe(el);
+
+// Each pair of examples plays together while its section is visible.
+if (!reduced && !navigator.connection?.saveData) {
+  for (const pair of $$('.transfer-clips, .behavior-pair')) {
+    const clips = pair.querySelectorAll('video');
+    let inView = false;
+    const syncPair = () => {
+      const play = inView && !document.hidden && !$('dialog[open]');
+      for (const clip of clips) {
+        if (play) clip.play().catch(() => {});
+        else clip.pause();
+      }
+    };
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPair();
+    }, { rootMargin: '-64px 0px 0px' }).observe(pair);
+    cycleChecks.push(syncPair);
+  }
+}
 
 // Table 2 follows the key order in names. Missing entries indicate that the paper reports no comparable score.
 const scores = {
@@ -216,7 +219,7 @@ const scores = {
   pyr:    [88.5, 80.6, 61.2, 57.1, 34.1],
   astra:  [94.0, 93.0, 77.9, 78.0, 39.5, 92.0, 80.5, 54.3, 63.0]
 };
-// Both views use the four-benchmark mean from the paper, even when all nine benchmarks are visible.
+// The published mean covers only the first four benchmarks.
 const rows = [
   ['GPT-6 Astra', 'astra', 85.7, ''],
   ['Lento 1.0 (27B)', 'lento', 70.3, 'SFT (6.6k)'],
@@ -227,37 +230,22 @@ const rows = [
   ['RUA-R1 (Stage 1)', 'stage1', 70.8, 'RL (65)'],
   ['RUA-R1 (Stage 2)', 'ours', 80.0, 'RL (200)']
 ];
-const allScores = $('#all-scores'), baseline = $('#baseline');
+const baseline = $('#baseline');
 const means = Object.fromEntries(rows.map(([,key,mean]) => [key,mean]));
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
 const isClosed = key => key === 'astra' || key === 'pyr';
 
-// The ranking is also the selector. Keep the detailed table in paper order.
-const baselines = [];
-for (const [name,key,mean] of rows.slice().sort((a,b) => b[2]-a[2])) {
-  const ours = key === 'ours';
-  const entry = document.createElement(ours ? 'div' : 'label');
-  entry.className = ours ? 'rank ours' : 'rank';
-  const status = isClosed(key) ? '<small title="Closed weights">Closed</small>' : '';
-  entry.innerHTML = (ours ? '<i aria-hidden="true"></i>' :
-    '<input type="radio" name="baseline" value="' + key + '">') +
-    '<span>' + (ours ? 'RUA-R1' : name.replace(' (27B)', '')) + status + '</span>' +
-    '<span class="rank-track" aria-hidden="true"><i style="width:' + mean + '%"></i></span>' +
-    '<b>' + mean.toFixed(1) + '%</b>';
-  baseline.append(entry);
-  if (!ours) {
-    const radio = entry.querySelector('input');
-    radio.checked = key === 'base';
-    baselines.push(radio);
-  }
+for (const [name,key] of rows) {
+  if (key !== 'ours') baseline.add(new Option(name,key));
 }
+baseline.value = 'base';
 
 // The table and bar chart share the same data. Sorting only moves rows and always puts missing scores last.
 const tableScroll = $('.table-scroll');
 const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
 tableHead.innerHTML = '<th scope="col">Model</th>';
-const columns = ['Average', ...Object.values(names)];
+const columns = ['Mean (4)', ...Object.values(names)];
 const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
@@ -357,16 +345,43 @@ const protocolNotes = {
   pyr: 'On LIBERO-PRO, PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.'
 };
 function drawResults() {
-  const key = baseline.querySelector(':checked').value;
+  const key = baseline.value;
   const peer = rows.find(row => row[1] === key)[0];
-  const gap = means.ours - means[key];
-  $('.breakdown .peer-name').textContent = peer;
-  const extraKey = $('#other-scores .peer-name');
-  const hasExtra = scores[key].length > 4;
-  extraKey.textContent = hasExtra ? peer : peer + ' scores unavailable';
-  extraKey.classList.toggle('no-report', !hasExtra);
-  $('#mean-gap').textContent = Math.abs(gap).toFixed(1) + ' points ' + (gap>0 ? 'above ' : 'below ') + peer;
-  comparisonNote.textContent = protocolNotes[key] || defaultNote;
+  const additional = !$('#other-scores').hidden;
+  const unavailable = additional && scores[key].length === 4;
+  const legend = $('.breakdown .peer-name');
+  legend.textContent = peer;
+  legend.hidden = unavailable;
+  $('.breakdown .score-key small').textContent = additional ? 'Score (0–100)' : 'Success rate (%)';
+  const label = $('#metric-label');
+  const value = $('#metric-value');
+  const context = $('#metric-context');
+  value.hidden = unavailable;
+  if (additional) {
+    const reported = scores[key].slice(4);
+    if (unavailable) {
+      label.textContent = 'RUA-R1 only';
+      value.textContent = '';
+      context.textContent = peer + ' did not report results on these five benchmarks.';
+    } else if (reported.length === 1) {
+      label.textContent = 'RoboDojo success gap';
+      value.innerHTML = signed(scores.ours[4] - reported[0]) + ' <small>pp</small>';
+      context.textContent = 'RoboDojo is the only benchmark in this group with a published score for ' + peer + '.';
+    } else {
+      const wins = reported.filter((score,i) => scores.ours[i+4] > score).length;
+      label.textContent = 'Benchmarks where RUA-R1 leads';
+      value.textContent = wins + ' of ' + reported.length;
+      context.textContent = 'Four benchmarks measure task success. RoboPaint measures how closely the painting matches the target image.';
+    }
+    comparisonNote.textContent = 'These five scores do not count toward the mean. Gaps are in percentage points (pp) for success rates and points (pts) for RoboPaint. A dash means no score was reported.';
+  } else {
+    label.textContent = key === 'lento' ? 'Difference in reported means' : 'Mean success gap';
+    value.innerHTML = signed(means.ours - means[key]) + ' <small>pp</small>';
+    context.textContent = key === 'base'
+      ? 'With the same robot interface, online RL raised mean success from ' + means.base.toFixed(1) + '% to ' + means.ours.toFixed(1) + '%.'
+      : 'Across the four shared benchmarks, RUA-R1 averaged ' + means.ours.toFixed(1) + '% and ' + peer + ' averaged ' + means[key].toFixed(1) + '%.';
+    comparisonNote.textContent = protocolNotes[key] || defaultNote;
+  }
   for (const {row} of modelRows) {
     const active = row.dataset.model === key;
     row.classList.toggle('selected', active);
@@ -388,13 +403,7 @@ function drawResults() {
   });
 }
 baseline.onchange = drawResults;
-allScores.onclick = () => {
-  const extra = $('#other-scores');
-  extra.hidden = !extra.hidden;
-  allScores.setAttribute('aria-expanded', String(!extra.hidden));
-  allScores.innerHTML = (extra.hidden ? 'Show all 9 benchmarks' : 'Hide additional benchmarks') + icon('down');
-  if (!extra.hidden) extra.scrollIntoView({block:'nearest'});
-};
+$('.breakdown .view-switch').addEventListener('click', drawResults);
 drawResults();
 
 // Keep the five first-stage simulators first. RoboUniverse is held out.
@@ -527,7 +536,7 @@ const marks = configs.map(({sims},i) => {
   const b = document.createElement('button');
   b.innerHTML = '<i></i><span>' + n + '</span>';
   b.style.left = (n-1)/.06 + '%';
-  b.onclick = () => { selectConfig(i); scaleCycle.pause(); };
+  b.onclick = () => selectConfig(i);
   b.onpointerenter = e => { if (e.pointerType === 'mouse') selectConfig(i); };
   b.onkeydown = e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -585,6 +594,30 @@ function countUp(node) {
   }
   requestAnimationFrame(tick);
 }
+// Show a horizontal scrolling hint only when the visible table has more columns.
+// Adding the hint changes the observed height, so apply it on the next frame.
+const tableSizes = new ResizeObserver(entries => requestAnimationFrame(() => {
+  for (const {target} of entries) {
+    if (!target.clientWidth) continue;
+    const wide = target.scrollWidth > target.clientWidth + 1;
+    target.classList.toggle('wide', wide);
+    target.tabIndex = wide ? 0 : -1;
+  }
+}));
+for (const scroller of $$('.data-view .data-scroll')) tableSizes.observe(scroller);
+
+// Native dialogs keep the reader's position and return focus to the link on close.
+for (const view of $$('.data-view')) {
+  view.querySelector('.viewer-head button').onclick = () => view.close();
+  view.onclick = event => {
+    if (event.target !== view) return;
+    const bounds = view.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) view.close();
+  };
+  view.onclose = updateMotion;
+}
+
 let copyTimer;
 $('#copy').onclick = async () => {
   const text = $('#bib');
@@ -594,15 +627,9 @@ $('#copy').onclick = async () => {
     await navigator.clipboard.writeText(text.textContent);
     copied = true;
   } catch {
-    const details = $('.bibtex');
-    const wasOpen = details.open;
-    details.open = true;
     window.getSelection().selectAllChildren(text);
     copied = document.execCommand('copy');
-    if (copied) {
-      window.getSelection().removeAllRanges();
-      details.open = wasOpen;
-    }
+    if (copied) window.getSelection().removeAllRanges();
   }
   $('#copy').classList.toggle('copied', copied);
   $('#copy use').setAttribute('href', copied ? '#tick' : '#copy-icon');
@@ -628,96 +655,28 @@ function showTrialStep(step) {
 }
 showTrialStep(calm ? 2 : 0);
 
-// Only the main diagrams rotate. Supporting figures open beside the corresponding finding.
-const figures = {
-  roadmap: [2, 'Training choices', 'Effects of the interface, simulator diversity and inference budget',
-    'With Qwen3.8-27B, switching from the bare interface to RUA-Harness raises mean success from 4.1% to 19.9%. Online RL brings it to 80.0%. The right panel tracks token use on LIBERO-PRO.'],
-  method: [3, 'Architecture', 'Perception, action and policy updates',
-    'RUA-Harness connects perception and action. DAGPO learns from task outcomes, and RUA-Infra balances rollouts across simulators.'],
-  optimization: [15, 'Training dynamics', 'Learning from differences in reward',
-    'The model learns by comparing attempts at the same task. In Stage 2, fewer than 39% of groups receive identical rewards across all attempts, down from 55.3% at the end of Stage 1.'],
-  robustness: [5, 'Robustness', 'LIBERO-PRO success by type of change',
-    'On LIBERO-PRO, RUA-R1 succeeds on 84.9% of trials with new task goals and 93.5% with rephrased instructions.'],
-  efficiency: [8, 'Efficiency', 'Generated tokens per episode on LIBERO-PRO',
-    'On LIBERO-PRO, RUA-R1 generates 10,100 tokens per episode on average, 78.5% fewer than PEAR-27B.'],
-  reasoning: [9, 'Reasoning', 'General capabilities after robot training',
-    'Across seven general benchmarks, mean accuracy stays nearly unchanged after robot training, moving from 81.82% to 81.96%.']
-};
-// Reserve the height of the tallest diagram so the page stays still as slides change.
-const figureSizes = {
-  roadmap:[2150,944], method:[3136,1674], optimization:[2150,849],
-  robustness:[2150,1167], efficiency:[2150,785], reasoning:[2150,855]
-};
-for (const panel of $$('.figure-set')) {
-  panel.insertAdjacentHTML('beforeend', `
-    <div class="figure-tabs" role="group" aria-label="Choose a diagram"></div>
-    <div class="figure-deck"></div>`);
-  const tabs = panel.querySelector('.figure-tabs');
-  const deck = panel.querySelector('.figure-deck');
-  for (const key of panel.dataset.figures.split(' ')) {
-    const [number, name, title, description] = figures[key];
-    const [width, height] = figureSizes[key];
-    const label = 'Figure ' + number;
-    const page = document.createElement('figure');
-    page.id = 'figure-' + number;
-    page.className = 'paper-figure';
-    page.dataset.figure = key;
-    page.innerHTML = `
-      <button class="expand" aria-haspopup="dialog"><i class="diagram-art" style="--ratio:${width / height}"><img loading="lazy" width="${width}" height="${height}" src="${figureFile(key)}" alt="${title}"></i></button>
-      <figcaption><b>${label}.</b> <span>${description}</span></figcaption>`;
-    page.querySelector('.expand').setAttribute('aria-label', 'Enlarge ' + label + ' · ' + title);
-    const tab = document.createElement('button');
-    tab.textContent = name;
-    tab.onclick = () => {
-      for (const button of tabs.children) button.setAttribute('aria-pressed', String(button === tab));
-      for (const slide of deck.children) slide.setAttribute('aria-hidden', String(slide !== page));
-      if (deck.classList.contains('ready')) revealDiagram(page);
-    };
-    deck.append(page);
-    tab.dataset.figure = key;
-    tabs.append(tab);
-  }
-  tabs.firstElementChild.click();
-}
-// Open the requested chart after the method and result tabs exist.
+// Restore bookmarked tables and figures once their controls are ready.
 followSection();
-
-// Seven animated inputs converge on one policy before transfer to the unseen simulator.
-training.forEach((_, i) => {
-  const y = 15 + i * 30;
-  $('.paths svg').insertAdjacentHTML('beforeend',
-    `<g style="--order:${i}"><path pathLength="1" d="M5 ${y} C47 ${y} 40 105 80 105"/>
-      <circle cx="5" cy="${y}" r="4"/></g>`);
-});
-
-for (const panel of $$('.figure-set')) {
-  const method = panel.id === 'method-figures';
-  const cycle = autoCycle(panel, panel.querySelector('.figure-deck'), method ? 'method diagrams' : 'result charts',
-    method ? 9000 : 7500, Array.from(panel.querySelectorAll('.figure-tabs button')));
-  panel.querySelector('.figure-tabs').addEventListener('click', event => {
-    if (event.isTrusted) cycle.pause();
-  });
-}
-const trialCycle = autoCycle($('#figure-11'), $('.trial-results'), 'task photos', 2800, trialSteps, showTrialStep);
 trialSteps.forEach((button, i) => {
-  button.onclick = () => {
-    showTrialStep(i);
-    trialCycle.pause();
-  };
+  button.onclick = () => showTrialStep(i);
 });
-const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
-const modelCycle = autoCycle($('#comparison'), $('#scores'), 'autoplay for baseline comparisons', 9000, baselines, next => {
-  baselines[next].checked = true;
-  drawResults();
-});
-// Preserve a manual comparison until the reader restarts autoplay.
-baseline.addEventListener('click', e => {
-  if (e.target.matches('input')) modelCycle.pause();
-});
+// In manual mode the model selector, plot points and photo stages are the controls.
+if (!calm) {
+  const trialCycle = autoCycle($('#figure-11'), $('.trial-results'), 'task photos', 2800, trialSteps, showTrialStep);
+  $('.trial-steps').addEventListener('click', () => trialCycle.pause());
+  const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
+  curve.addEventListener('click', () => scaleCycle.pause());
+  const modelCycle = autoCycle($('#comparison'), $('.breakdown'), 'baseline comparisons', 9000, Array.from(baseline.options), next => {
+    baseline.selectedIndex = next;
+    drawResults();
+  });
+  baseline.addEventListener('change', () => modelCycle.pause());
+}
 function chooseBaseline(key) {
-  const radio = baselines.find(option => option.value === key);
-  radio.click();
-  radio.focus({preventScroll:true});
+  if ($('#scores').hidden) $('button[aria-controls="scores"]').click();
+  baseline.value = key;
+  baseline.dispatchEvent(new Event('change'));
+  baseline.focus({preventScroll:true});
   $('#comparison').scrollIntoView({block:'start'});
 }
 
@@ -732,22 +691,26 @@ if (!calm) {
       function play() {
         if (target.classList.contains('inline-plot')) {
           revealPlots(target,plotRegions[target.parentElement.dataset.study]);
-        } else if (target.id==='figure-10') target.querySelector('.policy-flow').classList.add('traced');
-        else target.classList.add('traced');
+        } else target.classList.add('traced');
       }
       if (image.complete && image.naturalWidth) play();
       else image.addEventListener('load',play,{once:true});
     }
   },{threshold:.35});
-  for (const el of $$('.overview-map, .inline-plot, #figure-10')) guides.observe(el);
+  for (const el of $$('.overview-map, .inline-plot')) guides.observe(el);
 }
 
 function observeSections() {
+  // In manual mode, draw the plots once without starting any autoplay.
+  if (calm) {
+    onArrival($$('.score-chart, .bar-list, .chart-area'));
+    return;
+  }
   onArrival($$(`
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
-    .transfer, .finding-row, .analysis-grid figure, .real-examples figure, .bar-list,
+    .finding-row, .analysis-grid figure, .bar-list,
     .trials-heading, .overview-lead .project-stats b,
-    #figure-1, .pillars article, .figure-set h3, .figure-tabs, .curriculum h3,
+    #figure-1, .pillars article, .curriculum h3,
     .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-tests, .recovery, .cite-tools

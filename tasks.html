@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#660874">
   <title>Task gallery | RUA-R1</title>
-  <meta name="description" content="Explore 90 successful RUA-R1 trials across nine simulation benchmarks and step through block alignment, phone placement and painting.">
+  <meta name="description" content="Watch 24 real-robot videos and explore 90 simulation rollouts across nine benchmarks, with step-by-step task walkthroughs.">
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=hybrid-1">
+  <link rel="stylesheet" href="style.css?v=task-rows-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=editorial-1"></script>
-  <script defer src="hardware.js?v=2"></script>
-  <script defer src="tasks.js?v=hardware-1"></script>
+  <script defer src="shared.js?v=walkthroughs-1"></script>
+  <script defer src="hardware.js?v=controls-2"></script>
+  <script defer src="tasks.js?v=task-rows-1"></script>
 </head>
 <body class="tasks-page">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -45,8 +45,7 @@
       <div class="container">
         <div class="gallery-tools">
           <h1 id="gallery-title">Task gallery</h1>
-          <span id="count" aria-live="polite"></span>
-          <button id="spin" class="btn" aria-controls="gallery" aria-label="Automatic rotation" aria-pressed="false"></button>
+          <span id="rollout-status" role="status"></span>
           <div class="filters">
             <label class="task-search">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="7.4"/><path d="m16.3 16.3 5 5"/></svg>
@@ -54,14 +53,13 @@
             </label>
             <label class="select"><select id="benchmark" aria-label="Filter by benchmark"><option value="all">All benchmarks</option></select><svg><use href="#down"/></svg></label>
             <label class="switch"><input type="checkbox" id="annotations"><span></span>Annotated only</label>
-            <p class="intro">Drag to rotate. Select a clip to play.</p>
           </div>
         </div>
-        <div id="gallery" role="region" aria-label="Benchmark rings" aria-roledescription="carousel">
+        <div id="gallery" role="region" aria-label="Benchmark rings. Drag to rotate or select a clip to play." aria-roledescription="carousel">
           <div class="ring-index">
             <div id="ring-panel">
               <strong id="ring-name"></strong>
-              <button id="ring-play"><svg aria-hidden="true"><use href="#play"/></svg><span></span></button>
+              <p id="ring-title"></p>
               <div class="ring-nav">
                 <button class="round prev" aria-label="Previous rollout"><svg><use href="#left"/></svg></button>
                 <span id="ring-position" aria-live="off"></span>
@@ -79,22 +77,20 @@
           <p>No rollouts match these filters.</p>
           <button class="text-btn" id="reset-gallery">Show all rollouts <svg><use href="#restart"/></svg></button>
         </div>
-        <p class="gallery-note">We selected ten successful trials from each benchmark. <a href="index.html#model-results">See all benchmark scores</a></p>
+        <p class="gallery-note">Ten selected successes per benchmark. <a href="index.html#model-results">See all benchmark scores</a></p>
       </div>
     </section>
     <section class="walkthroughs" aria-labelledby="cases-title">
-      <div id="cases" class="container explorer">
+      <div id="cases" class="container">
         <h2 id="cases-title">Task walkthroughs</h2>
-        <div class="figure-tabs" role="group" aria-label="Choose a task">
-          <button aria-pressed="true" aria-controls="block-alignment">Align blocks</button>
-          <button aria-pressed="false" aria-controls="phone-case">Place a phone</button>
-          <button aria-pressed="false" aria-controls="paint-case">Paint</button>
-          <button aria-pressed="false" aria-controls="correction-case">Recover from errors</button>
-        </div>
-        <div class="trace" id="block-alignment">
-          <div class="scope">
+        <article class="case-body" id="block-alignment" aria-labelledby="blocks-title">
+          <div class="case-heading">
+            <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
+            <h3 id="blocks-title">Align three blocks</h3>
+          </div>
+          <div class="case-media scope">
             <div class="footage">
-              <video id="trace-video" muted playsinline preload="none" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
+              <video id="trace-video" muted playsinline preload="metadata" poster="media/vision/start.webp" src="media/clips/robodojo-01.mp4" aria-label="RoboDojo block alignment rollout"></video>
               <img id="mask" hidden alt="">
               <button class="tag" id="masks" hidden aria-pressed="false" aria-label="Segmentation mask"><svg><use href="#layers"/></svg>Mask</button>
             </div>
@@ -104,12 +100,10 @@
               <output for="scrub" id="time">0.00 / 8.50 s</output>
             </div>
           </div>
-          <div class="events">
-            <div class="meta">RoboDojo &nbsp; / &nbsp; 26 turns</div>
+          <div class="case-details events">
             <div class="inspection" aria-hidden="true">
               <span>Observe</span><i></i><span>Act</span><i></i><span>Check</span>
             </div>
-            <h3>Align three blocks</h3>
             <p id="step-caption"></p>
             <div id="moments" role="group" aria-label="Inspect an observation"></div>
             <div class="step-actions">
@@ -117,74 +111,85 @@
               <span>Select a time to inspect the mask.</span>
             </div>
           </div>
-        </div>
-        <div id="phone-case" class="case-feature" hidden>
-          <div>
-            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; Bimanual manipulation</div>
-            <h3>Putting a phone on a stand</h3>
-            <p>RUA-R1 tilts its wrist 45° and seats the phone in 5 of 5 trials. The base model succeeds in none.</p>
-            <div class="case-actions">
-              <button class="btn" id="open-phone" data-study="phone" aria-haspopup="dialog">See the grasp sequence <svg><use href="#more"/></svg></button>
-            </div>
+        </article>
+        <article class="case-body" id="phone-case" aria-labelledby="phone-title">
+          <div class="case-heading">
+            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; 26 turns</div>
+            <h3 id="phone-title">Place a phone on a stand</h3>
           </div>
-          <button class="case-video" data-episode="robotwin-08" aria-label="Play phone placement rollout">
-            <video id="phone-preview" poster="media/stills/robotwin-08.webp" width="640" height="480" muted playsinline preload="none" aria-hidden="true"></video>
-            <span><svg><use href="#play"/></svg>Full rollout &nbsp; 1:37</span>
-          </button>
-        </div>
-        <div id="paint-case" class="art-study" hidden>
-          <figure class="paintings">
+          <video class="case-media" id="phone-recording" width="640" height="480" src="media/clips/robotwin-08.mp4" poster="media/stills/robotwin-08.webp" controls muted playsinline preload="none" aria-label="Full phone placement rollout"></video>
+          <div class="case-details">
+            <p>RUA-R1 tilts its wrist by 45° to place the phone on the stand. It succeeds in <strong>all five trials</strong>. The base model succeeds in none.</p>
+            <button class="text-btn" id="open-phone" data-study="phone" aria-haspopup="dialog">See the grasp sequence <svg><use href="#more"/></svg></button>
+          </div>
+        </article>
+        <article class="case-body art-study" id="paint-case" aria-labelledby="paint-title">
+          <div class="case-heading">
+            <div class="cycle-slot"><span class="meta">RoboPaint &nbsp; / &nbsp; 5 examples</span></div>
+            <h3 id="paint-title">Paint from a reference</h3>
+          </div>
+          <figure class="case-media paintings">
             <div class="comparison">
-              <img id="paint-reference" src="assets/figures/robopaint/ref_3.png" width="1024" height="725" alt="Reference image of a robot face" loading="lazy">
-              <img id="paint-result" src="assets/figures/robopaint/rua_3.png" width="1024" height="725" alt="Robot painting of a robot face" loading="lazy">
+              <img id="paint-reference" src="assets/figures/robopaint/ref_5.png" width="1024" height="725" alt="Reference image of a magnifying glass" loading="lazy">
+              <img id="paint-result" src="assets/figures/robopaint/rua_5.png" width="1024" height="725" alt="Robot painting of a magnifying glass" loading="lazy">
               <span class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span>
               <input type="range" min="0" max="100" value="50" id="wipe" aria-label="Show more of the reference image">
             </div>
-            <div class="paint-labels">
+            <figcaption class="paint-labels">
               <button class="text-btn" data-enlarge="paint-reference">Reference <svg><use href="#more"/></svg></button>
+              <span id="paint-name" aria-live="polite">Magnifying glass</span>
               <button class="text-btn" data-enlarge="paint-result">RUA-R1 <svg><use href="#more"/></svg></button>
-            </div>
-            <figcaption><b>Figure 16.</b> <span><span id="paint-name" aria-live="polite">Robot face</span> on RoboPaint. RUA-R1 reproduces an unseen reference with continuous brush strokes.</span></figcaption>
+            </figcaption>
           </figure>
-          <div>
-            <div class="meta">RoboPaint &nbsp; / &nbsp; Continuous strokes</div>
-            <h3>Painting from a reference</h3>
-            <p>RUA-R1 plans up to 16 brush waypoints per call. Drag the divider to compare the result with the reference.</p>
+          <div class="case-details">
+            <p>RUA-R1 copies an unseen image by planning up to 16 brush waypoints at a time. Drag the divider to compare the reference with the painting.</p>
             <div class="paint-options" role="group" aria-label="Choose a reference image"></div>
             <a class="text-btn" href="#rollouts-robopaint">Explore painting videos <svg><use href="#right"/></svg></a>
           </div>
-        </div>
-        <div id="correction-case" class="case-feature" hidden>
-          <div>
-            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; Self-correction</div>
-            <h3>Changing the plan after a mistake</h3>
-            <p><strong>Turn the stapler.</strong> One end sticks out past the mat. RUA-R1 checks the placement, grasps the stapler again and rotates it about 90° so it fits.</p>
-            <p><strong>Switch arms.</strong> The left arm cannot reach the skillet. It moves the bread to the center of the table, where the right arm can pick it up.</p>
+        </article>
+        <article class="case-body" id="correction-case" aria-labelledby="correction-title">
+          <div class="case-heading">
+            <div class="meta">RoboTwin 2.0 &nbsp; / &nbsp; 2 examples</div>
+            <h3 id="correction-title">Recover from errors</h3>
           </div>
-          <figure class="paper-figure">
-            <button class="expand" aria-label="Enlarge Figure 14 · Self-correction on the stapler and bread tasks" aria-haspopup="dialog">
-              <img loading="lazy" src="assets/figures/correction.png?v=final-1" width="2400" height="1921" alt="The base model stops after a misplaced stapler and cannot reach the skillet. RUA-R1 changes the grasp or switches arms.">
+          <figure class="case-media paper-figure">
+            <button class="expand correction-frames" data-study="correction" aria-label="Enlarge the complete stapler and bread sequences" aria-haspopup="dialog">
+              <i></i><i></i><i></i><i></i>
+              <span aria-hidden="true"><svg><use href="#more"/></svg></span>
             </button>
-            <figcaption><b>Figure 14.</b> <span>The top row shows the base model. The bottom row shows how RUA-R1 corrects both attempts.</span></figcaption>
+            <figcaption>RUA-R1 before (left) and after (right) correcting each action.</figcaption>
           </figure>
-        </div>
+          <div class="case-details">
+            <p><strong>Change the grasp.</strong> The stapler sticks out past the mat. RUA-R1 picks it up again and turns it 90° to fit.</p>
+            <p><strong>Switch arms.</strong> The left arm cannot reach the skillet. It moves the bread to the middle of the table so the right arm can finish the task.</p>
+          </div>
+        </article>
       </div>
     </section>
     <section class="chapter" id="real-world" aria-labelledby="real-title">
       <div class="container">
         <div class="trial-actions">
           <h2 id="real-title">Real-world tasks</h2>
-          <button class="text-btn preview-toggle" hidden></button>
+          <span class="preview-speed" hidden>4× previews</span>
         </div>
-        <p class="intro">One policy controls four robot setups without fine-tuning. Select a task to watch the full recording.</p>
+        <p class="intro">Select a video to watch the full recording at normal speed.</p>
+        <div class="robot-jumps" aria-label="Jump to a skill" role="navigation"></div>
         <div class="trial-grid" id="demo-photos"></div>
+        <noscript><a href="index.html#hardware">Watch real-robot recordings on the project page</a></noscript>
         <a class="text-btn example-link" href="index.html#figure-11">See success rates and timing on real robots <svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
     </section>
   </main>
-  <footer class="container">
-    <a class="text-btn" href="index.html#showcase"><svg aria-hidden="true"><use href="#left"/></svg>Back to project</a>
-    <a class="top" href="#demos">Back to top<svg aria-hidden="true"><use href="#right"/></svg></a>
+  <footer class="project-footer">
+    <div class="container footer-row">
+      <div class="footer-identity">
+        <a href="index.html#home" aria-label="RUA-R1 home"><img src="assets/rua-r1.png" width="2376" height="576" alt="RUA-R1"></a>
+        <a href="index.html#citation">Cite RUA-R1<svg aria-hidden="true"><use href="#right"/></svg></a>
+      </div>
+      <a class="footer-loop" href="index.html#showcase"><svg aria-hidden="true"><use href="#left"/></svg>Back to project</a>
+      <a class="top" href="#demos">Back to top<svg aria-hidden="true"><use href="#right"/></svg></a>
+    </div>
   </footer>
+  <script src="assets/footer-orbit.js"></script>
 </body>
 </html>

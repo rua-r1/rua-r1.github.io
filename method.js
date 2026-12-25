@@ -435,213 +435,7 @@
     if (!total) showGroup(d,t,mid,pitch);
   }
 
-  // Overhead views of the two RoboTwin cases. Solve the elbow from the wrist
-  // position so both links keep their lengths as the gripper moves.
-  function robotArm(d,side,x,y,angle,gap,length) {
-    const {c,box,oval,path,gradient} = d;
-    const sx = 260+side*240, sy = 172;
-    const wx = x+64*Math.cos(angle), wy = y+64*Math.sin(angle);
-    const dx = wx-sx, dy = wy-sy, span = Math.hypot(dx,dy);
-    const k = side*Math.sqrt(Math.max(0,length*length/(span*span)-.25));
-    const ex = sx+dx/2-k*dy, ey = sy+dy/2+k*dx;
-    const metal = gradient(-3,-16,0,32,'#c6c3d4','#fff','#f8f7fc','#b6b3c9');
-
-    function link(x1,y1,x2,y2,width) {
-      c.save();
-      c.translate(x1,y1);
-      c.rotate(Math.atan2(y2-y1,x2-x1));
-      const len = Math.hypot(x2-x1,y2-y1);
-      box(0,-width/2,len,width,10,metal,'#948ea7');
-      box(18,-width/2+4,len-36,3,2,'#ffffffcc');
-      box(len*.56,width/2-6,len*.22,3,1,'#b0abbf');
-      c.restore();
-    }
-    function joint(px,py,r) {
-      oval(px,py,r,r,'#332d45','#1f1a2c',1.5);
-      oval(px,py,r-3,r-3,gradient(px,py-r,0,2*r,'white','#aaa5be'));
-      oval(px,py,r*.5,r*.5,'#47405c','#fff',1.5);
-      oval(px,py,r*.21,r*.21,'#dbd6e4');
-    }
-    c.save();
-    c.shadowColor = '#28124736';
-    c.shadowBlur = 9;
-    c.shadowOffsetY = 5;
-    oval(sx,sy,33,33,'#d5d3e1','#a8a4b7',1.5);
-    link(sx,sy,ex,ey,36);
-    link(ex,ey,wx,wy,29);
-    c.shadowColor = 'transparent';
-    joint(sx,sy,24);
-    joint(ex,ey,21);
-    c.translate(x,y);
-    c.rotate(angle);
-    box(49,-gap-6,16,2*gap+12,5,'#353044');
-    for (const sign of [-1,1]) {
-      const fy = sign*gap;
-      box(-7,fy-3,66,6,2,'#443951');
-      box(-9,fy-4,21,8,2,'#221e32');
-      path([[15,fy-1],[45,fy-1]],'#9f97b3',1.5);
-    }
-    box(46,-14,29,28,6,metal,'#847599');
-    box(46,-11,5,22,1,plum);
-    joint(64,0,12);
-    c.restore();
-  }
-
-  function outcome(d,x,y,success) {
-    const color = success ? teal : coral;
-    d.oval(x,y,20,20,'white',color,2);
-    if (success) d.path([[x-9,y],[x-3,y+6],[x+10,y-7]],color,4);
-    else for (const s of [-1,1]) d.path([[x-7,y-s*7],[x+7,y+s*7]],color,4);
-  }
-
-  function staplerCase(d,t,trained) {
-    const {c,box,oval,path,gradient} = d;
-    const x = mix(364,244,ease(t,1.8,3.2)), y = 144;
-    const turn = trained ? ease(t,7.4,8.85) : 0;
-    const angle = (turn-1)*Math.PI/2;
-    const fixed = trained && t>=9.4;
-    const check = t>=3.65 && (!trained || t<7.3);
-    const color = fixed ? teal : check ? coral : '#928fa4';
-    box(168,112,152,68,6,'#30224519');
-    box(168,110,152,68,6,gradient(168,110,150,68,'#eeeef3','#cdccd7'),color,2);
-    c.setLineDash([4,4]);
-    box(174,116,140,56,4,null,'#928fa4');
-    c.setLineDash([]);
-    if (check) {
-      for (const yy of [110,178]) path([[222,yy],[266,yy]],coral,3);
-    }
-    if (t>4.35 && !trained) outcome(d,130,y,false);
-    if (fixed) outcome(d,130,y,true);
-
-    // Both policies place the stapler across the short edge first.
-    const grasp = ease(t,1,1.45)-ease(t,3.65,4.05)
-      + (trained ? ease(t,6.62,7)-ease(t,9.35,9.8) : 0);
-    const lift = ease(t,1.48,1.8)-ease(t,3.2,3.62)
-      + (trained ? ease(t,7,7.38)-ease(t,8.85,9.35) : 0);
-    const approach = ease(t,.1,1)-ease(t,4.05,5.1)
-      + (trained ? ease(t,5.72,6.62)-ease(t,9.8,10.7) : 0);
-    const top = y-8*lift;
-    c.save();
-    c.translate(x,top);
-    c.rotate(angle);
-    c.shadowColor = '#43161942';
-    c.shadowOffsetY = 4+lift*9;
-    c.shadowBlur = 4+lift*7;
-    box(-51,-12,102,24,7,'#682039');
-    c.shadowColor = 'transparent';
-    box(-51,-12,100,21,7,gradient(0,-12,0,23,'#fb675c','#e52339','#b42135'),'#a31825');
-    box(-43,-9,76,3,1.5,'#ffa190');
-    box(30,-11,13,19,4,'#9c2030');
-    oval(36,-2,3.5,3.5,'#e5d8d7','#873644');
-    c.restore();
-
-    if (trained && t>5.15 && t<9.45) {
-      c.beginPath();
-      c.arc(x,top,77,-Math.PI,-Math.PI/2);
-      c.strokeStyle = plum;
-      c.lineWidth = 2.5;
-      c.stroke();
-      path([[x-8,top-83],[x+3,top-77],[x-8,top-71]],plum,2,plum);
-      d.text('90°',x-74,top-62,16,plum,650);
-    }
-    robotArm(d,1,mix(401,x,approach),mix(207,top,approach),
-      mix(-.44,angle,approach),27-11*grasp,145);
-    if (fixed) return ['Fits on the mat','success'];
-    if (t>7) return [trained ? 'Turns the stapler' : 'Stops too soon', trained ? '' : 'miss'];
-    if (t>4.35) return [trained ? 'Checks the fit' : 'Stops too soon', trained ? '' : 'miss'];
-    return [t<1.8 ? 'Picks up the stapler' : t<3.65 ? 'Places it on the mat' : 'Ends stick out'];
-  }
-
-  function breadCase(d,t,trained) {
-    const {c,box,oval,path,gradient} = d;
-    const fixed = trained && t>=9.5;
-    const limit = (t>=3.1 && t<4.15) || (!trained && t>7.3);
-    const pan = 381, row = 141;
-    path([[pan-8,182],[pan-25,250]],'#302b3f',16);
-    path([[pan-8,182],[pan-12,201]],'#8e8b9c',12);
-    oval(pan-24,246,3,3,'white');
-    oval(pan,row+4,54,54,'#33233d21');
-    oval(pan,row,53,53,gradient(pan,row-52,0,105,'#fafaff','#88869b'),fixed?teal:'#514d60',2);
-    oval(pan,row,49,49,gradient(pan,row-50,0,100,'#302d40','#696779'));
-    oval(pan,row,41,41,'#4f4b5d','#767283');
-    if (limit) {
-      c.setLineDash([6,5]);
-      path([[320,55],[320,229]],coral,2);
-      c.setLineDash([]);
-    }
-    if (fixed) outcome(d,pan,row-81,true);
-    if (!trained && t>8.5) outcome(d,pan,row-81,false);
-
-    // The left gripper sets the bread on the table before the right gripper closes.
-    let x = mix(144,317,ease(t,1.8,3.15)), y = row;
-    let left = ease(t,.15,1.15), held = ease(t,1.15,1.5), lift = ease(t,1.5,1.8);
-    let right = 0, secondGrip = 0;
-    if (trained) {
-      x -= 62*ease(t,4.1,5.1);
-      lift -= ease(t,4.8,5.1);
-      held -= ease(t,5.15,5.55);
-      left -= ease(t,5.55,6.56);
-      right = ease(t,6.45,7.35)-ease(t,9.9,10.75);
-      secondGrip = ease(t,7.35,7.65)-ease(t,9.5,9.9);
-      lift += ease(t,7.65,7.9)-ease(t,9.15,9.5);
-      x += (pan-255)*ease(t,7.9,9.15);
-    } else {
-      const drop = ease(t,3.3,3.8)-ease(t,6.65,7.4)+ease(t,8,8.55);
-      x -= 22*drop;
-      y += 36*drop;
-      left += -ease(t,3.85,4.95)+ease(t,5.15,6)-ease(t,8.55,9.65);
-      held += -ease(t,3.24,3.52)+ease(t,6,6.35)-ease(t,7.94,8.2);
-      lift += -ease(t,3.26,3.78)+ease(t,6.35,6.65)-ease(t,8,8.55);
-    }
-    const top = y-8*lift;
-    c.save();
-    c.translate(x,top);
-    c.shadowColor = '#3f220947';
-    c.shadowOffsetY = 4+lift*10;
-    c.shadowBlur = 4+lift*7;
-    box(-20,-13,40,35,6,'#bd6c29','#8d4715',1.5);
-    c.shadowColor = 'transparent';
-    box(-25,-22,50,21,11,'#bd6c29');
-    box(-16,-11,32,28,4,'#ffe7ab');
-    box(-20,-18,40,15,8,'#ffe7ab');
-    for (const [u,v] of [[-11,-10],[4,-5],[-7,7],[11,10],[10,-12]]) oval(u,v,1.6,1.6,'#edbb69');
-    c.restore();
-
-    const slip = !trained && ((t>=3.25 && t<4.95) || (t>=8 && t<9.65));
-    robotArm(d,-1,mix(83,slip?317:x,left),mix(235,slip?row-8:top,left),
-      Math.PI+1.3*(1-left),14+22*left-10*held,118);
-    robotArm(d,1,mix(437,x,right),mix(235,top,right),-1.3*(1-right),14+22*right-10*secondGrip,118);
-    if (t<1.8) return ['Uses the left arm'];
-    if (t<3.1) return ['Reaches for the pan'];
-    if (t<4.15) return ['Out of reach','miss'];
-    if (!trained) return [t<5.15 ? 'Drops the bread' : t<8.5 ? 'Left arm tries again' : 'Misses the pan','miss'];
-    if (t<6.45) return ['Sets bread down'];
-    return fixed ? ['Bread in the pan','success'] : ['Right arm takes over'];
-  }
-
-  function adaptive(d,time,index) {
-    const {c,w,path} = d;
-    c.save();
-    c.scale(w/520,1);
-    for (let x=20;x<520;x+=40) for (let y=24;y<288;y+=40) {
-      path([[x-2,y],[x+2,y]],'#eae5f0');
-      path([[x,y-2],[x,y+2]],'#eae5f0');
-    }
-    const draw = time<12 ? staplerCase : breadCase;
-    const [message,outcome=''] = draw(d,time%12,index===1);
-    c.restore();
-    const label = c.canvas.previousElementSibling.querySelector('span');
-    if (label.textContent!==message) {
-      label.textContent = message;
-      label.dataset.outcome = outcome;
-    }
-  }
-
   const scenes = {
-    adaptive: { draw:adaptive, duration:24, steps:[
-      [0, 'Fit the stapler on the mat', 'The base model leaves the stapler sticking out. RUA-R1 grasps it again and turns it 90° to fit the mat.'],
-      [12, 'Put the bread in the pan', 'The left arm cannot reach the pan. RUA-R1 sets the bread down midway so the right arm can finish.']
-    ]},
     grasp: { draw:grasp, duration:12.6, steps:[
       [0, 'Locate', 'The camera finds the red cube and ignores the blue one.'],
       [2.65, 'Measure', 'Depth gives the cube’s size and position relative to the robot.'],
@@ -661,25 +455,25 @@
 
   function setup(figure) {
     const {draw,duration,steps} = scenes[figure.dataset.scene];
-    const canvases = Array.from(figure.querySelectorAll('canvas'));
-    const paired = canvases.length>1;
+    const canvas = figure.querySelector('canvas');
     const name = figure.getAttribute('aria-label');
     figure.insertAdjacentHTML('beforeend',
       '<figcaption>'+steps.map(([,,text])=>'<span>'+text+'</span>').join('')+'</figcaption>' +
       '<div class="method-controls">' +
       '<button class="round"></button>' +
       steps.map(([,label])=>'<button class="beat">'+label+'</button>').join('') +
-      '<button class="round" aria-label="Replay '+name+'">'+icon('restart')+'</button></div>');
-    if (paired) figure.prepend(figure.querySelector('.method-controls'));
+      '</div>');
     const caption = figure.querySelector('figcaption');
-    const [toggle,replay] = figure.querySelectorAll('.round');
+    const toggle = figure.querySelector('.round');
     const beats = figure.querySelectorAll('.beat');
     const end = index=>steps[index+1]?.[0] ?? duration;
-    let views = [], current = -1, visible = false, playing = !calm;
-    let time = calm ? (paired ? end(0) : duration)-1 : 0, frame, last;
+    let view, current = -1, visible = false, playing = !calm;
+    let time = calm ? duration-1 : 0, frame, last;
+    // A still frame previews the outcome. Play begins with the selected step, then resumes normally.
+    let playFrom = calm ? 0 : null;
 
     function paint() {
-      if (!views.length) return;
+      if (!view) return;
       const index = steps.findLastIndex(([start])=>time>=start);
       const start = steps[index][0];
       if (current!==index) {
@@ -696,10 +490,8 @@
         });
       }
       beats[index].style.setProperty('--played',(time-start)/(end(index)-start));
-      views.forEach((d,i)=>{
-        d.c.clearRect(0,0,d.w,288);
-        draw(d,time,i);
-      });
+      view.c.clearRect(0,0,view.w,288);
+      draw(view,time);
     }
     function tick(now) {
       if (last !== undefined) time = (time+Math.min((now-last)/1000,.1))%duration;
@@ -720,25 +512,31 @@
       toggle.setAttribute('aria-label',(playing?'Pause ':'Play ')+name);
       sync();
     }
-    toggle.onclick = ()=>setPlaying(!playing);
-    replay.onclick = ()=>{ time = paired ? steps[current][0] : 0; paint(); setPlaying(true); };
+    toggle.onclick = ()=>{
+      if (!playing && playFrom !== null) {
+        time = playFrom;
+        playFrom = null;
+        paint();
+      }
+      setPlaying(!playing);
+    };
     beats.forEach((beat,index)=>{
       beat.onclick = ()=>{
         // A paused step shows its outcome, so the sequence also works without motion.
         time = playing ? steps[index][0] : end(index)-.35;
+        playFrom = playing ? null : steps[index][0];
         paint();
       };
     });
     setPlaying(playing);
     new ResizeObserver(()=>{
-      views = canvases.map(drawing);
+      view = drawing(canvas);
       paint();
-    }).observe(canvases[0]);
-    const threshold = paired ? .38 : .6;
+    }).observe(canvas);
     new IntersectionObserver(([entry])=>{
-      visible = entry.intersectionRatio>=threshold;
+      visible = entry.intersectionRatio>=.6;
       sync();
-    },{threshold}).observe(figure);
+    },{threshold:.6}).observe(figure);
     document.addEventListener('visibilitychange',sync);
     const observer = new MutationObserver(sync);
     document.querySelectorAll('dialog').forEach(el=>observer.observe(el,{attributeFilter:['open']}));

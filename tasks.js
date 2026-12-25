@@ -1,24 +1,14 @@
 'use strict';
 const trace = $('#trace-video');
-const phone = $('#phone-preview');
-let phoneVisible = false, traceVisible = false, autoTrace = true;
+const phone = $('#phone-recording');
 cycleChecks.push(() => {
-  const blocked = document.hidden || !!$('dialog[open]');
-  if (blocked) {
-    trace.pause();
+  if (document.hidden || $('dialog[open]')) {
     stopGuide();
+    trace.pause();
+    phone.pause();
     endPreview();
   }
   scheduleSpin();
-  const autoplay = !blocked && !reduced;
-  if (phoneVisible && autoplay) {
-    if (!phone.hasAttribute('src')) phone.src = 'media/clips/robotwin-08.mp4#t=58,67.5';
-    if (phone.currentTime < 67.4) phone.play().catch(() => {});
-  } else phone.pause();
-  if (autoTrace && traceVisible && autoplay && trace.paused && !trace.ended && trace.readyState >= 2) {
-    trace.play().catch(() => {});
-  }
-  if (autoTrace && !autoplay) trace.pause();
 });
 
 // Only these five control frames have observed masks. Show each mask on its exact frame when seeking.
@@ -84,16 +74,14 @@ function pauseAt(n) {
 }
 function showObservation() {
   if (trace.getBoundingClientRect().top < $('header').getBoundingClientRect().bottom) {
-    $('#block-alignment').scrollIntoView({block: 'start'});
+    trace.scrollIntoView({block: 'nearest'});
   }
 }
 function seekFrame(n) {
-  autoTrace = false;
   stopGuide();
   pauseAt(n);
 }
 function startGuide() {
-  autoTrace = false;
   guiding = true;
   step = 0;
   guide.innerHTML = icon('pause') + 'Stop walkthrough';
@@ -124,7 +112,6 @@ guide.onclick = () => {
   }
 };
 function toggleTrace() {
-  autoTrace = false;
   stopGuide();
   if (trace.paused) {
     trace.play().catch(() => {});
@@ -145,22 +132,23 @@ masks.onclick = () => {
   showFrame();
 };
 trace.ontimeupdate = showFrame;
-trace.onloadeddata = () => { showFrame(); updateMotion(); };
+trace.onloadeddata = showFrame;
 showFrame();
 
-const mediaObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    const el = entry.target, inView = entry.isIntersecting;
-    if (el === phone) phoneVisible = entry.intersectionRatio >= .4;
-    if (el === trace) {
-      traceVisible = entry.intersectionRatio >= .4;
-      if (inView && !trace.readyState) trace.preload = 'auto';
-      if (!inView) { stopGuide(); trace.pause(); }
+// Play each recording once on entry. Leave manual pauses and frame selections intact.
+const caseObserver = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting, intersectionRatio} of entries) {
+    if (!isIntersecting) {
+      if (target === trace) stopGuide();
+      target.pause();
+    } else if (intersectionRatio >= .55 && !calm && !document.hidden && !$('dialog[open]') &&
+               !target.played.length && !target.currentTime) {
+      target.play().catch(() => {});
     }
   }
-  updateMotion();
-}, {threshold: [0, .4], rootMargin: '-65px 0px 0px'});
-for (const el of [phone, trace]) mediaObserver.observe(el);
+}, {threshold: [0, .55], rootMargin: '-65px 0px 0px'});
+caseObserver.observe(trace);
+caseObserver.observe(phone);
 
 // Share one gallery preview player. Release it on pointer or focus exit, dialog open or tab change.
 const preview = document.createElement('video');
@@ -211,9 +199,9 @@ for (const env of reelOrder) benchmark.add(new Option(names[env], env));
 
 // All nine rings share an axis. Each clip spans three cylinder facets. Expand only the active ring vertically.
 const gallery = $('#gallery'), drum = $('.drum'), scene = $('.ring-scene');
-const ringIndex = $('.ring-index'), ringPanel = $('#ring-panel'), spin = $('#spin');
+const ringIndex = $('.ring-index'), ringPanel = $('#ring-panel');
 let rings = [], activeRing, slots, turn = 0, front = 0;
-let spinTimer, spinFrame, turningByKey = false, rotating = !reduced, inView = false, dragging;
+let spinTimer, spinFrame, turningByKey = false, hovering = false, inView = false, dragging;
 
 function makeRing(env, items, order, count) {
   const label = env ? names[env] : annotated.checked ? 'Annotated' : 'Search results';
@@ -287,7 +275,7 @@ function markFront(i) {
     card.toggleAttribute('data-near', Math.abs(distance(n,i)) <= 1);
     card.tabIndex = n === i ? 0 : -1;
   });
-  $('#ring-play span').textContent = title(items[i]);
+  $('#ring-title').textContent = title(items[i]);
   if (!activeRing.env) $('#ring-name').textContent = names[items[i].env];
   $('#ring-position').textContent = pad(i+1) + ' / ' + pad(items.length);
 }
@@ -330,7 +318,7 @@ function selectRing(ring, i, initial = false) {
   }
   ring.key.after(ringPanel);
   $('#ring-name').textContent = ring.label;
-  $('.ring-nav').hidden = spin.hidden = ring.items.length < 2;
+  $('.ring-nav').hidden = ring.items.length < 2;
   rotateTo(i ?? nearestItem(turn),initial);
 }
 function playRollout(i, origin) {
@@ -338,14 +326,13 @@ function playRollout(i, origin) {
   openViewer(items,i,annotated.checked ? 'annotated' : 'clips',origin);
   rotateTo(i);
 }
-$('#ring-play').onclick = () => playRollout(front, activeRing.cards[front]);
 arrows('#gallery', step => rotateTo(wrap(front+step, activeRing.items.length)));
 
-// Keep the user's rotation preference separate from short pauses for dragging, previews and dialogs.
+// Browsing the gallery pauses the drum. Leave it to resume automatic rotation.
 function scheduleSpin(delay = 0) {
   clearTimeout(spinTimer);
   cancelAnimationFrame(spinFrame);
-  if (!rotating || !inView || spin.hidden || document.hidden || $('dialog[open]') ||
+  if (reduced || !inView || hovering || gallery.hidden || activeRing.items.length < 2 || document.hidden || $('dialog[open]') ||
       dragging || turnFrame || previewTarget || turningByKey || document.activeElement === taskQuery) return;
   if (delay) {
     spinTimer = setTimeout(scheduleSpin, delay);
@@ -367,15 +354,12 @@ function scheduleSpin(delay = 0) {
   }
   spinFrame = requestAnimationFrame(tick);
 }
-function setSpin(enabled) {
-  rotating = enabled;
-  spin.setAttribute('aria-pressed', String(enabled));
-  spin.title = enabled ? 'Pause rotation' : 'Auto-rotate';
-  spin.innerHTML = icon(enabled ? 'pause' : 'play') + spin.title;
-  $('#ring-position').setAttribute('aria-live', enabled ? 'off' : 'polite');
+gallery.onpointermove = e => {
+  if (e.pointerType !== 'mouse' || hovering) return;
+  hovering = true;
   scheduleSpin();
-}
-spin.onclick = () => setSpin(!rotating);
+};
+gallery.onpointerleave = () => { hovering = false; scheduleSpin(); };
 gallery.onfocusin = e => {
   turningByKey = e.target.matches(':focus-visible') && !e.relatedTarget?.closest('dialog');
   scheduleSpin();
@@ -390,7 +374,7 @@ new IntersectionObserver(([entry]) => {
 
 // Rotate on horizontal drags and leave vertical scrolling to the browser. Delay pointer capture to preserve taps.
 scene.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0 || spin.hidden) return;
+  if (!e.isPrimary || e.button !== 0 || activeRing.items.length < 2) return;
   dragging = {id:e.pointerId, start:e.clientX, x:e.clientX, time:e.timeStamp, speed:0,
     stride:scene.clientWidth * 3.1 / slots};
   scheduleSpin();
@@ -456,9 +440,9 @@ function showGallery() {
   });
   let rows = groups.map(key => [key,matches.filter(ep => ep.env === key)]).filter(([,items]) => items.length);
   const total = rows.reduce((sum,[,items]) => sum+items.length,0);
-  $('#count').textContent = total + (total === 1 ? ' rollout' : ' rollouts');
+  $('#rollout-status').textContent = total === episodes.length ? '' : total + (total === 1 ? ' match' : ' matches');
   $('#no-rollouts').hidden = total > 0;
-  gallery.hidden = spin.hidden = !total;
+  gallery.hidden = !total;
   if (!total) return scheduleSpin();
   // Combine annotated clips and small cross-benchmark search results in one ring, retaining each benchmark label.
   if (rows.length > 1 && total <= 10) rows = [[null,rows.flatMap(([,items]) => items)]];
@@ -472,7 +456,6 @@ function showGallery() {
   rings = rows.map(([env,items],order) => makeRing(env,items,order,rows.length));
   turn = 0;
   selectRing(rings.find(r => r.env === 'robodojo') || rings[0], 0, true);
-  setSpin(rotating);
 }
 function resetGallery() {
   benchmark.value = 'all';
@@ -490,12 +473,8 @@ benchmark.onchange = annotated.onchange = taskQuery.oninput = () => {
 };
 showGallery();
 
-// A link from Results can point to a whole benchmark or one particular rollout.
+// Walkthrough anchors now point directly to their rows.
 function followTaskLink() {
-  if (/^#(block-alignment|phone-case|paint-case|correction-case)$/.test(location.hash)) {
-    $('#cases').scrollIntoView({block: 'start', behavior: 'instant'});
-    return;
-  }
   const match = /^#rollouts-([a-z]+)(?:-([0-9]+))?$/.exec(location.hash);
   if (!match) return;
   if (benchmark.value !== 'all' || annotated.checked || taskQuery.value) resetGallery();
@@ -522,8 +501,8 @@ function revealPainting() {
   wipe.value = 50;
   split.style.setProperty('--split', '50%');
   if (!reduced) comparisonMotion = split.animate(
-    {'--split': ['96%', '15%', '50%']},
-    { duration: 1600, easing: 'ease-in-out' }
+    {'--split': ['92%', '15%', '50%'], offset: [0, .58, 1], easing: 'cubic-bezier(.38, 0, .2, 1)'},
+    { duration: 1600 }
   );
 }
 wipe.oninput = () => {
@@ -535,7 +514,7 @@ paintings.forEach((name, i) => {
   const choice = document.createElement('button');
   const path = 'assets/figures/robopaint/';
   choice.title = name;
-  choice.setAttribute('aria-pressed', String(i === 2));
+  choice.setAttribute('aria-pressed', String(i === 4));
   choice.innerHTML = '<img width="1024" height="725" loading="lazy" alt="' + name + '" src="' + path + 'ref_' + (i+1) + '.png">';
   choice.onclick = () => {
     for (const b of $$('.paint-options button')) b.setAttribute('aria-pressed', String(b === choice));
@@ -562,8 +541,8 @@ $('.paint-options').addEventListener('click', event => {
   if (event.isTrusted) artCycle.pause();
 });
 
-onArrival($$('.gallery-tools, .filters, .trace, .figure-tabs, .case-feature, .art-study, .comparison, .trial-grid figure'), target => {
-  if (target.matches('.comparison')) revealPainting();
+if (!calm) onArrival($$('.gallery-tools, .filters, .case-body, .trial-grid figure'), target => {
+  if (target.id === 'paint-case') revealPainting();
 });
 followSection();
 followTaskLink();
