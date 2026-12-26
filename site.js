@@ -10,13 +10,7 @@ document.addEventListener('click', e => {
   if (!menu.contains(e.target)) toggleNav(false);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    toggleNav(false);
-    return;
-  }
-  if (event.target.closest('select, input, video')) return;
-  const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
-  if (step && visible && !$('dialog[open]')) focusShot(current + step);
+  if (event.key === 'Escape') toggleNav(false);
 });
 
 // Redraw the curves on resize and keep the center clear for the paper title.
@@ -58,135 +52,15 @@ function drawWaves(canvas) {
 const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
 waveObserver.observe($('#waves'));
 
-// Feature distinct skills here. The full gallery still groups every rollout by benchmark.
-const highlights = [
-  ['robouniverse-08', 'Two-arm handoff'],
-  ['robodojo-04', 'Equation solving'],
-  ['maniskill-10', 'Tracing a triangle'],
-  ['robotwin-02', 'Weighing a bell'],
-  ['robolab-05', 'Counting objects'],
-  ['metaworld-04', 'Opening a hinged door'],
-  ['liberopro-01', 'Filing a book']
-];
-const featured = highlights.map(([id]) => episodes.find(ep => ep.id === id));
-let current = 0, paused = reduced, visible = false, hoverShot = null, dragStart = null;
-const reel = $('.reel');
-const shots = featured.map((ep, i) => {
-  const shot = document.createElement('button');
-  shot.className = 'shot';
-  const skill = highlights[i][1];
-  shot.innerHTML = '<video muted playsinline preload="none" poster="' + poster(ep) + '"></video>' +
-    '<span class="scene-name"><small>' + names[ep.env] + '</small>' + skill + '</span><svg class="open"><use href="#more"/></svg>';
-  shot.onclick = () => i === current ? openViewer(featured, i, 'clips', shot) : focusShot(i);
-  reel.append(shot);
-  const dot = document.createElement('button');
-  dot.setAttribute('aria-label', 'Preview ' + skill);
-  dot.onclick = () => focusShot(i);
-  $('.dots').append(dot);
-  const video = shot.querySelector('video');
-  video.muted = true;
-  video.onended = () => {
-    if (current === i && !paused) focusShot(i + 1);
-    else if (hoverShot === i) { hoverShot = null; updateMotion(); }
-  };
-  video.ontimeupdate = () => {
-    shot.style.setProperty('--played', video.duration ? video.currentTime / video.duration : 0);
-  };
-  shot.onpointerenter = e => {
-    if (e.pointerType !== 'mouse' || dragStart != null) return;
-    hoverShot = i;
-    updateMotion();
-  };
-  return { shot, video, dot, skill };
-});
-
-// Pause offscreen previews and give the main video and open dialogs priority.
+// Give the project film priority over background previews.
 cycleChecks.push(() => {
-  const blocked = document.hidden || !!$('dialog[open]');
-  if (blocked) film.pause();
-  const autoplay = !blocked && !paused && film.paused;
-  const motion = $('#motion');
-  motion.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews');
-  motion.innerHTML = icon(paused ? 'play' : 'pause');
-  shots.forEach(({video}, i) => {
-    if (i === (hoverShot ?? current) && visible && autoplay && dragStart == null) {
-      if (!video.hasAttribute('src')) video.src = file(featured[i]);
-      video.play().catch(err => {
-        if (err.name === 'NotAllowedError') {
-          paused = true;
-          updateMotion();
-        }
-      });
-    } else video.pause();
-  });
+  if (document.hidden || $('dialog[open]')) film.pause();
 });
-
-function focusShot(index) {
-  hoverShot = null;
-  current = wrap(index, featured.length);
-  const middle = Math.floor(featured.length / 2);
-  shots.forEach(({shot, video, dot, skill}, i) => {
-    const offset = wrap(i - current + middle, featured.length) - middle;
-    const depth = Math.abs(offset);
-    shot.style.setProperty('--dir', Math.sign(offset) || 1);
-    shot.dataset.depth = depth;
-    shot.tabIndex = depth === 0 ? 0 : -1;
-    shot.setAttribute('aria-label', (depth ? 'Preview ' : 'Open ') + skill + ' in ' + names[featured[i].env]);
-    shot.setAttribute('aria-hidden', depth > 2 ? 'true' : 'false');
-    if (depth === 0) dot.setAttribute('aria-current', 'true');
-    else dot.removeAttribute('aria-current');
-    if (depth > 0 && video.hasAttribute('src')) {
-      video.removeAttribute('src');
-      video.load();
-    }
-  });
-  updateMotion();
-}
-arrows('#showcase', step => focusShot(current + step));
-$('#motion').onclick = () => { paused = !paused; updateMotion(); };
-// Handle horizontal drags inside the gallery and leave vertical scrolling to the browser.
-let dragDelta = 0;
-reel.onpointerleave = () => { hoverShot = null; updateMotion(); };
-reel.onpointerdown = e => {
-  if (!e.isPrimary || e.button !== 0) return;
-  dragStart = e.clientX;
-  dragDelta = 0;
-};
-reel.onpointermove = e => {
-  if (dragStart == null || !e.isPrimary) return;
-  dragDelta = e.clientX - dragStart;
-  if (!reel.classList.contains('dragging')) {
-    if (Math.abs(dragDelta) < 7) return;
-    reel.setPointerCapture(e.pointerId);
-    reel.classList.add('dragging');
-    updateMotion();
-  }
-  const limit = shots[0].shot.clientWidth;
-  reel.style.setProperty('--drag', Math.max(-limit,Math.min(limit,dragDelta)) + 'px');
-};
-function releaseReel(event) {
-  if (dragStart == null) return;
-  dragStart = null;
-  if (!reel.classList.contains('dragging')) return;
-  reel.classList.remove('dragging');
-  reel.style.removeProperty('--drag');
-  if (event.type === 'pointerup' && Math.abs(dragDelta)>38) focusShot(current - Math.sign(dragDelta));
-  else updateMotion();
-}
-window.addEventListener('pointerup', releaseReel);
-reel.onpointercancel = releaseReel;
 film.onplay = film.onpause = updateMotion;
 intro.addEventListener('close', updateMotion);
-
-const mediaObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    const el = entry.target, inView = entry.isIntersecting;
-    if (el === reel) visible = inView;
-    if (el === film && !inView) film.pause();
-  }
-  updateMotion();
-}, {threshold: [0, .4], rootMargin: '-65px 0px 0px'});
-for (const el of [reel, film]) mediaObserver.observe(el);
+new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) film.pause();
+}, {rootMargin: '-65px 0px 0px'}).observe(film);
 
 // Each pair of examples plays together while its section is visible.
 if (!reduced && !navigator.connection?.saveData) {
@@ -728,4 +602,3 @@ function observeSections() {
 }
 if (intro.open) intro.addEventListener('close', observeSections, {once: true});
 else observeSections();
-focusShot(0);
