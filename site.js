@@ -542,7 +542,7 @@ if (!calm) {
   curve.addEventListener('click', () => scaleCycle.pause());
 }
 
-// Start each guide when its image is visible and ready. Keep the source image intact.
+// Trace the overview once its image is visible and ready.
 if (!calm) {
   const guides = new IntersectionObserver(entries=>{
     for (const entry of entries) {
@@ -550,16 +550,12 @@ if (!calm) {
       const target = entry.target;
       guides.unobserve(target);
       const image = target.querySelector('img');
-      function play() {
-        if (target.classList.contains('inline-plot')) {
-          revealPlots(target,plotRegions[target.parentElement.dataset.study]);
-        } else target.classList.add('traced');
-      }
+      const play = () => target.classList.add('traced');
       if (image.complete && image.naturalWidth) play();
       else image.addEventListener('load',play,{once:true});
     }
   },{threshold:.35});
-  for (const el of $$('.overview-map, .inline-plot')) guides.observe(el);
+  guides.observe($('.overview-map'));
 }
 
 function observeSections() {
@@ -575,7 +571,7 @@ function observeSections() {
     #figure-1, .pillars article, .curriculum h3,
     .stages article, .sim-mix a, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
-    .transfer-tests, .recovery, .cite-tools
+    .transfer-clips, .recovery, .cite-tools
   `), target => {
     if (target.matches('.project-stats b')) countUp(target);
     if (target === tableScroll) {
