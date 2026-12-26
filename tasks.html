@@ -5,15 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#660874">
   <title>Task gallery | RUA-R1</title>
-  <meta name="description" content="Watch 26 real-robot videos and explore 90 simulation rollouts across nine benchmarks, with step-by-step task walkthroughs.">
+  <meta name="description" content="Explore 90 simulation rollouts across nine benchmarks and follow four task walkthroughs.">
+  <script>
+    // Keep bookmarks to the former real-robot gallery working.
+    function routeRobotLink() {
+      if (/^#(real-world|real-title|hardware)$/.test(location.hash)) {
+        location.replace('index.html#hardware');
+      } else if (/^#(demo-photos|skill-[a-z-]+)$/.test(location.hash)) {
+        location.replace('index.html' + location.hash);
+      }
+    }
+    routeRobotLink();
+    window.addEventListener('hashchange', routeRobotLink);
+  </script>
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=graded-1-inline">
+  <link rel="stylesheet" href="style.css?v=robots-home-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=walkthroughs-1"></script>
-  <script defer src="hardware.js?v=all-robots-1"></script>
-  <script defer src="tasks.js?v=task-rows-1"></script>
+  <script defer src="tasks.js?v=sim-only-1"></script>
 </head>
 <body class="tasks-page">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +45,6 @@
       <nav aria-label="Tasks">
         <a href="#demos" aria-current="location">Gallery</a>
         <a href="#cases">Walkthroughs</a>
-        <a href="#real-world">Real robots</a>
       </nav>
       <a class="text-btn back-link" href="index.html#showcase"><svg aria-hidden="true"><use href="#left"/></svg>Back to project</a>
     </div>
@@ -164,19 +174,6 @@
             <p><strong>Switch arms.</strong> The left arm cannot reach the skillet. It moves the bread to the middle of the table so the right arm can finish the task.</p>
           </div>
         </article>
-      </div>
-    </section>
-    <section class="chapter" id="real-world" aria-labelledby="real-title">
-      <div class="container">
-        <div class="trial-actions">
-          <h2 id="real-title">Real-world tasks</h2>
-          <span class="preview-speed" hidden>4× previews</span>
-        </div>
-        <p class="intro">Select a video to watch the full recording at normal speed.</p>
-        <div class="robot-jumps" aria-label="Jump to a skill" role="navigation"></div>
-        <div class="trial-grid" id="demo-photos"></div>
-        <noscript><a href="index.html#hardware">Watch real-robot recordings on the project page</a></noscript>
-        <a class="text-btn example-link" href="index.html#figure-11">See success rates and timing on real robots <svg aria-hidden="true"><use href="#right"/></svg></a>
       </div>
     </section>
   </main>

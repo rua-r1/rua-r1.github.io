@@ -497,11 +497,11 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 .label, .meta { text-transform: uppercase; letter-spacing: .11em }
 .label { color: var(--accent); margin-bottom: 19px; display: flex; gap: 12px; align-items: center }
 /* The mark uses the same silhouette as the project logo. */
-.label::before, .tasks-page :is(#gallery-title, #cases-title, #real-title)::before {
+.label::before, .tasks-page :is(#gallery-title, #cases-title)::before {
   content: ""; display: inline-block; width: 21px; height: 12px; flex: none;
   background: var(--accent); mask: url("assets/infinity.png") center / cover no-repeat;
 }
-.tasks-page :is(#gallery-title, #cases-title, #real-title)::before {
+.tasks-page :is(#gallery-title, #cases-title)::before {
   margin-right: .32em; width: .86em; height: .46em; vertical-align: .12em;
 }
 h2 { color: var(--accent); font-size: clamp(40px,4vw,66px); letter-spacing: -.022em }
@@ -1594,7 +1594,7 @@ table caption span {
   .sim-mix > a img { aspect-ratio: 2.1 }
 }
 
-/* Real-robot recordings on the project and Tasks pages. */
+/* Real-robot recordings on the project page. */
 .trial-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; justify-content: space-between }
 #hardware .trial-actions { margin-bottom: 14px }
 #hardware .trial-actions .label { margin: 0 }
@@ -1623,11 +1623,6 @@ table caption span {
 .trial-film:is(:hover,:focus-visible) strong { color: var(--accent) }
 .trial-film:is(:hover,:focus-visible) .film-play { background: var(--accent) }
 .trial-film:is(:hover,:focus-visible) .film-frame::after { box-shadow: inset 0 0 0 2px var(--accent) }
-.example-link:hover svg { translate: 4px 0 }
-.robot-jumps { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 14px; font-weight: 520; color: var(--accent) }
-.robot-jumps a { border-bottom: 1px solid var(--line); padding-block: 4px }
-.robot-jumps a:hover { border-color: currentColor }
-.example-link { margin: 32px auto 0; display: flex; width: fit-content; white-space: normal; text-align: center; color: var(--accent); line-height: 1.5 }
 .trial-takeaway { font-size: 15px; margin-top: 24px; padding: 18px 22px; background: var(--panel); border-left: 3px solid var(--accent) }
 @media (prefers-reduced-motion: no-preference) {
   .film-frame video, .film-frame::after, .trial-film strong, .film-play { transition: opacity .24s, color .2s, background-color .2s, box-shadow .2s }
@@ -1643,7 +1638,6 @@ table caption span {
   .film-play { bottom: 6px; right: 6px; padding: 4px 6px; font-size: 11px }
   .trial-film strong { margin-top: 7px; font-size: 14px }
   .trial-film small { font-size: 12px; margin-top: 2px }
-  .robot-jumps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); font-size: 13px; gap: 6px 12px }
   .trial-playback { gap: 8px 12px; font-size: 13px }
   .trial-playback .select { padding-inline: 6px }
   .trial-playback :is(.select, a) { font-size: 13px }

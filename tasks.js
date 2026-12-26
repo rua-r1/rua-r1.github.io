@@ -541,7 +541,7 @@ $('.paint-options').addEventListener('click', event => {
   if (event.isTrusted) artCycle.pause();
 });
 
-if (!calm) onArrival($$('.gallery-tools, .filters, .case-body, .trial-grid figure'), target => {
+if (!calm) onArrival($$('.gallery-tools, .filters, .case-body'), target => {
   if (target.id === 'paint-case') revealPainting();
 });
 followSection();

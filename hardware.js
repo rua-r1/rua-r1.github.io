@@ -9,7 +9,7 @@
   };
   const revision = '?v=franka-camera-1';
 
-  // Both pages use the same groups and playback order.
+  // The player follows the display order of the skill groups.
   const skills = [
     {
       id: 'precision', title: 'Precise placement',
@@ -86,7 +86,6 @@
   ];
 
   const grid = $('#demo-photos');
-  const jumps = $('.robot-jumps');
   const playlist = [];
   for (const { id, title, rows } of skills) {
     const group = document.createElement('figure');
@@ -107,7 +106,6 @@
       group.append(strip);
     }
     grid.append(group);
-    jumps?.insertAdjacentHTML('beforeend', `<a href="#${group.id}">${title}</a>`);
   }
 
   const cards = $$('.film-row a');
