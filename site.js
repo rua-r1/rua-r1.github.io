@@ -127,10 +127,14 @@ const modelRows = rows.map(([name, key, mean, postTrain]) => {
   const model = '<span>' + (name + marker).replace(/ (\(.+\).*)$/, ' <span class="variant">$1</span>') +
     (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
   const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
-    '<button aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
+    '<button type="button" aria-haspopup="dialog" aria-controls="comparison" aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
   const values = [mean, ...scores[key]];
   row.innerHTML = '<th scope="row">' + label + '</th>';
-  if (key !== 'ours') row.querySelector('button').onclick = () => chooseBaseline(key);
+  if (key !== 'ours') row.querySelector('button').onclick = event => {
+    baseline.value = key;
+    $('button[aria-controls="scores"]').click();
+    revealTarget('#comparison', event.currentTarget);
+  };
   for (let i = 0; i < columns.length; i++) {
     const cell = row.insertCell();
     const star = ['pear','bare'].includes(key) && [2,4,6,7,8,9].includes(i);
@@ -256,11 +260,6 @@ function drawResults() {
       ? 'With the same robot interface, online RL raised mean success from ' + means.base.toFixed(1) + '% to ' + means.ours.toFixed(1) + '%.'
       : 'Across the four shared benchmarks, RUA-R1 averaged ' + means.ours.toFixed(1) + '% and ' + peer + ' averaged ' + means[key].toFixed(1) + '%.';
     comparisonNote.textContent = protocolNotes[key] || defaultNote;
-  }
-  for (const {row} of modelRows) {
-    const active = row.dataset.model === key;
-    row.classList.toggle('selected', active);
-    row.querySelector('button')?.setAttribute('aria-pressed', String(active));
   }
   scoreRows.forEach(({link,name,bar,gap},i) => {
     const a = scores.ours[i], b = scores[key][i];
@@ -536,24 +535,11 @@ followSection();
 trialSteps.forEach((button, i) => {
   button.onclick = () => showTrialStep(i);
 });
-// In manual mode the model selector, plot points and photo stages are the controls.
 if (!calm) {
   const trialCycle = autoCycle($('#figure-11'), $('.trial-results'), 'task photos', 2800, trialSteps, showTrialStep);
   $('.trial-steps').addEventListener('click', () => trialCycle.pause());
   const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
   curve.addEventListener('click', () => scaleCycle.pause());
-  const modelCycle = autoCycle($('#comparison'), $('.breakdown'), 'baseline comparisons', 9000, Array.from(baseline.options), next => {
-    baseline.selectedIndex = next;
-    drawResults();
-  });
-  baseline.addEventListener('change', () => modelCycle.pause());
-}
-function chooseBaseline(key) {
-  if ($('#scores').hidden) $('button[aria-controls="scores"]').click();
-  baseline.value = key;
-  baseline.dispatchEvent(new Event('change'));
-  baseline.focus({preventScroll:true});
-  $('#comparison').scrollIntoView({block:'start'});
 }
 
 // Start each guide when its image is visible and ready. Keep the source image intact.
@@ -579,7 +565,7 @@ if (!calm) {
 function observeSections() {
   // In manual mode, draw the plots once without starting any autoplay.
   if (calm) {
-    onArrival($$('.score-chart, .bar-list, .chart-area'));
+    onArrival($$('.bar-list, .chart-area'));
     return;
   }
   onArrival($$(`
@@ -587,7 +573,7 @@ function observeSections() {
     .finding-row, .analysis-grid figure, .bar-list,
     .trials-heading, .overview-lead .project-stats b,
     #figure-1, .pillars article, .curriculum h3,
-    .stages article, .sim-mix a, .result-layout, .results-table, .table-scroll,
+    .stages article, .sim-mix a, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-tests, .recovery, .cite-tools
   `), target => {

@@ -149,11 +149,15 @@ function revealTarget(hash, source) {
   if (panel) $('button[aria-controls="' + panel.id + '"]')?.click();
   const view = target.closest('.data-view');
   if (view) {
-    // A bookmarked table should return to its section when closed.
+    // Wait for the underlying page to finish laying out before returning from a bookmark.
     if (!source) {
-      const link = $$('a.table-link[href^="#"]').find(a => view.contains($(a.hash)));
-      link.scrollIntoView({block:'center', behavior:'instant'});
-      link.focus({preventScroll:true});
+      view.addEventListener('close', () => {
+        const link = view.id === 'comparison'
+          ? $('#model-results [data-model="' + $('#baseline').value + '"] button')
+          : $$('a.table-link[href^="#"]').find(a => view.contains($(a.hash)));
+        link.scrollIntoView({block:'center', behavior:'instant'});
+        link.focus({preventScroll:true});
+      }, {once:true});
     }
     if (!view.open) view.showModal();
     view.scrollTop = 0;
@@ -456,7 +460,7 @@ function autoCycle(section, target, label, duration, choices, advance) {
       <circle class="cycle-clock" cx="20" cy="20" r="17" pathLength="100" transform="rotate(-90 20 20)"/>
       <use x="11" y="11" width="18" height="18"/>
     </svg>`;
-  let heading = section.querySelector('.score-heading, .cycle-slot');
+  let heading = section.querySelector('.cycle-slot');
   if (!heading) {
     const title = section.querySelector('h3');
     heading = document.createElement('div');

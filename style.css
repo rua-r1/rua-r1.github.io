@@ -677,28 +677,29 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .text-btn:hover { color: var(--dark); text-decoration: underline }
 .text-btn svg { width: 16px; height: 16px }
 
-/* The table covers all models. The chart isolates one comparison at a time. */
-#comparison { scroll-margin-top: 0; container-type: inline-size }
+/* Open a single model comparison from the score table. */
+#comparison { container-type: inline-size }
+#comparison .viewer-head { justify-content: flex-start; gap: 16px }
+#comparison .round { margin-left: auto }
+#comparison figure { padding: 20px var(--pad) var(--pad); container-type: inline-size }
 .result-layout {
-  display: grid; grid-template-columns: 33% minmax(0,1fr); column-gap: 7%;
+  display: grid; grid-template-columns: 30% minmax(0,1fr); column-gap: 6%;
   font-variant-numeric: tabular-nums;
 }
-.score-heading, .score-key {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+.score-key {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 24px;
+  min-height: 26px; margin-top: 13px; line-height: 1.25; font-size: 15px; font-weight: 600;
 }
-.score-heading { min-height: 42px; margin-bottom: 10px }
-.score-key { min-height: 26px; margin-top: 13px; line-height: 1.25; flex-wrap: wrap }
-#comparison-title { font-size: clamp(22px,2.35cqw,29px) }
 .point { width: 10px; height: 10px; flex: none; display: inline-block; border-radius: 50%; background: var(--accent) }
 
-.comparison-summary .select {
-  display: flex; height: 46px; border-radius: 8px; color: var(--teal);
+#comparison .select {
+  width: 335px; min-width: 0; border-radius: 8px; color: var(--teal);
   border-color: #a7cec9; background: #f6fbfa;
 }
-.comparison-summary .select:is(:hover,:focus-within) { border-color: var(--teal) }
-#baseline { min-width: 0; font-size: 15px; font-weight: 600 }
-#baseline-metric { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line) }
-#metric-label { font-size: 15px; font-weight: 570 }
+#comparison .select:is(:hover,:focus-within) { border-color: var(--teal) }
+#baseline { min-width: 0; font-size: 15px; font-weight: 600; text-overflow: ellipsis }
+#baseline-metric { align-self: center }
+#metric-label { margin: 0; font-size: 15px; font-weight: 570; color: var(--ink) }
 #metric-value {
   display: block; margin: 8px 0 12px; color: var(--accent);
   font: 620 clamp(44px,5cqw,62px)/1.1 var(--display); letter-spacing: -.045em;
@@ -706,7 +707,6 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 #metric-value small { font-size: .52em; font-weight: 540; letter-spacing: -.025em }
 #metric-context { color: var(--muted); line-height: 1.6; text-wrap: pretty; margin-top: 8px }
 
-.score-key { justify-content: flex-start; gap: 24px; font-size: 15px; font-weight: 600 }
 .score-key span { display: inline-flex; align-items: center; gap: 8px; color: var(--accent) }
 .score-key span::before { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--accent); flex: none }
 .score-key .peer-name { color: var(--teal) }
@@ -741,19 +741,19 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .score-pair:is(:hover,:focus-visible) .score-name { color: var(--accent); text-decoration: underline; text-underline-offset: 4px }
 .score-pair:hover .score-name svg { transform: scale(1.2) }
 .score-pair:is(:hover,:focus-visible) .score-bar { filter: saturate(1.2) brightness(1.06) }
-#comparison-note { margin-top: 20px; min-height: 3.1em; color: var(--muted); font-size: 13px; line-height: 1.55; text-wrap: pretty }
+#comparison-note { margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.55; text-wrap: pretty }
 #extra-scores .score-name { font-size: clamp(11px,1.16cqw,14px); gap: 3px }
 @container (min-width: 851px) and (max-width: 1030px) {
   #extra-scores .score-name svg { display: none }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .entered .score-bar {
+  #comparison[open] .score-bar {
     animation: rise-score .72s cubic-bezier(.22,.72,.25,1) calc(65ms * var(--order)) backwards;
   }
   @keyframes rise-score { from { height: 0 } }
 }
 @container (max-width: 1030px) {
-  .result-layout { grid-template-columns: 35% minmax(0,1fr); column-gap: 4% }
+  .result-layout { column-gap: 4% }
   #baseline { font-size: 14px }
   .score-name { font-size: 12px; gap: 3px }
   .score-name svg { width: 11px }
@@ -761,23 +761,22 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   .score-bar b { font-size: 12px }
 }
 @container (max-width: 850px) {
-  .result-layout { grid-template-columns: minmax(0,1fr); gap: 24px }
-  .comparison-summary { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 16px }
-  .score-heading { margin: 0 }
+  .result-layout { grid-template-columns: minmax(0,1fr); gap: 14px }
   #baseline-metric {
     grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr;
-    align-items: center; gap: 3px 24px; margin: 0; padding-top: 16px;
+    align-items: center; gap: 3px 24px;
   }
   #metric-value { grid-area: 1 / 1 / 3 / 2; margin: 0; font-size: 38px }
   #metric-context { font-size: 14px; margin: 0 }
   #baseline-metric:has([hidden]) { display: block }
-  #comparison-note { min-height: 4.65em }
+}
+@container (max-width: 660px) {
+  #comparison .viewer-head { flex-wrap: wrap; gap: 8px }
+  #comparison .select { order: 1; width: 100% }
+  #comparison figure { padding-block: 14px }
 }
 @container (max-width: 585px) {
-  .comparison-summary { grid-template-columns: minmax(0,1fr); gap: 8px }
-  .score-heading { min-height: auto }
-  #baseline { font-size: 14px }
-  #baseline-metric { display: block; margin-top: 8px; padding: 0; border: 0 }
+  #baseline-metric { display: block }
   #metric-label { display: inline; font-size: 14px }
   #metric-value { display: inline; font-size: 24px; margin-left: 8px; white-space: nowrap }
   #metric-value small { font-size: .68em }
@@ -786,8 +785,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   .score-key small, .score-tick { display: none }
   .score-key span { gap: 6px }
   .score-chart {
-    grid-auto-flow: row; grid-template-columns: minmax(0,1fr); height: 340px; margin: 0;
-    align-content: space-between;
+    grid-auto-flow: row; grid-template-columns: minmax(0,1fr); height: auto; margin: 0; gap: 18px;
   }
   .score-pair { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 8px }
   .score-bars { grid-column: 1 / -1; grid-row: 2; height: 29px; justify-content: center; flex-direction: column; align-items: start; margin-right: 40px }
@@ -796,9 +794,8 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   .score-bar { width: var(--value); height: 12px; border-radius: 0 2px 2px 0 }
   .score-bar b { left: 100%; bottom: 50%; margin: 0 0 0 6px; transform: translateY(50%); font-size: 12px }
   #extra-scores .score-name { font-size: 13px }
-  #comparison-note { min-height: 6.2em }
   @media (prefers-reduced-motion: no-preference) {
-    .entered .score-bar { animation-name: grow-score }
+    #comparison[open] .score-bar { animation-name: grow-score }
     @keyframes grow-score { from { width: 0 } }
   }
 }
@@ -1192,14 +1189,12 @@ figcaption { margin-top: 8px; font-size: 13px }
 .zero-line { stroke: var(--accent-mid); stroke-width: 1.3 }
 #curve-rule { pointer-events: none }
 .scale-source .study-link { flex-shrink: 0 }
-.finding-row, .model-comparison, .trials-heading, .sub-lead, #analysis, #showcase {
+.finding-row, .trials-heading, .sub-lead, #analysis, #showcase {
   border-top: 1px solid var(--line);
   margin-top: clamp(35px,4.6vw,64px); padding-top: clamp(30px,4vw,54px);
 }
-/* The scores table already ends with a rule. */
-.results-table + .model-comparison { border-top: 0; margin-top: 0 }
 .finding-row { display: grid; grid-template-columns: 37% minmax(0,1fr); align-items: center; gap: 7% }
-.finding-copy h3, .model-comparison h3, .trials-heading h3, .sub-lead h3, #analysis-title, #showcase-title {
+.finding-copy h3, .trials-heading h3, .sub-lead h3, #analysis-title, #showcase-title {
   font-size: var(--section-size); line-height: 1.18; letter-spacing: -.022em; color: var(--dark);
 }
 .finding-copy p, .trials-heading p, .trial-takeaway {
@@ -1422,13 +1417,13 @@ figcaption { margin-top: 8px; font-size: 13px }
   font: 620 clamp(20px,2vw,26px)/1.25 var(--display); letter-spacing: -.02em;
 }
 .data-view .viewer-head strong { font-weight: inherit }
-.data-view .view-switch { margin-inline: var(--pad) }
+.data-view > .view-switch { margin-inline: var(--pad) }
 /* Keep the table switch in one place even when the two views have different heights. */
-.data-view:has(.view-switch) {
+.data-view:has(> .view-switch) {
   --inset: clamp(3dvh,50dvh - 335px,15dvh);
   margin-block: var(--inset) auto; max-height: calc(97dvh - var(--inset));
 }
-.data-view:has(.view-switch) .viewer-head { border: 0; padding-bottom: 6px }
+.data-view:has(> .view-switch) .viewer-head { border: 0; padding-bottom: 6px }
 .data-view > div[id], .data-view > .data-scroll { margin: 20px var(--pad) var(--pad) }
 .data-view .data-scroll.wide::before {
   content: "↔  Scroll for more columns"; display: block; position: sticky; left: 0;
@@ -1464,7 +1459,7 @@ table caption span {
 @media (max-width: 760px) {
   .view-switch { font-size: 13px; gap: 16px }
   .data-view .viewer-head strong { text-wrap: balance }
-  .data-view:has(.view-switch) { --inset: 4dvh }
+  .data-view:has(> .view-switch) { --inset: 4dvh }
   .data-view .viewer-head { padding-block: 12px }
   .data-view > div[id], .data-view > .data-scroll { margin-top: 15px }
   .data-view h4 { font-size: 15px }
@@ -1497,10 +1492,9 @@ table caption span {
   .scale-note { font-size: 13px }
 }
 /* Pin model names while the score columns scroll on narrow screens. */
-.results-table { margin-top: 30px; border-bottom: 1px solid var(--line); padding-bottom: 24px; scroll-margin-top: 20px }
+.results-table { margin-top: 30px; scroll-margin-top: 20px }
 .table-tools, .column-controls { display: flex; align-items: center; gap: 8px }
 .table-tools { justify-content: space-between; margin-bottom: 14px }
-.table-tools a { color: var(--accent); font-weight: 550; text-decoration: underline; text-underline-offset: 3px }
 .column-controls .round { width: 33px; height: 33px }
 .column-controls svg { width: 16px }
 .table-scroll { container-type: inline-size; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c6adce transparent; border: 1px solid var(--line); border-radius: 15px }
@@ -1522,18 +1516,19 @@ table caption span {
 .results-table th[aria-sort="ascending"] button::after { transform: rotate(180deg) }
 .results-table tbody :is(th,td) { height: 49px; border-top: 1px solid #ece6ef }
 .results-table tbody tr:is(:hover,:focus-within) { --row: #faf8fb }
-.results-table tbody tr.selected { --row: #eef8f6; color: #086961 }
 .results-table tr[data-model="ours"] { --row: var(--soft); color: var(--accent); font-weight: 650 }
 .results-table tbody :is(button,.our-model) { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; padding-block: 7px; text-align: left; font-weight: inherit }
 .results-table button:focus-visible { outline-offset: -2px }
 .results-table tbody button::before { content: ""; flex: none; width: 8px; height: 8px; box-sizing: border-box; border: 1px solid #c6becc; border-radius: 2px; transform: rotate(45deg) }
 .results-table tbody button:hover { color: var(--teal) }
-.results-table tbody button:hover::before, .results-table [aria-pressed=true]::before { background: var(--teal); border-color: var(--teal) }
+.results-table tbody button:is(:hover,:focus-visible)::before { background: var(--teal); border-color: var(--teal) }
 .results-table .point { height: 9px; width: 9px }
 .results-table .variant { white-space: nowrap }
 .results-table sup { line-height: 0; vertical-align: .35em; margin-left: 1px }
 .results-table .missing { color: var(--secondary) }
 .results-table p { font-size: 13px; color: var(--muted); text-wrap: pretty }
+.results-table .rl-gain { margin-top: 18px; color: var(--ink); font-size: clamp(15px,1.25vw,17px); line-height: 1.6 }
+.rl-gain strong { color: var(--accent); font-weight: 650; white-space: nowrap }
 #table-notes { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px }
 #table-notes > p { flex: none }
 #table-notes p + p { margin-top: 6px }
@@ -1875,7 +1870,7 @@ table caption span {
 @keyframes fade { from { opacity: 0 } }
 @keyframes settle { from { opacity: 0; transform: translateY(6px) scale(.98) } }
 @media (prefers-reduced-motion: no-preference) {
-  .entered:not(.comparison, .score-chart, .chart-area, .bar-list) { animation: arrive .55s cubic-bezier(.2,.72,.25,1) calc(var(--order,0) * 65ms) backwards }
+  .entered:not(.comparison, .chart-area, .bar-list) { animation: arrive .55s cubic-bezier(.2,.72,.25,1) calc(var(--order,0) * 65ms) backwards }
   .sim-mix a:nth-child(2) { --order: 1 }
   .sim-mix a:nth-child(3), .cite-tools { --order: 2 }
   .sim-mix a:nth-child(4), .stages article+article { --order: 3 }
