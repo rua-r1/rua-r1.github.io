@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=inference-1">
+  <link rel="stylesheet" href="style.css?v=experiment-order-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=inference-1"></script>
   <script defer src="hardware.js?v=robots-home-1"></script>
@@ -128,11 +128,10 @@
       <nav id="navigation" aria-label="Main">
         <a href="#overview" aria-current="location">Overview</a>
         <a href="#method">Method</a>
-        <a href="#results">Results</a>
-        <a href="#transfer-tests">Generalization</a>
+        <a href="#results">Simulation</a>
         <a href="#hardware">Real robots</a>
         <a href="#inference">Inference</a>
-        <a href="#emergence">Emergence</a>
+        <a href="#emergence">Emergent behaviors</a>
         <a href="#citation">Citation</a>
         <a class="tasks-nav" href="tasks.html">Tasks <svg aria-hidden="true"><use href="#out"/></svg></a>
       </nav>
@@ -435,7 +434,7 @@
     </section>
     <section id="results" class="chapter" aria-labelledby="results-heading">
       <div class="container" id="experiments">
-        <div class="label">03 &nbsp;/&nbsp; Results</div>
+        <div class="label">03 &nbsp;/&nbsp; Simulation</div>
         <div class="study-lead">
           <h2 id="results-heading">Simulation results</h2>
           <p class="intro">We evaluated RUA-R1 on nine benchmarks. On the four with scores for every model, it achieved the <strong>highest mean success rate</strong> among the open-weight models tested.</p>
@@ -578,6 +577,43 @@
             </div>
           </dialog>
         </section>
+        <section id="transfer-tests" class="study-panel" aria-labelledby="transfer-heading">
+          <div class="study-lead sub-lead">
+            <h3 id="transfer-heading">Out-of-distribution generalization</h3>
+            <p class="intro">We tested whether RUA-R1 could handle changes to familiar tasks in LIBERO-PRO and control a new robot in RoboUniverse, a simulator it had never seen during training.</p>
+          </div>
+          <div class="transfer-tests">
+            <div>
+              <h4>Changes to familiar tasks</h4>
+              <div class="evidence"><span>LIBERO <b>89.0%</b></span><svg><use href="#right"/></svg><span>LIBERO-PRO <b>88.3%</b></span></div>
+              <figure class="paper-figure">
+                <button class="transfer-figure" data-study="transfer" aria-haspopup="dialog" aria-label="Enlarge Success on LIBERO and LIBERO-PRO">
+                  <i class="inline-plot"><img src="assets/figures/transfer.png?v=results-ood-1" width="2150" height="960" loading="lazy" alt="Success rates for five models on LIBERO and LIBERO-PRO"></i>
+                </button>
+                <figcaption><span>Success drops by 0.7 percentage points across the full suites. On matched Goal, Spatial and Object tasks, it rises by 2.0 points.</span>
+                  <button id="figure-5" class="text-btn study-link" data-study="robustness" aria-haspopup="dialog">Results by type of change <svg aria-hidden="true"><use href="#more"/></svg></button>
+                </figcaption>
+              </figure>
+            </div>
+            <div>
+              <h4>Transfer to RoboUniverse</h4>
+              <div class="evidence"><span>Base + harness <b>10.5%</b></span><svg><use href="#right"/></svg><span>RUA-R1 <b>34.0%</b></span></div>
+              <figure class="paper-figure">
+                <div class="transfer-clips">
+                  <button data-episode="robouniverse-01" aria-haspopup="dialog" aria-label="Watch the Franka arm turn a stove knob in RoboUniverse">
+                    <video src="media/clips/robouniverse-01.mp4" poster="media/stills/robouniverse-01.webp" width="640" height="360" muted playsinline loop preload="none" aria-hidden="true"></video>
+                    <span><svg aria-hidden="true"><use href="#play"/></svg>Turn a stove knob</span>
+                  </button>
+                  <button data-episode="robouniverse-07" aria-haspopup="dialog" aria-label="Watch the dual-arm AgileX Piper fold a shirt in RoboUniverse">
+                    <video src="media/clips/robouniverse-07.mp4" poster="media/stills/robouniverse-07.webp" width="640" height="480" muted playsinline loop preload="none" aria-hidden="true"></video>
+                    <span><svg aria-hidden="true"><use href="#play"/></svg>Fold a shirt</span>
+                  </button>
+                </div>
+                <figcaption>After training in seven other simulators, RUA-R1 controls a Franka arm and a new dual-arm AgileX Piper without fine-tuning.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
         <figure id="figure-9" class="study-lead sub-lead">
           <figcaption>
             <h3><button class="chart-detail" data-study="reasoning" aria-label="Compare results on seven general benchmarks" aria-haspopup="dialog">General capabilities<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
@@ -620,51 +656,10 @@
       </div>
     </section>
 
-    <section class="chapter" id="transfer-tests" aria-labelledby="transfer-heading">
-      <div class="container study-panel">
-        <div class="label">04 &nbsp;/&nbsp; Generalization</div>
-        <div class="study-lead">
-          <h2 id="transfer-heading">Out-of-Distribution Generalization</h2>
-          <p class="intro">We tested whether RUA-R1 could handle changes to familiar tasks in LIBERO-PRO and control a new robot in RoboUniverse, a simulator it had never seen during training.</p>
-        </div>
-        <div class="transfer-tests">
-          <div>
-            <h3>Changes to familiar tasks</h3>
-            <div class="evidence"><span>LIBERO <b>89.0%</b></span><svg><use href="#right"/></svg><span>LIBERO-PRO <b>88.3%</b></span></div>
-            <figure class="paper-figure">
-              <button class="transfer-figure" data-study="transfer" aria-haspopup="dialog" aria-label="Enlarge Success on LIBERO and LIBERO-PRO">
-                <i class="inline-plot"><img src="assets/figures/transfer.png?v=results-ood-1" width="2150" height="960" loading="lazy" alt="Success rates for five models on LIBERO and LIBERO-PRO"></i>
-              </button>
-              <figcaption><span>Success drops by 0.7 percentage points across the full suites. On matched Goal, Spatial and Object tasks, it rises by 2.0 points.</span>
-                <button id="figure-5" class="text-btn study-link" data-study="robustness" aria-haspopup="dialog">Results by type of change <svg aria-hidden="true"><use href="#more"/></svg></button>
-              </figcaption>
-            </figure>
-          </div>
-          <div>
-            <h3>Transfer to RoboUniverse</h3>
-            <div class="evidence"><span>Base + harness <b>10.5%</b></span><svg><use href="#right"/></svg><span>RUA-R1 <b>34.0%</b></span></div>
-            <figure class="paper-figure">
-              <div class="transfer-clips">
-                <button data-episode="robouniverse-01" aria-haspopup="dialog" aria-label="Watch the Franka arm turn a stove knob in RoboUniverse">
-                  <video src="media/clips/robouniverse-01.mp4" poster="media/stills/robouniverse-01.webp" width="640" height="360" muted playsinline loop preload="none" aria-hidden="true"></video>
-                  <span><svg aria-hidden="true"><use href="#play"/></svg>Turn a stove knob</span>
-                </button>
-                <button data-episode="robouniverse-07" aria-haspopup="dialog" aria-label="Watch the dual-arm AgileX Piper fold a shirt in RoboUniverse">
-                  <video src="media/clips/robouniverse-07.mp4" poster="media/stills/robouniverse-07.webp" width="640" height="480" muted playsinline loop preload="none" aria-hidden="true"></video>
-                  <span><svg aria-hidden="true"><use href="#play"/></svg>Fold a shirt</span>
-                </button>
-              </div>
-              <figcaption>After training in seven other simulators, RUA-R1 controls a Franka arm and a new dual-arm AgileX Piper without fine-tuning.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section id="hardware" class="chapter" aria-labelledby="hardware-title">
       <div class="container" id="real-world">
         <div class="trial-actions">
-          <div class="label">05 &nbsp;/&nbsp; Real robots</div>
+          <div class="label">04 &nbsp;/&nbsp; Real robots</div>
           <span class="preview-speed" hidden>4× previews</span>
         </div>
         <div class="study-lead">
@@ -679,7 +674,7 @@
 
     <section id="inference" class="chapter" aria-labelledby="analysis-title">
       <div class="container" id="analysis">
-        <div class="label">06 &nbsp;/&nbsp; Inference</div>
+        <div class="label">05 &nbsp;/&nbsp; Inference</div>
         <div class="study-lead">
           <div>
             <h2 id="analysis-title">Inference efficiency</h2>
@@ -808,7 +803,7 @@
 
     <section class="chapter" id="emergence" aria-labelledby="emergence-heading">
       <div class="container study-panel">
-        <div class="label">07 &nbsp;/&nbsp; Emergence</div>
+        <div class="label">06 &nbsp;/&nbsp; Emergent behaviors</div>
         <div class="study-lead">
           <h2 id="emergence-heading">What behaviors emerge through RL?</h2>
           <p class="intro">RUA-R1 can <strong>recover from a missed grasp</strong> without a new instruction. These clips show two attempts to pick up a phone in the same RoboTwin 2.0 trial.</p>
@@ -866,7 +861,7 @@
     </section>
     <section id="citation" class="chapter">
       <div class="container">
-        <div class="label">08 &nbsp;/&nbsp; Citation</div>
+        <div class="label">07 &nbsp;/&nbsp; Citation</div>
         <div class="cite-tools">
           <h2>Cite RUA-R1</h2>
           <button class="btn" id="copy"><svg aria-hidden="true"><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
