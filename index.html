@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=score-table-1">
+  <link rel="stylesheet" href="style.css?v=conclusion-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=score-table-1"></script>
   <script defer src="hardware.js?v=robots-home-1"></script>
@@ -907,10 +907,7 @@
       </div>
       <section id="conclusion" class="container" aria-labelledby="conclusion-title">
         <h3 id="conclusion-title">Conclusion</h3>
-        <div>
-          <p><strong>Scaling RL across simulators improved generalization.</strong> With both runs fixed at 65 updates, adding a second simulator narrowed the success gap between matched LIBERO and <span class="model">LIBERO-PRO</span> tasks from 6.4 to 1.2 percentage points. The policy trained in seven simulators also transferred to four real robot setups without fine-tuning.</p>
-          <p class="limits"><strong>Limitations.</strong> Training requires simulator rewards. RUA-R1 uses parallel-jaw grippers without tactile feedback and chooses actions more slowly than lightweight specialist policies.</p>
-        </div>
+        <p><strong>Scaling RL across simulators improved generalization.</strong> With both runs fixed at 65 updates, adding a second simulator narrowed the success gap between matched LIBERO and <span class="model">LIBERO-PRO</span> tasks from 6.4 to 1.2 percentage points. The policy trained in seven simulators also transferred to four real robot setups without fine-tuning.</p>
       </section>
     </section>
     <section id="citation" class="chapter">
