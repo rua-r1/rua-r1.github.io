@@ -1635,14 +1635,38 @@ table caption span {
 #hardware .trial-actions { margin-bottom: 14px }
 #hardware .trial-actions .label { margin: 0 }
 .preview-speed { font-size: 13px; color: var(--muted) }
-.trial-grid { margin-top: clamp(26px,3vw,42px); display: grid; gap: clamp(32px,3.3vw,48px); scroll-margin-top: 24px }
-.trial-grid figure { min-width: 0; scroll-margin-top: 22px }
-.trial-grid figcaption { font: 600 clamp(19px,1.6vw,23px)/1.3 var(--display); letter-spacing: -.02em; color: var(--ink) }
-.film-row { display: flex; gap: clamp(14px,1.6vw,22px); margin-top: 16px }
-.film-row + .film-row { margin-top: clamp(20px,2vw,30px) }
-.film-row a { flex: 1 1 0; min-width: 0; color: var(--accent) }
+.trial-grid {
+  --space: clamp(22px,2.35vw,34px);
+  margin-top: var(--space); display: grid; gap: var(--space); scroll-margin-top: 24px;
+}
+.trial-grid figure {
+  min-width: 0; scroll-margin-top: 22px; border-top: 1px solid var(--line); padding-top: var(--space);
+  display: grid; grid-template-columns: 21% minmax(0,1fr); gap: 3%; align-items: start;
+}
+.trial-grid figcaption {
+  margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
+  color: var(--accent); font: 600 clamp(19px,1.6vw,23px)/1.3 var(--display); letter-spacing: -.02em; text-wrap: balance;
+}
+.film-controls { display: flex; align-items: center; gap: 9px; flex: none }
+.film-controls .round { width: 36px; height: 36px }
+.film-controls svg { width: 17px; height: 17px }
+.film-range { min-width: 60px; font: 500 13px/1.4 var(--mono); text-align: center; letter-spacing: 0; color: var(--muted) }
+.film-row {
+  --gap: clamp(14px,1.6vw,22px);
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - var(--gap)) / 2); gap: var(--gap);
+  min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+  scrollbar-width: none; user-select: none; -webkit-user-select: none;
+}
+.film-row::-webkit-scrollbar { display: none }
+.film-row.dragging { scroll-snap-type: none }
+.film-row.dragging a { cursor: grabbing }
+.film-row a { scroll-snap-align: start; color: var(--accent); min-width: 0 }
+.film-row a:focus-visible { outline-offset: -2px; border-radius: 12px }
+@media (max-width: 1000px) {
+  .trial-grid figure { grid-template-columns: minmax(0,1fr); gap: 12px }
+  .trial-grid figcaption { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px }
+}
 .film-frame { display: block; position: relative; isolation: isolate; aspect-ratio: 16/9; border-radius: 12px; background: var(--panel); overflow: hidden }
-#hardware .trial-grid figcaption { color: var(--accent); margin: 0 }
 @media (max-width: 540px) {
   #hardware .trial-actions { column-gap: 10px }
   .preview-speed { font-size: 12px }
@@ -1664,12 +1688,10 @@ table caption span {
   .film-frame video, .film-frame::after, .trial-film strong, .film-play { transition: opacity .24s, color .2s, background-color .2s, box-shadow .2s }
 }
 @media (max-width: 700px) {
-  .film-row { flex-wrap: wrap; gap: 18px 12px; margin-top: 12px }
-  .film-row:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .trial-grid figure:has(.film-row + .film-row) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px }
-  .trial-grid figure:has(.film-row + .film-row) figcaption { grid-column: 1/-1 }
-  .trial-grid figure:has(.film-row + .film-row) .film-row { display: contents }
-  .film-row:has(> :nth-child(3):last-child) > :first-child { flex: 0 0 100% }
+  .film-row { grid-auto-columns: 87%; --gap: 12px }
+  .film-row a:not(.in-frame) :is(strong, small, .film-play) { opacity: 0 }
+  .film-controls { gap: 6px }
+  .film-range { min-width: 37px; font-size: 12px }
   .film-frame { border-radius: 8px }
   .film-play { bottom: 6px; right: 6px; padding: 4px 6px; font-size: 11px }
   .trial-film strong { margin-top: 7px; font-size: 14px }
