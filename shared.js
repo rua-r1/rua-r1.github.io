@@ -390,7 +390,7 @@ function openFigure(src, title, origin, description) {
   regions.hidden = !origin.closest('#overview');
   info.hidden = true;
   viewport.style.width = viewport.style.height = '';
-  figureViewer.classList.toggle('photo-view', !!origin.closest('#hardware .expand'));
+  figureViewer.classList.toggle('photo-view', !!origin.closest('.trial-results .expand'));
   full.onload = () => {
     setZoom(1);
     const plots = plotRegions[origin.dataset.study];

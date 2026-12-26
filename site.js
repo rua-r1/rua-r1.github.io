@@ -523,7 +523,7 @@ const trialPhotos = $$('.trial-results .expand');
 function showTrialStep(step) {
   trialSteps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
   for (const photo of trialPhotos) {
-    const task = photo.closest('figure').querySelector('h3').textContent;
+    const task = photo.closest('figure').querySelector('h4').textContent;
     photo.setAttribute('aria-label', 'Enlarge ' + task + ' · ' + trialSteps[step].textContent);
     photo.querySelectorAll('img').forEach((img, i) => img.setAttribute('aria-hidden', String(i !== step)));
   }

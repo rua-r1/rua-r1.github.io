@@ -1182,17 +1182,20 @@ figcaption { margin-top: 8px; font-size: 13px }
 .scale-summary .stat span { font-size: .39em; letter-spacing: -.022em; margin-left: .25em }
 .zero-line { stroke: var(--accent-mid); stroke-width: 1.3 }
 #curve-rule { pointer-events: none }
-.trials-heading, .sub-lead, #analysis, #showcase {
+.trials-heading, .sub-lead, #showcase {
   border-top: 1px solid var(--line);
   margin-top: clamp(35px,4.6vw,64px); padding-top: clamp(30px,4vw,54px);
 }
-.trials-heading h3, .sub-lead h3, #analysis-title, #showcase-title {
+.trials-heading h3, .sub-lead h3, #showcase-title {
   font-size: var(--section-size); line-height: 1.18; letter-spacing: -.022em; color: var(--dark);
 }
-.trials-heading p, .trial-takeaway {
+#figure-9 figcaption { margin: 0 }
+#figure-9 figcaption p, .trial-takeaway {
   margin-top: 14px; color: var(--muted); line-height: 1.65; text-wrap: pretty;
 }
-.trial-takeaway strong, .analysis-grid strong { color: var(--accent); font-weight: 640 }
+#figure-9 figcaption p { font-size: 15px }
+@media (max-width: 959px) { #figure-9 .plot-key { margin-top: 20px } }
+#figure-9 strong, #inference .intro strong, .trial-takeaway strong, .analysis-grid strong { color: var(--accent); font-weight: 640 }
 .analysis-grid figcaption {
   font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
 }
@@ -1214,9 +1217,9 @@ figcaption { margin-top: 8px; font-size: 13px }
   .bar-list { font-size: 13px }
   #scaling .cycle-slot h3 { font-size: 21px }
 }
-.analysis-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3%; margin-top: clamp(22px,2.5vw,34px) }
+.analysis-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3%; margin-top: clamp(22px,2.5vw,34px) }
 .analysis-grid > figure { border-top: 2px solid var(--accent); padding-top: 18px }
-.analysis-grid h4 { font: 600 clamp(18px,1.55vw,23px)/1.28 var(--display); letter-spacing: -.02em }
+.analysis-grid h3 { font: 600 clamp(18px,1.55vw,23px)/1.28 var(--display); letter-spacing: -.02em }
 .chart-detail { display: inline-flex; align-items: center; gap: 9px; text-align: left; letter-spacing: inherit }
 .chart-detail svg { width: 15px; height: 15px; color: var(--accent) }
 .chart-detail:hover { color: var(--accent) }
@@ -1377,7 +1380,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 }
 .table-link svg { width: 16px; height: 16px }
 .table-link:hover { text-decoration: underline; text-underline-offset: 3px }
-.sub-lead .table-link, #method button.table-link { margin-top: 7px }
+.study-lead .table-link, #method button.table-link { margin-top: 7px }
 .view-switch {
   display: flex; gap: clamp(12px,2vw,26px); border-bottom: 1px solid var(--line);
   color: var(--muted); font-size: 14px; font-weight: 540; line-height: 1.3;
@@ -1706,7 +1709,7 @@ table caption span {
 .trial-results img { grid-area: 1/1; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover }
 .trial-results img[aria-hidden=true] { opacity: 0 }
 .trial-results figcaption { margin-top: 19px; color: var(--muted); font-size: clamp(13px,1.1vw,15px) }
-.trial-results h3 { font-size: clamp(17px,1.55vw,22px); line-height: 1.25; color: var(--ink) }
+.trial-results h4 { font: 600 clamp(17px,1.55vw,22px)/1.25 var(--display); letter-spacing: -.022em; text-wrap: balance; color: var(--ink) }
 .trial-results p { margin-top: 6px; line-height: 1.4 }
 @media (prefers-reduced-motion: no-preference) {
   .trial-results img { transition: opacity .42s ease, scale .5s }
@@ -1715,7 +1718,7 @@ table caption span {
   .trial-results figure:nth-child(3) { --order: 2 }
 }
 @media (min-width: 761px) and (max-width: 1110px) {
-  .trial-results h3 { min-height: 2lh }
+  .trial-results h4 { min-height: 2lh }
   .trial-results p { min-height: 2lh }
 }
 @media (max-width: 760px) {
@@ -1727,7 +1730,7 @@ table caption span {
   .trial-results figure { display: grid; grid-template-columns: 36% 1fr; grid-template-rows: 1fr 1fr auto; gap: 5px 5% }
   .trial-results .expand { grid-area: 1/1/3/2; align-self: center; border-radius: 10px }
   .trial-results figcaption { display: contents }
-  .trial-results h3 { align-self: end; font-size: clamp(17px,4.6vw,21px) }
+  .trial-results h4 { align-self: end; font-size: clamp(17px,4.6vw,21px) }
   .trial-results p { margin: 0; text-wrap: pretty }
   .trial-results .bar-list { grid-column: 1/-1; margin-top: 10px; gap: 7px }
   .trial-results figure + figure { border-top: 1px solid var(--line); padding-top: 24px }

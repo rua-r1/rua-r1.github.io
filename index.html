@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=transfer-focus-1">
+  <link rel="stylesheet" href="style.css?v=inference-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=transfer-focus-1"></script>
+  <script defer src="shared.js?v=inference-1"></script>
   <script defer src="hardware.js?v=robots-home-1"></script>
-  <script defer src="site.js?v=transfer-focus-1"></script>
+  <script defer src="site.js?v=inference-1"></script>
   <script defer src="method.js?v=harness-dagpo-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=opening-2"></script>
@@ -131,6 +131,7 @@
         <a href="#results">Results</a>
         <a href="#transfer-tests">Generalization</a>
         <a href="#hardware">Real robots</a>
+        <a href="#inference">Inference</a>
         <a href="#emergence">Emergence</a>
         <a href="#citation">Citation</a>
         <a class="tasks-nav" href="tasks.html">Tasks <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -577,71 +578,20 @@
             </div>
           </dialog>
         </section>
-        <section id="analysis" aria-labelledby="analysis-title">
-          <div class="evidence-head">
-            <h3 id="analysis-title">Inference efficiency and general capabilities</h3>
-            <a class="table-link" href="#table-6" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>LIBERO-PRO data</a>
+        <figure id="figure-9" class="study-lead sub-lead">
+          <figcaption>
+            <h3><button class="chart-detail" data-study="reasoning" aria-label="Compare results on seven general benchmarks" aria-haspopup="dialog">General capabilities<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
+            <p>Across vision, math and coding tests, RUA-R1 stays close to the base model and scores <strong>2.73 points</strong> above Lento 1.0.</p>
+          </figcaption>
+          <div>
+            <p class="plot-key">Mean score on seven general benchmarks</p>
+            <dl class="bar-list">
+              <div style="--amount:81.82%"><dt>Qwen3.8-27B</dt><dd>81.82%</dd></div>
+              <div style="--amount:79.23%"><dt>Lento 1.0</dt><dd>79.23%</dd></div>
+              <div class="highlight" style="--amount:81.96%"><dt>RUA-R1</dt><dd>81.96%</dd></div>
+            </dl>
           </div>
-          <div class="analysis-grid" id="result-figures">
-            <figure id="figure-2">
-              <h4><button class="chart-detail" data-study="roadmap" aria-label="Compare token use and success across models and training runs" aria-haspopup="dialog">Token use per task<svg aria-hidden="true"><use href="#more"/></svg></button></h4>
-              <p>Tokens per LIBERO-PRO episode</p>
-              <dl class="bar-list">
-                <div style="--amount:100%"><dt>PEAR-27B</dt><dd>47.0k</dd></div>
-                <div class="highlight" style="--amount:21.49%"><dt>RUA-R1</dt><dd>10.1k</dd></div>
-              </dl>
-              <figcaption>RUA-R1 uses <strong>78.5% fewer tokens</strong> per episode than PEAR-27B. It averages 442 tokens per turn, compared with 2,879 for PEAR-27B.</figcaption>
-            </figure>
-            <figure id="figure-8">
-              <h4><button class="chart-detail" data-study="efficiency" aria-label="See the effects of action limits and inference budgets" aria-haspopup="dialog">Inference budget<svg aria-hidden="true"><use href="#more"/></svg></button></h4>
-              <p>Success by turn limit and context length</p>
-              <table class="budget-study">
-                <thead><tr><th scope="col">Budget</th><th scope="col">40 turns<br>64k</th><th scope="col">100 turns<br>128k</th></tr></thead>
-                <tbody>
-                  <tr><th scope="row">LIBERO-PRO</th><td>74.0%</td><td>88.3%</td></tr>
-                  <tr><th scope="row">RoboTwin 2.0</th><td>55.0%</td><td>75.9%</td></tr>
-                </tbody>
-              </table>
-              <figcaption>With the same model weights, a larger budget raises success by <strong>14.3 points</strong> on LIBERO-PRO and <strong>20.9 points</strong> on RoboTwin 2.0.</figcaption>
-            </figure>
-            <figure id="figure-9">
-              <h4><button class="chart-detail" data-study="reasoning" aria-label="Compare results on seven general benchmarks" aria-haspopup="dialog">General capabilities<svg aria-hidden="true"><use href="#more"/></svg></button></h4>
-              <p>Mean score on seven general benchmarks</p>
-              <dl class="bar-list">
-                <div style="--amount:81.82%"><dt>Qwen3.8-27B</dt><dd>81.82%</dd></div>
-                <div style="--amount:79.23%"><dt>Lento 1.0</dt><dd>79.23%</dd></div>
-                <div class="highlight" style="--amount:81.96%"><dt>RUA-R1</dt><dd>81.96%</dd></div>
-              </dl>
-              <figcaption>Across vision, math and coding tests, RUA-R1 stays close to the base model and scores <strong>2.73 points</strong> above Lento 1.0.</figcaption>
-            </figure>
-          </div>
-          <dialog class="data-view" id="inference-tables" aria-labelledby="inference-title">
-            <div class="viewer-head">
-              <strong id="inference-title">Inference on LIBERO-PRO</strong>
-              <button type="button" class="round" aria-label="Close table" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
-            </div>
-            <div id="table-6">
-              <h4 id="efficiency-title">Success rates by model, action limit and inference budget</h4>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
-                <table class="efficiency-data" aria-labelledby="efficiency-title">
-                  <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 88.3% and reduces mean turns from 38.0 to 22.9.</span></caption>
-                  <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">PEAR-27B*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
-                    <tr><th scope="row">Qwen3.8-27B</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
-                    <tr><th scope="row">RUA-R1 (Stage 1)</th><td>78.5%</td><td>33.3</td><td>360</td><td>12.0k</td><td>3.47</td><td>22.1%</td><td>0.1%</td></tr>
-                    <tr><th scope="row">RUA-R1 (Stage 2)</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
-                    <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
-                    <tr><th scope="row">2 actions</th><td>77.3%</td><td>39.7</td><td>385</td><td>15.3k</td><td>1.77</td><td>10.5%</td><td>0.3%</td></tr>
-                    <tr><th scope="row">4 actions, 64k, 40 turns</th><td>74.0%</td><td>18.3</td><td>359</td><td>6.6k</td><td>3.05</td><td>12.7%</td><td>0.0%</td></tr>
-                    <tr><th scope="row">4 actions, 128k, 100 turns</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs. * PEAR uses 256k context.</p>
-            </div>
-          </dialog>
-        </section>
+        </figure>
         <section id="showcase" aria-labelledby="showcase-title">
           <h3 id="showcase-title">What can <span class="model">RUA-R1</span> do in simulation?</h3>
           <p class="case-story"><strong>The same policy</strong> stacks blocks, solves equations and paints from a reference.</p>
@@ -724,9 +674,71 @@
         <div id="figure-10">
           <div class="trial-grid" id="demo-photos"></div>
         </div>
-        <div class="trials-heading">
-          <h3>Quantitative Success Rate and End-to-End Latency</h3>
-          <p>We measured how often each model opened a drawer or nested two cups, and how long it took to move all the yellow objects onto a green plate.</p>
+      </div>
+    </section>
+
+    <section id="inference" class="chapter" aria-labelledby="analysis-title">
+      <div class="container" id="analysis">
+        <div class="label">06 &nbsp;/&nbsp; Inference</div>
+        <div class="study-lead">
+          <div>
+            <h2 id="analysis-title">Inference efficiency</h2>
+            <a class="table-link" href="#table-6" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>LIBERO-PRO data</a>
+          </div>
+          <p class="intro">In simulation, RUA-R1 uses <strong>78.5% fewer tokens</strong> per <span class="model">LIBERO-PRO</span> episode than <span class="model">PEAR-27B</span> and achieves a higher success rate (88.3% vs. 67.6%).</p>
+        </div>
+        <div class="analysis-grid" id="result-figures">
+          <figure id="figure-2">
+            <h3><button class="chart-detail" data-study="roadmap" aria-label="Compare token use and success across models and training runs" aria-haspopup="dialog">Token use per task<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
+            <p>Tokens per LIBERO-PRO episode</p>
+            <dl class="bar-list">
+              <div style="--amount:100%"><dt>PEAR-27B</dt><dd>47.0k</dd></div>
+              <div class="highlight" style="--amount:21.49%"><dt>RUA-R1</dt><dd>10.1k</dd></div>
+            </dl>
+            <figcaption>RUA-R1 averages <strong>442 tokens per turn</strong>, compared with 2,879 for PEAR-27B.</figcaption>
+          </figure>
+          <figure id="figure-8">
+            <h3><button class="chart-detail" data-study="efficiency" aria-label="See the effects of action limits and inference budgets" aria-haspopup="dialog">Inference budget<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
+            <p>Success by turn limit and context length</p>
+            <table class="budget-study">
+              <thead><tr><th scope="col">Budget</th><th scope="col">40 turns<br>64k</th><th scope="col">100 turns<br>128k</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">LIBERO-PRO</th><td>74.0%</td><td>88.3%</td></tr>
+                <tr><th scope="row">RoboTwin 2.0</th><td>55.0%</td><td>75.9%</td></tr>
+              </tbody>
+            </table>
+            <figcaption>With the same model weights, a larger budget raises success by <strong>14.3 points</strong> on LIBERO-PRO and <strong>20.9 points</strong> on RoboTwin 2.0.</figcaption>
+          </figure>
+        </div>
+        <dialog class="data-view" id="inference-tables" aria-labelledby="inference-title">
+          <div class="viewer-head">
+            <strong id="inference-title">Inference on LIBERO-PRO</strong>
+            <button type="button" class="round" aria-label="Close table" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
+          </div>
+          <div id="table-6">
+            <h4 id="efficiency-title">Success rates by model, action limit and inference budget</h4>
+            <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
+              <table class="efficiency-data" aria-labelledby="efficiency-title">
+                <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 88.3% and reduces mean turns from 38.0 to 22.9.</span></caption>
+                <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">PEAR-27B*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
+                  <tr><th scope="row">Qwen3.8-27B</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
+                  <tr><th scope="row">RUA-R1 (Stage 1)</th><td>78.5%</td><td>33.3</td><td>360</td><td>12.0k</td><td>3.47</td><td>22.1%</td><td>0.1%</td></tr>
+                  <tr><th scope="row">RUA-R1 (Stage 2)</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
+                  <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
+                  <tr><th scope="row">2 actions</th><td>77.3%</td><td>39.7</td><td>385</td><td>15.3k</td><td>1.77</td><td>10.5%</td><td>0.3%</td></tr>
+                  <tr><th scope="row">4 actions, 64k, 40 turns</th><td>74.0%</td><td>18.3</td><td>359</td><td>6.6k</td><td>3.05</td><td>12.7%</td><td>0.0%</td></tr>
+                  <tr><th scope="row">4 actions, 128k, 100 turns</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs. * PEAR uses 256k context.</p>
+          </div>
+        </dialog>
+        <div class="study-lead trials-heading">
+          <h3>Real-world success and end-to-end latency</h3>
+          <p class="intro">We counted successes in ten trials each for opening a drawer and nesting two cups. For sorting, we timed the full task of moving all yellow objects onto a green plate.</p>
         </div>
         <div id="figure-11">
           <div class="cycle-slot">
@@ -744,7 +756,7 @@
                 <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r1_c3.jpg" alt="The top drawer is open.">
               </button>
               <figcaption>
-                <h3>Open the top drawer</h3>
+                <h4>Open the top drawer</h4>
                 <p>Success in 10 trials</p>
                 <dl class="bar-list">
                   <div style="--amount:30%"><dt>Qwen3.8-27B</dt><dd>3/10</dd></div>
@@ -760,7 +772,7 @@
                 <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r2_c3.jpg" alt="One cup sits inside the other.">
               </button>
               <figcaption>
-                <h3>Put one cup inside another</h3>
+                <h4>Put one cup inside another</h4>
                 <p>Success in 10 trials</p>
                 <dl class="bar-list">
                   <div style="--amount:20%"><dt>Qwen3.8-27B</dt><dd>2/10</dd></div>
@@ -776,7 +788,7 @@
                 <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c3.jpg" alt="The gripper places the last yellow object on the green plate.">
               </button>
               <figcaption>
-                <h3>Sort the yellow objects</h3>
+                <h4>Sort the yellow objects</h4>
                 <p>Mean time over 3 trials · lower is faster</p>
                 <dl class="bar-list">
                   <div style="--amount:46.31%"><dt>Qwen3.8-27B</dt><dd>96.0 s</dd></div>
@@ -796,7 +808,7 @@
 
     <section class="chapter" id="emergence" aria-labelledby="emergence-heading">
       <div class="container study-panel">
-        <div class="label">06 &nbsp;/&nbsp; Emergence</div>
+        <div class="label">07 &nbsp;/&nbsp; Emergence</div>
         <div class="study-lead">
           <h2 id="emergence-heading">What behaviors emerge through RL?</h2>
           <p class="intro">RUA-R1 can <strong>recover from a missed grasp</strong> without a new instruction. These clips show two attempts to pick up a phone in the same RoboTwin 2.0 trial.</p>
@@ -854,7 +866,7 @@
     </section>
     <section id="citation" class="chapter">
       <div class="container">
-        <div class="label">07 &nbsp;/&nbsp; Citation</div>
+        <div class="label">08 &nbsp;/&nbsp; Citation</div>
         <div class="cite-tools">
           <h2>Cite RUA-R1</h2>
           <button class="btn" id="copy"><svg aria-hidden="true"><use href="#copy-icon"/></svg><span aria-live="polite">Copy BibTeX</span></button>
