@@ -92,7 +92,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .actions, .upcoming { justify-content: center }
 .project-stats {
   --digits: clamp(30px,3.3vw,46px);
-  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
   width: min(100%,900px); margin: clamp(24px,2.4vw,36px) auto 0;
   font: 520 clamp(12px,1vw,15px)/1.3 Inter,sans-serif; color: var(--muted);
 }
@@ -106,6 +106,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .project-stats a:nth-child(2) { --order: 1 }
 .project-stats a:nth-child(3) { --order: 2 }
 .project-stats a:nth-child(4) { --order: 3 }
+.project-stats a:nth-child(5) { --order: 4 }
 .overview-lead .project-stats a { transition: translate .2s, color .2s }
 .overview-lead .project-stats a:is(:hover,:focus-visible) { translate: 0 -2px; color: var(--accent) }
 @media (max-width: 720px) {
@@ -343,7 +344,7 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   animation: carry-stats var(--duration) var(--ease) both;
 }
 .intro-stats .project-stats {
-  --digits: min(7.2vw,10.5dvh,122px);
+  --digits: min(5.5vw,10.5dvh,80px);
   width: min(91vw,1320px); margin: 0; color: var(--ink);
   font: 540 clamp(13px,min(1.62vw,2.65dvh),26px)/1.25 var(--display);
   letter-spacing: -.02em;
@@ -421,9 +422,10 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   .intro-stage figcaption { font-size: clamp(9px,2.4vw,15px); margin-top: 6px }
   .intro-stage figure img { border-radius: 2.4vw }
   .intro-stats { animation-name: carry-stats-tall }
-  .intro-stats .project-stats { --digits: min(11vw,6.8dvh); width: 96vw; grid-template-columns: 1fr 1fr; row-gap: 2dvh; font-size: min(3.6vw,2.1dvh) }
-  .intro-stats a { gap: .28em }
-  .intro-stats a:nth-child(3)::before { display: none }
+  .intro-stats .project-stats { --digits: min(9vw,6.8dvh); width: 96vw; grid-template-columns: repeat(6,1fr); row-gap: 2dvh; font-size: min(3.3vw,2.1dvh) }
+  .intro-stats a { grid-column: span 2; gap: .28em; text-align: center }
+  .intro-stats a:nth-child(n+4) { grid-column: span 3 }
+  .intro-stats a:nth-child(4)::before { display: none }
   .intro-stats small { display: block }
   @keyframes carry-stats-tall {
     0%,24% { transform: translateY(54%); opacity: 1 }
@@ -1451,6 +1453,10 @@ table caption span {
 .table-scroll { container-type: inline-size; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c6adce transparent; border: 1px solid var(--line); border-radius: 15px }
 .results-table table { --name: 218px; width: 100%; table-layout: fixed; border-spacing: 0; text-align: center; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums }
 .results-table th { font-weight: 580 }
+.results-table tr > :last-child { border-left: 2px solid #d3b5dc }
+.results-table thead th:last-child span { display: block; color: var(--accent); font-size: 11px; font-weight: 650 }
+.results-table thead th:last-child button { padding-block: 5px 11px; line-height: 1.2 }
+.results-table thead th:last-child button::after { bottom: 4px }
 .results-table tr { --row: #fff }
 .results-table :is(th,td) { background: var(--row); padding: 0; transition: background-color .18s }
 .results-table :is(th,td):nth-child(2) { font-weight: 680; box-shadow: inset -1px 0 var(--line); background-image: linear-gradient(#66087406,#66087406) }
@@ -2056,9 +2062,10 @@ figcaption { line-height: 1.55 }
 .overview-lead .project-stats a + a::before { top: 0; height: 100%; background: var(--line) }
 .overview-lead .project-stats a:is(:hover,:focus-visible) { translate: none }
 .overview-lead .project-stats b { font-weight: 640 }
-@media (max-width: 480px) {
-  .overview-lead .project-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 20px }
-  .overview-lead .project-stats a { padding-left: 0 }
+@media (max-width: 720px) {
+  .overview-lead .project-stats { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 16px }
+  .overview-lead .project-stats a { grid-column: span 2; padding-left: 0 }
+  .overview-lead .project-stats a:nth-child(n+4) { grid-column: span 3 }
   .overview-lead .project-stats a + a::before { display: none }
   .overview-lead .project-stats span { max-width: none }
 }

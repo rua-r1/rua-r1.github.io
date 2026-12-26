@@ -7,7 +7,7 @@
     arx: 'Dual-arm ARX X5',
     yam: 'Single-arm YAM'
   };
-  const revision = '?v=graded-1';
+  const revision = '?v=franka-camera-1';
 
   // Both pages use the same groups and playback order.
   const skills = [
@@ -23,7 +23,7 @@
       ]
     },
     {
-      id: 'coordination', title: 'Two-arm coordination',
+      id: 'coordination', title: 'Object manipulation',
       rows: [
         [
           ['rubiks-cube', 'dual-franka', 'Solve a Rubik’s Cube', '4:03'],
@@ -32,7 +32,7 @@
         ],
         [
           ['block-in-cup', 'dual-franka', 'Take a block out of a cup', '1:17'],
-          ['pour-blocks', 'dual-franka', 'Pour blocks from one cup to another', '3:15'],
+          ['pour-blocks', 'franka', 'Pour blocks from one cup to another', '3:15'],
           ['flip-cup', 'arx', 'Turn a paper cup upright', '1:41']
         ]
       ]

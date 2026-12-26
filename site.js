@@ -212,7 +212,7 @@ if (!reduced && !navigator.connection?.saveData) {
 const scores = {
   bare:   [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5],
   ours:   [89.0, 88.3, 66.7, 75.9, 13.7, 76.4, 66.8, 42.0, 34.0],
-  lento:  [84.9, 76.7, 55.5, 64.0],
+  lento:  [85.4, 81.3, 63.3, 64.0],
   stage1: [82.5, 78.5, 67.9, 54.2, 12.2, 73.0, 65.0, 37.9, 23.0],
   base:   [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5],
   pear:   [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0],
@@ -222,7 +222,7 @@ const scores = {
 // The published mean covers only the first four benchmarks.
 const rows = [
   ['GPT-6 Astra', 'astra', 85.7, ''],
-  ['Lento 1.0 (27B)', 'lento', 70.3, 'SFT (6.6k)'],
+  ['Lento 1.0 (27B)', 'lento', 73.5, 'SFT (6.6k)'],
   ['PyRUA-Coder 1.0 (27B)', 'pyr', 71.9, 'SFT (2.0k) + RL (390)'],
   ['Qwen3.8-27B (PEAR Bare-EEF)', 'bare', 4.1, 'Base'],
   ['PEAR-27B', 'pear', 48.1, 'RL (340)'],
@@ -272,7 +272,8 @@ const modelRows = rows.map(([name, key, mean, postTrain]) => {
 columns.forEach((name, i) => {
   const th = document.createElement('th');
   th.scope = 'col';
-  th.innerHTML = '<button title="Sort by ' + name + '">' + name.replace('RoboUniverse','Robo<wbr>Universe') + '</button>';
+  const heading = name === 'RoboUniverse' ? 'Robo<wbr>Universe <span>(OOD)</span>' : name;
+  th.innerHTML = '<button title="Sort by ' + name + '">' + heading + '</button>';
   tableHead.append(th);
   th.firstChild.onclick = () => {
     const current = th.getAttribute('aria-sort');
@@ -341,7 +342,7 @@ const scoreRows = Object.entries(names).map(([key,name],i) => {
 const comparisonNote = $('#comparison-note');
 const defaultNote = comparisonNote.textContent;
 const protocolNotes = {
-  lento: 'Lento tested only Position and Task on LIBERO-PRO. On those subsets, RUA-R1 scores 86.2% versus 76.7% (+9.5 pp). The chart shows the published scores.',
+  lento: 'Lento used LIBERO-130 and RUA-R1 used the standard 40 tasks. On the two LIBERO-PRO subsets both evaluated (Position and Task), RUA-R1 scored 86.2% and Lento scored 81.3% (+4.9 pp).',
   pyr: 'On LIBERO-PRO, PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.'
 };
 function drawResults() {
@@ -392,9 +393,9 @@ function drawResults() {
     const unit = name === 'RoboPaint' ? ' pts' : ' pp';
     bar.style.setProperty('--value', (b ?? 0) + '%');
     bar.querySelector('b').textContent = b == null ? '—' : b.toFixed(1);
-    const differentSubsets = name === 'LIBERO-PRO' && key === 'lento';
+    const differentSubsets = key === 'lento' && (name === 'LIBERO' || name === 'LIBERO-PRO');
     gap.textContent = differentSubsets ? 'Different subsets' : b == null ? '—' : signed(a-b) + unit;
-    if (name === 'LIBERO-PRO') link.setAttribute('aria-describedby', 'comparison-note');
+    if (name === 'LIBERO' || name === 'LIBERO-PRO') link.setAttribute('aria-describedby', 'comparison-note');
     gap.classList.toggle('behind', b != null && b>a);
     link.classList.toggle('unreported', b == null);
     const unitName = name === 'RoboPaint' ? ' points' : '%';
@@ -507,8 +508,8 @@ function setupSchedule() {
 }
 setupSchedule();
 
-// Read the four trained runs directly from the results table so the chart and table stay in sync.
-const runs = $$('#table-4 tbody tr').slice(1);
+// The matched comparison excludes the base model and the longer five-simulator control.
+const runs = $$('#table-4 tbody tr[data-curve]');
 const runColumn = index => runs.map(row => Number(row.cells[index].textContent.replace('−', '-')));
 const mixes = [['libero'], ['libero','robodojo'], training.slice(0,5), training];
 const configs = runColumn(1).map((updates, i) => ({updates, sims:mixes[i]}));
@@ -563,7 +564,8 @@ function selectConfig(i) {
   if (score.textContent !== value && !reduced) score.animate([{opacity:.25, translate:'0 6px'},{opacity:1, translate:'0 0'}],{duration:280});
   score.textContent = value;
   $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
-  $('#scale-delta').textContent = original[i].toFixed(1) + '% → ' + shifted[i].toFixed(1) + '%';
+  $('#scale-id').textContent = original[i].toFixed(1) + '%';
+  $('#scale-ood').textContent = shifted[i].toFixed(1) + '%';
   $('#curve-rule').style.left = marks[i].style.left;
 }
 const gapPath = gaps.map((gap,i) => {
