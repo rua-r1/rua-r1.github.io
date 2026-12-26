@@ -131,200 +131,235 @@
     joint(x,wy,13);
   }
 
-  function focus(d,x,y,size,amount) {
-    const {c,path} = d;
-    c.save();
-    c.globalAlpha *= amount;
-    for (const a of [-1,1]) for (const b of [-1,1]) {
-      path([[x+a*size*.58,y+b*size],[x+a*size,y+b*size],[x+a*size,y+b*size*.58]],teal,2.5);
-    }
-    c.restore();
+  // Both token ratios use the same context and the same update-start snapshot.
+  function dagpo(d,time,stage) {
+    const t = time-scenes.dagpo.steps[stage][0];
+    if (stage===0) parallelGrasps(d,t);
+    if (stage===1) policyRatios(d,t);
+    if (stage===2) updateRules(d,t);
   }
 
-  function grasp(d,t) {
-    const {c,w,path,box,oval,text,gradient} = d;
-    const lock = ease(t,.4,1.95), measure = ease(t,2.65,4.3);
-    const reach = ease(t,5.8,6.95), lower = ease(t,7.1,8.1);
-    const close = ease(t,8.25,9.05), lift = ease(t,9.25,10.55);
-    const camera = .195*w, cw = Math.min(.32*w,208), cx = camera+.15*cw;
-    const scale = Math.min(1,w*.54/289);
-    const left = w*.695-136*scale, top = 216-184*scale;
-    text('Camera input',camera,26,15,ink,620);
-    text('Robot coordinates',w*.70,26,15,ink,620);
-
-    // Simulated RGB-D crop. The near and far faces become a small colored point cloud.
-    c.save();
-    box(camera-cw/2,51,cw,158,12,gradient(0,51,0,158,'#e8ecfa','#f4f2fb'),'#d4ccdf');
-    c.clip();
-    for (let i=-6;i<=6;i++) {
-      path([[camera+i*25,51],[camera+i*25,209]],'#d8d9e9',.8);
-      path([[0,130+i*25],[w,130+i*25]],'#d8d9e9',.8);
-    }
-    oval(camera-.22*cw,105,23,5,'#374b7925');
-    cube(d,camera-.22*cw,102,32,true);
-    oval(cx,169,30,7,'#47253f27');
-    cube(d,cx,167,41);
-    const scan = mix(53,212,ease(t,.1,2.3));
-    box(camera-cw/2,scan-44,cw,44,0,gradient(0,scan-44,0,44,'#14aca000','#14aca042'));
-    path([[camera-cw/2,scan],[camera+cw/2,scan]],'#169f99',2);
-    focus(d,cx,145,33+14*(1-lock),lock);
-    if (measure) {
-      c.globalAlpha = measure;
-      for (let i=-3;i<=3;i++) for (let j=-3;j<=3;j++) {
-        oval(cx+6*i,145+6*j,1.4,1.4,'#fff9fa');
-      }
-    }
-    c.restore();
-
-    c.save();
-    c.translate(left,top);
-    c.scale(scale,scale);
-    const surface = [[-10,199],[223,199],[287,149],[54,149]];
-    path(surface,'#d6d2e6',1,'#edebf6');
-    for (let i=1;i<9;i++) path([[-10+26*i,199],[54+26*i,149]],'#d6d2e6');
-    for (let i=1;i<5;i++) path([[-10+12.8*i,199-10*i],[223+12.8*i,199-10*i]],'#d6d2e6');
-    c.save();
-    c.globalAlpha = measure;
-    c.setLineDash([4,4]);
-    path([[50,174],[220,174],[207,184],[207,130-40*lift]],teal,1.5);
-    c.restore();
-    oval(207,186,29+lift*2,6+lift*2,lift>.5?'#42295216':'#4229522d');
-    const gx = mix(146,207,reach), gy = 91+44*lower-55*lift;
-    arm(d,gx,gy);
-    cube(d,207,184-55*lift,36);
-    focus(d,207,166,29,ease(t,3.9,4.6)*(1-ease(t,5.75,6.45)));
-    gripper(d,gx,gy,30-12*close);
-    c.restore();
-
-    // Reproject the selected pixels into the robot's frame before reaching.
-    if (t>2.65 && t<5.4) {
+  function parallelGrasps(d,t) {
+    const {c,w,text,path,oval,box,gradient} = d;
+    const scale = Math.min(.77,(w/3-14)/258);
+    const finish = [4.85,1.95,3.35];
+    finish.forEach((end,i)=>{
+      const x = w*(i+.5)/3, color = i ? teal : plum;
+      const phase = clamp((t-.15)/(end-.15));
+      const lower = ease(phase,0,.42), close = ease(phase,.42,.6);
+      const lift = ease(phase,.6,1);
+      text(['Slow trial','Fast trial A','Fast trial B'][i],x,26,w<480 ? 14 : 16,color,640);
       c.save();
-      for (let i=0;i<35;i++) {
-        const f = clamp((t-2.65-(i%7)*.11)/1.62);
-        if (!f || f===1) continue;
-        const dx = (i%7-3)*5, dy = (i%5-2)*7;
-        const x = mix(cx+dx,left+(207+dx)*scale,f);
-        const y = mix(145+dy,top+(166+dy)*scale,f)+Math.sin(f*Math.PI)*44;
-        c.globalAlpha = .9*Math.sin(f*Math.PI);
-        const color = i%3 ? teal : plum;
-        path([[x-13,y-4*Math.cos(f*Math.PI)],[x,y]],color+'66',2.2);
-        oval(x,y,2.5,2.5,color);
+      c.translate(x-126*scale,111-105*scale);
+      c.scale(scale,scale);
+      path([[-4,194],[219,194],[263,157],[40,157]],'#dad5e7',1,
+        gradient(0,157,0,37,'#f5f4fb','#e5e2f1'));
+      oval(207,185,29,6,'#4229521f');
+      const gy = 90+45*lower-55*lift;
+      arm(d,207,gy);
+      cube(d,207,184-55*lift,36,i!==0);
+      gripper(d,207,gy,28-10*close);
+      c.restore();
+
+      const span = w*.239;
+      box(x-span/2,193,span,5,3,'#ebe7f1');
+      if (phase) box(x-span/2,193,span*phase,5,3,color);
+      if (phase===1) {
+        oval(x+span/2,195,9,9,color);
+        path([[x+span/2-4,195],[x+span/2-1,198],[x+span/2+4,192]],'white',2);
       }
+    });
+
+    // Fast rollouts let the learner advance while the red cube is still moving.
+    const left = w*.29, gap = w*.29;
+    text('Policy',w*.055,247,15,ink,620,'left');
+    for (let i=0;i<3;i++) {
+      const x = left+i*gap;
+      const done = i===0 || t>=finish[i]+.4;
+      if (i) {
+        const start = x-gap+20, end = x-20;
+        path([[start,247],[end,247]],line,2);
+        path([[start,247],[mix(start,end,ease(t,finish[i],finish[i]+.4)),247]],teal,2.5);
+      }
+      oval(x,247,20,20,done ? (i ? teal : muted) : '#efedf4');
+      text('v'+(i+1),x,247,15,done ? 'white' : muted,660);
+    }
+  }
+
+  function policyRatios(d,t) {
+    const {c,w,box,oval,path,text,gradient} = d;
+    const compact = w<540;
+    const xs = [.16*w,.5*w,.84*w], y = 81;
+    const radius = compact ? 37 : 40;
+    const colors = [muted,teal,plum];
+    const labels = [compact ? 'Behavior · v1' : 'Behavior policy · v1',
+      compact ? 'Frozen · v3' : 'Frozen snapshot · v3','Live policy'];
+
+    // Use the exact same glyphs on the timeline and in the two fractions.
+    function policy(i,x,cy,size) {
+      const sub = ['behav','recomp','θ'][i];
+      c.save();
+      c.fillStyle = colors[i];
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.font = 'italic '+size+'px "Times New Roman", serif';
+      const base = c.measureText('π').width;
+      const suffix = (i===2 ? 'italic ' : '')+(size*.56)+'px "Times New Roman", serif';
+      c.font = suffix;
+      const left = x-(base+c.measureText(sub).width)/2;
+      c.fillText(sub,left+base,cy+size*.41);
+      c.font = 'italic '+size+'px "Times New Roman", serif';
+      c.fillText('π',left,cy+size*.19);
       c.restore();
     }
 
-    if (t<5.8) {
-      text(t<2.65?'RGB + depth':'Red cube',camera,253,15,teal,600);
-      if (t<2.65) {
-        text('Lift the red cube',w*.70,253,16,plum,600);
-      } else {
-        const x = left+207*scale, span = 22*scale*ease(t,3.9,4.6);
-        if (span>0) {
-          path([[x-span,235],[x+span,235]],teal,1.6);
-          for (const dx of [-span,span]) path([[x+dx,231],[x+dx,239]],teal,1.6);
-        }
-        text(t<4.3?'Locating in 3D':'4 cm wide',x,255,15,teal,600);
+    for (let i=0;i<2;i++) {
+      const a = xs[i]+radius+5, b = xs[i+1]-radius-5;
+      const color = colors[i+1], progress = ease(t,.25+i*.8,1.15+i*.8);
+      path([[a,y],[b,y]],line,1.5);
+      if (progress) {
+        const tip = mix(a,b,progress);
+        path([[a,y],[tip,y]],gradient(a,y,b-a,0,color+'52',color),2.5);
+        path([[tip-6,y-5],[tip,y],[tip-6,y+5]],color,2.2);
       }
-    } else {
-      const active = t<7.1 ? 0 : t<8.25 ? 1 : t<9.25 ? 2 : 3;
-      ['Approach','Lower','Close','Lift'].forEach((s,i)=>{
-        const x = (i+.5)*w/4;
-        if (i) {
-          const ax = x-w/8+5;
-          path([[ax-6,252],[ax+5,252],[ax+1,248],[ax+5,252],[ax+1,256]],'#9786ab',1.7);
-        }
-        text(s,x,252,14,i<=active ? plum : muted,i===active?720:500);
-        if (i===active) box(x-15,266,30,3,1.5,plum);
-      });
     }
-  }
-
-  function attempt(d,x,y,hit,t) {
-    const {c,path,oval} = d;
-    const check = ease(t,.18,.8)*(1-ease(t,1.8,2.3));
-    const down = ease(t,1.65,2.45), shut = ease(t,2.56,3.14);
-    const up = ease(t,3.24,4.28);
-    c.save();
-    c.translate(x,y);
-    c.scale(.77,.77);
-    const target = hit ? 0 : -29;
-    const grip = hit ? 21*(1-ease(t,.78,1.64)) : 29;
-    path([[-54,59],[54,59]],'#cfc6d8',2);
-    oval(target,56,25,4,'#27134512');
-    cube(d,target,56-(hit?42*up:0),32);
-    if (hit) focus(d,0,40,24,check);
-    gripper(d,grip,-29+39*down-42*up,25-(hit?9:23)*shut);
-    c.restore();
-  }
-
-  const exampleRewards = [0,1,1,0,1,0,0,1];
-  function credit(d,t) {
-    const {c,w,box,oval,path,text} = d;
-    const compact = w<510;
-    const compare = t>=4.45, feedback = ease(t,8.55,10.25);
-    const advance = Math.min(36,w*.052);
-    text(compact?'Example':'8 example trials',w*.15,30,14,muted,550);
-    exampleRewards.forEach((score,i)=>{
-      const x = w*.49+(i-3.5)*advance;
-      const shown = t>4.48+i*.14;
-      const r = Math.min(13,advance*.44);
-      oval(x,30,r,r,shown ? (score ? '#d8f3ed':'#fae9e5') : '#f1edf5');
-      if (shown && i<2) oval(x,30,r,r,null,score?teal:coral,1.5);
-      text(shown?score:'·',x,31,13,shown?(score ? teal:coral):'#b5aabd',630);
+    xs.forEach((x,i)=>{
+      const color = colors[i];
+      const reveal = i ? ease(t,i*.8-.25,i*.8+.25) : 1;
+      c.save();
+      c.globalAlpha = .18+.82*reveal;
+      text(labels[i],x,21,compact ? 13 : 15,color,640);
+      oval(x,y,radius+4,radius+4,color+'0b');
+      oval(x,y,radius,radius,gradient(x,y-radius,0,2*radius,'white',color+'16'),color+'72',1.4);
+      policy(i,x,y,compact ? 26 : 28);
+      if (i===1) {
+        const cx = x+radius*.72, cy = y+radius*.72;
+        oval(cx,cy,14,14,teal,'white',2);
+        c.beginPath();
+        c.arc(cx,cy-2,4,Math.PI,0);
+        c.lineWidth = 2;
+        c.strokeStyle = 'white';
+        c.stroke();
+        box(cx-6,cy-2,12,9,2,'white');
+        oval(cx,cy+2,1.5,1.5,teal);
+      }
+      c.restore();
     });
-    text(t>5.6?'Mean  0.5':'Mean  –',w*.85,30,15,t>5.6?plum:muted,630);
-    path([[16,57],[w-16,57]],line);
-    path([[16,168],[w-16,168]],line);
 
-    // Two of the eight attempts. Each receives one advantage, shared by the whole sequence.
-    for (const hit of [false,true]) {
-      const y = hit ? 224 : 112;
-      const start = .238*w, look = .34*w, act = .575*w, end = .853*w;
-      const color = hit ? teal : coral;
-      attempt(d,.122*w,y,hit,t);
-      path([[start,y-6],[end-32,y-6]],'#ddd6e8',2);
-      const cursor = mix(hit ? look : start,act,ease(t,1.15,2.25));
-      if (t<4.55) {
-        const xx = mix(cursor,end-32,ease(t,3.15,4.55));
-        path([[start,y-6],[xx,y-6]],'#b29cc4',2);
-        oval(xx,y-6,5,5,plum);
-      }
-      const back = mix(end-32,hit ? look : act,feedback);
-      if (feedback) {
-        path([[end-32,y-6],[back,y-6]],color+'28',10);
-        path([[end-32,y-6],[back,y-6]],color,2.5);
-        if (feedback<1) path([[back+8,y-12],[back,y-6],[back+8,y]],color,2.5);
-      }
-      function decision(x,isLook) {
-        const active = isLook ? t<1.6 : t>1.6 && t<4.45;
-        const credited = back<=x+.2;
-        const hue = credited ? color : isLook ? teal : plum;
-        if (active || credited) oval(x,y-6,27,27,hue+'14');
-        oval(x,y-6,21,21,credited ? hue : 'white',hue,1.6);
-        const stroke = credited ? 'white' : hue;
-        if (isLook) {
-          c.beginPath();
-          c.moveTo(x-13,y-6);
-          c.quadraticCurveTo(x,y-22,x+13,y-6);
-          c.quadraticCurveTo(x,y+10,x-13,y-6);
-          c.strokeStyle=stroke; c.lineWidth=2; c.stroke();
-          oval(x,y-6,4,4,stroke);
-        } else {
-          path([[x,y-16],[x,y-10],[x-9,y-10],[x-9,y+3],[x-5,y+3]],stroke,2.6);
-          path([[x,y-10],[x+9,y-10],[x+9,y+3],[x+5,y+3]],stroke,2.6);
-        }
-        text(isLook?'Measure':'Grasp',x,y+32,14,credited ? hue:ink,570);
-      }
-      if (hit) decision(look,true);
-      decision(act,false);
-      const delta = t>=7.85;
-      const value = hit ? 1 : 0;
-      const score = t>=8.7 ? (hit?'+0.5':'−0.5') : delta ? value+' − 0.5' : compare ? value : '–';
-      box(end-34,y-26,68,40,12,compare?color+'14':'#f1edf6');
-      text(score,end,y-5,delta && t<8.7 ? 14 : 20,compare?color:muted,680);
-      text(delta?'vs. mean':compare?(hit?'Lift':'Miss'):'Reward',end,y+32,14,muted);
-    }
+    path([[w/2,147],[w/2,270]],line);
+    [teal,plum].forEach((color,i)=>{
+      const age = t-1.95-i*2.05;
+      const reveal = ease(age,0,.48);
+      if (!reveal) return;
+      const mid = w*(i ? .75 : .25), half = 38;
+      c.save();
+      c.globalAlpha = reveal;
+      text(i ? 'Update ratio' : 'Lag ratio',mid,151,compact ? 16 : 18,color,650);
+      c.fillStyle = color;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = 'italic 26px "Times New Roman", serif';
+      const lhs = i ? 'r(θ) =' : 'w =';
+      const x = mid + (c.measureText(lhs).width+9)/2;
+      c.fillText(lhs,mid-half-4.5,204);
+      path([[x-half,204],[x+half,204]],color,1.5);
+      c.restore();
+
+      // The snapshot supplies the numerator on the left and denominator on the right.
+      [i+1,i].forEach((id,row)=>{
+        const p = ease(age,.12+row*.22,1.18+row*.22);
+        if (!p) return;
+        c.save();
+        c.globalAlpha = Math.min(1,p*3);
+        policy(id,mix(xs[id],x,p),mix(y,204+(row ? 18 : -19),p),27);
+        c.restore();
+      });
+      c.save();
+      c.globalAlpha = ease(age,1.34,1.82);
+      text(i ? 'Clip the update ratio' : 'Scale the advantage',mid,259,compact ? 13 : 15,ink,550);
+      c.restore();
+    });
   }
+
+  // These are the two analytical transfer functions, not measured training curves.
+  function updateRules(d,t) {
+    const {c,w,path,text,box,oval} = d;
+    const compact = w<540, font = compact ? 12 : 13;
+    const top = 78, floor = 212;
+    path([[w/2,18],[w/2,268]],line);
+    [teal,plum].forEach((color,i)=>{
+      const start = w*i/2, mid = start+w/4;
+      const left = start+(compact ? 39 : 49), right = start+w/2-(compact ? 14 : 26);
+      const x = v=>mix(left,right,i ? (v-.6)/.88 : v/5.7);
+      const y = v=>mix(floor,top,i ? (v-.6)/.88 : v/2.6);
+      const progress = ease(t,.25+i*2.85,3.45+i*2.85);
+      const cursor = mix(left,right,progress);
+      text(i ? 'Asymmetric clip' : 'IcePop + TIS',
+        mid,25,compact ? 15 : 18,color,660);
+      text(i ? 'Clipped ratio' : 'Token weight',left,59,font,muted,550,'left');
+      text(i ? 'Update ratio r' : 'Lag ratio w',mid,264,compact ? 14 : 15,color,620);
+      if (i) {
+        box(x(.8),top,x(1.28)-x(.8),floor-top,0,plum+'0c');
+      } else {
+        // IcePop rejects either tail. Endpoints themselves remain in the trust band.
+        box(left,top,x(.2)-left,floor-top,0,coral+'15');
+        box(x(5),top,right-x(5),floor-top,0,coral+'15');
+      }
+      const xticks = i ? [.8,1,1.28] : [.2,2,5];
+      const yticks = i ? [.8,1,1.28] : [0,1,2];
+      const label = v=>i && v!==1 ? v.toFixed(2) : String(v);
+      for (const v of yticks) {
+        path([[left,y(v)],[right,y(v)]],line);
+        text(label(v),left-7,y(v),font,muted,530,'right');
+      }
+      path([[left,top],[left,floor],[right,floor]],'#beb7cd',1.2);
+      c.save();
+      c.setLineDash([3,4]);
+      for (const v of xticks) {
+        path([[x(v),top],[x(v),floor]],color+'48',1.2);
+        text(label(v),x(v),floor+17,font,ink,550);
+      }
+      c.restore();
+      if (!i) {
+        // Point into the excluded bands without covering their open and closed endpoints.
+        function masked(target,dir,cy) {
+          const tail = target+dir*16;
+          path([[tail,cy],[target,cy],[target+dir*5,cy-3.5],[target,cy],[target+dir*5,cy+3.5]],coral,1.5);
+          text('Masked',tail+dir*5,cy,font,coral,640,dir>0?'left':'right');
+        }
+        masked(x(.1),1,top+14);
+        masked(x(5.35),-1,compact ? y(1.5) : top+14);
+      }
+      const marker = (v,value,open=false)=>oval(x(v),y(value),4,4,open?'white':color,color,1.6);
+      c.save();
+      c.beginPath();
+      c.rect(left-6,top-6,cursor-left+6,floor-top+12);
+      c.clip();
+      if (i) {
+        // This is the clipped term. The objective also retains the raw ratio.
+        path([[left,y(.8)],[x(.8),y(.8)],[x(1.28),y(1.28)],[right,y(1.28)]],color,3);
+        marker(.8,.8);
+        marker(1.28,1.28);
+      } else {
+        path([[left,floor],[x(.2),floor]],coral,3);
+        path([[x(.2),y(.2)],[x(2),y(2)],[x(5),y(2)]],color,3);
+        path([[x(5),floor],[right,floor]],coral,3);
+        marker(.2,0,true);
+        marker(.2,.2);
+        marker(2,2);
+        marker(5,2);
+        marker(5,0,true);
+      }
+      c.restore();
+      if (progress>0 && progress<1) {
+        const v = i ? mix(.6,1.48,progress) : 5.7*progress;
+        const value = i ? Math.max(.8,Math.min(v,1.28)) : v<.2 || v>5 ? 0 : Math.min(v,2);
+        oval(cursor,y(value),9,9,color+'24');
+        oval(cursor,y(value),5,5,color,'white',1.5);
+      }
+    });
+  }
+
 
   // Stage 2 limits from the paper. The last field is one possible allocation, not run data.
   const pools = [
@@ -346,7 +381,8 @@
   }
   const batchSlots = [...arrivals(false,3.2,6.25), ...arrivals(true,7.8,10.9)];
 
-  // The same eight rewards from the previous scene fold into the first batch slot.
+  // Eight trial outcomes form one group in the training batch.
+  const exampleRewards = [0,1,1,0,1,0,0,1];
   function showGroup(d,t,mid,pitch) {
     const {c,box,oval,text} = d;
     const fold = ease(t,.95,2.35), place = ease(t,2.95,batchSlots[0].at+.58);
@@ -436,15 +472,15 @@
   }
 
   const scenes = {
-    grasp: { draw:grasp, duration:12.6, steps:[
-      [0, 'Locate', 'The camera finds the red cube and ignores the blue one.'],
-      [2.65, 'Measure', 'Depth gives the cube’s size and position relative to the robot.'],
-      [5.8, 'Grasp', 'The robot executes all four moves in one command.']
+    harness: { duration:15.1, steps:[
+      [0, 'Setups', 'One policy controls a single arm in MuJoCo, two arms in SAPIEN and a brush in Unity.'],
+      [4, 'Align', 'The rings mark the tools. The recorded targets use the same axes (X forward, Y left, Z up).'],
+      [9, 'Execute', 'Each simulator runs the commands with its own controller and physics, then returns feedback.']
     ]},
-    credit: { draw:credit, duration:12.3, steps:[
-      [0, 'Try', 'One attempt goes straight for the cube. The other measures first.'],
-      [4.45, 'Compare', 'The miss scores 0 and the lift scores 1. The average is 0.5.'],
-      [7.85, 'Learn', 'The lift earns credit for both the measurement and the grasp.']
+    dagpo: { draw:dagpo, duration:24, poster:14.8, steps:[
+      [0, 'Rollouts', 'In this example, v1 issues the grasp command. Faster trials advance the policy to v3 before the red cube lifts.'],
+      [6, 'Two ratios', 'At the start of the update, r = 1 even if w ≠ 1. Policy lag alone cannot trigger proximal clipping.'],
+      [15.2, 'Update', 'IcePop masks tokens with w outside [0.2, 5]. Truncated importance sampling caps the other weights at 2. Only r enters the proximal clip.']
     ]},
     batch: { draw:batch, duration:13.4, steps:[
       [0, 'Collect', 'Each square is a group of eight attempts at one task.'],
@@ -453,9 +489,34 @@
     ]}
   };
 
+  // The numbers are move_to targets from the logs, not estimates from the images.
+  // LIBERO 03 turn 4, RoboTwin 06 turn 7 (left arm), RoboPaint 04 turn 3 (final waypoint).
+  function harnessDisplay(figure) {
+    const tool = figure.querySelector('.tool-node span');
+    const details = [...figure.querySelectorAll('.sim-labels span')];
+    const labels = [
+      ['Camera views', 'Single arm', 'Dual arms', 'Paintbrush'],
+      [tool.textContent, ...details.map(el => el.textContent)],
+      ['execute_actions', 'Place a bottle', 'Stack blocks', 'Paint a rainbow']
+    ];
+    return (index, animate) => {
+      figure.dataset.phase = index;
+      tool.textContent = labels[index][0];
+      details.forEach((el,i) => { el.textContent = labels[index][i+1]; });
+      if (index === 1 && animate) {
+        figure.querySelectorAll('.tool-sights i').forEach((mark,i) => mark.animate(
+          [{opacity:0,scale:1.65},{opacity:1,scale:1}],
+          {duration:420,delay:i*100,easing:'ease-out',fill:'backwards'}
+        ));
+      }
+    };
+  }
+
   function setup(figure) {
-    const {draw,duration,steps} = scenes[figure.dataset.scene];
+    const {draw,duration,steps,poster = duration-1} = scenes[figure.dataset.scene];
     const canvas = figure.querySelector('canvas');
+    const video = figure.querySelector('video');
+    const showPhase = video && harnessDisplay(figure);
     const name = figure.getAttribute('aria-label');
     figure.insertAdjacentHTML('beforeend',
       '<figcaption>'+steps.map(([,,text])=>'<span>'+text+'</span>').join('')+'</figcaption>' +
@@ -467,17 +528,19 @@
     const toggle = figure.querySelector('.round');
     const beats = figure.querySelectorAll('.beat');
     const end = index=>steps[index+1]?.[0] ?? duration;
-    let view, current = -1, visible = false, playing = !calm;
-    let time = calm ? duration-1 : 0, frame, last;
-    // A still frame previews the outcome. Play begins with the selected step, then resumes normally.
-    let playFrom = calm ? 0 : null;
+    // A direct link to the walkthrough plays it once. Normal reading keeps the site's motion setting.
+    const direct = video && location.hash === '#rua-harness' && !reduced && !navigator.connection?.saveData;
+    let view, current = -1, visible = false, playing = !calm || direct;
+    let time = playing ? 0 : video ? steps[1][0] : poster, frame, last;
+    let playFrom = playing ? null : 0;
 
     function paint() {
-      if (!view) return;
+      if (!view && !video) return;
       const index = steps.findLastIndex(([start])=>time>=start);
       const start = steps[index][0];
       if (current!==index) {
         current = index;
+        if (video) showPhase(index, playing && !reduced);
         if (playing && !reduced) caption.animate(
           [{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],
           {duration:300,easing:'ease-out'}
@@ -489,12 +552,21 @@
           b.style.setProperty('--played',i<index ? 1 : 0);
         });
       }
-      beats[index].style.setProperty('--played',(time-start)/(end(index)-start));
-      view.c.clearRect(0,0,view.w,288);
-      draw(view,time);
+      const progress = (time-start)/(end(index)-start);
+      beats[index].style.setProperty('--played',progress);
+      if (video) {
+        // Observations and final feedback travel up. Motion targets travel down.
+        const up = index === 0 || (index === 2 && progress > .74);
+        const phase = (time * .75) % 1;
+        if (!reduced) figure.style.setProperty('--signal',18 - (up ? 1-phase : phase)*103);
+      } else {
+        view.c.clearRect(0,0,view.w,288);
+        draw(view,time,index);
+      }
     }
     function tick(now) {
-      if (last !== undefined) time = (time+Math.min((now-last)/1000,.1))%duration;
+      if (video) time = video.currentTime;
+      else if (last !== undefined) time = (time+Math.min((now-last)/1000,.1))%duration;
       last = now;
       paint();
       frame = requestAnimationFrame(tick);
@@ -503,8 +575,20 @@
       cancelAnimationFrame(frame);
       if (visible && playing && !document.hidden && !document.querySelector('dialog[open]')) {
         last = undefined;
+        if (video) video.play().catch(error => {
+          if (error.name !== 'AbortError') setPlaying(false);
+        });
         frame = requestAnimationFrame(tick);
+      } else if (video) video.pause();
+    }
+    function seek(t) {
+      time = t;
+      if (video) {
+        // A step can be selected before a paused video has loaded its metadata.
+        if (!video.readyState) video.preload = 'auto';
+        video.currentTime = t;
       }
+      paint();
     }
     function setPlaying(value) {
       playing = value;
@@ -514,29 +598,38 @@
     }
     toggle.onclick = ()=>{
       if (!playing && playFrom !== null) {
-        time = playFrom;
+        seek(playFrom);
         playFrom = null;
-        paint();
       }
       setPlaying(!playing);
     };
     beats.forEach((beat,index)=>{
       beat.onclick = ()=>{
         // A paused step shows its outcome, so the sequence also works without motion.
-        time = playing ? steps[index][0] : end(index)-.35;
+        seek(playing ? steps[index][0] : end(index)-.35);
         playFrom = playing ? null : steps[index][0];
-        paint();
       };
     });
     setPlaying(playing);
-    new ResizeObserver(()=>{
-      view = drawing(canvas);
+    if (video) {
+      video.onended = () => {
+        time = duration;
+        paint();
+        playFrom = 0;
+        setPlaying(false);
+      };
       paint();
-    }).observe(canvas);
+    } else {
+      new ResizeObserver(()=>{
+        view = drawing(canvas);
+        paint();
+      }).observe(canvas);
+    }
+    const threshold = video ? .35 : .6;
     new IntersectionObserver(([entry])=>{
-      visible = entry.intersectionRatio>=.6;
+      visible = entry.intersectionRatio>=threshold;
       sync();
-    },{threshold:.6}).observe(figure);
+    },{threshold}).observe(figure);
     document.addEventListener('visibilitychange',sync);
     const observer = new MutationObserver(sync);
     document.querySelectorAll('dialog').forEach(el=>observer.observe(el,{attributeFilter:['open']}));

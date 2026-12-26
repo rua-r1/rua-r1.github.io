@@ -9,12 +9,12 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=robots-home-1">
+  <link rel="stylesheet" href="style.css?v=harness-dagpo-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=results-ood-1"></script>
   <script defer src="hardware.js?v=robots-home-1"></script>
   <script defer src="site.js?v=results-ood-1"></script>
-  <script defer src="method.js?v=grasp-1"></script>
+  <script defer src="method.js?v=harness-dagpo-1"></script>
   <script defer src="cube.js?v=showcase-1"></script>
   <script defer src="arm.js?v=opening-2"></script>
 </head>
@@ -304,29 +304,52 @@
             <h2>How RUA-R1 learns</h2>
             <button class="table-link" id="figure-3" data-study="method" aria-haspopup="dialog">System architecture <svg aria-hidden="true"><use href="#more"/></svg></button>
           </div>
-          <p class="intro">RUA-R1 builds on Qwen3.8-27B. A simple task, picking up a cube, shows how the model chooses an action, learns from repeated attempts and trains across simulators.</p>
+          <p class="intro">RUA-R1 starts from Qwen3.8-27B. We give one policy a shared robot interface, train it on task outcomes and balance experience across simulators.</p>
         </div>
         <div class="pillars">
           <article id="rua-harness">
             <div>
               <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
-              <h3>From pixels to a grasp</h3>
-              <p>RUA-Harness converts camera pixels and depth into a position relative to the robot’s base. Different robots can then use the same command to <strong>approach, lower, grasp and lift</strong>.</p>
-              <p class="method-fact">Before RL, switching from direct gripper control to RUA-Harness raised mean success from <strong>4.1% to 19.9%</strong> on the four shared benchmarks.</p>
+              <h3>One interface across heterogeneous simulators</h3>
+              <p>Simulators use different axes and units. RUA-Harness maps camera and depth measurements into <strong>one coordinate system</strong> in centimeters. Its origin is the robot’s base or the midpoint between two arm bases.</p>
+              <p>The policy uses the same <strong>move_to</strong> command to guide the point between a gripper’s fingers or the tip of a brush. RUA-Harness translates each target for the simulator’s own controller.</p>
+              <p class="method-fact">Before RL, Qwen3.8-27B averaged <strong>4.1%</strong> success with direct end-effector control and <strong>19.9%</strong> with RUA-Harness across four shared benchmarks.</p>
             </div>
-            <figure class="method-demo" data-scene="grasp" aria-label="RUA-Harness demonstration">
-              <canvas role="img" aria-label="The camera isolates the red cube. Depth gives its position and width. The gripper approaches, lowers, closes and lifts the cube in one command."></canvas>
+            <figure class="method-demo" data-scene="harness" data-phase="1" aria-label="RUA-Harness demonstration">
+              <div class="harness-map">
+                <div class="policy-node"><img src="assets/infinity.png" alt="">RUA-R1 policy</div>
+                <div class="tool-node"><b>RUA-Harness</b><span>move_to · XYZ (cm)</span></div>
+                <svg class="tool-bus" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+                  <g id="sim-paths">
+                    <path pathLength="100" d="M300 0 C300 30 100 10 100 40"/>
+                    <path pathLength="100" d="M300 0 V40"/>
+                    <path pathLength="100" d="M300 0 C300 30 500 10 500 40"/>
+                  </g>
+                  <use href="#sim-paths"/>
+                </svg>
+                <!-- Time-aligned excerpts from libero-03, robotwin-06 and robopaint-04. -->
+                <div class="sim-films">
+                  <video muted playsinline preload="none" poster="media/harness/tools.webp" src="media/harness/simulators.mp4"
+                    aria-label="Three simulation excerpts. A single gripper places a bottle in a basket, two arms stack blocks and a brush paints a rainbow."></video>
+                  <span class="tool-sights" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+                <div class="sim-labels">
+                  <div><b>LIBERO</b><span>66, 25, 30</span></div>
+                  <div><b>RoboTwin 2.0</b><span>35, 0, 12</span></div>
+                  <div><b>RoboPaint</b><span>38, −21, 16</span></div>
+                </div>
+              </div>
             </figure>
           </article>
           <article id="dagpo">
             <div>
               <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
-              <h3>When is it worth looking?</h3>
-              <p>Should the robot measure the cube first or grasp it directly? DAGPO compares <strong>eight attempts at the same task</strong> and rewards the decisions in attempts that score above the group average.</p>
-              <p class="method-fact">The policy can change while a trial runs. DAGPO uses the policy at the start of each update as a reference to correct for that delay.</p>
+              <h3>Learning from delayed experience</h3>
+              <p>The policy can change before a robot finishes a grasp. DAGPO <strong>freezes a snapshot</strong> at the start of each update. Scoring the same token in context under all three policies separates policy lag from the current update.</p>
+              <p class="method-fact">DAGPO groups eight attempts at the same task. Each trial’s <strong>advantage</strong> is its reward minus the group mean, with no division by the group standard deviation.</p>
             </div>
-            <figure class="method-demo" data-scene="credit" aria-label="DAGPO demonstration">
-              <canvas role="img" aria-label="Two example attempts out of eight. A direct grasp misses. Measuring first leads to a lift. Relative to a mean reward of 0.5, the successful sequence gets positive credit for measuring and grasping."></canvas>
+            <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
+              <canvas role="img" aria-label="Three simulators finish at different times. For each token, the lag ratio w divides the frozen snapshot probability by the behavior policy probability. The update ratio r divides the live probability by the snapshot probability. DAGPO masks w outside 0.2 to 5, caps the remaining weights at 2 and uses an asymmetric clip from 0.80 to 1.28 for r in the surrogate objective."></canvas>
             </figure>
           </article>
           <article id="rua-infra">

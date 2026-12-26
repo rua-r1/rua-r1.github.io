@@ -558,6 +558,61 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 /* Keep the tallest caption's space when a task or step changes. */
 .method-demo figcaption > span { grid-area: 1/1; align-self: center }
+/* One policy and one tool interface above three simulation recordings. */
+#rua-harness p + p:not(.method-fact) { margin-top: .65em }
+#rua-harness .method-demo { min-width: 0 }
+.harness-map {
+  padding: clamp(14px,3cqw,21px) 3% 0;
+  text-align: center; color: var(--ink); font-size: clamp(12px,2.15cqw,15px);
+  background: radial-gradient(ellipse 60% 50% at top, #faf6fc, transparent);
+}
+.policy-node, .tool-node { display: flex; width: fit-content; margin: auto; align-items: center; justify-content: center }
+.policy-node { gap: .48em; font-size: 1.16em; font-weight: 650; letter-spacing: -.025em }
+.policy-node img { width: 1.58em; height: 1.58em; object-fit: contain }
+.tool-node {
+  position: relative; margin-top: clamp(13px,2.9cqw,20px); padding: .6em 1.05em; line-height: 1.25;
+  border-radius: 9px; color: var(--accent); background: #f6eff8; border: 1px solid #decae4;
+}
+.tool-node::before {
+  content: ""; position: absolute; bottom: 100%; left: 50%; width: 1.5px;
+  height: clamp(13px,2.9cqw,20px); background: #ae85b9;
+}
+.tool-node b { font-weight: 650 }
+.tool-node span {
+  margin-left: .85em; border-left: 1px solid #cfb3d5; padding-left: .85em;
+  color: var(--ink); font-family: var(--mono); font-size: 1em; white-space: nowrap;
+}
+.tool-bus { width: 100%; height: clamp(24px,5.6cqw,40px); display: block; stroke: #cbb1d2; fill: none }
+.tool-bus path { vector-effect: non-scaling-stroke; stroke-width: 1.5 }
+.tool-bus use { stroke: var(--accent); stroke-dasharray: 18 85; stroke-dashoffset: var(--signal,18); stroke-linecap: round }
+.sim-films { position: relative; overflow: hidden; border-radius: 8px; background: var(--panel) }
+.sim-films video { width: 100%; height: auto; aspect-ratio: 15/4; display: block }
+.sim-films::after {
+  content: ""; position: absolute; inset: 0 calc(100% / 3); pointer-events: none;
+  border-inline: clamp(2px,.75cqw,5px) solid white; margin-inline: clamp(-2.5px,-.375cqw,-1px);
+}
+.tool-sights { display: block; position: absolute; inset: 0; opacity: 0; transition: opacity .2s }
+[data-phase="1"] .tool-sights { opacity: 1 }
+.tool-sights i {
+  position: absolute; translate: -50% -50%; width: clamp(16px,4.6cqw,32px); aspect-ratio: 1;
+  border: 1.6px solid white; box-shadow: 0 0 0 1px #2711377a,0 0 0 4px #42055b3d;
+  border-radius: 50%; display: grid; place-items: center;
+}
+.tool-sights i::after { content: ""; width: 22%; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--accent) }
+/* These screen annotations mark tools in the held frame, not measured 3D points. */
+.tool-sights i:nth-child(1) { left: 12.55%; top: 39% }
+.tool-sights i:nth-child(2) { left: 48.5%; top: 31.5% }
+.tool-sights i:nth-child(3) { left: 90.55%; top: 63% }
+.sim-labels { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: .75em 0 .9em; line-height: 1.35 }
+.sim-labels b { display: block; font-weight: 620; letter-spacing: -.018em }
+.sim-labels span { display: block; margin-top: .18em; color: var(--muted); font-size: .94em; font-weight: 480 }
+[data-phase="1"] .sim-labels span { font-family: var(--mono); font-weight: 600; color: var(--accent) }
+#rua-harness figcaption { font-weight: 480; color: var(--muted); font-size: clamp(12px,2.15cqw,15px); padding-inline: 5% }
+@container (max-width: 370px) {
+  .tool-node { font-size: 11px; padding: .6em .75em }
+  .sim-labels { font-size: 11px }
+  .sim-labels span { font-size: 10.5px }
+}
 .method-controls {
   display: flex; align-items: center; gap: clamp(6px,2cqw,16px); padding: 9px 3%;
   border-top: 1px solid var(--line); background: #fcfafd;
@@ -584,6 +639,10 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   .pillars article { grid-template-columns: minmax(0,1fr); gap: 20px }
   .pillars h3 { margin: 6px 0 10px }
   .pillars .method-fact { margin-top: 10px }
+  #rua-harness { row-gap: 0 }
+  #rua-harness > div { display: contents }
+  #rua-harness .method-demo { margin: 16px 0 6px }
+  #rua-harness p + p { order: 1 }
 }
 
 /* Two excerpts from the same phone-placement trial. */
