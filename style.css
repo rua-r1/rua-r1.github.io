@@ -1058,7 +1058,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 .viewer-caption:has(+ .browse[hidden]) { padding-bottom: 22px }
 .viewer-caption:has(+ .browse[hidden]) label:has(#trial-next) { display: none }
 #viewer:has(.trial-playback:not([hidden])) { width: min(94vw,980px,100dvh) }
-#viewer:has(.trial-playback:not([hidden])) #player { height: auto; max-height: clamp(45dvh,94dvh - 265px,64dvh) }
+#viewer:has(.trial-playback:not([hidden])) #player { aspect-ratio: 16/9; height: auto; max-height: clamp(45dvh,94dvh - 265px,64dvh) }
 
 /* Overview, full-size figures and training environments */
 .gallery-note a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) }
@@ -1599,7 +1599,7 @@ table caption span {
 .film-row { display: flex; gap: clamp(14px,1.6vw,22px); margin-top: 16px }
 .film-row + .film-row { margin-top: clamp(20px,2vw,30px) }
 .film-row a { flex: 1 1 0; min-width: 0; color: var(--accent) }
-.film-frame { display: block; position: relative; isolation: isolate; aspect-ratio: 3/2; border-radius: 12px; background: var(--panel); overflow: hidden }
+.film-frame { display: block; position: relative; isolation: isolate; aspect-ratio: 16/9; border-radius: 12px; background: var(--panel); overflow: hidden }
 .film-wall { gap: 0; border-bottom: 1px solid var(--line) }
 .film-group { display: grid; grid-template-columns: 25% minmax(0,1fr); column-gap: 4%; border-top: 1px solid var(--line); padding-block: clamp(24px,2.5vw,36px) }
 .skill-copy { padding-top: 4px }
@@ -1613,8 +1613,6 @@ table caption span {
 }
 @media (max-width: 540px) {
   .film-group .film-row { grid-template-columns: minmax(0,1fr) }
-  .film-group .film-frame { aspect-ratio: 4/3 }
-  .film-group .wide .film-frame { aspect-ratio: 16/9 }
   .film-group .trial-film small { margin-top: 0 }
   #hardware .trial-actions { column-gap: 10px }
   .preview-speed { font-size: 12px }
