@@ -185,6 +185,8 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #soon-label svg { height: 15px; width: 15px }
 .arm-art { order: -1; position: relative; isolation: isolate; height: var(--arm-space); width: min(87vw,var(--arm-space) * 1.25) }
 #arm { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none }
+/* Leave room for the ground rings when the viewer tilts the arm. */
+.arm-art #arm { height: 112%; top: -6% }
 .arm-art::before { content: ""; position: absolute; left: 49%; top: 78%; width: 34%; height: 17%; background: radial-gradient(ellipse,#4b055721,transparent 68%); z-index: -1 }
 .grasp { position: absolute; left: 94%; bottom: 12%; color: var(--accent); background: #ffffffa6; width: 36px; height: 36px }
 .grasp svg { width: 16px; height: 16px; transition: transform .5s }
