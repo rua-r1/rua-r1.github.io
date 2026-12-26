@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#660874">
   <title>RUA-R1 | Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents</title>
-  <meta name="description" content="RUA-R1 learns to control robots through online reinforcement learning in seven simulators. See how simulator diversity changes transfer, sample efficiency and real-world performance.">
+  <meta name="description" content="RUA-R1 learns to control robots through online reinforcement learning in seven simulators. See how training across simulators improves generalization to new tasks and real robots.">
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=conclusion-1">
+  <link rel="stylesheet" href="style.css?v=transfer-focus-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=score-table-1"></script>
+  <script defer src="shared.js?v=transfer-focus-1"></script>
   <script defer src="hardware.js?v=robots-home-1"></script>
-  <script defer src="site.js?v=score-table-1"></script>
+  <script defer src="site.js?v=transfer-focus-1"></script>
   <script defer src="method.js?v=harness-dagpo-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=opening-2"></script>
@@ -540,10 +540,6 @@
               <strong id="inference-title">Inference on LIBERO-PRO</strong>
               <button type="button" class="round" aria-label="Close table" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
             </div>
-            <div class="view-switch" role="group" aria-label="Inference results">
-              <button type="button" aria-pressed="true" aria-controls="table-6">Model comparison</button>
-              <button type="button" aria-pressed="false" aria-controls="table-5">After 65 updates</button>
-            </div>
             <div id="table-6">
               <h4 id="efficiency-title">Success rates by model, action limit and inference budget</h4>
               <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
@@ -563,22 +559,6 @@
                 </table>
               </div>
               <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs. * PEAR uses 256k context.</p>
-            </div>
-            <div id="table-5" hidden>
-              <h4 id="action-sequences-title">Action sequences and token use</h4>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="Action sequences after 65 updates">
-                <table aria-labelledby="action-sequences-title">
-                  <caption><span>On LIBERO-PRO, the five-simulator policy uses all four actions in 66% of calls, compared with 40% for the policy trained on LIBERO alone.</span></caption>
-                  <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">Four actions</th><th scope="col">Actions / call</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Base</th><td>0</td><td>0</td><td>12.0%</td><td>1.88</td><td>1,597</td><td>40.8k</td></tr>
-                    <tr><th scope="row">1</th><td>65</td><td>66.6k</td><td>40.0%</td><td>2.94</td><td>471</td><td>14.4k</td></tr>
-                    <tr><th scope="row">2</th><td>65</td><td>42.5k</td><td>42.0%</td><td>2.92</td><td>424</td><td>12.5k</td></tr>
-                    <tr><th scope="row">5</th><td>65</td><td>24.7k</td><td>66.0%</td><td>3.47</td><td>360</td><td>12.0k</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <p>LIBERO episodes count training samples. The remaining columns describe behavior on LIBERO-PRO.</p>
             </div>
           </dialog>
         </section>
@@ -682,47 +662,10 @@
               </div>
             </div>
             <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
-            <figcaption class="scale-source">
-              <p class="scale-note">The solid line compares two 65-update runs on the same Goal, Spatial and Object tasks. The dashed line includes longer runs of 78 and 200 updates. With seven simulators, success rises from 93.3% to 95.3% on the altered tasks.</p>
-              <button class="text-btn study-link" data-study="scaling" aria-haspopup="dialog">View transfer study <svg aria-hidden="true"><use href="#more"/></svg></button>
-            </figcaption>
+            <figcaption class="scale-note">The solid line compares two 65-update runs on the same Goal, Spatial and Object tasks. The dashed line includes longer runs of 78 and 200 updates. With seven simulators, success rises from 93.3% to 95.3% on the altered tasks.</figcaption>
           </figure>
         </div>
 
-        <div class="scaling-evidence">
-          <h3>Sample efficiency and action sequences</h3>
-          <figure>
-            <h4>Training success at 25,000 LIBERO episodes</h4>
-            <dl class="bar-list">
-              <div style="--amount:60.7%"><dt>1 simulator</dt><dd>60.7%</dd></div>
-              <div style="--amount:76.5%"><dt>2 simulators</dt><dd>76.5%</dd></div>
-              <div class="highlight" style="--amount:85.2%"><dt>5 simulators</dt><dd>85.2%</dd></div>
-            </dl>
-            <figcaption>At the same number of LIBERO episodes, the five-simulator run scores <strong>24.5 points higher</strong>. It reaches 85% training success with 24,900 LIBERO episodes instead of 57,300, a <strong>2.3× gain</strong> in sample efficiency on LIBERO.</figcaption>
-          </figure>
-          <figure>
-            <h4>Commands using all four actions on LIBERO-PRO</h4>
-            <dl class="bar-list">
-              <div style="--amount:40%"><dt>1 simulator</dt><dd>40%</dd></div>
-              <div style="--amount:42%"><dt>2 simulators</dt><dd>42%</dd></div>
-              <div class="highlight" style="--amount:66%"><dt>5 simulators</dt><dd>66%</dd></div>
-            </dl>
-            <figcaption>After 65 updates, the five-simulator policy uses all four available actions in <strong>66% of commands</strong>. The policy trained on LIBERO alone does so in 40%.</figcaption>
-          </figure>
-        </div>
-
-        <div class="finding-row">
-          <div class="finding-copy">
-            <h3>Does training longer have the same effect?</h3>
-            <p>With five simulators, mean success stayed at <strong>71.4%</strong> from update 78 to 130. On matched LIBERO-PRO tasks, success barely changed (92.0% to 92.2%). The seven-simulator run also changed task sampling and reached <strong>95.3%</strong> on those tasks at update 200.</p>
-          </div>
-          <figure class="paper-figure">
-            <button class="expand" data-study="scaling" aria-haspopup="dialog" aria-label="Enlarge transfer gaps and LIBERO learning curves">
-              <i class="inline-plot"><img loading="lazy" width="2460" height="845" src="assets/figures/scaling.png?v=results-ood-1" alt="Matched transfer gaps and LIBERO success by training update and episode count"></i>
-            </button>
-            <figcaption>The left panel compares transfer at similar in-domain performance. The other panels track LIBERO success by training update and by the number of LIBERO episodes.</figcaption>
-          </figure>
-        </div>
         <dialog class="data-view" id="scaling-tables" aria-labelledby="scaling-tables-title">
           <div class="viewer-head">
             <strong id="scaling-tables-title">Scaling RL across simulators</strong>
@@ -748,7 +691,7 @@
                 </tbody>
               </table>
             </div>
-            <p>The curve uses the 78-update run for five simulators to match in-domain performance. The 130-update run tests whether longer training on the same simulators improves transfer.</p>
+            <p>The curve uses the 78-update run for five simulators to match in-domain performance. At 130 updates, mean success remained at 71.4% and success on matched LIBERO-PRO tasks rose from 92.0% to 92.2%. The seven-simulator run also changed task sampling.</p>
           </div>
           <div id="table-3" hidden>
             <h4 id="training-scale-title">Training environments, tasks and scenes</h4>

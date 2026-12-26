@@ -570,7 +570,7 @@ function observeSections() {
   }
   onArrival($$(`
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
-    .finding-row, .analysis-grid figure, .bar-list,
+    .analysis-grid figure, .bar-list,
     .trials-heading, .overview-lead .project-stats b,
     #figure-1, .pillars article, .curriculum h3,
     .stages article, .sim-mix a, .results-table, .table-scroll,

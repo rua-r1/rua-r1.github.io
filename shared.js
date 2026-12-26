@@ -295,12 +295,11 @@ for (const b of $$('[data-episode]')) {
 }
 
 const figureFile = key => 'assets/figures/' + key + '.png?v=' +
-  (['roadmap', 'transfer', 'scaling'].includes(key) ? 'results-ood-1' : 'final-1');
+  (['roadmap', 'transfer'].includes(key) ? 'results-ood-1' : 'final-1');
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
   roadmap:    [[28,10,54,80,0], [83,13,16.8,50,0]],
   transfer:   [[8,9,87,64,5]],
-  scaling:    [[5.7,22,25.5,63,0], [39,22,27,63,0], [70.5,22,28.5,63,0]],
   robustness: [[9.4,20,89.6,68,5]],
   efficiency: [[5.3,20,21.8,60.9,3], [33.4,24.5,21.6,56.4,3], [60.5,18.6,38.8,62.3,4]],
   reasoning:  [[5.7,17,93.5,70.6,8]],
@@ -428,8 +427,6 @@ const studies = {
   reasoning: ['General capabilities after robot training',
     'Across seven general benchmarks, mean accuracy stays nearly unchanged after robot training, moving from 81.82% to 81.96%.'],
   transfer: ['Success on LIBERO and LIBERO-PRO'],
-  scaling: ['Transfer on matched tasks and LIBERO sample efficiency',
-    'On matched tasks, LIBERO-PRO success trails LIBERO by 6.4 points with one simulator and exceeds it by 2.0 points with seven.'],
   physical: ['Task success and completion time on real robots',
     'Each model attempted the drawer and cup tasks ten times. All three models completed all three sorting trials. RUA-R1 averaged 67.5 seconds, compared with 96.0 for the base model (Qwen3.8-27B) and 207.3 for GPT-6 Astra.'],
   correction: ['Self-correction on RoboTwin 2.0',
