@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=graded-1">
+  <link rel="stylesheet" href="style.css?v=graded-1-inline">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=story-1"></script>
-  <script defer src="hardware.js?v=graded-1"></script>
+  <script defer src="hardware.js?v=all-robots-1"></script>
   <script defer src="site.js?v=story-1-ribbon-2"></script>
   <script defer src="method.js?v=grasp-1"></script>
   <script defer src="cube.js?v=showcase-1"></script>
@@ -94,7 +94,7 @@
   <script>
     // Keep links to the former inline gallery and walkthroughs working.
     function routeTaskLink() {
-      if (/^#(demos|gallery|cases|block-alignment|phone-case|paint-case|correction-case|real-world|demo-photos|trace-video|rollouts-[a-z0-9-]+)$/.test(location.hash)) {
+      if (/^#(demos|gallery|cases|block-alignment|phone-case|paint-case|correction-case|trace-video|rollouts-[a-z0-9-]+)$/.test(location.hash)) {
         location.replace('tasks.html' + location.hash);
       }
     }
@@ -749,7 +749,7 @@
     </section>
 
     <section id="hardware" class="chapter" aria-labelledby="hardware-title">
-      <div class="container">
+      <div class="container" id="real-world">
         <div class="trial-actions">
           <div class="label">05 &nbsp;/&nbsp; Real robots</div>
           <span class="preview-speed" hidden>4× previews</span>
@@ -758,59 +758,9 @@
           <h2 id="hardware-title">Zero-Shot Physical Deployment</h2>
           <p class="intro">We deploy simulation-trained RUA-R1 on <strong>four physical robot platforms</strong> without physical demonstrations or task-specific fine-tuning in simulation.</p>
         </div>
-        <div id="figure-10" class="film-wall">
-          <div class="film-group">
-            <div class="skill-copy">
-              <h3>Precise placement</h3>
-              <p>The gripper lines up a peg with a hole and a mug handle with a hook.</p>
-            </div>
-            <div class="film-row">
-              <a href="media/hardware/clips/insert-peg.mp4">Insert a peg</a>
-              <a href="media/hardware/clips/hang-mug.mp4">Hang a mug on a hook</a>
-            </div>
-          </div>
-          <div class="film-group">
-            <div class="skill-copy">
-              <h3>Two-arm coordination</h3>
-              <p>One gripper holds the object steady while the other twists the cube or pulls off the cap.</p>
-            </div>
-            <div class="film-row">
-              <a href="media/hardware/clips/rubiks-cube.mp4">Solve a Rubik’s Cube</a>
-              <a href="media/hardware/clips/uncap-pen.mp4">Uncap a pen</a>
-            </div>
-          </div>
-          <div class="film-group">
-            <div class="skill-copy">
-              <h3>Memory and planning</h3>
-              <p>Franka restores the original color order after a shuffle. YAM balances six pieces in a tower.</p>
-            </div>
-            <div class="film-row">
-              <a href="media/hardware/clips/block-order.mp4">Restore the block order</a>
-              <a href="media/hardware/clips/tower.mp4">Build a six-layer tower</a>
-            </div>
-          </div>
-          <div class="film-group">
-            <div class="skill-copy">
-              <h3>Mathematical reasoning</h3>
-              <p>Franka writes both roots of one equation. For the other, it marks the zeros before drawing the curve.</p>
-            </div>
-            <div class="film-row">
-              <a href="media/hardware/clips/quadratic.mp4">Solve x² − 2x − 2 = 0</a>
-              <a href="media/hardware/clips/parabola.mp4">Plot y = x² − 1</a>
-            </div>
-          </div>
-          <div class="film-group">
-            <div class="skill-copy">
-              <h3>Human interaction</h3>
-              <p>Two fingers request the red block, three the blue. In tic-tac-toe, the robot plays X and wins down the middle.</p>
-            </div>
-            <div class="film-row">
-              <a href="media/hardware/clips/hand-signals.mp4">Follow hand signals</a>
-              <a href="media/hardware/clips/tic-tac-toe.mp4">Play tic-tac-toe</a>
-            </div>
-          </div>
+        <div id="figure-10">
+          <div class="trial-grid" id="demo-photos"></div>
         </div>
-        <a class="btn browse-robots" href="tasks.html#real-world">All 26 real-robot videos <svg aria-hidden="true"><use href="#right"/></svg></a>
         <div class="trials-heading">
           <h3>Quantitative Success Rate and End-to-End Latency</h3>
           <p>We measured how often each model opened a drawer or nested two cups, and how long it took to move all the yellow objects onto a green plate.</p>
@@ -877,7 +827,6 @@
         </div>
         <div class="trial-takeaway">
           <p>All three models finished every sorting trial. RUA-R1 averaged <strong>67.5 seconds</strong> per run, a <strong>3.1× speedup</strong> over GPT-6 Astra and <strong>1.4×</strong> over Qwen3.8-27B.</p>
-          <a id="sorting-run" class="text-btn" href="media/hardware/clips/yellow-objects.mp4"><svg aria-hidden="true"><use href="#play"/></svg>Watch one run · 1:05</a>
         </div>
       </div>
     </section>

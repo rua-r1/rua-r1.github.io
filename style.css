@@ -1588,32 +1588,20 @@ table caption span {
   .sim-mix > a img { aspect-ratio: 2.1 }
 }
 
-/* Featured recordings on the project page and the full library on Tasks. */
+/* Real-robot recordings on the project and Tasks pages. */
 .trial-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; justify-content: space-between }
 #hardware .trial-actions { margin-bottom: 14px }
 #hardware .trial-actions .label { margin: 0 }
 .preview-speed { font-size: 13px; color: var(--muted) }
-.film-wall, .trial-grid { margin-top: clamp(26px,3vw,42px); display: grid; gap: clamp(32px,3.3vw,48px); scroll-margin-top: 24px }
-.film-group, .trial-grid figure { min-width: 0; scroll-margin-top: 22px }
-.film-group h3, .trial-grid figcaption { font: 600 clamp(19px,1.6vw,23px)/1.3 var(--display); letter-spacing: -.02em; color: var(--ink) }
+.trial-grid { margin-top: clamp(26px,3vw,42px); display: grid; gap: clamp(32px,3.3vw,48px); scroll-margin-top: 24px }
+.trial-grid figure { min-width: 0; scroll-margin-top: 22px }
+.trial-grid figcaption { font: 600 clamp(19px,1.6vw,23px)/1.3 var(--display); letter-spacing: -.02em; color: var(--ink) }
 .film-row { display: flex; gap: clamp(14px,1.6vw,22px); margin-top: 16px }
 .film-row + .film-row { margin-top: clamp(20px,2vw,30px) }
 .film-row a { flex: 1 1 0; min-width: 0; color: var(--accent) }
 .film-frame { display: block; position: relative; isolation: isolate; aspect-ratio: 16/9; border-radius: 12px; background: var(--panel); overflow: hidden }
-.film-wall { gap: 0; border-bottom: 1px solid var(--line) }
-.film-group { display: grid; grid-template-columns: 25% minmax(0,1fr); column-gap: 4%; border-top: 1px solid var(--line); padding-block: clamp(24px,2.5vw,36px) }
-.skill-copy { padding-top: 4px }
-.skill-copy h3 { color: var(--accent); text-wrap: balance }
-.skill-copy p { color: var(--muted); font-size: clamp(14px,1.12vw,16px); line-height: 1.6; margin-top: 10px; text-wrap: pretty }
-.film-group .film-row { margin-top: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
-@media (max-width: 900px) {
-  .film-group { grid-template-columns: 100%; row-gap: 16px }
-  .skill-copy { padding-top: 0 }
-  .skill-copy p { margin-top: 5px; max-width: 68ch }
-}
+#hardware .trial-grid figcaption { color: var(--accent); margin: 0 }
 @media (max-width: 540px) {
-  .film-group .film-row { grid-template-columns: minmax(0,1fr) }
-  .film-group .trial-film small { margin-top: 0 }
   #hardware .trial-actions { column-gap: 10px }
   .preview-speed { font-size: 12px }
 }
@@ -1629,23 +1617,21 @@ table caption span {
 .trial-film:is(:hover,:focus-visible) strong { color: var(--accent) }
 .trial-film:is(:hover,:focus-visible) .film-play { background: var(--accent) }
 .trial-film:is(:hover,:focus-visible) .film-frame::after { box-shadow: inset 0 0 0 2px var(--accent) }
-.browse-robots { display: flex; width: fit-content; color: var(--accent); margin: clamp(26px,3vw,40px) auto 0 }
-.browse-robots:hover svg, .example-link:hover svg { translate: 4px 0 }
+.example-link:hover svg { translate: 4px 0 }
 .robot-jumps { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; font-size: 14px; font-weight: 520; color: var(--accent) }
 .robot-jumps a { border-bottom: 1px solid var(--line); padding-block: 4px }
 .robot-jumps a:hover { border-color: currentColor }
 .example-link { margin: 32px auto 0; display: flex; width: fit-content; white-space: normal; text-align: center; color: var(--accent); line-height: 1.5 }
-.trial-takeaway { display: flex; align-items: center; gap: 14px 36px; font-size: 15px; margin-top: 24px; padding: 18px 22px; background: var(--panel); border-left: 3px solid var(--accent) }
-#sorting-run { color: var(--accent); gap: 5px; flex-shrink: 0 }
-#sorting-run svg { width: 14px; height: 14px }
-#sorting-run:hover { text-decoration: underline; text-underline-offset: 3px }
+.trial-takeaway { font-size: 15px; margin-top: 24px; padding: 18px 22px; background: var(--panel); border-left: 3px solid var(--accent) }
 @media (prefers-reduced-motion: no-preference) {
   .film-frame video, .film-frame::after, .trial-film strong, .film-play { transition: opacity .24s, color .2s, background-color .2s, box-shadow .2s }
 }
 @media (max-width: 700px) {
   .film-row { flex-wrap: wrap; gap: 18px 12px; margin-top: 12px }
   .film-row:has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
-  .trial-takeaway { flex-direction: column; align-items: start }
+  .trial-grid figure:has(.film-row + .film-row) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px }
+  .trial-grid figure:has(.film-row + .film-row) figcaption { grid-column: 1/-1 }
+  .trial-grid figure:has(.film-row + .film-row) .film-row { display: contents }
   .film-row:has(> :nth-child(3):last-child) > :first-child { flex: 0 0 100% }
   .film-frame { border-radius: 8px }
   .film-play { bottom: 6px; right: 6px; padding: 4px 6px; font-size: 11px }

@@ -9,7 +9,7 @@
   };
   const revision = '?v=graded-1';
 
-  // The project page highlights two examples per skill. Tasks lists every recording once.
+  // Both pages use the same groups and playback order.
   const skills = [
     {
       id: 'precision', title: 'Precise placement',
@@ -86,7 +86,8 @@
   ];
 
   const grid = $('#demo-photos');
-  const films = new Map();
+  const jumps = $('.robot-jumps');
+  const playlist = [];
   for (const { id, title, rows } of skills) {
     const group = document.createElement('figure');
     group.id = 'skill-' + id;
@@ -100,34 +101,16 @@
         const preview = `media/hardware/previews/${key}.mp4${revision}`;
         // Only the original ARX recordings with separate stills need an exposure boost.
         const look = robot === 'arx' && photo ? 'brightness(1.15)' : '';
-        films.set(src, { robot: setups[robot], task, time, poster, preview, src: src + revision, look });
-        if (grid) strip.insertAdjacentHTML('beforeend', `<a href="${src}"></a>`);
+        playlist.push({ robot: setups[robot], task, time, poster, preview, src: src + revision, look });
+        strip.append(document.createElement('a'));
       }
-      if (grid) group.append(strip);
+      group.append(strip);
     }
-    if (grid) {
-      grid.append(group);
-      $('.robot-jumps').insertAdjacentHTML('beforeend', `<a href="#${group.id}">${title}</a>`);
-    }
+    grid.append(group);
+    jumps?.insertAdjacentHTML('beforeend', `<a href="#${group.id}">${title}</a>`);
   }
-
-  function linkPlayer(link, items, i) {
-    link.href = items[i].src;
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      trialSpeed.value = '1';
-      openViewer(items, i, 'hardware', link);
-    };
-  }
-
-  // This one recording illustrates the timed task. The accompanying chart reports three trials.
-  const run = $('#sorting-run');
-  if (run) linkPlayer(run, [films.get(run.getAttribute('href'))], 0);
 
   const cards = $$('.film-row a');
-  const playlist = cards.map(card => films.get(card.getAttribute('href')));
   const speedNote = $('.preview-speed');
   const visible = new Set();
   let enabled = !reduced && !navigator.connection?.saveData;
@@ -152,7 +135,14 @@
       video.classList.add('playing');
       speedNote.hidden = false;
     };
-    linkPlayer(card, playlist, i);
+    card.href = playlist[i].src;
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      trialSpeed.value = '1';
+      openViewer(playlist, i, 'hardware', card);
+    };
     return video;
   });
   const frames = cards.map(card => card.querySelector('.film-frame'));
@@ -200,7 +190,7 @@
   }
 
   function relight() {
-    const film = films.get(player.getAttribute('src')?.split('?')[0]);
+    const film = playlist.find(item => item.src === player.getAttribute('src'));
     player.style.filter = film && player.readyState > 1 ? film.look : '';
   }
   for (const type of ['loadstart', 'loadeddata', 'emptied']) player.addEventListener(type, relight);
