@@ -40,9 +40,9 @@
     {
       id: 'stacking', title: 'Stacking cubes',
       films: [
+        ['tower', 'yam', 'Build a six-layer tower', '5:10', 'demo_r4_c1'],
         ['stack-blocks', 'dual-franka', 'Stack three blocks by color', '1:24'],
-        ['arx-stack', 'arx', 'Stack three blocks with two arms', '0:43'],
-        ['tower', 'yam', 'Build a six-layer tower', '5:10', 'demo_r4_c1']
+        ['arx-stack', 'arx', 'Stack three blocks with two arms', '0:43']
       ]
     },
     {
