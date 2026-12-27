@@ -473,19 +473,19 @@
 
   const scenes = {
     harness: { duration:15.1, steps:[
-      [0, 'Setups', 'One policy controls a single arm in MuJoCo, two arms in SAPIEN and a brush in Unity.'],
-      [4, 'Align', 'The rings mark the tools. The recorded targets use the same axes (X forward, Y left, Z up).'],
-      [9, 'Execute', 'Each simulator runs the commands with its own controller and physics, then returns feedback.']
+      [0, 'Observe', 'RUA-R1 starts with camera views. It can request a fresh image without moving the robot.'],
+      [4, 'Locate', 'The rings mark the grippers and brush tip. Motion targets use the same axes in centimeters, relative to the arm base or the midpoint between two bases.'],
+      [9, 'Act', 'One call can combine move_to and set_gripper commands. Each simulator reports the outcome.']
     ]},
     dagpo: { draw:dagpo, duration:24, poster:14.8, steps:[
       [0, 'Rollouts', 'In this example, v1 issues the grasp command. Faster trials advance the policy to v3 before the red cube lifts.'],
-      [6, 'Two ratios', 'At the start of the update, r = 1 even if w ≠ 1. Policy lag alone cannot trigger proximal clipping.'],
-      [15.2, 'Update', 'IcePop masks tokens with w outside [0.2, 5]. Truncated importance sampling caps the other weights at 2. Only r enters the proximal clip.']
+      [6, 'Two ratios', 'Compare the old policy with the snapshot to measure lag. Compare the live policy with that same snapshot to measure the update.'],
+      [15.2, 'Update', 'The lag ratio determines which tokens to keep and how much weight to give them. DAGPO clips the update ratio separately.']
     ]},
     batch: { draw:batch, duration:13.4, steps:[
       [0, 'Collect', 'Each square is a group of eight attempts at one task.'],
-      [3.2, 'Reserve', 'The first 66 slots guarantee every simulator a place.'],
-      [7.8, 'Fill', 'Fill 62 more slots in arrival order. Skip simulators at their cap.']
+      [3.2, 'Reserve', 'In Stage 2, the minimum quotas reserve 66 of the 128 group slots across seven simulators.'],
+      [7.8, 'Fill', 'The next 62 groups enter in arrival order, skipping simulators that have reached their cap.']
     ]}
   };
 
@@ -495,7 +495,7 @@
     const tool = figure.querySelector('.tool-node span');
     const details = [...figure.querySelectorAll('.sim-labels span')];
     const labels = [
-      ['Camera views', 'Single arm', 'Dual arms', 'Paintbrush'],
+      ['view_env', 'Single arm', 'Dual arms', 'Paintbrush'],
       [tool.textContent, ...details.map(el => el.textContent)],
       ['execute_actions', 'Place a bottle', 'Stack blocks', 'Paint a rainbow']
     ];

@@ -76,9 +76,9 @@ new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) film.pause();
 }, {rootMargin: '-65px 0px 0px'}).observe(film);
 
-// Each pair of examples plays together while its section is visible.
+// Play the two RoboUniverse examples together while they are visible.
 if (!reduced && !navigator.connection?.saveData) {
-  for (const pair of $$('.transfer-clips, .behavior-pair')) {
+  for (const pair of $$('.transfer-clips')) {
     const clips = pair.querySelectorAll('video');
     let inView = false;
     const syncPair = () => {
@@ -235,7 +235,8 @@ const comparisonNote = $('#comparison-note');
 const defaultNote = comparisonNote.textContent;
 const protocolNotes = {
   lento: 'Lento used LIBERO-130 and RUA-R1 used the standard 40 tasks. On the two LIBERO-PRO subsets both evaluated (Position and Task), RUA-R1 scored 82.1% and Lento scored 81.3% (+0.8 pp).',
-  pyr: 'On LIBERO-PRO, PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.'
+  pyr: 'PyRUA-Coder’s 195 rollout batches correspond to 390 optimizer steps. It reports 800 LIBERO-PRO trials. RUA-R1 uses 780 valid trials.',
+  pear: 'PEAR reports LIBERO at step 225 and RoboLab-120 and RoboDojo at step 340. The starred results use its native 256k context.'
 };
 function drawResults() {
   const key = baseline.value;
@@ -411,19 +412,20 @@ const mix = trainingClips.map((ep, i) => {
 });
 const curve = $('#curve');
 const original = runColumn(3), shifted = runColumn(4), gaps = runColumn(5);
-// The y-axis spans -10 to 0 percentage points. Zero means the two scores match.
-const chartY = gap => -gap / 10;
-for (const tick of [-10, -8, -6, -4, -2, 0]) {
+// Figure 5(a) spaces the training configurations equally and shows parity at 0 pp.
+const chartX = i => 0.09 + 0.82 * i / (configs.length - 1);
+const chartY = gap => (2 - gap) / 12;
+for (const tick of [2, 0, -2, -4, -6, -8, -10]) {
   const label = document.createElement('span');
-  label.textContent = signed(tick).replace('.0', '');
+  label.textContent = String(tick).replace('-', '−');
   label.style.top = chartY(tick) * 100 + '%';
   curve.append(label);
 }
 const marks = configs.map(({sims},i) => {
   const n = sims.length;
   const b = document.createElement('button');
-  b.innerHTML = '<i></i><span>' + n + '</span>';
-  b.style.left = (n-1)/.06 + '%';
+  b.innerHTML = '<i></i><span>' + n + '-Sim</span>';
+  b.style.left = chartX(i) * 100 + '%';
   b.onclick = () => selectConfig(i);
   b.onpointerenter = e => { if (e.pointerType === 'mouse') selectConfig(i); };
   b.onkeydown = e => {
@@ -453,7 +455,7 @@ function selectConfig(i) {
   $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
   $('#scale-id').textContent = original[i].toFixed(1) + '%';
   $('#scale-ood').textContent = shifted[i].toFixed(1) + '%';
-  $('#curve-rule').style.left = marks[i].style.left;
+  $('#scale-context').textContent = runs[i].dataset.note;
 }
 const gapPath = gaps.map((gap,i) => {
   const marker = marks[i].firstChild;
@@ -461,11 +463,9 @@ const gapPath = gaps.map((gap,i) => {
   marker.style.top = chartY(gap) * 100 + '%';
   marker.dataset.score = signed(gap);
   marks[i].setAttribute('aria-label', n + (n === 1 ? ' simulator, ' : ' simulators, ') + signed(gap) + ' percentage points');
-  return (n-1)*100 + ',' + chartY(gap)*240;
+  return chartX(i)*600 + ',' + chartY(gap)*240;
 });
-// Only the first two runs have the same update budget.
-$('#trend').setAttribute('d', 'M' + gapPath.slice(0, 2).join(' L'));
-$('#longer-runs').setAttribute('d', 'M' + gapPath.slice(1).join(' L'));
+$('#trend').setAttribute('d', 'M' + gapPath.join(' L'));
 selectConfig(calm ? 3 : 0);
 
 // Animate each section once on entry and finish at the reported values.
@@ -575,7 +575,7 @@ if (!calm) {
 function observeSections() {
   // In manual mode, draw the plots once without starting any autoplay.
   if (calm) {
-    onArrival($$('.bar-list, .chart-area'));
+    onArrival($$('.bar-list'));
     return;
   }
   onArrival($$(`
@@ -585,7 +585,7 @@ function observeSections() {
     #figure-1, .pillars article, .curriculum h3,
     .stages article, .sim-mix a, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
-    .transfer-clips, .recovery, .cite-tools
+    .transfer-clips, .grasp-task, .cite-tools
   `), target => {
     if (target.matches('.project-stats b')) countUp(target);
     if (target === tableScroll) {
