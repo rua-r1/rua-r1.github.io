@@ -295,16 +295,16 @@ for (const b of $$('[data-episode]')) {
 }
 
 const figureFile = key => 'assets/figures/' + key + '.png?v=' +
-  (key === 'roadmap' ? 'results-ood-1' : 'final-1');
+  (['roadmap', 'robustness', 'efficiency', 'recovery'].includes(key) ? 'paper-results-3' : 'final-1');
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
   roadmap:    [[28,10,54,80,0], [83,13,16.8,50,0]],
-  robustness: [[9.4,20,89.6,68,5]],
-  efficiency: [[5.3,20,21.8,60.9,3], [33.4,24.5,21.6,56.4,3], [60.5,18.6,38.8,62.3,4]],
+  robustness: [[7.6,20,91,65.6,5]],
+  efficiency: [[5.3,20,21.8,66.4,3], [33.4,20,21.6,66.4,3], [61,20,38.2,66.4,4]],
   reasoning:  [[5.7,17,93.5,70.6,8]],
   physical:   [[4.8,21,25.6,61.6,3], [38,21,25.8,61.6,3], [73.5,21,25.4,61.6,3]],
   optimization: [[6.4,25,40.6,58.5,0], [56.7,25,41.7,58.5,0]],
-  recovery:   [[7,11,44.5,78.5,0], [63,11,36.5,78.5,2]]
+  recovery:   [[6.1,19.5,42.7,65.7,0], [57.9,19.5,41,65.7,2]]
 };
 // Animate the plot regions in the enlarged view.
 function revealPlots(art, plots) {
@@ -418,11 +418,11 @@ const studies = {
   optimization: ['Training dynamics across both stages',
     'DAGPO learns from differences in reward between attempts. The share of groups with identical rewards fell from 55.3% at the end of Stage 1 to below 39% in Stage 2.'],
   roadmap: ['Effects of the interface, simulator diversity and inference budget',
-    'With Qwen3.8-27B, switching from the bare interface to RUA-Harness raises mean success from 4.1% to 19.9%. Online RL brings it to 80.0%. The right panel tracks token use on LIBERO-PRO.'],
+    'With Qwen3.8-27B, switching from the bare interface to RUA-Harness raises mean success from 4.1% to 19.9%. Online RL brings it to 74.9%. The right panel tracks token use on LIBERO-PRO.'],
   robustness: ['LIBERO-PRO success by type of change',
-    'On LIBERO-PRO, RUA-R1 succeeds on 84.9% of trials with new task goals and 93.5% with rephrased instructions.'],
+    'On LIBERO-PRO, RUA-R1 succeeds on 81.1% of trials with new task goals and 90.0% with rephrased instructions.'],
   efficiency: ['Action limits and inference budgets on LIBERO-PRO',
-    'Increasing the turn limit from 40 to 100 and the context window from 64k to 128k tokens increases success by 4.7 percentage points for the base model, 8.5 for the single-simulator policy and 14.3 for RUA-R1.'],
+    'Increasing the turn limit from 40 to 100 and the context window from 64k to 128k tokens increases success by 4.7 percentage points for the base model, 3.9 for the single-simulator policy and 9.8 for RUA-R1.'],
   reasoning: ['General capabilities after robot training',
     'Across seven general benchmarks, mean accuracy stays nearly unchanged after robot training, moving from 81.82% to 81.96%.'],
   physical: ['Task success and completion time on real robots',
@@ -432,7 +432,7 @@ const studies = {
   phone: ['Phone placement on RoboTwin 2.0',
     'RUA-R1 tilts its wrist by 45° to place the phone on the stand. It succeeds in all five trials, while the base model succeeds in none.'],
   recovery: ['Recovery on matched LIBERO-PRO tasks',
-    'From one to seven training simulators, success after an empty grasp rises from 60.6% to 81.4%. After a stalled move, it rises from 84.4% to 94.4%. The right panel compares reasoning tokens on routine turns and turns after an error.']
+    'From one to seven training simulators, success after an empty grasp rises from 59.3% to 70.2%. After a stalled move, it rises from 80.4% to 89.0%. The right panel compares reasoning tokens on routine turns and turns after an error.']
 };
 for (const button of $$('[data-study]')) {
   const key = button.dataset.study;

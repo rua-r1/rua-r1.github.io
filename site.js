@@ -99,9 +99,9 @@ if (!reduced && !navigator.connection?.saveData) {
 // Table 2 follows the key order in names. Missing entries indicate that the paper reports no comparable score.
 const scores = {
   bare:   [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5],
-  ours:   [89.0, 88.3, 66.7, 75.9, 13.7, 76.4, 66.8, 42.0, 34.0],
+  ours:   [89.0, 83.8, 66.7, 60.2, 13.7, 69.6, 64.5, 42.0, 26.5],
   lento:  [85.4, 81.3, 63.3, 64.0],
-  stage1: [82.5, 78.5, 67.9, 54.2, 12.2, 73.0, 65.0, 37.9, 23.0],
+  stage1: [78.5, 73.2, 65.0, 47.0, 12.2, 68.2, 63.6, 37.9, 24.0],
   base:   [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5],
   pear:   [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0],
   pyr:    [88.5, 80.6, 61.2, 57.1, 34.1],
@@ -115,8 +115,8 @@ const rows = [
   ['Qwen3.8-27B (PEAR Bare-EEF)', 'bare', 4.1, 'Base'],
   ['PEAR-27B', 'pear', 48.1, 'RL (340)'],
   ['Qwen3.8-27B (RUA-Harness)', 'base', 19.9, 'Base'],
-  ['RUA-R1 (Stage 1)', 'stage1', 70.8, 'RL (65)'],
-  ['RUA-R1 (Stage 2)', 'ours', 80.0, 'RL (200)']
+  ['RUA-R1 (Stage 1)', 'stage1', 65.9, 'RL (65)'],
+  ['RUA-R1 (Stage 2)', 'ours', 74.9, 'RL (200)']
 ];
 const baseline = $('#baseline');
 const means = Object.fromEntries(rows.map(([,key,mean]) => [key,mean]));
@@ -234,7 +234,7 @@ const scoreRows = Object.entries(names).map(([key,name],i) => {
 const comparisonNote = $('#comparison-note');
 const defaultNote = comparisonNote.textContent;
 const protocolNotes = {
-  lento: 'Lento used LIBERO-130 and RUA-R1 used the standard 40 tasks. On the two LIBERO-PRO subsets both evaluated (Position and Task), RUA-R1 scored 86.2% and Lento scored 81.3% (+4.9 pp).',
+  lento: 'Lento used LIBERO-130 and RUA-R1 used the standard 40 tasks. On the two LIBERO-PRO subsets both evaluated (Position and Task), RUA-R1 scored 82.1% and Lento scored 81.3% (+0.8 pp).',
   pyr: 'On LIBERO-PRO, PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.'
 };
 function drawResults() {
@@ -411,9 +411,9 @@ const mix = trainingClips.map((ep, i) => {
 });
 const curve = $('#curve');
 const original = runColumn(3), shifted = runColumn(4), gaps = runColumn(5);
-// The y-axis spans -8 to +4 percentage points. Zero means the two scores match.
-const chartY = gap => (4 - gap) / 12;
-for (const tick of [-8, -6, -4, -2, 0, 2]) {
+// The y-axis spans -10 to 0 percentage points. Zero means the two scores match.
+const chartY = gap => -gap / 10;
+for (const tick of [-10, -8, -6, -4, -2, 0]) {
   const label = document.createElement('span');
   label.textContent = signed(tick).replace('.0', '');
   label.style.top = chartY(tick) * 100 + '%';

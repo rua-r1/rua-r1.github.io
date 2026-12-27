@@ -11,9 +11,9 @@
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="style.css?v=project-film-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=sim-transfer-1"></script>
+  <script defer src="shared.js?v=paper-results-3"></script>
   <script defer src="hardware.js?v=robot-skills-3"></script>
-  <script defer src="site.js?v=project-film-1"></script>
+  <script defer src="site.js?v=paper-results-3"></script>
   <script defer src="method.js?v=harness-dagpo-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -262,7 +262,7 @@
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
             <h2>Does scaling RL across simulators <span>improve generalization?</span></h2>
             <p class="intro">A policy trained in a single simulator can depend on its physics, cameras or grippers. To vary all three, we trained RUA-R1 across <strong>7 simulators, 5 physics engines and 10 robot embodiments</strong>. We used online RL on <strong>332 tasks across 13,890 scenes</strong> without expert demonstrations.</p>
-            <p class="intro">RUA-R1 achieved <strong>88.3% success on <span class="model">LIBERO-PRO</span></strong> despite changes to objects, layouts, instructions and goals. The same policy transferred to an unseen simulator and <strong>four real robot setups</strong> without fine-tuning.</p>
+            <p class="intro">RUA-R1 achieved <strong>83.8% success on <span class="model">LIBERO-PRO</span></strong> despite changes to objects, layouts, instructions and goals. The same policy transferred to an unseen simulator and <strong>four real robot setups</strong> without fine-tuning.</p>
             <div class="project-stats" role="group" aria-label="Training scale">
               <a href="#table-3" aria-haspopup="dialog"><b>7</b><span>Training simulators</span></a>
               <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Physics engines</span></a>
@@ -278,7 +278,7 @@
           <figure id="figure-1" class="paper-figure">
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Overview of RUA-R1">
             <i class="overview-map">
-                <img loading="lazy" src="assets/figures/overview.png?v=final-1" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
+                <img loading="lazy" src="assets/figures/overview.png?v=paper-results-3" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
               <svg viewBox="0 0 1098 618" aria-hidden="true">
                 <rect x="8.5" y="8.5" width="350" height="389" rx="10" pathLength="1"/>
                 <rect x="365" y="4" width="368" height="397" rx="10" pathLength="1"/>
@@ -287,7 +287,7 @@
               </svg>
             </i>
             </button>
-            <figcaption><span>RUA-R1 trains in simulation (a) and transfers to real robots (b). Panel (c) shows earlier Lento scores. The updated results are 73.5% across four benchmarks and 81.3% on the two LIBERO-PRO subsets Lento evaluated.</span></figcaption>
+            <figcaption><span>RUA-R1 trains in simulation (a) and transfers to real robots (b). The charts in (c) use the scores from the paper’s results tables. Lento’s LIBERO-PRO score covers only the Position and Task subsets.</span></figcaption>
           </figure>
         </div>
       </div>
@@ -449,10 +449,10 @@
               <thead></thead><tbody></tbody>
             </table>
           </div>
-          <p class="rl-gain">With the same robot interface, online RL raised mean success on the four shared benchmarks from <strong>19.9% to 80.0%</strong> (+60.1 percentage points).</p>
+          <p class="rl-gain">With the same robot interface, online RL raised mean success on the four shared benchmarks from <strong>19.9% to 74.9%</strong> (+55.0 percentage points).</p>
           <div id="table-notes">
             <div>
-              <p><strong>Evaluation protocols.</strong> Lento uses LIBERO-130. RUA-R1 uses the standard 40-task LIBERO suite. On the Position and Task subsets of LIBERO-PRO, Lento scores 81.3% and RUA-R1 scores 86.2%. The RUA-R1 score in the table covers <button id="figure-5" data-study="robustness" aria-haspopup="dialog" aria-label="View success by type of change on LIBERO-PRO">all four subsets</button>. PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.</p>
+              <p><strong>Evaluation protocols.</strong> Lento uses LIBERO-130. RUA-R1 uses the standard 40-task LIBERO suite. On the Position and Task subsets of LIBERO-PRO, Lento scores 81.3% and RUA-R1 scores 82.1%. The RUA-R1 score in the table covers <button id="figure-5" data-study="robustness" aria-haspopup="dialog" aria-label="View success by type of change on LIBERO-PRO">all four subsets</button>. PyRUA-Coder reports 800 trials and RUA-R1 uses 780 valid initial states.</p>
               <p><strong>Training.</strong> SFT counts demonstrations and RL counts training steps. PyRUA-Coder’s 195 rollout batches correspond to 390 optimizer steps. PEAR reports LIBERO at step 225 and RoboLab-120 and RoboDojo at step 340.</p>
             </div>
             <p><b>—</b> Not reported <span><b>†</b> Closed weights</span><span><b>*</b> Rerun with PEAR’s native 256k context</span></p>
@@ -499,7 +499,7 @@
               <h3 id="scale-heading">How does RL scale across simulators?</h3>
               <a class="table-link" href="#table-4" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>Training runs and scores</a>
             </div>
-            <p class="intro">We held training at 65 updates and added two RoboDojo tasks to LIBERO. LIBERO’s average batch share fell from 100% to 63.8%, yet the drop in success on altered tasks shrank by <strong>81%</strong>.</p>
+            <p class="intro">At 65 updates, adding two RoboDojo tasks raised success on matched LIBERO-PRO tasks from <strong>85.1% to 86.6%</strong>. Success on the original LIBERO tasks stayed at 93.3%.</p>
           </div>
           <div id="scaling" class="study-panel">
             <div class="cycle-slot"><h3>Transfer on matched tasks</h3></div>
@@ -515,8 +515,8 @@
                 <div class="chart-area">
                   <div id="curve" role="group" aria-label="Success change by number of training simulators. Select a point for details.">
                     <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M0 40H600 M0 120H600 M0 160H600 M0 200H600 M0 240H600" class="grid-lines"/>
-                      <path d="M0 80H600" class="zero-line" vector-effect="non-scaling-stroke"/>
+                      <path d="M0 48H600 M0 96H600 M0 144H600 M0 192H600 M0 240H600" class="grid-lines"/>
+                      <path d="M0 0H600" class="zero-line" vector-effect="non-scaling-stroke"/>
                       <path id="trend" pathLength="1" vector-effect="non-scaling-stroke"/>
                       <path id="longer-runs" vector-effect="non-scaling-stroke"/>
                     </svg>
@@ -526,7 +526,7 @@
                 </div>
               </div>
               <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
-              <figcaption class="scale-note">The solid line compares two runs with 65 updates each. The dashed line includes longer runs of 78 and 200 updates. With seven simulators, success reached 93.3% on the original tasks and 95.3% on the altered tasks.</figcaption>
+              <figcaption class="scale-note">The solid line compares two runs of 65 updates each. The dashed line adds the five-simulator run (104 updates) and the seven-simulator run (200 updates). The gap narrowed by about 68% from one to seven simulators.</figcaption>
             </figure>
           </div>
 
@@ -543,15 +543,15 @@
               <h4 id="scaling-results-title">Success rates by number of training simulators</h4>
               <div class="data-scroll" role="region" tabindex="0" aria-label="Scaling results by training run">
                 <table aria-labelledby="scaling-results-title">
-                  <caption><span>Mean (4) uses the same four benchmarks as the main results. The gap compares LIBERO-PRO with LIBERO on matched Spatial, Object and Goal tasks only.</span></caption>
+                  <caption><span>Mean (4) uses the same four benchmarks as the main results. The gap compares LIBERO-PRO with LIBERO on matched Spatial, Object and Goal tasks only. Reported gaps can differ by 0.1 pp from the difference between rounded scores.</span></caption>
                   <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">Mean (4)</th><th scope="col">LIBERO subset</th><th scope="col">PRO subset</th><th scope="col">Gap (pp)</th><th scope="col">Full LIBERO</th><th scope="col">Full PRO</th></tr></thead>
                   <tbody>
                     <tr><th scope="row">Base</th><td>0</td><td>19.9</td><td>17.3</td><td>18.3</td><td>+1.0</td><td>13.0</td><td>15.0</td></tr>
-                    <tr data-curve><th scope="row">1</th><td>65</td><td>67.3</td><td>94.7</td><td>88.3</td><td>−6.4</td><td>81.5</td><td>79.0</td></tr>
-                    <tr data-curve><th scope="row">2</th><td>65</td><td>68.6</td><td>92.7</td><td>91.5</td><td>−1.2</td><td>82.0</td><td>83.1</td></tr>
-                    <tr data-curve><th scope="row">5</th><td>78</td><td>71.4</td><td>92.7</td><td>92.0</td><td>−0.7</td><td>81.5</td><td>80.5</td></tr>
-                    <tr><th scope="row">5</th><td>130</td><td>71.4</td><td>96.7</td><td>92.2</td><td>−4.5</td><td>84.0</td><td>82.4</td></tr>
-                    <tr data-curve><th scope="row">7</th><td>200</td><td>80.0</td><td>93.3</td><td>95.3</td><td>+2.0</td><td>89.0</td><td>88.3</td></tr>
+                    <tr data-curve><th scope="row">1</th><td>65</td><td>65.4</td><td>93.3</td><td>85.1</td><td>−8.3</td><td>80.0</td><td>74.4</td></tr>
+                    <tr data-curve><th scope="row">2</th><td>65</td><td>66.9</td><td>93.3</td><td>86.6</td><td>−6.7</td><td>80.5</td><td>75.8</td></tr>
+                    <tr data-curve><th scope="row">5</th><td>104</td><td>69.1</td><td>95.3</td><td>89.5</td><td>−5.8</td><td>81.0</td><td>76.8</td></tr>
+                    <tr><th scope="row">5</th><td>130</td><td>70.5</td><td>98.7</td><td>89.7</td><td>−9.0</td><td>85.0</td><td>78.8</td></tr>
+                    <tr data-curve><th scope="row">7</th><td>200</td><td>74.9</td><td>93.3</td><td>90.7</td><td>−2.7</td><td>89.0</td><td>83.8</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -615,7 +615,7 @@
         <section id="transfer-tests" class="study-lead sub-lead" aria-labelledby="transfer-heading">
           <div>
             <h3 id="transfer-heading">Transfer to RoboUniverse</h3>
-            <p class="intro">We tested RUA-R1 without fine-tuning in RoboUniverse, a simulator excluded from training. Using the same robot interface, RUA-R1 achieved a success rate <strong>23.5 percentage points</strong> higher than the base model’s.</p>
+            <p class="intro">We tested RUA-R1 without fine-tuning in RoboUniverse, a simulator excluded from training. Using the same robot interface, RUA-R1 achieved a success rate <strong>16.0 percentage points</strong> higher than the base model’s.</p>
           </div>
           <div class="transfer-clips">
             <button data-episode="robouniverse-01" aria-haspopup="dialog" aria-label="Watch the Franka arm turn a stove knob in RoboUniverse">
@@ -655,7 +655,7 @@
             <h2 id="analysis-title">Inference efficiency</h2>
             <a class="table-link" href="#table-6" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>LIBERO-PRO data</a>
           </div>
-          <p class="intro">In simulation, RUA-R1 uses <strong>78.5% fewer tokens</strong> per <span class="model">LIBERO-PRO</span> episode than <span class="model">PEAR-27B</span> and achieves a higher success rate (88.3% vs. 67.6%).</p>
+          <p class="intro">In simulation, RUA-R1 uses <strong>70.6% fewer tokens</strong> per <span class="model">LIBERO-PRO</span> episode than <span class="model">PEAR-27B</span> and achieves a higher success rate (83.8% vs. 67.6%).</p>
         </div>
         <div class="analysis-grid" id="result-figures">
           <figure id="figure-2">
@@ -663,9 +663,9 @@
             <p>Tokens per LIBERO-PRO episode</p>
             <dl class="bar-list">
               <div style="--amount:100%"><dt>PEAR-27B</dt><dd>47.0k</dd></div>
-              <div class="highlight" style="--amount:21.49%"><dt>RUA-R1</dt><dd>10.1k</dd></div>
+              <div class="highlight" style="--amount:29.36%"><dt>RUA-R1</dt><dd>13.8k</dd></div>
             </dl>
-            <figcaption>RUA-R1 averages <strong>442 tokens per turn</strong>, compared with 2,879 for PEAR-27B.</figcaption>
+            <figcaption>RUA-R1 averages <strong>498 tokens per turn</strong>, compared with 2,879 for PEAR-27B.</figcaption>
           </figure>
           <figure id="figure-8">
             <h3><button class="chart-detail" data-study="efficiency" aria-label="See the effects of action limits and inference budgets" aria-haspopup="dialog">Inference budget<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
@@ -673,11 +673,11 @@
             <table class="budget-study">
               <thead><tr><th scope="col">Budget</th><th scope="col">40 turns<br>64k</th><th scope="col">100 turns<br>128k</th></tr></thead>
               <tbody>
-                <tr><th scope="row">LIBERO-PRO</th><td>74.0%</td><td>88.3%</td></tr>
-                <tr><th scope="row">RoboTwin 2.0</th><td>55.0%</td><td>75.9%</td></tr>
+                <tr><th scope="row">LIBERO-PRO</th><td>74.0%</td><td>83.8%</td></tr>
+                <tr><th scope="row">RoboTwin 2.0</th><td>55.0%</td><td>60.2%</td></tr>
               </tbody>
             </table>
-            <figcaption>With the same model weights, a larger budget raises success by <strong>14.3 points</strong> on LIBERO-PRO and <strong>20.9 points</strong> on RoboTwin 2.0.</figcaption>
+            <figcaption>With the same model weights, a larger budget raises success by <strong>9.8 points</strong> on LIBERO-PRO and <strong>5.2 points</strong> on RoboTwin 2.0.</figcaption>
           </figure>
         </div>
         <dialog class="data-view" id="inference-tables" aria-labelledby="inference-title">
@@ -689,17 +689,17 @@
             <h4 id="efficiency-title">Success rates by model, action limit and inference budget</h4>
             <div class="data-scroll" role="region" tabindex="0" aria-label="Inference efficiency on LIBERO-PRO">
               <table class="efficiency-data" aria-labelledby="efficiency-title">
-                <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 88.3% and reduces mean turns from 38.0 to 22.9.</span></caption>
+                <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 83.8% and reduces mean turns from 38.0 to 27.7.</span></caption>
                 <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">PEAR-27B*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
                   <tr><th scope="row">Qwen3.8-27B</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
-                  <tr><th scope="row">RUA-R1 (Stage 1)</th><td>78.5%</td><td>33.3</td><td>360</td><td>12.0k</td><td>3.47</td><td>22.1%</td><td>0.1%</td></tr>
-                  <tr><th scope="row">RUA-R1 (Stage 2)</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
+                  <tr><th scope="row">RUA-R1 (Stage 1)</th><td>73.2%</td><td>37.5</td><td>366</td><td>13.7k</td><td>3.50</td><td>27.2%</td><td>0.0%</td></tr>
+                  <tr><th scope="row">RUA-R1 (Stage 2)</th><td>83.8%</td><td>27.7</td><td>498</td><td>13.8k</td><td>3.01</td><td>13.2%</td><td>0.0%</td></tr>
                   <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
                   <tr><th scope="row">2 actions</th><td>77.3%</td><td>39.7</td><td>385</td><td>15.3k</td><td>1.77</td><td>10.5%</td><td>0.3%</td></tr>
                   <tr><th scope="row">4 actions, 64k, 40 turns</th><td>74.0%</td><td>18.3</td><td>359</td><td>6.6k</td><td>3.05</td><td>12.7%</td><td>0.0%</td></tr>
-                  <tr><th scope="row">4 actions, 128k, 100 turns</th><td>88.3%</td><td>22.9</td><td>442</td><td>10.1k</td><td>2.98</td><td>10.1%</td><td>0.1%</td></tr>
+                  <tr><th scope="row">4 actions, 128k, 100 turns</th><td>83.8%</td><td>27.7</td><td>498</td><td>13.8k</td><td>3.01</td><td>13.2%</td><td>0.0%</td></tr>
                 </tbody>
               </table>
             </div>
@@ -804,13 +804,13 @@
           <figcaption>
             <div class="meta">LIBERO-PRO</div>
             <h3>Recovery after a missed grasp</h3>
-            <p>In a separate study, we analyzed 590 LIBERO-PRO episodes across the Spatial, Object and Goal subsets. Among episodes with a missed grasp, success rose from <strong>60.6%</strong> with LIBERO alone to <strong>81.4%</strong> with seven training simulators.</p>
-            <p>After a missed grasp or a stalled move, RUA-R1 used <strong>27% more reasoning tokens</strong> on the next turn, averaging 409 compared with 323 on routine turns.</p>
+            <p>In a separate study, we analyzed 590 LIBERO-PRO episodes across the Spatial, Object and Goal subsets. Among episodes with a missed grasp, success rose from <strong>59.3%</strong> with LIBERO alone to <strong>70.2%</strong> with seven training simulators.</p>
+            <p>After a missed grasp or a stalled move, RUA-R1 used <strong>25% more reasoning tokens</strong> on the next turn, averaging 440 compared with 351 on routine turns.</p>
             <button class="text-btn study-link" data-study="recovery" aria-haspopup="dialog" id="see-recovery">View the recovery study <svg aria-hidden="true"><use href="#more"/></svg></button>
           </figcaption>
           <div class="recovery-plot">
             <div class="recovery-gain">
-              <div><strong>+20.8</strong> percentage points</div>
+              <div><strong>+10.9</strong> percentage points</div>
               <svg viewBox="0 0 200 96" aria-hidden="true">
                 <path d="M4 86H196" class="bench"/>
                 <path d="M45 40 Q92 -8 152 40" class="retry"/>
@@ -823,15 +823,15 @@
               </svg>
             </div>
             <dl>
-              <div style="--rate:60.6%"><dt>LIBERO only</dt><dd>60.6%</dd></div>
-              <div style="--rate:81.4%"><dt>Seven simulators</dt><dd>81.4%</dd></div>
+              <div style="--rate:59.3%"><dt>LIBERO only</dt><dd>59.3%</dd></div>
+              <div style="--rate:70.2%"><dt>Seven simulators</dt><dd>70.2%</dd></div>
             </dl>
           </div>
         </figure>
       </div>
       <section id="conclusion" class="container" aria-labelledby="conclusion-title">
         <h3 id="conclusion-title">Conclusion</h3>
-        <p><strong>Scaling RL across simulators improved generalization.</strong> With both runs fixed at 65 updates, adding a second simulator narrowed the success gap between matched LIBERO and <span class="model">LIBERO-PRO</span> tasks from 6.4 to 1.2 percentage points. The policy trained in seven simulators also transferred to four real robot setups without fine-tuning.</p>
+        <p><strong>Scaling RL across simulators improved generalization.</strong> With both runs fixed at 65 updates, adding a second simulator narrowed the success gap between matched LIBERO and <span class="model">LIBERO-PRO</span> tasks from 8.3 to 6.7 percentage points. The policy trained in seven simulators also transferred to four real robot setups without fine-tuning.</p>
       </section>
     </section>
     <section id="citation" class="chapter">
