@@ -52,6 +52,20 @@ function drawWaves(canvas) {
 const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
 waveObserver.observe($('#waves'));
 
+// Keep the poster clear until the first play. Native controls work without JS.
+const filmStart = $('#film-start');
+film.controls = false;
+filmStart.hidden = false;
+filmStart.onclick = () => {
+  filmStart.hidden = true;
+  film.controls = true;
+  film.focus({preventScroll:true});
+  film.play().catch(() => {
+    film.controls = false;
+    filmStart.hidden = false;
+  });
+};
+
 // Give the project film priority over background previews.
 cycleChecks.push(() => {
   if (document.hidden || $('dialog[open]')) film.pause();

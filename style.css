@@ -194,19 +194,13 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 @media (min-height: 860px) and (min-width: 840px) {
   .hero-lead { padding-bottom: 1.4dvh }
 }
-/* The video source replaces the cover when the project film is released. */
 #project-film { max-width: min(864px,115svh); margin-block: clamp(20px,3vw,40px) clamp(32px,4vw,56px); scroll-margin-top: 24px }
-.media-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px }
 #film-title { font-size: clamp(19px,1.6vw,22px); color: var(--ink); letter-spacing: -.022em }
-.release { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font-size: 14px; font-weight: 550 }
-.release::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--soft) }
-#film { position: relative; width: 100%; aspect-ratio: 16/9; margin-top: 22px; overflow: hidden; border-radius: 20px; background: #24152c; box-shadow: 0 15px 40px -20px #42105448 }
-#film > video:not([src]), #film > video[src] + .film-cover, .film-feature:has(video[src]) .release { display: none }
-#film > video, .film-cover, .film-cover > img:first-child { width: 100%; height: 100% }
-.film-cover > img:first-child { object-fit: cover }
-.film-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,#130621cf,transparent 48%),linear-gradient(100deg,#30054521,transparent 72%) }
-.film-logo { position: absolute; z-index: 1; bottom: 6.5%; left: 4%; width: 31%; height: auto; filter: brightness(0) invert(1) }
-.film-cover span { position: absolute; bottom: 8%; right: 5%; z-index: 1; color: white; font: 500 clamp(12px,1vw,15px) var(--mono); letter-spacing: .04em }
+#film { position: relative; width: 100%; aspect-ratio: 16/9; margin-top: 16px; overflow: hidden; border-radius: 10px; background: #0b0e10 }
+#film > video { width: 100%; height: 100% }
+#film-start { position: absolute; inset: 0; outline-offset: -3px }
+#film-start .film-play { background: var(--accent); font-size: clamp(12px,1.1vw,15px) }
+#film-start:is(:hover,:focus-visible) .film-play { background: var(--dark) }
 #showcase {
   container-type: inline-size; scroll-margin-top: 12px;
   display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 20px;
@@ -257,9 +251,6 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .reel-controls svg { width: 17px; height: 17px }
 #motion { color: var(--accent); border: none }
 #motion svg { width: 14px; height: 14px }
-@media (max-width: 840px) {
-  #film { margin-top: 10px; border-radius: 15px }
-}
 @media (width < 720px) {
   #showcase { grid-template-columns: minmax(0,1fr); text-align: center; scroll-margin-top: 0 }
   #showcase .tasks-link { grid-area: auto; justify-self: center; margin-top: 9px }
@@ -1712,11 +1703,6 @@ table caption span {
   .trial-playback :is(.select, a) { font-size: 13px }
 }
 
-.film-note { margin-top: 12px; font-size: 14px; color: var(--muted) }
-.film-feature:has(video[src]) .film-note { display: none }
-.film-note a { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 550 }
-.film-note svg { width: 15px; height: 15px }
-.film-note a:hover svg { translate: 0 3px }
 #correction-case strong { color: var(--accent) }
 @media (max-width: 515px) {
   .tasks-page .brand { width: 26px; grid-template-columns: 1fr }
@@ -2115,10 +2101,8 @@ figcaption { line-height: 1.55 }
 }
 
 /* Media. Flat frames, hairline borders and no depth effects. */
-#figure-1 .expand, .method-demo, #film { box-shadow: none }
+#figure-1 .expand, .method-demo { box-shadow: none }
 .method-demo { border-radius: 12px }
-.release::before { box-shadow: none }
-#film { margin-top: 16px; border-radius: 10px }
 .pillars h3 { font-size: clamp(21px,1.8vw,26px) }
 .stat { font-size: clamp(46px,4.6vw,66px) }
 

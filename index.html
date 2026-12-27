@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=yellow-block-1">
+  <link rel="stylesheet" href="style.css?v=project-film-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=sim-transfer-1"></script>
   <script defer src="hardware.js?v=robot-skills-3"></script>
-  <script defer src="site.js?v=sim-transfer-1"></script>
+  <script defer src="site.js?v=project-film-1"></script>
   <script defer src="method.js?v=harness-dagpo-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -244,20 +244,16 @@
       </div>
     </section>
     <section id="project-film" class="container film-feature" aria-labelledby="film-title">
-      <div class="media-bar">
-        <h2 id="film-title">Project film</h2>
-        <span class="release">Coming soon</span>
-      </div>
+      <h2 id="film-title">Project film</h2>
       <div id="film">
-        <!-- Set src="media/project.mp4" on this player when the three-minute film is released. -->
-        <video controls playsinline preload="metadata" aria-label="RUA-R1 project film"></video>
-        <div class="film-cover">
-          <img loading="lazy" src="media/hardware/trials/demo_r2_c2.jpg" width="1200" height="900" alt="Two Franka arms turning a puzzle cube">
-          <img class="film-logo" src="assets/rua-r1.png" alt="RUA-R1" width="2376" height="576">
-          <span>03:00</span>
-        </div>
+        <video controls playsinline preload="none" width="1920" height="1080"
+          poster="media/project.webp" src="media/project.mp4" aria-label="RUA-R1 project film">
+          <a href="media/project.mp4">Watch the RUA-R1 project film</a>
+        </video>
+        <button id="film-start" type="button" aria-label="Play the RUA-R1 project film, 3 minutes 27 seconds" hidden>
+          <span class="film-play"><svg aria-hidden="true"><use href="#play"/></svg>3:27</span>
+        </button>
       </div>
-      <p class="film-note"><a href="#hardware">Watch RUA-R1 on real robots <svg aria-hidden="true"><use href="#down"/></svg></a></p>
     </section>
     <section id="overview" class="chapter">
       <div class="container">
