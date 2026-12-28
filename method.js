@@ -580,78 +580,85 @@
   }
 
 
-  // Stage 2 limits from the paper. The last field is one possible allocation, not run data.
+  // Stage 2: simulator, scene color, min/max groups per 128 (Table 8), mean share in % (Appendix B).
   const pools = [
-    ['LIBERO',       '#70358d', 20,43,43],
-    ['Meta-World',   '#a765bc',  6,12,12],
-    ['ManiSkill 3',  '#5664bf',  4,10,10],
-    ['RoboTwin 2.0', '#377eb0', 20,47,32],
-    ['ArkPaint',    '#13837f',  4, 8, 6],
-    ['RoboLab-120',  '#cb7331', 10,34,20],
-    ['RoboDojo',     '#bc4d62',  2,14, 5]
+    ['LIBERO',       '#70358d', 20,43,32.3],
+    ['Meta-World',   '#a765bc',  6,12, 8.5],
+    ['ManiSkill 3',  '#5664bf',  4,10, 6.8],
+    ['RoboTwin 2.0', '#377eb0', 20,47,34.0],
+    ['ArkPaint',     '#13837f',  4, 8, 5.9],
+    ['RoboLab-120',  '#cb7331', 10,34, 7.8],
+    ['RoboDojo',     '#bc4d62',  2,14, 4.6]
   ];
-  // Interleave sources in each pass to illustrate parallel arrivals.
-  function arrivals(extra,start,end) {
-    return pools.flatMap(([, ,min,cap,count],row)=>{
-      const n = extra ? Math.min(count,cap)-min : min;
-      const finish = extra && count===cap ? end-1.4 : end;
-      return Array.from({length:n},(_,i)=>({ row, at:mix(start,finish,(i+.5)/n) }));
-    }).sort((a,b)=>a.at-b.at);
-  }
-  const batchSlots = [...arrivals(false,.3,2.8), ...arrivals(true,3.95,6.6)];
 
+  // A schematic arrival order, not a measured baseline. In this example the cap leaves
+  // 21 more places for RoboTwin and RoboDojo. Never interpolate these counts into run data.
+  const arrivalExample = [64,12,10,15,6,20,1];
+  const quotaExample =   [43,12,10,32,6,20,5];
   function batch(d,t) {
-    const {c,w,box,oval,path,text} = d;
-    const compact = w<530;
-    const margin = compact ? 12 : 22;
-    const left = margin+(compact ? 110 : 117);
-    const gate = w*.535, mid = w*.775;
-    const pitch = Math.min(16,w*.024);
-    const yOf = row=>67+row*31;
-    const counts = pools.map(()=>0);
-    const flying = [];
-    let total = 0;
-    text('Stage 2 example',margin,28,15,ink,620,'left');
-    text('Training batch',mid,28,15,ink,620);
-    path([[margin,46],[w-margin,46]],line);
-    path([[gate,57],[gate,263]],'#ded6e9',2);
-    // Each cell is one group. Reserve the first 66 before accepting other arrivals.
-    batchSlots.forEach(({row,at},i)=>{
-      const x = mid + (i%16-7.5)*pitch, y = 164+(Math.floor(i/16)-3.5)*pitch;
-      const color = pools[row][1];
-      const f = ease(t,at,at+.58);
-      const size = pitch*.78;
-      if (f===1) { total++; counts[row]++; }
-      box(x-size/2,y-size/2,size,size,size*.2,f===1 ? color : i<66 ? color+'32' : '#eeebf2');
-      if (f>0 && f<1) flying.push({x,y,row,color,f});
-    });
-    pools.forEach(([name,color,min,max],row)=>{
-      const y = yOf(row), count = counts[row];
-      const full = count===max;
-      const stop = gate-(compact ? 12 : 76);
-      oval(margin+4,y,4,4,color);
-      text(name,margin+16,y,compact?12:14,ink,550,'left');
-      path([[left,y],[stop,y]],line,3);
-      path([[left,y],[mix(left,stop,count/max),y]],color,3);
-      const mark = mix(left,stop,min/max);
-      path([[mark,y-5],[mark,y+5]],color,1.4);
-      if (!compact) text(count+' / '+max,gate-38,y,13,full ? plum : muted,full?700:550);
-      if (full) {
-        box(gate-8,y-8,16,16,5,color);
-        for (const dx of [-3.5,1.5]) box(gate+dx,y-4,2,8,1,'white');
-      } else oval(gate,y,5,5,count>=min ? color:'white',color,1.5);
-    });
-    if (!compact) text('Used / cap',gate-38,28,13,muted);
-    for (const {x,y,row,color,f} of flying) {
-      const px = mix(gate,x,f);
-      const sy = Math.min(230,Math.max(yOf(row),102));
-      const py = mix(yOf(row),sy,1-(1-f)**6)+(y-sy)*f*f;
-      path([[px-7,py-7*f*(y-sy)/(x-gate)],[px,py]],color+'60',3);
-      oval(px,py,4,4,color,'white',1.25);
+    const {c,w,text,box,path,oval} = d;
+    const small = w<510, margin = small?12:23;
+    const left = margin+(small?112:135), right = w-margin-(small?63:77);
+    const x = percent=>mix(left,right,percent/50);
+    const share = groups=>100*groups/128;
+    const limits = ease(t,1.84,2.35), adjust = ease(t,2.42,3.65);
+    const measured = t>=4.85;
+    const reveal = measured ? ease(t,4.85,5.22) : 1-ease(t,4.53,4.85);
+    const title = measured?'Mean batch share':t<2?'Without quotas':'With DAGPO quotas';
+    text(title,margin,20,small?17:19,ink,670,'left');
+    text(measured?'Stage 2 · Measured':'Illustration',w-margin,20,small?12:14,
+      measured?teal:'#956019',610,'right');
+
+    // All seven rows use one axis. Numbers appear only for the measured shares.
+    const range = (a,b,y,h)=>{
+      box(a,y-h,b-a,2*h,2,'#cceee9');
+      for (const pos of [a,b]) path([[pos,y-h],[pos,y+h]],teal,1.45);
+    };
+    if (limits) {
+      c.save();
+      c.globalAlpha = limits;
+      range(margin,margin+19,47,5);
+      text(small?'Quotas':'Quota range',margin+26,47,small?11:12,teal,600,'left');
+      c.restore();
     }
-    text(total+' / 128',mid,74,compact?22:26,plum,690);
-    const state = total===128?'Ready to train':t<3.95?'Reserve 66 groups':'Fill 62 open slots';
-    text(state,mid,250,compact?13:15,total===128 ? teal : muted,600);
+    for (let tick=0;tick<=50;tick+=10) {
+      path([[x(tick),59],[x(tick),243]],tick?'#ebe6ef':'#d0c5d6');
+      if (measured) text(tick+'%',x(tick),47,small?10.5:12,muted,520);
+    }
+    pools.forEach(([name,,min,cap,mean],i)=>{
+      const y = 71+i*27;
+      const before = arrivalExample[i], after = quotaExample[i];
+      const changed = before!==after;
+      const color = measured||changed?plum:'#b3a5be';
+      const value = measured ? mean : share(mix(before,after,adjust))*ease(t,.06,1.05);
+      text(name,margin,y,small?12.5:14.5,ink,measured||changed?590:500,'left');
+      c.save();
+      c.globalAlpha = limits;
+      range(x(share(min)),x(share(cap)),y,8);
+      c.globalAlpha = reveal;
+      const tip = x(value);
+      if (!measured && adjust && before>cap) {
+        // Retain the original extent long enough to see how much the cap removes.
+        c.save();
+        c.setLineDash([3,4]);
+        path([[tip,y],[x(share(before)),y]],'#b19bb7',2);
+        c.restore();
+      }
+      box(left,y-3.5,tip-left,7,3.5,color);
+      if (measured) {
+        oval(tip,y,4.4,4.4,plum,'white',1.15);
+        text(mean.toFixed(1)+'%',w-margin,y,small?13:15,plum,670,'right');
+      } else if (changed) {
+        const faster = before>cap;
+        const label = t<2 ? (faster?'Faster':'Slower') : (faster?'Capped':'↑ More');
+        c.globalAlpha *= t<2 ? 1-limits : ease(t,2.55,3.5);
+        text(label,w-margin,y,small?12:13,t<2?muted:teal,610,'right');
+      }
+      c.restore();
+    });
+    const note = measured?'100% of steady-state updates met all 7 quotas':
+      t<2?'Fast arrivals can crowd out slower simulators':'Each simulator gets a minimum share and a cap';
+    text(note,w/2,266,small?12.5:15,measured?teal:ink,610);
   }
 
   // The robot and the shared GPU timeline run on the same clock. Its pose holds during the update.
@@ -815,8 +822,8 @@
     dagpo: { duration:28.8, poster:6.45, steps:[
       [0, 'Two ratios', 'The policy can change before a trial ends. A frozen snapshot separates this lag from the current update.',policyRatios,
         'The lag ratio divides snapshot probability by sampling probability. The update ratio divides live probability by snapshot probability. Lag ratios outside 0.2 to 5 are masked. Token weights are capped at 2. The clipped update term uses 0.80 to 1.28.'],
-      [12.5, 'Batch balance', 'Each square represents eight trials. After 66 reserved groups, 62 more enter in arrival order up to each simulator’s cap.',batch,
-        'Example allocation. Only groups from simulators still below their cap can fill the remaining places.'],
+      [12.5, 'Batch balance', 'In Stage 2, DAGPO reserves 66 of 128 group slots. The remaining 62 fill in arrival order up to each simulator’s cap.',batch,
+        'Illustration followed by measured Stage 2 mean shares. '+pools.map(([name,,,,mean])=>name+' '+mean.toFixed(1)+'%').join(', ')+'. All steady-state updates met all seven quotas.'],
       [20.9, 'Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Skills with a recent success rate of 10–85% get full sampling weight.',curriculum,
         'Updates 1–65 sample uniformly in five simulators. Updates 66–200 prioritize skills with intermediate success rates across seven simulators.']
     ]},
