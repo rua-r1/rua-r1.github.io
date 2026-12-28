@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=grasp-clips-1">
+  <link rel="stylesheet" href="style.css?v=inference-budget-plot-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-spring-1"></script>
@@ -666,16 +666,35 @@
           </figure>
           <figure id="figure-8">
             <h3>Test-time scaling</h3>
-            <p>RUA-R1 success by turn limit and context length</p>
-            <table class="budget-study">
-              <thead><tr><th scope="col">Benchmark</th><th scope="col">40 turns<br>64k</th><th scope="col">100 turns<br>128k</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">LIBERO-PRO</th><td>74.0%</td><td>83.8%</td></tr>
-                <tr><th scope="row">RoboTwin 2.0</th><td>55.0%</td><td>60.2%</td></tr>
-                <tr><th scope="row">RoboUniverse</th><td>23.5%</td><td>26.5%</td></tr>
-              </tbody>
-            </table>
-            <figcaption>With RUA-R1’s weights fixed, increasing both limits improves success on all three benchmarks shown here. On LIBERO-PRO, the gain is <strong>9.8 percentage points</strong>.</figcaption>
+            <p>RUA-R1 success rate at two inference budgets</p>
+            <div class="budget-chart">
+              <div class="budget-key" aria-hidden="true"><span>40 turns · 64k context</span><span>100 turns · 128k context</span></div>
+              <dl class="budget-pairs">
+                <div style="--low: 74%; --high: 83.8%">
+                  <dt>LIBERO-PRO</dt>
+                  <dd>
+                    <span class="budget-point"><span class="budget-sr">At 40 turns with 64k context, </span><b>74.0%</b></span>
+                    <span class="budget-point high"><span class="budget-sr">At 100 turns with 128k context, </span><b>83.8%</b></span>
+                  </dd>
+                </div>
+                <div style="--low: 55%; --high: 60.2%">
+                  <dt>RoboTwin 2.0</dt>
+                  <dd>
+                    <span class="budget-point"><span class="budget-sr">At 40 turns with 64k context, </span><b>55.0%</b></span>
+                    <span class="budget-point high"><span class="budget-sr">At 100 turns with 128k context, </span><b>60.2%</b></span>
+                  </dd>
+                </div>
+                <div style="--low: 23.5%; --high: 26.5%">
+                  <dt>RoboUniverse</dt>
+                  <dd>
+                    <span class="budget-point"><span class="budget-sr">At 40 turns with 64k context, </span><b>23.5%</b></span>
+                    <span class="budget-point high"><span class="budget-sr">At 100 turns with 128k context, </span><b>26.5%</b></span>
+                  </dd>
+                </div>
+              </dl>
+              <div class="budget-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+            </div>
+            <figcaption>With RUA-R1’s weights fixed, the larger budget improved success on all three benchmarks. The largest gain was <strong>9.8 percentage points</strong> on LIBERO-PRO.</figcaption>
           </figure>
         </div>
         <dialog class="data-view" id="inference-tables" aria-labelledby="inference-title">

@@ -1150,16 +1150,44 @@ figcaption { margin-top: 8px; font-size: 13px }
   content: ""; position: absolute; inset: 2px 35%; border: 1px solid var(--chip-side);
   transform: skewX(-56deg); opacity: .6;
 }
-.budget-study { width: 100%; margin-top: 18px; border-collapse: collapse; text-align: right; font-size: 13px; line-height: 1.32; font-variant-numeric: tabular-nums }
-.budget-study :is(th,td) { padding: 6px 3px; border-bottom: 1px solid var(--line) }
-.budget-study th { color: var(--muted); font-weight: 500 }
-.budget-study [scope=row], .budget-study th:first-child { text-align: left }
-.budget-study td:last-child { color: var(--accent); font-weight: 620 }
+.budget-chart {
+  --name-width: 102px; --name-gap: 12px; --open-dot: #807187;
+  align-self: center; margin-top: 16px; font-variant-numeric: tabular-nums;
+}
+.budget-key { display: flex; flex-wrap: wrap; gap: 5px 20px; color: var(--muted); font-size: 13px }
+.budget-key span { display: inline-flex; align-items: center; gap: 7px }
+.budget-key span::before, .budget-point::before {
+  content: ""; box-sizing: border-box; width: 9px; height: 9px; border: 2px solid var(--open-dot); border-radius: 50%; background: var(--bg);
+}
+.budget-key span:last-child::before, .budget-point.high::before { background: var(--accent); border-color: var(--accent) }
+.budget-pairs { display: grid; gap: 4px; margin: 11px 0 0 }
+.budget-pairs > div { display: grid; grid-template-columns: var(--name-width) minmax(0,1fr); gap: var(--name-gap); align-items: center }
+.budget-pairs dt { color: var(--ink); font-size: 14px; font-weight: 550; line-height: 1.25 }
+.budget-pairs dd { position: relative; height: 48px; margin: 0 }
+.budget-pairs dd::before, .budget-pairs dd::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%) }
+.budget-pairs dd::before { left: 0; right: 0; height: 1px; background: var(--line) }
+.budget-pairs dd::after { left: var(--low); width: calc(var(--high) - var(--low)); height: 3px; background: var(--accent) }
+.budget-point { position: absolute; z-index: 1; top: 50%; left: var(--low); color: var(--muted) }
+.budget-point::before { position: absolute; transform: translate(-50%,-50%) }
+.budget-point b { position: absolute; top: 7px; transform: translateX(-50%); font-size: 13px; line-height: 1.15; font-weight: 500 }
+.budget-point.high { left: var(--high); color: var(--accent) }
+.budget-point.high b { top: auto; bottom: 7px; font-weight: 680 }
+.budget-axis {
+  display: grid; grid-template-columns: 1fr auto 1fr; margin-left: calc(var(--name-width) + var(--name-gap));
+  color: var(--secondary); font-size: 11px; line-height: 1.4;
+}
+.budget-axis span:last-child { text-align: right }
+.budget-sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+@media (max-width: 480px) {
+  .budget-key { gap: 4px 12px; font-size: 12px }
+  .budget-pairs { gap: 10px; margin-top: 16px }
+  .budget-pairs > div { grid-template-columns: minmax(0,1fr); gap: 1px }
+  .budget-axis { margin-left: 0 }
+}
 .trial-results .bar-list { font-size: clamp(12px,1vw,14px) }
 @media (max-width: 940px) {
   .analysis-grid { grid-template-columns: minmax(0,1fr); gap: 32px }
   .analysis-grid figcaption { margin-top: 14px }
-  .budget-study { font-size: 14px }
 }
 
 .curriculum { grid-column: 1 / -1; min-width: 0 }
