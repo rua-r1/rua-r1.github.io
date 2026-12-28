@@ -9,6 +9,27 @@
   };
   const revision = '?v=franka-camera-1';
 
+  // Use the same hardware names in the overview and the video gallery.
+  const hint = $('.config-hint');
+  const trigger = hint.querySelector('button');
+  const tooltip = $('#robot-setups');
+  tooltip.textContent = Object.values(setups).join('\n');
+
+  function showSetups() {
+    tooltip.hidden = false;
+    const spaceAbove = trigger.getBoundingClientRect().top - $('header').getBoundingClientRect().bottom;
+    tooltip.classList.toggle('below', spaceAbove < tooltip.offsetHeight + 10);
+  }
+  function hideSetups() { tooltip.hidden = true; }
+
+  hint.onpointerenter = e => { if (e.pointerType === 'mouse') showSetups(); };
+  hint.onpointerleave = e => { if (e.pointerType === 'mouse' && !trigger.matches(':focus-visible')) hideSetups(); };
+  trigger.onfocus = () => { if (trigger.matches(':focus-visible')) showSetups(); };
+  trigger.onblur = hideSetups;
+  trigger.onclick = () => tooltip.hidden ? showSetups() : hideSetups();
+  document.addEventListener('pointerdown', e => { if (!hint.contains(e.target)) hideSetups(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSetups(); });
+
   // The player follows the display order of the skill groups.
   const skills = [
     {

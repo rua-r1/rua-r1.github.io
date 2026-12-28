@@ -9,10 +9,10 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=side-grasp-1">
+  <link rel="stylesheet" href="style.css?v=overview-configs-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-trials-1"></script>
-  <script defer src="hardware.js?v=real-robot-trials-1"></script>
+  <script defer src="hardware.js?v=overview-configs-1"></script>
   <script defer src="site.js?v=real-robot-trials-1"></script>
   <script defer src="method.js?v=sim-nine-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
@@ -255,9 +255,14 @@
         <div class="overview-lead">
           <div>
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
-            <h2>Does scaling RL across simulators <span>improve generalization?</span></h2>
-            <p class="intro">Even thousands of tasks can share the same physics if they run in one simulator. We trained a single policy with online RL across seven simulators with different physics, cameras and robots. Training required no expert demonstrations.</p>
-            <p class="intro">The policy handled changes to familiar tasks better as training became more diverse. RUA-R1 reached <strong>83.8% success on LIBERO-PRO</strong>, which tests those changes. It also transferred to an unseen simulator and <strong>four real robot setups</strong> without fine-tuning.</p>
+            <div>
+              <h2>Does scaling RL across simulators <span>improve generalization?</span></h2>
+              <p class="intro">Even after extensive training in one simulator, a policy may rely on that simulator’s physics and camera setup. A robot that reliably grasps an object may miss it when the camera moves.</p>
+            </div>
+            <div class="overview-answer">
+              <p class="intro">We used online RL to train a single policy, RUA-R1, across seven simulators without expert demonstrations. RUA-Harness standardizes perception and control, DAGPO stabilizes asynchronous updates, and RUA-Infra schedules trials across fast and slow simulators.</p>
+              <p class="intro">As we added simulators, changes to familiar tasks had less impact on success. RUA-R1 achieved <strong>83.8% zero-shot success on LIBERO-PRO</strong>. Without fine-tuning, the same policy ran in RoboUniverse, an unseen simulator, and on <span class="config-hint"><button type="button" aria-describedby="robot-setups">four robot configurations</button><span id="robot-setups" role="tooltip" hidden></span></span> in the real world.</p>
+            </div>
             <div class="project-stats" role="group" aria-label="Training scale">
               <a href="#table-3" aria-haspopup="dialog"><b>7</b><span>Training simulators</span></a>
               <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Physics engines</span></a>

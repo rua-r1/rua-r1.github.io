@@ -2044,6 +2044,25 @@ figcaption { line-height: 1.55 }
 .overview-lead h2 span { display: inline }
 .overview-lead .intro { margin: 14px 0 0; max-width: 44em; font-size: clamp(16px,1.2vw,18px); line-height: 1.6; text-wrap: pretty }
 .overview-lead .intro + .intro { margin-top: .9em }
+.config-hint { position: relative; display: inline-block }
+.config-hint button {
+  color: var(--accent); font-weight: 620; cursor: help;
+  text-decoration: underline dotted; text-underline-offset: .22em; text-decoration-thickness: 1px;
+}
+#robot-setups {
+  position: absolute; z-index: 4; inset: auto 0 calc(100% + 8px);
+  padding: 10px 14px; border-radius: 10px; background: var(--ink); color: #fff;
+  font-size: 13px; font-weight: 500; line-height: 1.75; white-space: pre-line;
+  box-shadow: 0 6px 18px #21192b24;
+}
+#robot-setups::before {
+  content: ""; position: absolute; left: calc(50% - 5px); bottom: -5px;
+  width: 10px; height: 10px; rotate: 45deg; background: inherit;
+}
+#robot-setups::after { content: ""; position: absolute; inset: 100% 0 auto; height: 9px }
+#robot-setups.below { inset: calc(100% + 8px) 0 auto }
+#robot-setups.below::before { top: -5px }
+#robot-setups.below::after { inset: auto 0 100% }
 .overview-lead .project-stats {
   --digits: clamp(24px,2.6vw,36px);
   width: 100%; margin-top: clamp(26px,3vw,40px); padding-top: 18px; border-top: 1px solid var(--line);
@@ -2063,9 +2082,8 @@ figcaption { line-height: 1.55 }
 @media (min-width: 960px) {
   .overview-lead > div { grid-template-columns: 43% 1fr; column-gap: 6%; align-items: start }
   .overview-lead > div > :is(.label,.project-stats) { grid-column: 1/-1 }
-  .overview-lead h2 { grid-row: 2 / span 2 }
-  .overview-lead .intro { grid-column: 2; max-width: none }
-  .overview-lead h2 + .intro { margin-top: 3px }
+  .overview-lead .intro { max-width: none }
+  .overview-answer .intro:first-child { margin-top: 3px }
   .study-lead { align-items: start }
 }
 
