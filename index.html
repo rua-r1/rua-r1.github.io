@@ -268,7 +268,7 @@
               <p class="intro">Even after extensive training in one simulator, a policy may rely on that simulator’s physics and camera setup. A robot that reliably grasps an object may miss it when the camera moves.</p>
             </div>
             <div class="overview-answer">
-              <p class="intro">We used online RL to train a single policy, RUA-R1, across seven simulators without expert demonstrations. RUA-Harness standardizes perception and control, DAGPO stabilizes asynchronous updates, and RUA-Infra schedules trials across fast and slow simulators.</p>
+              <p class="intro">We developed <strong>RUA-Harness</strong> to unify perception and control, <strong>DAGPO</strong> to stabilize asynchronous policy updates, and <strong>RUA-Infra</strong> to schedule trials efficiently across fast and slow simulators. With these components, we trained a single policy across seven heterogeneous simulators using online RL without expert demonstrations. We call this policy <strong>RUA-R1</strong>.</p>
               <p class="intro">As we added simulators, changes to familiar tasks had less impact on success. RUA-R1 achieved <strong>83.8% zero-shot success on LIBERO-PRO</strong>. Without fine-tuning, the same policy ran in RoboUniverse, an unseen simulator, and on <span class="config-hint"><button type="button" aria-describedby="robot-setups">four robot configurations</button><span id="robot-setups" role="tooltip" hidden></span></span> in the real world.</p>
             </div>
           </div>
