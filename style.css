@@ -1391,8 +1391,6 @@ table caption span {
 .results-table :is([data-model="bare"],[data-model="base"]) .variant { display: block }
 .results-table sup { line-height: 0; vertical-align: .35em; margin-left: 1px }
 .results-table p { font-size: 13px; color: var(--muted); text-wrap: pretty }
-.results-table .rl-gain { margin-top: 18px; color: var(--ink); font-size: clamp(15px,1.25vw,17px); line-height: 1.6 }
-.rl-gain strong { color: var(--accent); font-weight: 650; white-space: nowrap }
 #table-notes { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px }
 #table-notes > p { flex: 0 0 auto; max-width: 45% }
 #table-notes p + p { margin-top: 6px }
