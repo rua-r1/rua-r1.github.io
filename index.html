@@ -311,7 +311,7 @@
               <dl class="method-features">
                 <div>
                   <dt>Perception on demand</dt>
-                  <dd>Your agent decides when to look again. It can request a fresh camera view without moving the arm.</dd>
+                  <dd>The agent decides when to look again. It can request a fresh camera view without moving the arm.</dd>
                 </div>
                 <div>
                   <dt>One interface across seven simulators</dt>
@@ -319,7 +319,7 @@
                 </div>
                 <div>
                   <dt>A full grasp in one model call</dt>
-                  <dd>Bundle four actions in one command. If the arm is blocked, the sequence stops. Your agent can replan using the reported pose and position error.</dd>
+                  <dd>One command combines four actions. If the arm is blocked, the sequence stops. The agent can replan using the reported pose and position error.</dd>
                 </div>
               </dl>
             </div>
@@ -347,8 +347,8 @@
                   <dd>Each batch reserves space for every active simulator and caps its share so fast trials can’t crowd out slower ones.</dd>
                 </div>
                 <div>
-                  <dt>Practice at the right difficulty</dt>
-                  <dd>Build basic skills in five simulators. Then add two for dual-arm tasks and focus on skills your agent can perform some of the time.</dd>
+                  <dt>A two-stage curriculum</dt>
+                  <dd>The agent learns basic skills in five simulators. Stage 2 adds two more for dual-arm tasks and prioritizes skills with intermediate success rates.</dd>
                 </div>
               </dl>
             </div>
@@ -363,7 +363,7 @@
               <dl class="method-features">
                 <div>
                   <dt>Training without scene reloads</dt>
-                  <dd>Training and inference share GPUs. Separate GPUs keep scenes loaded so your agent can resume trials after each update.</dd>
+                  <dd>Training and inference share GPUs. Separate GPUs keep scenes loaded so unfinished trials can resume after each update.</dd>
                 </div>
                 <div>
                   <dt>Early reuse of simulator slots</dt>
