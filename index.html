@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=harness-tools-2">
+  <link rel="stylesheet" href="style.css?v=method-features-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-dissolve-1"></script>
@@ -308,7 +308,7 @@
             <div>
               <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
               <h3 id="interface-title">How we interface</h3>
-              <dl class="harness-features">
+              <dl class="method-features">
                 <div>
                   <dt>Perception on demand</dt>
                   <dd>Your agent decides when to look again. It can request a fresh camera view without moving the arm.</dd>
@@ -334,11 +334,23 @@
             </figure>
           </article>
           <article id="dagpo" aria-labelledby="train-title">
-            <div id="training">
-              <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
+            <div>
+              <div class="meta" id="training">02 &nbsp; / &nbsp; DAGPO</div>
               <h3 id="train-title">How we train</h3>
-              <p>To avoid waiting for the slowest simulator, we let long trials span multiple policy updates. Applying standard GRPO’s single probability ratio here would mix earlier policy drift with the current update.</p>
-              <p>DAGPO uses a policy snapshot frozen at the start of each update to compute two ratios per token. The <strong>lag ratio</strong> measures drift from generation to the snapshot and determines the token’s weight. We clip the <strong>update ratio</strong> separately because it measures only changes since the snapshot.</p>
+              <dl class="method-features">
+                <div>
+                  <dt>Learning from trials that span updates</dt>
+                  <dd>DAGPO uses a frozen snapshot to compute two ratios per token. One corrects for policy lag. The other limits the current update.</dd>
+                </div>
+                <div>
+                  <dt>Balanced training batches</dt>
+                  <dd>Each batch reserves space for every active simulator and caps its share so fast trials can’t crowd out slower ones.</dd>
+                </div>
+                <div>
+                  <dt>Practice at the right difficulty</dt>
+                  <dd>Build basic skills in five simulators. Then add two for dual-arm tasks and focus on skills your agent can perform some of the time.</dd>
+                </div>
+              </dl>
             </div>
             <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
               <canvas role="img" aria-label="DAGPO samples tasks uniformly in five simulators for updates 1–65. Updates 66–200 add RoboTwin 2.0 and RoboDojo and favor skills with intermediate success rates. For the same token, the lag ratio divides the snapshot probability by the behavior probability. The update ratio divides the live probability by the snapshot probability. DAGPO masks lag ratios outside 0.2 to 5, caps weights at 2 and clips the update ratio to 0.80–1.28 in the clipped objective term."></canvas>
@@ -348,8 +360,20 @@
             <div>
               <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
               <h3 id="coordinate-title">How we coordinate</h3>
-              <p>The median trial lasts 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo, a <strong>20.4× difference</strong>. Filling a batch in completion order alone would give faster simulators most of the slots.</p>
-              <p>RUA-Infra uses DAGPO’s batch quotas to decide where to launch new trials. It prioritizes simulators that still need to contribute groups and holds back new work in those with a surplus. Once the batch is ready, unfinished trials pause for the update and then resume.</p>
+              <dl class="method-features">
+                <div>
+                  <dt>Training without scene reloads</dt>
+                  <dd>Training and inference share GPUs. Separate GPUs keep scenes loaded so your agent can resume trials after each update.</dd>
+                </div>
+                <div>
+                  <dt>Early reuse of simulator slots</dt>
+                  <dd>Trials that finish without a retry free their slots immediately. In our runs, 35.7% of slots were available before the group finished.</dd>
+                </div>
+                <div>
+                  <dt>Scheduling for fast and slow simulators</dt>
+                  <dd>RoboDojo’s median trial lasts 20.4× as long as LIBERO’s. RUA-Infra prioritizes simulators below quota and holds back surplus work.</dd>
+                </div>
+              </dl>
             </div>
             <figure class="method-demo" data-scene="batch" aria-label="How RUA-Infra assembles a training batch across simulators">
               <canvas role="img" aria-label="Example Stage 2 batch. The scheduler first takes the minimum quota from each of seven simulators, then fills the remaining places in arrival order up to each simulator’s cap."></canvas>

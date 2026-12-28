@@ -520,8 +520,11 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .pillars h3 { font-size: clamp(25px,2.35vw,35px); margin: 12px 0 15px }
 .pillars p { font-size: clamp(15px,1.13vw,17px); line-height: 1.62 }
 .pillars strong { font-weight: 620; color: var(--dark) }
-.pillars .method-fact { margin-top: 18px; padding-left: 14px; border-left: 2px solid #d4aad8; font-size: 14px }
+.method-features { display: grid; gap: clamp(14px,1.25vw,21px); margin: 0 }
+.method-features dt { font-weight: 640; font-size: clamp(16px,1.2vw,18px); color: var(--dark); line-height: 1.35; text-wrap: balance }
+.method-features dd { margin: 5px 0 0; color: var(--muted); font-size: clamp(15px,1.13vw,17px); line-height: 1.53; text-wrap: pretty }
 .method-demo {
+  min-width: 0;
   background: white; border-radius: 18px; border: 1px solid var(--line);
   overflow: hidden; box-shadow: 0 14px 36px -22px #4b15532e; container-type: inline-size;
 }
@@ -536,12 +539,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 /* Keep the tallest caption's space when a task or step changes. */
 .method-demo figcaption > span { grid-area: 1/1; align-self: center }
-.pillars p + p:not(.method-fact) { margin-top: .65em }
-.harness-features { display: grid; gap: clamp(14px,1.25vw,21px); margin: 0 }
-.harness-features dt { font-weight: 640; font-size: clamp(16px,1.2vw,18px); color: var(--dark); line-height: 1.35; text-wrap: balance }
-.harness-features dd { margin: 5px 0 0; color: var(--muted); font-size: clamp(15px,1.13vw,17px); line-height: 1.53; text-wrap: pretty }
 /* Three controls form a loop. Their actual bounds anchor the arrows and drawings. */
-#rua-harness .method-demo { min-width: 0 }
 .harness-loop {
   --node-width: min(39cqw,clamp(162px,32cqw,222px));
   position: relative; height: clamp(328px,56cqw,390px);
@@ -616,13 +614,11 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   .method-controls .beat { font-size: 11px }
 }
 @media (max-width: 900px) {
-  .pillars > article { grid-template-columns: minmax(0,1fr); gap: 20px }
+  .pillars > article { grid-template-columns: minmax(0,1fr); row-gap: 0 }
+  .pillars > article > div { display: contents }
   .pillars h3 { margin: 6px 0 10px }
-  .pillars .method-fact { margin-top: 10px }
-  #rua-harness { row-gap: 0 }
-  #rua-harness > div { display: contents }
-  #rua-harness .method-demo { margin: 16px 0 6px }
-  #rua-harness .harness-features { order: 1; margin-top: 12px }
+  .pillars .method-demo { margin: 16px 0 6px }
+  .method-features { order: 1; margin-top: 12px }
 }
 
 /* Same model order and camera views for each grasp comparison. */
@@ -1200,6 +1196,9 @@ figcaption { margin-top: 8px; font-size: 13px }
 #cases .meta { color: var(--accent); font-weight: 600 }
 .pillars .training-cost { grid-column: 1 / -1; margin: 0 auto; text-align: center; font-size: 14px }
 .training-cost strong { color: var(--ink) }
+@media (max-width: 900px) {
+  .pillars .training-cost { order: 2; margin-top: 20px }
+}
 @media (max-width: 660px) {
   .pillars .training-cost { text-align: left }
 }
