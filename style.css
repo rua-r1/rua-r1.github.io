@@ -1460,15 +1460,17 @@ table caption span {
 .hardware-lead { text-align: center; text-wrap: balance }
 .hardware-lead .intro { max-width: none; margin-top: 10px; text-wrap: balance }
 /* The pinned gallery follows ordinary page scroll positions, including category bookmarks. */
-.robot-gallery { --stage-height: calc(100svh - var(--bar)); display: grid; margin-top: clamp(12px,2vw,26px) }
+.robot-gallery { --stage-height: calc(100svh - var(--bar)); display: grid; grid-template-columns: minmax(0,1fr); margin-top: clamp(12px,2vw,26px) }
 .robot-stage, .robot-stops { grid-area: 1 / 1; min-width: 0 }
 .robot-stops { pointer-events: none }
 .robot-stop { height: clamp(175px,43svh,430px) }
 .robot-stop:last-child { height: var(--stage-height) }
 .robot-stage {
-  position: sticky; top: var(--bar); z-index: 1; align-self: start; height: var(--stage-height);
+  --category-space: 40px; --panel-space: 124px;
+  position: sticky; top: var(--bar); z-index: 1; align-self: start; justify-self: center;
+  width: min(96vw,1800px); height: var(--stage-height);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: clamp(6px,1.45svh,15px); padding-block: 10px; background: var(--bg);
+  gap: clamp(6px,1svh,10px); padding-block: 6px; background: var(--bg);
 }
 .robot-category-controls, .robot-task-controls { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums }
 .robot-category-controls button, .robot-task-controls button { touch-action: manipulation }
@@ -1477,21 +1479,25 @@ table caption span {
 .robot-category-controls svg { width: 14px; height: 14px }
 #robot-category-prev svg { transform: rotate(180deg) }
 .robot-panel {
-  --frame: min(76cqw,850px,calc((100svh - var(--bar) - 175px) * 16 / 9));
-  --side-offset: min(calc(43cqw - var(--frame) * .345),calc(var(--frame) * .5));
-  container-type: inline-size; width: 100%; display: grid; justify-items: center; gap: clamp(8px,2svh,18px);
+  --frame: min(var(--frame-width,82cqw),1440px,calc((var(--stage-height) - var(--category-space) - var(--panel-space)) * 16 / 9));
+  --side-offset: min(calc(49cqw - var(--frame) * .38),calc(var(--frame) * .48));
+  container-type: inline-size; width: 100%; display: grid; justify-items: center; gap: clamp(7px,1.25svh,14px);
 }
 #robot-category-title { text-align: center; color: var(--dark); font: 630 clamp(24px,3vw,40px)/1.14 var(--display); letter-spacing: -.035em }
-.robot-deck { width: 100%; height: calc(var(--frame) * 9 / 16); position: relative; perspective: 1100px; overflow-x: clip; touch-action: pan-y pinch-zoom }
+.robot-deck { width: 100%; height: calc(var(--frame) * 9 / 16); position: relative; overflow-x: clip; touch-action: pan-y pinch-zoom }
 .robot-card {
+  --shift: 0px; --turn: 0deg; --size: 1;
   position: absolute; top: 0; left: 50%; width: var(--frame); height: 100%; overflow: hidden;
-  border-radius: clamp(9px,1.2vw,16px); background: var(--panel); box-shadow: 0 5px 18px #21152925;
-  transform: translateX(-50%); transform-origin: center; backface-visibility: hidden;
+  border-radius: clamp(9px,1.2vw,16px); background: var(--panel); box-shadow: 0 7px 24px #2115292e;
+  translate: var(--drag-x,0px) 0;
+  transform: translateX(-50%) translateX(var(--shift)) perspective(calc(2 * var(--frame))) rotateY(var(--turn)) scale(var(--size));
+  backface-visibility: hidden;
 }
-.robot-card[data-slot="center"] { z-index: 2; box-shadow: 0 7px 26px #21152936 }
-.robot-card[data-slot="left"] { transform: translateX(-50%) translateX(calc(-1 * var(--side-offset))) rotateY(24deg) scale(.75); opacity: .53 }
-.robot-card[data-slot="right"] { transform: translateX(-50%) translateX(var(--side-offset)) rotateY(-24deg) scale(.75); opacity: .53 }
-.robot-card[data-slot="off"] { visibility: hidden; opacity: 0; transform: translateX(-50%) scale(.65); pointer-events: none }
+.robot-card[data-slot="center"] { z-index: 2 }
+.robot-card[data-slot="left"], .robot-card[data-slot="right"] { --size: .76; z-index: 1; opacity: .53 }
+.robot-card[data-slot="left"] { --shift: calc(-1 * var(--side-offset)); --turn: 22deg }
+.robot-card[data-slot="right"] { --shift: var(--side-offset); --turn: -22deg }
+.robot-card[data-slot="off"] { --size: .62; z-index: 0; visibility: hidden; opacity: 0; pointer-events: none }
 .robot-poster, .robot-recording, .robot-poster img { width: 100%; height: 100%; display: block }
 .robot-poster { position: relative; user-select: none; -webkit-user-select: none }
 .robot-poster:focus-visible { outline-offset: -4px }
@@ -1512,18 +1518,29 @@ table caption span {
 .robot-task-controls .round { width: 34px; height: 34px }
 .robot-task-controls svg { width: 16px; height: 16px }
 @media (prefers-reduced-motion: no-preference) {
-  .robot-card { transition: transform .44s var(--ease), opacity .32s, box-shadow .32s }
+  .robot-deck { --task-spring: cubic-bezier(.22,1.4,.36,1) }
+  @supports (transition-timing-function: linear(0,1)) {
+    .robot-deck { --task-spring: linear(0,.08 5%,.27 11%,.57 19%,.83 27%,.99 35%,1.055 43%,1.068 49%,1.05 56%,1.018 65%,.995 74%,.991 81%,.998 93%,1) }
+  }
+  /* Swap the foreground after the cards start crossing; fade the rear card before hiding it. */
+  .robot-card { transition: transform .62s var(--task-spring), translate .62s var(--task-spring), opacity .27s ease-out, z-index .13s step-end, visibility .27s }
+  .robot-deck.dragging .robot-card { transition-duration: .62s,0s,.27s,.13s,.27s }
   .robot-play { transition: opacity .22s, background .22s }
 }
 @media (max-width: 650px) {
-  .robot-panel { --frame: min(89cqw,calc((100svh - var(--bar) - 175px) * 16 / 9)); --side-offset: min(15cqw,calc(var(--frame) * .42)) }
+  .robot-stage { width: calc(100vw - 10px); --frame-width: 92cqw; --panel-space: 142px }
   .robot-caption { flex-direction: column; text-align: center; gap: 10px }
   .robot-task-controls .round { width: 32px; height: 32px }
 }
+@media (min-width: 651px) and (max-height: 800px) {
+  .robot-stage { --category-space: 0px; display: grid; grid-template-columns: minmax(0,1fr); align-content: center; align-items: start }
+  .robot-panel, .robot-category-controls { grid-area: 1 / 1 }
+  .robot-category-controls { z-index: 1; justify-self: end; margin-right: 1vw }
+  #robot-category-title { font-size: clamp(23px,2.5vw,34px) }
+}
 @media (max-height: 540px) {
   .robot-stage, .robot-panel { gap: 4px }
-  .robot-stage { padding-block: 3px }
-  .robot-panel { --frame: min(78cqw,calc((100svh - var(--bar) - 118px) * 16 / 9)) }
+  .robot-stage { --panel-space: 82px; padding-block: 3px }
   #robot-category-title { font-size: 21px }
   .robot-caption { flex-direction: row; text-align: left; gap: 7px }
   .robot-category-controls .round, .robot-task-controls .round { width: 25px; height: 25px }

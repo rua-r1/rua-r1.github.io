@@ -139,6 +139,14 @@
   let category = -1;
   let cards = [];
   let transition;
+  let touchStart, swiped = false;
+
+  function endDrag() {
+    if (touchStart && deck.hasPointerCapture(touchStart.id)) deck.releasePointerCapture(touchStart.id);
+    touchStart = null;
+    deck.classList.remove('dragging');
+    deck.style.removeProperty('--drag-x');
+  }
 
   function closeRecording() {
     if (!recording.isConnected) return;
@@ -214,6 +222,7 @@
 
   function selectCategory(index) {
     if (index === category) return;
+    endDrag();
     const previous = category;
     category = index;
     transition?.cancel();
@@ -322,17 +331,29 @@
     }
   }, {passive: false});
 
-  let touchStart, swiped = false;
   deck.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0 || !event.target.closest('.robot-poster')) return;
     touchStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
     swiped = false;
   };
-  deck.onpointercancel = () => { touchStart = null; };
+  deck.onpointermove = event => {
+    if (!touchStart || event.pointerId !== touchStart.id || reduced || cards.length < 2) return;
+    const dx = event.clientX - touchStart.x, dy = event.clientY - touchStart.y;
+    if (!swiped) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy) * 1.4) return;
+      swiped = true;
+      deck.setPointerCapture(event.pointerId);
+      deck.classList.add('dragging');
+    }
+    const travel = Math.sign(dx) * Math.min(Math.abs(dx) * .5, deck.clientWidth * .12);
+    deck.style.setProperty('--drag-x', travel + 'px');
+  };
+  deck.onpointercancel = endDrag;
+  deck.onlostpointercapture = event => { if (event.target === deck) endDrag(); };
   deck.onpointerup = event => {
     if (!touchStart || event.pointerId !== touchStart.id) return;
     const dx = event.clientX - touchStart.x, dy = event.clientY - touchStart.y;
-    touchStart = null;
+    endDrag();
     if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.4) {
       swiped = true;
       stepTask(-Math.sign(dx));
