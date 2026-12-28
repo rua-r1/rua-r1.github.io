@@ -97,13 +97,17 @@ for (const clip of $$('.trial-clip')) {
     video.focus({preventScroll: true});
     if (video.paused && !video.ended) video.play().catch(() => {});
   });
-  video.addEventListener('ended', () => {
+  function showInlineOutcome() {
+    if (!video.ended || document.fullscreenElement === video || video.webkitDisplayingFullscreen) return;
     const hadFocus = document.activeElement === video;
     video.controls = false;
     button.hidden = false;
     outcome.hidden = false;
     if (hadFocus) button.focus({preventScroll: true});
-  });
+  }
+  video.addEventListener('ended', showInlineOutcome);
+  video.addEventListener('fullscreenchange', showInlineOutcome);
+  video.addEventListener('webkitendfullscreen', showInlineOutcome);
   video.addEventListener('play', () => { outcome.hidden = true; });
 }
 
