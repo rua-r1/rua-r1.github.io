@@ -297,7 +297,14 @@
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <div id="method-figures">
           <h2>How RUA-R1 learns</h2>
-          <p class="intro">Training a single policy across diverse simulators presents three challenges. Robots use <strong>different perception and control interfaces</strong>. Training must balance <strong>tasks of varying difficulty across simulators</strong>. Simulators operate at <strong>vastly different speeds</strong>, complicating resource scheduling.</p>
+          <div class="intro">
+            <p>Training a single policy across diverse simulators presents three challenges:</p>
+            <ol>
+              <li>How can we unify <strong>perception and control interfaces</strong> across robots?</li>
+              <li>How can we balance training across <strong>tasks of varying difficulty</strong>?</li>
+              <li>How can we schedule trials when simulators run at <strong>very different speeds</strong>?</li>
+            </ol>
+          </div>
         </div>
         <div class="pillars">
           <article id="rua-harness" aria-labelledby="interface-title">
