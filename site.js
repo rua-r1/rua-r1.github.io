@@ -217,6 +217,69 @@ for (const video of $$('.grasp-overview video')) {
   nextFrame();
 }
 
+function setupScoreTable() {
+  const results = $('#model-results');
+  const table = results?.querySelector('table');
+  if (!table) return;
+  const tableScroll = results.querySelector('.table-scroll');
+  const tableHead = table.tHead.rows[0];
+  const tableBody = table.tBodies[0];
+  const modelRows = Array.from(tableBody.rows, row => ({
+    row,
+    scores: Array.from(row.cells).slice(1).map(cell => parseFloat(cell.textContent))
+  }));
+  const headers = Array.from(tableHead.cells).slice(1);
+  headers.forEach((heading, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = 'Sort by ' + heading.textContent;
+    button.append(...heading.childNodes);
+    heading.append(button);
+    button.onclick = () => {
+      const current = heading.getAttribute('aria-sort');
+      const order = current === 'descending' ? 'ascending' : current === 'ascending' ? null : 'descending';
+      tableHead.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
+      for (const header of headers) header.firstElementChild.title = 'Sort by ' + header.textContent;
+      const sorted = modelRows.slice();
+      if (order) {
+        heading.setAttribute('aria-sort', order);
+        button.title = order === 'descending' ? 'Sort lowest first' : 'Restore original order';
+        const direction = order === 'descending' ? -1 : 1;
+        sorted.sort((a, b) => direction * (a.scores[index] - b.scores[index]));
+      }
+      const positions = sorted.map(({row}) => row.getBoundingClientRect().top);
+      tableBody.replaceChildren(...sorted.map(({row}) => row));
+      if (!reduced) sorted.forEach(({row}, i) => {
+        const shift = positions[i] - row.getBoundingClientRect().top;
+        if (shift) row.animate([{transform: 'translateY(' + shift + 'px)'}, {transform: 'none'}],
+          {duration: 410, easing: 'cubic-bezier(.22,.73,.22,1)'});
+      });
+    };
+  });
+
+  // Keep model names visible on small screens. Use measured column widths for swipes and arrow controls.
+  const columnControls = results.querySelector('.column-controls');
+  const [backColumn, nextColumn] = columnControls.querySelectorAll('button');
+  function syncColumns() {
+    const max = tableScroll.scrollWidth - tableScroll.clientWidth;
+    columnControls.hidden = max < 2;
+    backColumn.disabled = tableScroll.scrollLeft < 2;
+    nextColumn.disabled = tableScroll.scrollLeft > max - 2;
+  }
+  function shiftColumns(direction) {
+    const width = tableHead.cells[1].getBoundingClientRect().width;
+    const visible = tableScroll.clientWidth - tableHead.cells[0].offsetWidth;
+    tableScroll.scrollBy({left: direction * width * Math.max(1, Math.round(visible / width)), behavior: reduced ? 'instant' : 'smooth'});
+  }
+  backColumn.onclick = () => shiftColumns(-1);
+  nextColumn.onclick = () => shiftColumns(1);
+  tableScroll.onscroll = syncColumns;
+  new ResizeObserver(syncColumns).observe(tableScroll);
+  results.querySelector('.table-tools').hidden = false;
+  syncColumns();
+}
+setupScoreTable();
+
 // Show a horizontal scrolling hint only when the visible table has more columns.
 // Adding the hint changes the observed height, so apply it on the next frame.
 const tableSizes = new ResizeObserver(entries => requestAnimationFrame(() => {
