@@ -52,28 +52,19 @@ function drawWaves(canvas) {
 const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
 waveObserver.observe($('#waves'));
 
-// Keep the poster clear until playback. Native controls work without JS.
-for (const start of $$('#film-start, .grasp-start')) {
-  const video = start.previousElementSibling;
-  function showPoster() {
-    video.controls = false;
-    start.hidden = false;
-  }
-  showPoster();
-  start.onclick = () => {
-    start.hidden = true;
-    video.controls = true;
-    video.focus({preventScroll: true});
-    video.play().catch(showPoster);
-  };
-  // The gripper callouts match the poster frame, not the moving camera.
-  if (video !== film) {
-    video.onended = () => {
-      video.load();
-      showPoster();
-    };
-  }
-}
+// Keep the poster clear until the first play. Native controls work without JS.
+const filmStart = $('#film-start');
+film.controls = false;
+filmStart.hidden = false;
+filmStart.onclick = () => {
+  filmStart.hidden = true;
+  film.controls = true;
+  film.focus({preventScroll:true});
+  film.play().catch(() => {
+    film.controls = false;
+    filmStart.hidden = false;
+  });
+};
 
 // Give the project film priority over background previews.
 cycleChecks.push(() => {
@@ -103,6 +94,85 @@ if (!reduced && !navigator.connection?.saveData) {
     }, { rootMargin: '-64px 0px 0px' }).observe(pair);
     cycleChecks.push(syncPair);
   }
+}
+
+// Gripper keyframes in the 30 fps RoboTwin clips: [frame, center X, center Y, width] in source pixels.
+// Adjacent keyframes at camera cuts switch the crop immediately.
+const graspTracks = {
+  'pill-base': [
+    [0, 900, 1020, 720], [20, 900, 1020, 720], [40, 950, 880, 720], [55, 1040, 730, 720],
+    [82, 1210, 625, 720], [92, 1250, 640, 720], [120, 1270, 780, 720], [140, 1270, 800, 720],
+    [166, 1260, 1010, 720], [211, 1260, 1010, 720], [242, 1250, 800, 720], [253, 1210, 770, 720],
+    [276, 950, 810, 720], [290, 910, 840, 720], [314, 920, 1000, 720], [358, 920, 1000, 720],
+    [359, 960, 530, 960], [375, 960, 530, 960], [409, 960, 900, 960], [465, 960, 900, 960],
+    [482, 960, 760, 960], [507, 960, 490, 960]
+  ],
+  'pill-r1': [
+    [0, 900, 1020, 720], [80, 900, 1020, 720], [94, 940, 910, 720], [111, 1110, 760, 720],
+    [126, 1140, 780, 720], [152, 1160, 890, 720], [170, 1160, 1050, 720], [211, 1160, 1050, 720],
+    [242, 1140, 820, 720], [252, 1120, 810, 720], [274, 830, 850, 720], [307, 810, 940, 720],
+    [324, 810, 1010, 720], [358, 810, 1010, 720],
+    [359, 780, 510, 1056], [374, 780, 510, 1056], [415, 770, 1000, 1056], [465, 770, 1000, 1056],
+    [482, 770, 870, 1056], [506, 770, 450, 1056]
+  ],
+  'dual-base': [
+    [0, 1470, 980, 696], [12, 1470, 980, 696], [24, 1430, 900, 696], [32, 1340, 890, 696],
+    [39, 1330, 890, 696],
+    [40, 820, 680, 1056], [47, 820, 680, 1056], [64, 990, 990, 1056], [84, 990, 990, 1056],
+    [104, 1000, 570, 1056], [119, 1000, 570, 1056],
+    [120, 790, 810, 672], [128, 740, 750, 672], [140, 690, 680, 672], [159, 660, 730, 672],
+    [160, 1130, 640, 1056], [168, 1130, 640, 1056], [184, 940, 970, 1056], [198, 940, 970, 1056],
+    [221, 950, 630, 1056],
+    [222, 580, 710, 672], [241, 580, 710, 672], [266, 580, 560, 672]
+  ],
+  'dual-r1': [
+    [0, 1470, 980, 696], [12, 1470, 980, 696], [26, 1380, 930, 696], [39, 1310, 1040, 696],
+    [40, 850, 860, 1104], [49, 850, 860, 1104], [64, 970, 1060, 1104], [85, 970, 1060, 1104],
+    [94, 930, 890, 1104], [107, 870, 440, 1104], [119, 870, 440, 1104],
+    [120, 790, 810, 672], [138, 690, 740, 672], [159, 650, 890, 672],
+    [160, 1040, 890, 1104], [168, 1040, 890, 1104], [185, 1010, 1040, 1104], [203, 1010, 1040, 1104],
+    [221, 960, 620, 1104],
+    [222, 620, 740, 672], [249, 620, 650, 672]
+  ]
+};
+
+for (const video of $$('.grasp-overview video')) {
+  const track = graspTracks[video.dataset.grasp];
+  const overview = video.parentElement;
+  const canvas = video.closest('figure').querySelector('.grasp-detail canvas');
+  const ctx = canvas.getContext('2d');
+  let lastFrame = -1;
+
+  function drawDetail(mediaTime) {
+    if (video.readyState < 2) return;
+    const frame = mediaTime === undefined ? Math.floor(video.currentTime * 30) : Math.round(mediaTime * 30);
+    if (frame === lastFrame) return;
+    lastFrame = frame;
+
+    let i = 0;
+    while (i + 1 < track.length && track[i + 1][0] <= frame) i++;
+    const [start, cx, cy, w] = track[i];
+    const [end, nextX, nextY] = track[i + 1] ?? track[i];
+    const t = end === start ? 0 : (frame - start) / (end - start);
+    const h = w * canvas.height / canvas.width;
+    const x = Math.round(cx + (nextX - cx) * t - w / 2);
+    const y = Math.round(cy + (nextY - cy) * t - h / 2);
+
+    // The magnifier and both leaders use the exact rectangle drawn from this video frame.
+    ctx.drawImage(video, x, y, w, h, 0, 0, canvas.width, canvas.height);
+    overview.style.setProperty('--crop-x', x);
+    overview.style.setProperty('--crop-y', y);
+    overview.style.setProperty('--crop-w', w);
+    overview.style.setProperty('--crop-h', h);
+  }
+  function nextFrame(now, metadata) {
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(nextFrame);
+    else requestAnimationFrame(nextFrame);
+    drawDetail(metadata?.mediaTime);
+  }
+  // A loop or seek can deliver its first frame before the decoder is ready to draw.
+  video.addEventListener('seeked', () => drawDetail());
+  nextFrame();
 }
 
 // Table 2. The nine scores follow the benchmark order in names. Stars mark our evaluations.

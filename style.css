@@ -189,7 +189,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #film-title { font-size: clamp(19px,1.6vw,22px); color: var(--ink); letter-spacing: -.022em }
 #film { position: relative; width: 100%; aspect-ratio: 16/9; margin-top: 16px; overflow: hidden; border-radius: 10px; background: #0b0e10 }
 #film > video { width: 100%; height: 100% }
-#film-start, .grasp-start { position: absolute; inset: 0; outline-offset: -3px }
+#film-start { position: absolute; inset: 0; outline-offset: -3px }
 #film-start .film-play { background: var(--accent); font-size: clamp(12px,1.1vw,15px) }
 #film-start:is(:hover,:focus-visible) .film-play { background: var(--dark) }
 #showcase {
@@ -639,10 +639,6 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   --guide: var(--muted);
   --detail-gap: clamp(12px,1.6vw,22px);
   --detail-radius: 5px;
-  --roi-left: calc(100% * var(--crop-x) / 1920);
-  --roi-top: calc(100% * var(--crop-y) / 1744);
-  --roi-width: calc(100% * var(--crop-w) / 1920);
-  --roi-height: calc(100% * var(--crop-h) / 1744);
 }
 .grasp-pair figure:last-child { --guide: var(--accent) }
 .grasp-pair figcaption {
@@ -651,12 +647,15 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 .grasp-pair figure:last-child figcaption { color: var(--accent) }
 .grasp-pair figcaption span { display: block; margin-top: 2px; font-size: clamp(13px,4vw,15px); font-weight: 550 }
-.grasp-overview { position: relative; margin-bottom: var(--detail-gap) }
+.grasp-overview {
+  position: relative; margin-bottom: var(--detail-gap);
+  --roi-left: calc(100% * var(--crop-x) / 1920);
+  --roi-top: calc(100% * var(--crop-y) / 1744);
+  --roi-width: calc(100% * var(--crop-w) / 1920);
+  --roi-height: calc(100% * var(--crop-h) / 1744);
+}
 .grasp-overview video { width: 100%; height: auto; aspect-ratio: 1920/1744; border-radius: 8px; background: var(--panel) }
-.grasp-start .film-play { left: 50%; right: auto; transform: translateX(-50%) }
-.grasp-start:is(:hover,:focus-visible) .film-play { background: var(--accent) }
-.grasp-start[hidden] ~ .grasp-leader { display: none }
-.grasp-start::after {
+.grasp-overview::after {
   content: ""; position: absolute; pointer-events: none; box-sizing: border-box;
   left: var(--roi-left); top: var(--roi-top); width: var(--roi-width); height: var(--roi-height);
   border: 1.5px solid var(--guide); border-radius: 3px; box-shadow: 0 0 0 1px white;
@@ -681,6 +680,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   left: calc(-100% * var(--crop-x) / var(--crop-w));
   top: calc(-100% * var(--crop-y) / var(--crop-h));
 }
+.grasp-detail canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 @media (max-width: 810px) {
   .grasp-study { grid-template-columns: 1fr }
   .grasp-task p { font-size: 14px }
