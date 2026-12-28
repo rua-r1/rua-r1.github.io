@@ -528,13 +528,6 @@ paintings.forEach((name, i) => {
   };
   $('.paint-options').append(choice);
 });
-for (const btn of $$('[data-enlarge]')) {
-  btn.onclick = () => {
-    const image = document.getElementById(btn.dataset.enlarge);
-    openFigure(image.src, image.alt, split);
-  };
-}
-
 const artCycle = autoCycle($('.art-study'), split, 'painting examples', 6500, $$('.paint-options button'));
 wipe.addEventListener('input', artCycle.pause);
 $('.paint-options').addEventListener('click', event => {

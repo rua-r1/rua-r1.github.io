@@ -1464,12 +1464,8 @@ table caption span {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   gap: 6px; text-align: center;
 }
-.paint-labels button { margin: 0; justify-self: start }
-.paint-labels button:last-child { justify-self: end }
-@media (max-width: 400px) {
-  #cases .paint-labels { grid-template-columns: auto 1fr auto }
-  .paint-labels button { font-size: 12px; gap: 4px }
-}
+.paint-labels > :first-child { justify-self: start }
+.paint-labels > :last-child { justify-self: end }
 .paint-options { margin: 24px 0 10px; display: flex; gap: 8px }
 .paint-options button { flex: 1; border-radius: 9px; border: 1px solid var(--line); overflow: hidden; transition: transform .18s }
 .paint-options img { width: 100%; height: auto }
