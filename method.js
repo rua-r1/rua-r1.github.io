@@ -131,69 +131,86 @@
     joint(x,wy,13);
   }
 
-  // Both token ratios use the same context and the same update-start snapshot.
   function dagpo(d,time,stage) {
     const t = time-scenes.dagpo.steps[stage][0];
-    if (stage===0) parallelGrasps(d,t);
+    if (stage===0) curriculum(d,t);
     if (stage===1) policyRatios(d,t);
     if (stage===2) updateRules(d,t);
   }
 
-  function parallelGrasps(d,t) {
-    const {c,w,text,path,oval,box,gradient} = d;
-    const scale = Math.min(.77,(w/3-14)/258);
-    const finish = [4.85,1.95,3.35];
-    finish.forEach((end,i)=>{
-      const x = w*(i+.5)/3, color = i ? teal : plum;
-      const phase = clamp((t-.15)/(end-.15));
-      const lower = ease(phase,0,.42), close = ease(phase,.42,.6);
-      const lift = ease(phase,.6,1);
-      text(['Slow trial','Fast trial A','Fast trial B'][i],x,26,w<480 ? 14 : 16,color,640);
+  // Both jaws close before the shared load moves. Mirror the arm, not the tray.
+  function practiceLift(d,mid,scale,phase,paired) {
+    const {c,path,box,oval,gradient} = d;
+    const lower = ease(phase,0,.4), grip = ease(phase,.4,.6);
+    const rise = 55*ease(phase,.6,1);
+    const wrist = 90+45*lower-rise, base = 184-rise;
+    const half = paired ? 210 : 131;
+    c.save();
+    c.translate(mid,214-184*scale);
+    c.scale(scale,scale);
+    path([[-half-12,194],[half-12,194],[half+12,157],[12-half,157]],'#dad5e7',1,
+      gradient(0,157,0,37,'#f7f6fc','#e7e3ef'));
+    if (paired) {
+      oval(0,185,82,8,'#4229521c');
+      const shade = gradient(0,base-42,0,42,'#54c8bd',teal);
+      path([[-78,base-8],[-69,base-16],[78,base-16],[69,base-8]],'#62c6bd',1,'#93e0d4');
+      path([[69,base-8],[78,base-16],[78,base-7],[69,base+1]],teal,1,teal);
+      box(-78,base-8,147,10,2,teal);
+      for (const side of [-1,1]) {
+        const x = side*46;
+        box(x-14,base-39,28,30,3,shade);
+        box(x-14,base-40,28,5,2,'#95ede0');
+        c.save();
+        c.translate(x,0);
+        c.scale(-side,1);
+        c.translate(-177,0);
+        arm(d,177,wrist);
+        gripper(d,177,wrist,26-11*grip);
+        c.restore();
+      }
+    } else {
+      oval(80,185,31,6,'#4229521c');
+      c.translate(-127,0);
+      arm(d,207,wrist);
+      cube(d,207,base,36);
+      gripper(d,207,wrist,28-10*grip);
+    }
+    c.restore();
+  }
+
+  function curriculum(d,t) {
+    const {c,w,path,text} = d;
+    const compact = w<500;
+    const expand = ease(t,2.6,3.6);
+    const y = 56, halfArrow = Math.min(52,w*.065);
+    const start = w/2-halfArrow, end = w/2+halfArrow;
+    path([[start,y],[end,y]],line,1.6);
+    if (expand) {
+      const x = mix(start,end,expand);
+      path([[start,y],[x,y],[x-6,y-5],[x,y],[x-6,y+5]],teal,2);
+    }
+    for (const paired of [false,true]) {
+      const mid = w*(paired ? .75 : .25);
+      const scale = paired ? Math.min(.76,w*.46/454) : Math.min(.84,w*.42/286);
       c.save();
-      c.translate(x-126*scale,111-105*scale);
-      c.scale(scale,scale);
-      path([[-4,194],[219,194],[263,157],[40,157]],'#dad5e7',1,
-        gradient(0,157,0,37,'#f5f4fb','#e5e2f1'));
-      oval(207,185,29,6,'#4229521f');
-      const gy = 90+45*lower-55*lift;
-      arm(d,207,gy);
-      cube(d,207,184-55*lift,36,i!==0);
-      gripper(d,207,gy,28-10*close);
+      c.globalAlpha = paired ? .38+.62*expand : 1;
+      text(paired ? 'Stage 2 · Updates 66–200' : 'Stage 1 · Updates 1–65',
+        mid,24,w<420 ? 11.5 : 14,muted,560);
+      text(paired ? '7 simulators' : '5 simulators',mid,y,compact ? 18 : 22,paired ? teal : plum,670);
+      practiceLift(d,mid,scale,paired ? (t-3.45)/2.9 : (t-.12)/2.45,paired);
+      text(paired ? 'Frontier sampling' : 'Uniform sampling',mid,256,compact ? 14 : 16,ink,610);
       c.restore();
-
-      const span = w*.239;
-      box(x-span/2,193,span,5,3,'#ebe7f1');
-      if (phase) box(x-span/2,193,span*phase,5,3,color);
-      if (phase===1) {
-        oval(x+span/2,195,9,9,color);
-        path([[x+span/2-4,195],[x+span/2-1,198],[x+span/2+4,192]],'white',2);
-      }
-    });
-
-    // Fast rollouts let the learner advance while the red cube is still moving.
-    const left = w*.29, gap = w*.29;
-    text('Policy',w*.055,247,15,ink,620,'left');
-    for (let i=0;i<3;i++) {
-      const x = left+i*gap;
-      const done = i===0 || t>=finish[i]+.4;
-      if (i) {
-        const start = x-gap+20, end = x-20;
-        path([[start,247],[end,247]],line,2);
-        path([[start,247],[mix(start,end,ease(t,finish[i],finish[i]+.4)),247]],teal,2.5);
-      }
-      oval(x,247,20,20,done ? (i ? teal : muted) : '#efedf4');
-      text('v'+(i+1),x,247,15,done ? 'white' : muted,660);
     }
   }
 
   function policyRatios(d,t) {
     const {c,w,box,oval,path,text,gradient} = d;
     const compact = w<540;
-    const xs = [.16*w,.5*w,.84*w], y = 81;
-    const radius = compact ? 37 : 40;
+    const xs = [.16*w,.5*w,.84*w], y = 68;
+    const radius = compact ? 30 : 33;
     const colors = [muted,teal,plum];
-    const labels = [compact ? 'Behavior · v1' : 'Behavior policy · v1',
-      compact ? 'Frozen · v3' : 'Frozen snapshot · v3','Live policy'];
+    const labels = compact ? ['Behavior','Snapshot','Live'] : ['Behavior policy','Frozen snapshot','Live policy'];
+    const when = ['At generation','At update start','During update'];
 
     // Use the exact same glyphs on the timeline and in the two fractions.
     function policy(i,x,cy,size) {
@@ -228,10 +245,11 @@
       const reveal = i ? ease(t,i*.8-.25,i*.8+.25) : 1;
       c.save();
       c.globalAlpha = .18+.82*reveal;
-      text(labels[i],x,21,compact ? 13 : 15,color,640);
+      text(labels[i],x,18,compact ? 14 : 15,color,640);
+      text(when[i],x,121,compact ? 12 : 14,muted,530);
       oval(x,y,radius+4,radius+4,color+'0b');
       oval(x,y,radius,radius,gradient(x,y-radius,0,2*radius,'white',color+'16'),color+'72',1.4);
-      policy(i,x,y,compact ? 26 : 28);
+      policy(i,x,y,compact ? 21 : 23);
       if (i===1) {
         const cx = x+radius*.72, cy = y+radius*.72;
         oval(cx,cy,14,14,teal,'white',2);
@@ -477,10 +495,10 @@
       [4, 'Locate', 'The rings mark the grippers and brush tip. The numbers give target positions in centimeters from the arm base, or from the midpoint between the bases on a two-arm robot.'],
       [9, 'Act', 'The policy can group several movements into one sequence. Each simulator reports the outcome so the policy can choose its next move.']
     ]},
-    dagpo: { draw:dagpo, duration:24, poster:14.8, steps:[
-      [0, 'Rollouts', 'In this example, v1 issues the grasp command. Faster trials advance the policy to v3 before the red cube lifts.'],
-      [6, 'Two ratios', 'Compare the old policy with the snapshot to measure lag. Compare the live policy with that same snapshot to measure the update.'],
-      [15.2, 'Update', 'The lag ratio determines which tokens to keep and how much weight to give them. DAGPO clips the update ratio separately.']
+    dagpo: { draw:dagpo, duration:24, poster:7.2, steps:[
+      [0, 'Curriculum', 'At update 66, we add RoboTwin 2.0 and RoboDojo and sample skills with intermediate success rates more often.'],
+      [7.6, 'Two ratios', 'DAGPO scores the same token in the same context under all three policies. Both ratios use the frozen snapshot.'],
+      [15.6, 'Update', 'DAGPO masks tokens with extreme lag ratios and caps the remaining weights at 2. It clips the update ratio separately.']
     ]},
     batch: { draw:batch, duration:13.4, steps:[
       [0, 'Collect', 'Each square is a group of eight attempts at one task.'],

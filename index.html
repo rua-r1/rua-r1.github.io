@@ -9,12 +9,12 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=grasp-live-1">
+  <link rel="stylesheet" href="style.css?v=dagpo-stages-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-spring-1"></script>
-  <script defer src="site.js?v=grasp-live-1"></script>
-  <script defer src="method.js?v=harness-copy-1"></script>
+  <script defer src="site.js?v=dagpo-stages-1"></script>
+  <script defer src="method.js?v=dagpo-stages-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
 </head>
@@ -338,54 +338,15 @@
             </figure>
           </article>
           <article id="dagpo" aria-labelledby="train-title">
-            <div>
+            <div id="training">
               <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
               <h3 id="train-title">How we train</h3>
-              <p>DAGPO compares <strong>eight attempts at the same task</strong>. An attempt’s advantage is its return minus the group average.</p>
-              <p>A slow trial may finish after the policy has changed. DAGPO takes a snapshot at the start of each update. That gives it a common reference for measuring how much the policy has changed since an action was taken and how much the current update changes it.</p>
+              <p>DAGPO compares <strong>eight attempts at the same task</strong>. Each attempt’s advantage is its return minus the group mean. Early in training, all eight attempts at a two-arm task can score zero, leaving nothing to compare. We start with simpler skills.</p>
+              <p>While a slow trial runs, other trials can trigger policy updates. DAGPO freezes a snapshot at the start of each update to distinguish earlier policy drift from changes during the update.</p>
             </div>
             <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
-              <canvas role="img" aria-label="Three simulators finish at different times. For each token, the lag ratio w divides the frozen snapshot probability by the behavior policy probability. The update ratio r divides the live probability by the snapshot probability. DAGPO masks w outside 0.2 to 5, caps the remaining weights at 2 and uses an asymmetric clip from 0.80 to 1.28 for r in the surrogate objective."></canvas>
+              <canvas role="img" aria-label="DAGPO samples tasks uniformly in five simulators for updates 1–65. Updates 66–200 add RoboTwin 2.0 and RoboDojo and favor skills with intermediate success rates. For the same token, the lag ratio divides the snapshot probability by the behavior probability. The update ratio divides the live probability by the snapshot probability. DAGPO masks lag ratios outside 0.2 to 5, caps weights at 2 and clips the update ratio to 0.80–1.28 in the clipped objective term."></canvas>
             </figure>
-            <section id="training" class="curriculum" aria-labelledby="curriculum-title">
-              <div class="evidence-head">
-                <h4 id="curriculum-title">Two-stage training curriculum</h4>
-              </div>
-              <div class="course-layout">
-                <div class="stages">
-                  <article>
-                    <div class="meta">Stage 1 &nbsp; / &nbsp; Updates 1–65</div>
-                    <h5>Locate and move objects</h5>
-                    <p>Early on, entire groups of attempts at two-arm tasks often fail, leaving DAGPO with no difference in task scores to learn from. We begin with reaching, grasping and drawing in five simulators, sampling tasks uniformly within each.</p>
-                  </article>
-                  <article>
-                    <div class="meta">Stage 2 &nbsp; / &nbsp; Updates 66–200</div>
-                    <h5 id="figure-15" data-study="optimization">Expand to coordinated two-arm tasks</h5>
-                    <p>We continue training the same policy, adding RoboTwin 2.0 and RoboDojo. Within each of the seven simulators, we sample skills with intermediate success rates more often, giving DAGPO more chances to compare successes with failures.</p>
-                  </article>
-                </div>
-                <figure class="schedule" aria-label="Simulators used at each training update">
-                  <div class="schedule-head">
-                    <strong><span id="sim-total">7</span> simulators</strong>
-                    <span id="training-set">332 tasks</span>
-                  </div>
-                  <div class="schedule-grid">
-                    <div class="schedule-stages">
-                      <button type="button" title="Show the end of stage 1">Stage 1</button>
-                      <button type="button" title="Show the end of stage 2">Stage 2</button>
-                    </div>
-                    <div class="lane-names"></div>
-                    <div class="lanes" aria-hidden="true"></div>
-                    <div class="schedule-player">
-                      <button type="button" class="round" aria-label="Play training timeline"><svg aria-hidden="true"><use href="#play"/></svg></button>
-                      <span>Update <b id="training-step">200</b> / 200</span>
-                    </div>
-                    <div class="schedule-rail" aria-hidden="true"></div>
-                    <input type="range" min="1" max="200" value="200" aria-label="Training update" title="Drag to explore the training timeline">
-                  </div>
-                </figure>
-              </div>
-            </section>
           </article>
           <article id="rua-infra" aria-labelledby="coordinate-title">
             <div>
