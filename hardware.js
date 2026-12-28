@@ -136,9 +136,9 @@
   recording.tabIndex = 0;
 
   const selectedTasks = skills.map(() => 0);
-  let category = -1;
+  let category = -1, requested = -1;
   let cards = [];
-  let transition;
+  let dissolve;
   let touchStart, swiped = false;
 
   function endDrag() {
@@ -159,6 +159,7 @@
   }
 
   function playRecording(card) {
+    closeRecording();
     card.cover.hidden = true;
     card.element.append(recording);
     recording.setAttribute('aria-label', card.title + ' · ' + card.robot);
@@ -171,8 +172,8 @@
   }
 
   function selectTask(index) {
-    if (panel.inert || !cards[index]) return;
-    closeRecording();
+    if (category !== requested || !cards[index]) return;
+    if (cards.some(card => card.element === recording.parentElement)) closeRecording();
     selectedTasks[category] = index;
     // With just two tasks, the same neighbor appears on one side only.
     const slots = Array(cards.length).fill('off');
@@ -190,17 +191,16 @@
     $('#robot-task-title').textContent = card.title;
     $('#robot-task-meta').textContent = card.robot + ' · ' + card.time;
     $('#robot-task-index').textContent = (index + 1) + ' / ' + cards.length;
-    taskControls.hidden = cards.length === 1;
+    // Reserve the controls' space even for a single task so the deck stays still on mobile.
+    taskControls.style.visibility = cards.length === 1 ? 'hidden' : '';
   }
 
   function stepTask(direction) {
     if (cards.length > 1) selectTask(wrap(selectedTasks[category] + direction, cards.length));
   }
 
-  function renderCategory() {
-    panel.inert = false;
-    categoryTitle.textContent = skills[category].title;
-    cards = skills[category].films.map(([key, robot, title, time, photo]) => {
+  function buildCards(index) {
+    return skills[index].films.map(([key, robot, title, time, photo]) => {
       const element = document.createElement('div');
       element.className = 'robot-card';
       const cover = document.createElement('button');
@@ -208,76 +208,102 @@
       cover.className = 'robot-poster';
       const poster = 'media/hardware/trials/' + (photo || key) + '.jpg' + revision;
       cover.innerHTML = '<img alt="" loading="lazy" draggable="false"><span class="robot-play" aria-hidden="true">' + icon('play') + '</span>';
-      cover.querySelector('img').src = poster;
+      const image = cover.querySelector('img');
+      image.src = poster;
       element.append(cover);
       return {
-        element, cover, title, time, robot: setups[robot], poster,
+        element, cover, image, title, time, robot: setups[robot], poster,
         src: 'media/hardware/clips/' + key + '.mp4' + revision,
         look: robot === 'arx' && photo ? 'brightness(1.15)' : ''
       };
     });
-    deck.replaceChildren(...cards.map(card => card.element));
-    selectTask(selectedTasks[category]);
   }
 
-  function selectCategory(index) {
-    if (index === category) return;
+  async function selectCategory(index) {
+    if (index === requested) return;
+    requested = index;
     endDrag();
-    const previous = category;
-    category = index;
-    transition?.cancel();
-    if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
-    closeRecording();
-    $('#robot-category-index').textContent = 'Category ' + (index + 1) + ' / ' + skills.length;
     previousCategory.disabled = index === 0;
     nextCategory.setAttribute('aria-label', index === skills.length - 1 ? 'Continue to zero-shot task success' : 'Next category');
+    if (category === index) return;
+
+    const previous = deck.lastElementChild;
+    const incoming = buildCards(index);
     const bounds = stage.getBoundingClientRect();
-    if (previous < 0 || reduced || bounds.bottom <= 0 || bounds.top >= innerHeight) {
-      renderCategory();
-      return;
+    const visible = bounds.bottom > 0 && bounds.top < innerHeight;
+    if (recording.isConnected) recording.pause();
+    if (previous && visible) {
+      // Keep the current frame until the next posters are decoded. Rapid swipes only
+      // commit their latest destination, without cutting short an active dissolve.
+      await Promise.allSettled([dissolve?.finished, ...incoming.map(({image}) => {
+        image.loading = 'eager';
+        return image.decode();
+      })]);
+      if (requested !== index || previous !== deck.lastElementChild) return;
     }
-    const dy = index > previous ? 16 : -16;
-    panel.inert = true;
-    const outgoing = panel.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(' + -dy + 'px)'}],
-      {duration: 130, easing: 'ease-in', fill: 'forwards'});
-    transition = outgoing;
-    outgoing.onfinish = () => {
-      if (transition !== outgoing) return;
-      outgoing.cancel();
-      renderCategory();
-      transition = panel.animate([{opacity: 0, transform: 'translateY(' + dy + 'px)'}, {opacity: 1, transform: 'none'}],
-        {duration: 240, easing: 'ease-out'});
-    };
+
+    if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
+    category = index;
+    cards = incoming;
+    categoryTitle.textContent = skills[index].title;
+    $('#robot-category-index').textContent = 'Category ' + (index + 1) + ' / ' + skills.length;
+    const layer = document.createElement('div');
+    layer.className = 'robot-layer';
+    layer.append(...cards.map(card => card.element));
+    selectTask(selectedTasks[index]);
+    deck.append(layer);
+    if (!previous) return;
+    previous.inert = true;
+    function retire() {
+      if (previous.contains(recording)) closeRecording();
+      previous.remove();
+    }
+    if (!visible || reduced) return retire();
+
+    // Fade only the new layer over an opaque frame. The page never shows through.
+    const timing = {duration: 340, easing: 'cubic-bezier(.32,0,.24,1)'};
+    dissolve = layer.animate({opacity: [0, 1]}, timing);
+    dissolve.finished.then(retire, retire);
+    categoryTitle.animate({opacity: [.68, 1]}, timing);
+    panel.querySelector('.robot-task-info').animate({opacity: [.68, 1]}, timing);
   }
 
   function pinTop() {
     return parseFloat(getComputedStyle(stage).top);
   }
 
-  let viewportWidth = innerWidth, viewportHeight = innerHeight, pinned = false;
+  let viewportWidth = innerWidth, stopHeight = 0, pinned = false;
   function syncCategory() {
     if (document.fullscreenElement === recording || recording.webkitDisplayingFullscreen) return;
-    const resized = viewportWidth !== innerWidth || viewportHeight !== innerHeight;
+    const height = stops[0].getBoundingClientRect().height;
+    const resized = viewportWidth !== innerWidth || stopHeight !== height;
     viewportWidth = innerWidth;
-    viewportHeight = innerHeight;
-    if (resized && pinned && category >= 0) {
+    stopHeight = height;
+    if (resized && pinned && requested >= 0) {
       // Reflow changes the spacing of the stops. Keep the category the visitor chose.
-      stops[category].scrollIntoView({block: 'start', behavior: 'instant'});
+      stops[requested].scrollIntoView({block: 'start', behavior: 'instant'});
       return;
     }
     const bounds = gallery.getBoundingClientRect(), top = pinTop();
     pinned = bounds.top <= top + 2 && bounds.bottom >= top + stage.offsetHeight - 2;
-    const index = Math.round((top - bounds.top) / stops[0].getBoundingClientRect().height);
-    selectCategory(Math.max(0, Math.min(index, skills.length - 1)));
+    const position = (top - bounds.top) / height;
+    // A little travel past halfway prevents bouncing between categories on touchpads.
+    if (requested >= 0 && Math.abs(position - requested) < .55) return;
+    selectCategory(Math.max(0, Math.min(Math.round(position), skills.length - 1)));
   }
 
-  function goToCategory(index) {
+  function goToCategory(index, fromControl = false) {
     if (index < 0) return;
     if (index === skills.length) {
       const nextSection = $('#real-robot-success');
       nextSection.tabIndex = -1;
       nextSection.focus({preventScroll: true});
-      nextSection.scrollIntoView({block: 'start', behavior: 'instant'});
+      nextSection.scrollIntoView({block: 'start', behavior: reduced ? 'instant' : 'smooth'});
+      return;
+    }
+    // Before the gallery pins, let the page settle into place instead of jumping.
+    if (fromControl && !pinned && !reduced) {
+      stops[index].scrollIntoView({block: 'start', behavior: 'smooth'});
       return;
     }
     stops[index].scrollIntoView({block: 'start', behavior: 'instant'});
@@ -300,8 +326,8 @@
   recording.addEventListener('webkitendfullscreen', returnFromFullscreen);
   followBookmark();
 
-  previousCategory.onclick = () => goToCategory(category - 1);
-  nextCategory.onclick = () => goToCategory(category + 1);
+  previousCategory.onclick = () => goToCategory(requested - 1, true);
+  nextCategory.onclick = () => goToCategory(requested + 1, true);
   previousTask.onclick = () => stepTask(-1);
   nextTask.onclick = () => stepTask(1);
 
@@ -319,7 +345,7 @@
       stepped = false;
     }
     lastWheel = now;
-    const next = category + direction;
+    const next = requested + direction;
     if (!stepped && (next < 0 || next >= skills.length)) return;
     event.preventDefault();
     if (stepped) return;
@@ -361,7 +387,7 @@
   };
   deck.onclick = event => {
     const cover = event.target.closest('.robot-poster');
-    if (!cover || panel.inert || (swiped && event.detail)) return;
+    if (!cover || requested !== category || (swiped && event.detail)) return;
     const index = cards.findIndex(card => card.cover === cover);
     if (index === selectedTasks[category]) playRecording(cards[index]);
     else selectTask(index);
@@ -371,8 +397,8 @@
     switch (event.key) {
       case 'ArrowLeft': stepTask(-1); break;
       case 'ArrowRight': stepTask(1); break;
-      case 'ArrowUp': if (category === 0) return; goToCategory(category - 1); break;
-      case 'ArrowDown': goToCategory(category + 1); break;
+      case 'ArrowUp': if (requested === 0) return; goToCategory(requested - 1, true); break;
+      case 'ArrowDown': goToCategory(requested + 1, true); break;
       default: return;
     }
     event.preventDefault();

@@ -1439,6 +1439,7 @@ table caption span {
 .robot-category-controls svg, .robot-task-controls svg { pointer-events: none }
 .robot-category-controls .round { width: 32px; height: 32px }
 .robot-category-controls svg { width: 14px; height: 14px }
+#robot-category-index { min-width: 8.5em; text-align: center }
 #robot-category-prev svg { transform: rotate(180deg) }
 .robot-panel {
   --preview-scale: .9;
@@ -1451,6 +1452,7 @@ table caption span {
 }
 #robot-category-title { text-align: center; color: var(--dark); font: 630 clamp(24px,3vw,40px)/1.14 var(--display); letter-spacing: -.035em }
 .robot-deck { width: 100%; height: calc(var(--frame) * 9 / 16); position: relative; overflow-x: clip; touch-action: pan-y pinch-zoom }
+.robot-layer { position: absolute; inset: 0; isolation: isolate; background: var(--bg) }
 .robot-card {
   --shift: 0px; --turn: 0deg; --size: 1;
   position: absolute; top: 0; left: 50%; width: var(--frame); height: 100%; overflow: hidden;
