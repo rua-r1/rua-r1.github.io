@@ -1066,13 +1066,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 /* Overview, full-size figures and training environments */
 .gallery-note a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) }
 .gallery-note a:hover { text-decoration-color: currentColor }
-.overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px); text-align: center }
-.overview-lead .label { justify-content: center; margin-bottom: 14px }
-.overview-lead .label::after { content: ""; height: 2px; width: 27px; background: var(--accent) }
-.overview-lead h2 { font-size: clamp(min(38px,8.4vw),3.7vw,58px); text-wrap: balance }
-@media (min-width: 740px) { .overview-lead h2 span { display: block } }
-.overview-lead .intro { max-width: 43em; margin: 14px auto 0; line-height: 1.55; font-size: clamp(16px,1.25vw,19px); text-wrap: balance }
-.overview-lead .intro + .intro { margin-top: .5em }
+.overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px) }
 .overview-lead .intro strong, #results .intro strong, .sub-lead .intro strong { color: var(--accent); font-weight: 620 }
 #results .intro strong { font-variant-numeric: tabular-nums }
 #figure-1 .expand { padding: clamp(8px,1vw,16px); box-shadow: 0 7px 23px #46005808 }
@@ -2028,19 +2022,14 @@ h3 { font-size: 22px }
 #method, #citation, #emergence { background: none }
 .label, .meta { font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .1em }
 .label { margin-bottom: 14px; gap: 9px }
-.overview-lead .label::after { display: none }
 .btn { border-radius: 8px }
 .btn:where(:not(.hero *)):hover .small { translate: none }
 :is(.btn, .round):where(:not(.hero *)):active { transform: none }
 figcaption { line-height: 1.55 }
 
-/* Overview. The question on the left, the answer on the right, as in the sections below. */
-.overview-lead { text-align: left }
-.overview-lead .label { justify-content: flex-start; margin-bottom: 14px }
-.overview-lead > div { display: grid; grid-template-columns: minmax(0,1fr) }
-.overview-lead h2 span { display: inline }
-.overview-lead .intro { margin: 14px 0 0; max-width: 44em; font-size: clamp(16px,1.2vw,18px); line-height: 1.6; text-wrap: pretty }
-.overview-lead .intro + .intro { margin-top: .9em }
+/* The question spans the page above the motivation, method and results. */
+.overview-copy { display: grid; gap: 14px; margin-top: clamp(16px,1.65vw,24px) }
+.overview-copy .intro { margin: 0; max-width: none; font-size: clamp(16px,1.2vw,18px); line-height: 1.6 }
 .config-hint { position: relative; display: inline-block }
 .config-hint button {
   color: var(--accent); font-weight: 620; cursor: help;
@@ -2061,10 +2050,7 @@ figcaption { line-height: 1.55 }
 #robot-setups.below::before { top: -5px }
 #robot-setups.below::after { inset: auto 0 100% }
 @media (min-width: 960px) {
-  .overview-lead > div { grid-template-columns: 43% 1fr; column-gap: 6%; align-items: start }
-  .overview-lead > div > .label { grid-column: 1/-1 }
-  .overview-lead .intro { max-width: none }
-  .overview-answer .intro:first-child { margin-top: 3px }
+  .chapter .overview-lead h2 { font-size: clamp(1.5rem,2.5vw,2.0625rem) }
   .study-lead { align-items: start }
 }
 
