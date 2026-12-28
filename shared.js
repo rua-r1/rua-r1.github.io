@@ -20,10 +20,10 @@ document.body.insertAdjacentHTML('beforeend', `
       </div>
     </div>
     <div class="figure-tabs" id="figure-regions" role="group" aria-label="Enlarge part of the overview" hidden>
-      <button data-x=".167">Training</button>
-      <button data-x=".50">Method</button>
-      <button data-x=".833">Hardware</button>
-      <button data-x=".21" data-y=".83">Results</button>
+      <button data-region="training">Training</button>
+      <button data-region="method">Method</button>
+      <button data-region="hardware">Hardware</button>
+      <button data-region="results">Results</button>
     </div>
     <div id="figure-stage">
       <div id="paper-image" tabindex="0"><img alt="" draggable="false"></div>
@@ -33,7 +33,7 @@ document.body.insertAdjacentHTML('beforeend', `
         <p></p>
       </div>
     </div>
-    <p class="pan-hint">Swipe to view all five charts</p>
+    <p class="pan-hint">Swipe to explore the results</p>
     <p id="figure-caption"></p>
   </dialog>
 
@@ -330,36 +330,48 @@ const regions = $('#figure-regions'), info = $('#region-info');
 const regionNotes = {
   Training: ['From five simulators to seven', 'The first 65 updates use 5 simulators and 8 robot morphologies. At step 66, RoboTwin 2.0 and RoboDojo expand training to 7 simulators and 10 robot morphologies, covering 332 tasks and 13,890 scenes.'],
   Method: ['How the agent learns', 'RUA-Harness turns observations into 3D targets and groups actions into short sequences. DAGPO trains the policy while RUA-Infra runs the simulators asynchronously.'],
-  Hardware: ['The same policy on real robots', 'After training in simulation, the agent controls Franka FR3, ARX X5 and YAM robots without further training. Examples include placing a block, hanging a mug and stacking blocks.']
+  Hardware: ['The same policy on real robots', 'The same policy performs 26 tasks on four robot configurations without fine-tuning. The examples cover ten capabilities, including playing games, using both arms together and drawing.']
 };
 let zoom = 1;
 function setZoom(value, region) {
   viewport.querySelectorAll('.plot-cover').forEach(el => el.remove());
   if (!full.naturalWidth) return;
-  const x = region ? Number(region.dataset.x) : (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
-  const y = region ? Number(region.dataset.y || .326) : (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
+  let x = (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
+  let y = (viewport.scrollTop + viewport.clientHeight/2) / viewport.scrollHeight;
   viewport.style.setProperty('--caption-space', figureCaption.offsetHeight + 'px');
   const maxHeight = parseFloat(getComputedStyle(viewport).maxHeight);
   const ratio = full.naturalWidth / full.naturalHeight;
   const available = $('#figure-stage').clientWidth;
   const fitWidth = Math.min(available, maxHeight * ratio);
-  // Locate the three upper panels of Figure 1 in image coordinates and keep the lower chart row visible.
-  const panel = region && !region.dataset.y;
+  const panel = region && region.dataset.region !== 'results';
   info.hidden = !panel;
   viewport.style.width = '';
   viewport.style.height = '';
   if (region) {
-    let width = available * (available < 690 ? 2.46 : 1);
+    // Use the same panel bounds for the inline outline and the enlarged crop.
+    const outline = document.getElementById('overview-' + region.dataset.region);
+    const bounds = outline.getBBox();
+    const frame = outline.ownerSVGElement.viewBox.baseVal;
+    const widthFraction = bounds.width / frame.width;
+    const heightFraction = bounds.height / frame.height;
+    let targetWidth = available;
     if (panel) {
       const [heading, note] = regionNotes[region.textContent];
       info.querySelector('.meta').textContent = region.textContent;
       info.querySelector('h3').textContent = heading;
       info.querySelector('p').textContent = note;
-      width = Math.min(available * (info.offsetWidth ? 1.6 : 3), maxHeight * ratio / .652);
-      viewport.style.width = width / 3 + 'px';
+      if (info.offsetWidth) targetWidth *= .58;
+    } else if (available < 690) {
+      targetWidth *= 2.46;
     }
-    viewport.style.height = width / ratio * (panel ? .652 : .346) + 'px';
-    value = width / fitWidth;
+    const width = Math.min(targetWidth / widthFraction, maxHeight * ratio / heightFraction);
+    value = Math.max(1, Math.min(6, width / fitWidth));
+    const imageWidth = fitWidth * value;
+    const cropWidth = Math.min(available, imageWidth * widthFraction);
+    viewport.style.width = cropWidth + 'px';
+    viewport.style.height = imageWidth * heightFraction / ratio + 'px';
+    x = bounds.x / frame.width + cropWidth / (2 * imageWidth);
+    y = (bounds.y + bounds.height / 2) / frame.height;
   }
   zoom = Math.max(1, Math.min(6, value));
   full.style.width = fitWidth * zoom + 'px';

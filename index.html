@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=robot-gallery-controls-1">
+  <link rel="stylesheet" href="style.css?v=paper-12">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=real-robot-success-2"></script>
+  <script defer src="shared.js?v=paper-12"></script>
   <script defer src="hardware.js?v=robot-gallery-controls-1"></script>
   <script defer src="site.js?v=simulation-table-1"></script>
   <script defer src="method.js?v=paper-method-terms-1"></script>
@@ -69,7 +69,7 @@
       <div class="intro-stats" inert>
         <div class="project-stats" role="group" aria-label="Training scale">
           <a href="#table-3" aria-haspopup="dialog"><b>7</b><span>Training simulators</span></a>
-          <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Physics engines</span></a>
+          <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Simulation stacks</span></a>
           <a href="#table-1" aria-haspopup="dialog"><b>10</b><span>Robot embodiments</span></a>
           <a href="#table-3" aria-haspopup="dialog"><b>332</b><span>Training tasks</span></a>
           <a href="#table-3" aria-haspopup="dialog"><b>13,890</b><span>Training scenes</span></a>
@@ -267,12 +267,12 @@
           <figure id="figure-1" class="paper-figure">
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Overview of RUA-R1">
             <i class="overview-map">
-                <img loading="lazy" src="assets/figures/overview.png?v=sim-nine-1" width="3840" height="2160" alt="RUA-R1 trains on 332 tasks across seven simulators and transfers to Franka FR3, ARX X5 and YAM. Five charts show simulation scores, transfer, general capabilities, physical task time and token use.">
-              <svg viewBox="0 0 1098 618" aria-hidden="true">
-                <rect x="8.5" y="8.5" width="350" height="389" rx="10" pathLength="1"/>
-                <rect x="365" y="4" width="368" height="397" rx="10" pathLength="1"/>
-                <rect x="739.5" y="8.5" width="350" height="389" rx="10" pathLength="1"/>
-                <rect x="8.5" y="406.5" width="1081" height="203" rx="10" pathLength="1"/>
+              <img loading="lazy" src="assets/figures/overview.png?v=paper-12" width="3912" height="2816" alt="RUA-R1 trains on 332 tasks in seven simulators and transfers zero-shot to four physical robot platforms. The lower panels compare simulation scores, general capabilities, token use, side grasping, physical task success and completion time.">
+              <svg viewBox="0 0 978 704" aria-hidden="true">
+                <rect id="overview-training" x="7" y="6" width="313" height="348" rx="9" pathLength="1"/>
+                <rect id="overview-method" x="326" y="3" width="327" height="351" rx="9" pathLength="1"/>
+                <rect id="overview-hardware" x="659" y="6" width="313" height="348" rx="9" pathLength="1"/>
+                <rect id="overview-results" x="7" y="360" width="965" height="338" rx="14" pathLength="1"/>
               </svg>
             </i>
             </button>
@@ -379,7 +379,7 @@
           <div class="data-scroll" role="region" tabindex="0" aria-label="Simulators and robot platforms">
             <table class="platforms" aria-labelledby="platforms-title">
               <caption><span>Training covers 7 simulators and 10 robot embodiments. RoboUniverse brings those totals to 8 and 11 at test time. LIBERO and LIBERO-PRO share a simulator but count as separate benchmarks.</span></caption>
-              <thead><tr><th scope="col">Environment</th><th scope="col">Engine or runtime</th><th scope="col">Robot</th><th scope="col">Camera views</th><th scope="col">Control</th><th scope="col">Max actions per call</th><th scope="col">Training</th></tr></thead>
+              <thead><tr><th scope="col">Environment</th><th scope="col">Simulation stack or hardware</th><th scope="col">Robot</th><th scope="col">Camera views</th><th scope="col">Control</th><th scope="col">Max actions per call</th><th scope="col">Training</th></tr></thead>
               <tbody>
                 <tr><th scope="row">LIBERO</th><td>MuJoCo (EGL)</td><td>7-DoF Franka Panda</td><td>2</td><td>Cartesian impedance</td><td>4</td><td>Both stages</td></tr>
                 <tr><th scope="row">RoboLab-120</th><td>Isaac Lab (PhysX 5 / RTX)</td><td>7-DoF Franka with Robotiq 2F-85</td><td>2</td><td>TCP servo and binary gripper</td><td>4</td><td>Both stages</td></tr>
@@ -427,7 +427,7 @@
             <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
               <table aria-labelledby="training-scale-title">
                 <caption><span>The one- and two-simulator runs both used 65 updates. The second added two RoboDojo tasks to LIBERO. Stage 2 also favored tasks the policy sometimes solved. LIBERO share is the average fraction of the batch after filtering.</span></caption>
-                <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
+                <thead><tr><th scope="col">Training simulators</th><th scope="col">Simulation stacks</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">1</th><td>1</td><td>1</td><td>30</td><td>1,500</td><td>100.0%</td></tr>
                   <tr><th scope="row">2</th><td>2</td><td>2</td><td>32</td><td>1,818</td><td>63.8%</td></tr>
@@ -445,7 +445,7 @@
         <div class="label">03 &nbsp;/&nbsp; Simulation</div>
         <div class="simulation-lead">
           <h2 id="results-heading">Simulation results</h2>
-          <p class="intro">We evaluated six models on nine simulation benchmarks. The average score rose from 19.7 for the Qwen3.8 (27B) base model with RUA-Harness to 52.2 for RUA-R1 after Stage 1 and <strong>57.3</strong> after Stage 2.</p>
+          <p class="intro">We compared six models in eight configurations across nine simulation benchmarks (Appendix Table 17). The average score rose from 19.7 for Qwen3.8 (27B) with RUA-Harness to 52.2 for RUA-R1 after Stage 1 and <strong>57.3</strong> after Stage 2.</p>
         </div>
         <div class="results-table" id="model-results">
           <div class="table-tools" hidden>
@@ -459,7 +459,7 @@
             <table aria-label="Model scores across nine simulation benchmarks" aria-describedby="table-notes">
               <caption id="model-results-title">
                 <span id="table-notes">
-                  <b>†</b>&nbsp;Closed-source model evaluated with RUA-Harness. <b>*</b>&nbsp;We used the model’s native interface and perception stack.
+                  <b>†</b>&nbsp;Cloud model evaluated with RUA-Harness. <b>*</b>&nbsp;Single-pass evaluation using the model’s native interface and official decoding settings. <b>‡</b>&nbsp;PEAR and Qwen3.8 (Bare-EEF) use PEAR’s LIBERO controller with a 220–520-step limit. <b>§</b>&nbsp;Fast-RUA’s supervised data included LIBERO-PRO, RoboTwin 2.0 and RoboDojo.
                 </span>
               </caption>
               <thead>
@@ -487,15 +487,15 @@
                   <td>43.5</td><td>85.4</td><td>81.3</td><td>63.3</td><td>64.0</td><td>9.5<sup>*</sup></td><td>36.4<sup>*</sup></td><td>33.2<sup>*</sup></td><td>9.2<sup>*</sup></td><td>9.5<sup>*</sup></td>
                 </tr>
                 <tr data-model="fast">
-                  <th scope="row">Fast-RUA (27B)<small>SFT (2.8k) + RL (30)</small></th>
+                  <th scope="row">Fast-RUA (27B)<sup>§</sup><small>SFT (2.8k) + RL (30)</small></th>
                   <td>39.6</td><td>88.0<sup>*</sup></td><td>83.2<sup>*</sup></td><td>50.8</td><td>44.6<sup>*</sup></td><td>16.3<sup>*</sup></td><td>30.4<sup>*</sup></td><td>20.5<sup>*</sup></td><td>14.8<sup>*</sup></td><td>7.5<sup>*</sup></td>
                 </tr>
                 <tr data-model="bare">
-                  <th scope="row">Qwen3.8 (27B) <span class="variant">(Bare-EEF)</span><small>Base</small></th>
+                  <th scope="row">Qwen3.8 (27B) <span class="variant">(Bare-EEF)<sup>‡</sup></span><small>Base</small></th>
                   <td>3.6</td><td>1.6</td><td>0.6<sup>*</sup></td><td>5.4</td><td>8.8<sup>*</sup></td><td>0.1</td><td>8.2<sup>*</sup></td><td>0.0<sup>*</sup></td><td>3.1<sup>*</sup></td><td>4.5<sup>*</sup></td>
                 </tr>
                 <tr data-model="pear">
-                  <th scope="row">PEAR (27B)<small>RL (340)</small></th>
+                  <th scope="row">PEAR (27B)<sup>‡</sup><small>RL (340)</small></th>
                   <td>26.7</td><td>74.4</td><td>67.6<sup>*</sup></td><td>37.3</td><td>12.9<sup>*</sup></td><td>5.5</td><td>17.6<sup>*</sup></td><td>11.8<sup>*</sup></td><td>5.1<sup>*</sup></td><td>8.0<sup>*</sup></td>
                 </tr>
                 <tr data-model="base">
@@ -610,7 +610,20 @@
         </div>
         <div class="trials-heading">
           <h3 id="real-robot-success">Zero-shot task success</h3>
-          <p class="intro">We tested RUA-R1 and Qwen3.8 (27B) on a single-arm Franka FR3, with 10 trials per model on each task from matched starting positions. RUA-R1 succeeded more often on both tasks.</p>
+          <p class="intro">We evaluated five tasks across four robot platforms. Each model ran ten trials per task from matched starting positions.</p>
+        </div>
+        <div class="data-scroll experiment-summary" role="region" tabindex="0" aria-labelledby="real-robot-success">
+          <table class="physical-data" aria-labelledby="real-robot-success">
+            <thead><tr><th scope="col">Task and platform</th><th scope="col">Qwen3.8 (27B)</th><th scope="col">GPT-6 Astra</th><th scope="col">RUA-R1</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Open the top drawer <small>Single-arm Franka FR3</small></th><td>30%</td><td>90%</td><td>80%</td></tr>
+              <tr><th scope="row">Nest one cup inside another <small>Single-arm Franka FR3</small></th><td>20%</td><td>100%</td><td>100%</td></tr>
+              <tr><th scope="row">Turn the cup upright and place the duck inside <small>Dual-arm Franka FR3</small></th><td>0%</td><td>70%</td><td>60%</td></tr>
+              <tr><th scope="row">Drop both markers into the pen holder <small>Dual-arm ARX X5</small></th><td>0%</td><td>70%</td><td>80%</td></tr>
+              <tr><th scope="row">Place both cubes into the purple tray <small>Single-arm YAM</small></th><td>20%</td><td>70%</td><td>90%</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">All five tasks</th><td>14% (7/50)</td><td>80% (40/50)</td><td>82% (41/50)</td></tr></tfoot>
+          </table>
         </div>
         <div id="figure-11" class="trial-results">
           <section aria-labelledby="drawer-trial-title">
@@ -679,10 +692,6 @@
           <figure id="figure-2">
             <h3>Tokens per episode</h3>
             <dl class="token-stacks">
-              <div style="--tokens-k: 47">
-                <dt>PEAR (27B)</dt>
-                <dd>47.0k<span class="token-pile" aria-hidden="true"><span class="token-cap"></span></span></dd>
-              </div>
               <div style="--tokens-k: 40.8">
                 <dt>Qwen3.8 (27B)</dt>
                 <dd>40.8k<span class="token-pile" aria-hidden="true"><span class="token-cap"></span></span></dd>
@@ -692,7 +701,7 @@
                 <dd>13.8k<span class="token-pile" aria-hidden="true"><span class="token-cap"></span></span></dd>
               </div>
             </dl>
-            <figcaption>RUA-R1 used <strong>70.6% fewer output tokens</strong> than PEAR (27B) on LIBERO-PRO. Its success rate was 83.8% vs. 67.6%.</figcaption>
+            <figcaption>On LIBERO-PRO, Qwen3.8 (27B) generated 40.8k tokens per episode on average. RUA-R1 used 13.8k, <strong>66.2% fewer</strong>.</figcaption>
           </figure>
           <figure id="figure-8">
             <h3>Test-time scaling</h3>
@@ -723,7 +732,7 @@
               </dl>
               <div class="budget-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
             </div>
-            <figcaption>With weights fixed, all three rates rose at the higher budget. LIBERO-PRO gained the most (<strong>9.8 percentage points</strong>).</figcaption>
+            <figcaption>With the same model weights, a larger turn and context budget raised LIBERO-PRO success from 74.0% to 83.8%, a gain of <strong>9.8 percentage points</strong>.</figcaption>
           </figure>
         </div>
         <dialog class="data-view" id="inference-tables" aria-labelledby="inference-title">
@@ -738,10 +747,11 @@
                 <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 83.8% and reduces mean turns from 38.0 to 27.7.</span></caption>
                 <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">PEAR (27B)*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
                   <tr><th scope="row">Qwen3.8 (27B)</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
                   <tr><th scope="row">RUA-R1 (Stage 1)</th><td>73.2%</td><td>37.5</td><td>366</td><td>13.7k</td><td>3.50</td><td>27.2%</td><td>0.0%</td></tr>
                   <tr><th scope="row">RUA-R1 (Stage 2)</th><td>83.8%</td><td>27.7</td><td>498</td><td>13.8k</td><td>3.01</td><td>13.2%</td><td>0.0%</td></tr>
+                </tbody>
+                <tbody>
                   <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
                   <tr><th scope="row">2 actions</th><td>77.3%</td><td>39.7</td><td>385</td><td>15.3k</td><td>1.77</td><td>10.5%</td><td>0.3%</td></tr>
                   <tr><th scope="row">4 actions, 64k, 40 turns</th><td>74.0%</td><td>18.3</td><td>359</td><td>6.6k</td><td>3.05</td><td>12.7%</td><td>0.0%</td></tr>
@@ -749,11 +759,23 @@
                 </tbody>
               </table>
             </div>
-            <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs. * PEAR uses 256k context.</p>
+            <p>The last four rows vary the action limit and inference budget. Compaction counts episodes with context compression. Retries count turns with invalid outputs.</p>
           </div>
         </dialog>
         <div class="trials-heading">
           <h3 id="real-robot-time">Real-world task completion time</h3>
+        </div>
+        <div class="data-scroll experiment-summary" role="region" tabindex="0" aria-labelledby="real-robot-time">
+          <table class="physical-data" aria-labelledby="real-robot-time">
+            <caption><span>Mean end-to-end time in seconds over three successful trials per model and task.</span></caption>
+            <thead><tr><th scope="col">Task and platform</th><th scope="col">Qwen3.8 (27B)</th><th scope="col">GPT-6 Astra</th><th scope="col">RUA-R1</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Place all yellow objects on the green plate <small>Single-arm Franka FR3</small></th><td>96.0</td><td>207.3</td><td>67.5</td></tr>
+              <tr><th scope="row">Stack the three pink blocks into a tower <small>Dual-arm ARX X5</small></th><td>110.7</td><td>258.4</td><td>86.4</td></tr>
+              <tr><th scope="row">Place the blue cube into the purple tray <small>Single-arm YAM</small></th><td>66.7</td><td>230.3</td><td>40.8</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Three-task mean</th><td>91.1</td><td>232.0</td><td>64.9</td></tr></tfoot>
+          </table>
         </div>
         <figure id="task-time" aria-labelledby="sorting-task-title">
           <figcaption><h4 id="sorting-task-title">Place all yellow objects on the green plate</h4></figcaption>
@@ -811,13 +833,13 @@
         <div class="label">06 &nbsp;/&nbsp; Emergent behaviors</div>
         <div class="grasp-lead">
           <h2 id="emergence-heading">Emergent Adaptive Side Grasping</h2>
-          <p class="intro">We observed <strong>this side grasp emerge during reinforcement learning</strong>. <span class="model">RUA-R1</span> received no demonstrations, and its reward depended only on whether it completed the task.</p>
+          <p class="intro">We observed <strong>a side grasp emerge during reinforcement learning</strong> on two RoboTwin 2.0 tasks. <span class="model">RUA-R1</span> learned without demonstrations or a reward for using a particular wrist angle.</p>
         </div>
         <!-- RoboTwin comparisons from paper section 5.7. Crop coordinates use the original 1920 × 1744 frames. -->
         <div class="grasp-study">
           <article class="grasp-task">
             <h3>Moving a pill bottle with one arm</h3>
-            <p>The base model points its gripper straight down at the cap. <span class="model">RUA-R1</span> grasps the bottle by its sides without turning its wrist, then sets the bottle on the pad.</p>
+            <p>The base model reaches down toward the cap. <span class="model">RUA-R1</span> grasps the bottle from the side and sets it on the pad. It completed the task in <strong>16 of 20 trials</strong>, compared with 2 of 20 for the base model.</p>
             <div class="grasp-pair">
               <figure style="--crop-x: 555; --crop-y: 235; --crop-w: 840; --crop-h: 595">
                 <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
@@ -851,7 +873,7 @@
           </article>
           <article class="grasp-task">
             <h3>Lifting two bottles with both arms</h3>
-            <p>The base model tilts both grippers down at 45°. <span class="model">RUA-R1</span> keeps them horizontal as it grasps the red bottle with one arm and the green bottle with the other.</p>
+            <p>The base model tilts both grippers down at 45°. <span class="model">RUA-R1</span> keeps them horizontal and lifts one bottle with each arm. It completed the task in <strong>16 of 20 trials</strong>, compared with 0 of 20 for the base model.</p>
             <div class="grasp-pair">
               <figure style="--crop-x: 385; --crop-y: 395; --crop-w: 655; --crop-h: 464">
                 <figcaption>Qwen3.8 (27B) <span>45° downward grasp</span></figcaption>

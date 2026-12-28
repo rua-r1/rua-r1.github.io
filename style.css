@@ -842,14 +842,14 @@ figcaption { margin-top: 8px; font-size: 13px }
   --px-per-k: clamp(2.5px,.21vw,3px);
   --chip-step: calc(3 * var(--px-per-k));
   --chip-front: #ab97b8; --chip-side: #816d90; --chip-top: #d2c3db;
-  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-self: end;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-self: end;
   margin: 16px 0 0; text-align: center; font-variant-numeric: tabular-nums;
 }
-.token-stacks > div { display: grid; grid-template-rows: auto 1fr; min-width: 0 }
+.token-stacks > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0 }
 .token-stacks dt { grid-row: 2; padding: 8px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.3 }
 .token-stacks dd {
   grid-row: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
-  height: calc(47 * var(--px-per-k) + 29px); margin: 0; border-bottom: 1px solid var(--line);
+  margin: 0; border-bottom: 1px solid var(--line);
   color: var(--muted); font-size: 16px; font-weight: 600; line-height: 1.2;
 }
 .token-stacks .highlight { --chip-front: #853394; --chip-side: #600e70; --chip-top: #b57ac0 }
@@ -998,8 +998,8 @@ table caption span {
 .data-scroll thead tr { --row: var(--hero); color: var(--dark) }
 .data-scroll tbody :is(td,th) { border-top: 1px solid var(--line) }
 .data-scroll tbody tr:hover { --row: var(--panel) }
-.data-scroll table:not(.platforms) tbody tr:last-child, .efficiency-data tbody tr:nth-child(4) { --row: var(--soft); font-weight: 600; color: var(--accent) }
-.efficiency-data tbody tr:nth-child(5) > *, .platforms tbody tr:nth-child(8) > * { border-top: 2px solid var(--accent-mid) }
+.data-scroll table:not(.platforms, .physical-data) tbody tr:last-child { --row: var(--soft); font-weight: 600; color: var(--accent) }
+.efficiency-data tbody + tbody tr:first-child > *, .platforms tbody tr:nth-child(8) > * { border-top: 2px solid var(--accent-mid) }
 .data-scroll .platforms { text-align: left; min-width: 955px; white-space: normal }
 .platforms tr > :is(:first-child,:last-child) { white-space: nowrap }
 .platforms tr > :nth-child(3) { width: 23% }
@@ -1194,6 +1194,17 @@ table caption span {
 }
 
 .cycle-slot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -10px 0 10px }
+.experiment-summary { margin-top: 18px }
+.experiment-summary .physical-data { table-layout: fixed; white-space: normal; font-size: 1rem }
+.physical-data tr > :first-child { width: 48% }
+.physical-data small { display: block; font-size: inherit; font-weight: 400 }
+.physical-data tr > :last-child, .physical-data tfoot { font-weight: 700 }
+.physical-data tfoot { --row: var(--panel) }
+.physical-data tfoot :is(th,td) { border-top: 1px solid var(--line) }
+@media (max-width: 650px) {
+  .physical-data tr > :first-child { width: 37% }
+  .experiment-summary .physical-data :is(th,td) { padding: 8px 4px; font-size: .875rem; overflow-wrap: anywhere }
+}
 .trial-results {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(22px,3vw,40px);
   margin-top: clamp(22px,3vw,38px); scroll-margin-top: 16px;
