@@ -19,7 +19,7 @@
       ]
     },
     {
-      id: 'precision', title: 'Precise manipulation',
+      id: 'precision', title: 'Precise Manipulation',
       films: [
         ['hang-mug', 'arx', 'Hang a mug on a hook', '1:09', 'demo_r3_c1'],
         ['insert-peg', 'yam', 'Insert a peg', '1:22', 'demo_r4_c3'],
@@ -28,7 +28,7 @@
       ]
     },
     {
-      id: 'rotation', title: 'Rotational manipulation',
+      id: 'rotation', title: 'Rotational Manipulation',
       films: [
         ['rubiks-cube', 'dual-franka', 'Solve a Rubik’s Cube', '4:03'],
         ['pour-blocks', 'franka', 'Pour blocks from one cup to another', '3:15'],
@@ -37,14 +37,14 @@
       ]
     },
     {
-      id: 'coordination', title: 'Dual-arm coordination',
+      id: 'coordination', title: 'Dual-Arm Coordination',
       films: [
         ['drawer-block', 'arx', 'Open a drawer and put a block inside', '1:54'],
         ['block-in-cup', 'dual-franka', 'Take a yellow block out of a cup', '1:17']
       ]
     },
     {
-      id: 'stacking', title: 'Stacking cubes',
+      id: 'stacking', title: 'Stacking Cubes',
       films: [
         ['tower', 'yam', 'Build a six-layer tower', '5:10', 'demo_r4_c1'],
         ['stack-blocks', 'dual-franka', 'Stack three blocks by color', '1:24'],
@@ -52,27 +52,27 @@
       ]
     },
     {
-      id: 'memory', title: 'Memory',
+      id: 'memory', title: 'Temporal Memory',
       films: [
         ['block-order', 'franka', 'Restore the block order', '4:20']
       ]
     },
     {
-      id: 'sorting', title: 'Sorting cubes',
+      id: 'sorting', title: 'Sorting Cubes',
       films: [
         ['sort-blocks', 'yam', 'Sort blocks by color', '3:14', 'demo_r4_c2'],
         ['yellow-objects', 'franka', 'Move yellow objects onto a plate', '1:05']
       ]
     },
     {
-      id: 'interaction', title: 'Human interaction',
+      id: 'interaction', title: 'Human Interaction',
       films: [
         ['hand-signals', 'dual-franka', 'Follow hand signals', '1:46'],
         ['hand-over-block', 'dual-franka', 'Hand a yellow block to a person', '0:38']
       ]
     },
     {
-      id: 'math', title: 'Math reasoning',
+      id: 'math', title: 'Math Reasoning',
       films: [
         ['parabola', 'franka', 'Plot y = x² − 1', '2:58'],
         ['square-root', 'franka', 'Solve √x − 1 = 1', '0:34'],
