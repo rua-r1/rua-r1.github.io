@@ -109,15 +109,6 @@
     <div id="intro-progress"></div>
   </dialog>
   <script>
-    // Keep links to the former inline gallery and walkthroughs working.
-    function routeTaskLink() {
-      if (/^#(demos|gallery|cases|block-alignment|phone-case|paint-case|correction-case|trace-video|rollouts-[a-z0-9-]+)$/.test(location.hash)) {
-        location.replace('tasks.html' + location.hash);
-      }
-    }
-    routeTaskLink();
-    window.addEventListener('hashchange', routeTaskLink);
-
     // Open the intro before parsing the navigation and page content to prevent a flash on reload.
     // Section links and reduced motion skip the intro.
     const intro = document.getElementById('intro');
@@ -150,7 +141,6 @@
         <a href="#inference">Inference</a>
         <a href="#emergence">Emergent behaviors</a>
         <a href="#citation">Citation</a>
-        <a class="tasks-nav" href="tasks.html">Tasks <svg aria-hidden="true"><use href="#out"/></svg></a>
       </nav>
       <div class="nav-actions">
         <button id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false"><span></span><span></span></button>
@@ -548,7 +538,6 @@
               </div>
             </div>
           </div>
-          <a class="table-link tasks-link" href="tasks.html">View all 90 demos <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>
         <section id="transfer-tests" class="sub-lead" aria-labelledby="transfer-heading">
           <h3 id="transfer-heading">Zero-shot generalization</h3>
