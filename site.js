@@ -103,11 +103,11 @@ const models = {
     scores: [85.4, 81.3, 63.3, 64.0, 9.5, 36.4, 33.2, 9.2, 9.5], stars: [5,6,7,8,9]},
   fast:   {name: 'Fast-RUA (27B)', postTrain: 'SFT (2.8k) + RL (30)',
     scores: [88.0, 83.2, 50.8, 44.6, 16.3, 30.4, 20.5, 14.8, 7.5], stars: [1,2,4,5,6,7,8,9]},
-  bare:   {name: 'Qwen3.8-27B (Bare-EEF)', postTrain: 'Base',
+  bare:   {name: 'Qwen3.8 (27B) (Bare-EEF)', postTrain: 'Base',
     scores: [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5], stars: [2,4,6,7,8,9]},
-  pear:   {name: 'PEAR-27B', postTrain: 'RL (340)',
+  pear:   {name: 'PEAR (27B)', postTrain: 'RL (340)',
     scores: [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0], stars: [2,4,6,7,8,9]},
-  base:   {name: 'Qwen3.8-27B (RUA-Harness)', postTrain: 'Base',
+  base:   {name: 'Qwen3.8 (27B) (RUA-Harness)', postTrain: 'Base',
     scores: [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5]},
   stage1: {name: 'RUA-R1 (Stage 1)', postTrain: 'RL (65)',
     scores: [78.5, 73.2, 65.0, 47.0, 12.2, 68.2, 63.6, 37.9, 24.0]},
@@ -133,7 +133,8 @@ const modelRows = Object.entries(models).map(([key, {name, postTrain, scores, av
   const row = tableBody.insertRow();
   row.dataset.model = key;
   const marker = key === 'astra' ? '<sup>†</sup>' : '';
-  const model = '<span>' + (name + marker).replace(/ (\(.+\).*)$/, ' <span class="variant">$1</span>') +
+  // Keep parameter counts with the model name. Only interface and stage labels wrap separately.
+  const model = '<span>' + (name + marker).replace(/ (\([A-Za-z][^)]*\))$/, ' <span class="variant">$1</span>') +
     (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
   const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
     '<button type="button" aria-haspopup="dialog" aria-controls="comparison" aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';

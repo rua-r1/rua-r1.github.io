@@ -1152,7 +1152,7 @@ figcaption { margin-top: 8px; font-size: 13px }
   font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
 }
 .bar-list { display: grid; gap: 11px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4 }
-.bar-list > div { display: grid; grid-template-columns: 6.8em 1fr 4.25em; align-items: center; gap: .65em }
+.bar-list > div { display: grid; grid-template-columns: 7.4em 1fr 4.25em; align-items: center; gap: .65em }
 .bar-list dt { white-space: nowrap }
 .bar-list dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums }
 .bar-list > div::before, .bar-list > div::after { content: ""; grid-area: 1/2; height: .68em; border-radius: 2px }
@@ -1496,6 +1496,7 @@ table caption span {
 .results-table tbody button:is(:hover,:focus-visible)::before { background: var(--teal); border-color: var(--teal) }
 .results-table .point { height: 9px; width: 9px }
 .results-table .variant { white-space: nowrap }
+.results-table :is([data-model="bare"],[data-model="base"]) .variant { display: block }
 .results-table sup { line-height: 0; vertical-align: .35em; margin-left: 1px }
 .results-table p { font-size: 13px; color: var(--muted); text-wrap: pretty }
 .results-table .rl-gain { margin-top: 18px; color: var(--ink); font-size: clamp(15px,1.25vw,17px); line-height: 1.6 }

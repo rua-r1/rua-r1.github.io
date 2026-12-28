@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=sim-nine-1">
+  <link rel="stylesheet" href="style.css?v=model-size-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=sim-nine-1"></script>
+  <script defer src="shared.js?v=model-size-1"></script>
   <script defer src="hardware.js?v=robot-skills-8"></script>
-  <script defer src="site.js?v=sim-nine-1"></script>
+  <script defer src="site.js?v=model-size-1"></script>
   <script defer src="method.js?v=sim-nine-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -295,7 +295,7 @@
             <h2>How RUA-R1 learns</h2>
             <button class="table-link" id="figure-3" data-study="method" aria-haspopup="dialog">System architecture <svg aria-hidden="true"><use href="#more"/></svg></button>
           </div>
-          <p class="intro">We start with Qwen3.8-27B. To learn across simulators, the model needs common tools for different robots. It also has to learn from trials that finish at different times.</p>
+          <p class="intro">We start with Qwen3.8 (27B). To learn across simulators, the model needs common tools for different robots. It also has to learn from trials that finish at different times.</p>
         </div>
         <div class="pillars">
           <article id="rua-harness">
@@ -304,7 +304,7 @@
               <h3>One set of tools across simulators</h3>
               <p>RUA-Harness gives the policy <strong>a shared 3D coordinate system</strong> and a common interface for the tools available in each simulator. Each turn, the policy calls one tool. It can refresh the camera view with <code>view_env</code>, locate an object with <code>segment</code> or map a pixel to a 3D point with <code>back_project</code>.</p>
               <p>To pick up a block, the policy can group four actions in one <code>execute_actions</code> call. The arm approaches, descends, closes the gripper and lifts. The policy checks the gripper opening to detect a missed grasp.</p>
-              <p class="method-fact">Before RL, Qwen3.8-27B averaged <strong>3.6 points</strong> across nine benchmarks with direct end-effector control and <strong>19.7</strong> with RUA-Harness.</p>
+              <p class="method-fact">Before RL, Qwen3.8 (27B) averaged <strong>3.6 points</strong> across nine benchmarks with direct end-effector control and <strong>19.7</strong> with RUA-Harness.</p>
             </div>
             <figure class="method-demo" data-scene="harness" data-phase="1" aria-label="RUA-Harness perception and action tools across three simulators">
               <div class="harness-map">
@@ -396,7 +396,7 @@
               </div>
             </figure>
           </div>
-          <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR-27B reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
+          <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR (27B) reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
         </div>
         <dialog class="data-view" id="table-1" aria-labelledby="platforms-title">
           <div class="viewer-head">
@@ -445,7 +445,7 @@
               <thead></thead><tbody></tbody>
             </table>
           </div>
-          <p class="rl-gain">With RUA-Harness held fixed, online RL raised the average from 19.7 for Qwen3.8-27B to 57.3 for RUA-R1, a gain of <strong>37.6 points</strong>.</p>
+          <p class="rl-gain">With RUA-Harness held fixed, online RL raised the average from 19.7 for Qwen3.8 (27B) to 57.3 for RUA-R1, a gain of <strong>37.6 points</strong>.</p>
           <div id="table-notes">
             <div>
               <p>RUA-R1 uses the 40 standard LIBERO tasks and all four LIBERO-PRO subsets. Lento reports LIBERO-130 and two LIBERO-PRO subsets.</p>
@@ -660,11 +660,11 @@
             <h3><button class="chart-detail" data-study="roadmap" aria-label="Compare token use and success across models and training runs" aria-haspopup="dialog">Tokens per episode<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
             <p>Mean output on LIBERO-PRO</p>
             <dl class="bar-list">
-              <div style="--amount:100%"><dt>PEAR-27B</dt><dd>47.0k</dd></div>
-              <div style="--amount:86.81%"><dt>Qwen3.8-27B</dt><dd>40.8k</dd></div>
+              <div style="--amount:100%"><dt>PEAR (27B)</dt><dd>47.0k</dd></div>
+              <div style="--amount:86.81%"><dt>Qwen3.8 (27B)</dt><dd>40.8k</dd></div>
               <div class="highlight" style="--amount:29.36%"><dt>RUA-R1</dt><dd>13.8k</dd></div>
             </dl>
-            <figcaption>RUA-R1 generates <strong>70.6% fewer tokens</strong> per episode than PEAR-27B and succeeds more often (83.8% vs. 67.6%).</figcaption>
+            <figcaption>RUA-R1 generates <strong>70.6% fewer tokens</strong> per episode than PEAR (27B) and succeeds more often (83.8% vs. 67.6%).</figcaption>
           </figure>
           <figure id="figure-8">
             <h3><button class="chart-detail" data-study="efficiency" aria-label="See the effects of action limits and inference budgets" aria-haspopup="dialog">Test-time scaling<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
@@ -692,8 +692,8 @@
                 <caption><span>Allowing up to four actions per call instead of one raises success from 78.3% to 83.8% and reduces mean turns from 38.0 to 27.7.</span></caption>
                 <thead><tr><th scope="col">Model or action limit</th><th scope="col">Success</th><th scope="col">Turns</th><th scope="col">Tokens / turn</th><th scope="col">Tokens / episode</th><th scope="col">Actions / call</th><th scope="col">Compaction</th><th scope="col">Retries</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">PEAR-27B*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
-                  <tr><th scope="row">Qwen3.8-27B</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
+                  <tr><th scope="row">PEAR (27B)*</th><td>67.6%</td><td>16.3</td><td>2,879</td><td>47.0k</td><td>1.00</td><td>—</td><td>0.3%</td></tr>
+                  <tr><th scope="row">Qwen3.8 (27B)</th><td>15.0%</td><td>25.6</td><td>1,597</td><td>40.8k</td><td>1.88</td><td>14.5%</td><td>4.9%</td></tr>
                   <tr><th scope="row">RUA-R1 (Stage 1)</th><td>73.2%</td><td>37.5</td><td>366</td><td>13.7k</td><td>3.50</td><td>27.2%</td><td>0.0%</td></tr>
                   <tr><th scope="row">RUA-R1 (Stage 2)</th><td>83.8%</td><td>27.7</td><td>498</td><td>13.8k</td><td>3.01</td><td>13.2%</td><td>0.0%</td></tr>
                   <tr><th scope="row">1 action</th><td>78.3%</td><td>38.0</td><td>267</td><td>10.1k</td><td>1.00</td><td>0.9%</td><td>1.9%</td></tr>
@@ -729,7 +729,7 @@
                 <h4>Open the top drawer</h4>
                 <p>Success in 10 trials</p>
                 <dl class="bar-list">
-                  <div style="--amount:30%"><dt>Qwen3.8-27B</dt><dd>3/10</dd></div>
+                  <div style="--amount:30%"><dt>Qwen3.8 (27B)</dt><dd>3/10</dd></div>
                   <div style="--amount:90%"><dt>GPT-6 Astra</dt><dd>9/10</dd></div>
                   <div class="highlight" style="--amount:80%"><dt>RUA-R1</dt><dd>8/10</dd></div>
                 </dl>
@@ -745,7 +745,7 @@
                 <h4>Put one cup inside another</h4>
                 <p>Success in 10 trials</p>
                 <dl class="bar-list">
-                  <div style="--amount:20%"><dt>Qwen3.8-27B</dt><dd>2/10</dd></div>
+                  <div style="--amount:20%"><dt>Qwen3.8 (27B)</dt><dd>2/10</dd></div>
                   <div style="--amount:100%"><dt>GPT-6 Astra</dt><dd>10/10</dd></div>
                   <div class="highlight" style="--amount:100%"><dt>RUA-R1</dt><dd>10/10</dd></div>
                 </dl>
@@ -761,7 +761,7 @@
                 <h4>Sort the yellow objects</h4>
                 <p>Mean time over 3 trials · lower is faster</p>
                 <dl class="bar-list">
-                  <div style="--amount:46.31%"><dt>Qwen3.8-27B</dt><dd>96.0 s</dd></div>
+                  <div style="--amount:46.31%"><dt>Qwen3.8 (27B)</dt><dd>96.0 s</dd></div>
                   <div style="--amount:100%"><dt>GPT-6 Astra</dt><dd>207.3 s</dd></div>
                   <div class="highlight" style="--amount:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
                 </dl>
@@ -771,7 +771,7 @@
           <button class="text-btn study-link" data-study="physical" aria-haspopup="dialog">View comparison chart <svg aria-hidden="true"><use href="#more"/></svg></button>
         </div>
         <div class="trial-takeaway">
-          <p>All nine sorting trials succeeded. RUA-R1 finished in <strong>67.5 seconds</strong> on average, a <strong>3.1× speedup</strong> over GPT-6 Astra and <strong>1.4×</strong> over Qwen3.8-27B on this task.</p>
+          <p>All nine sorting trials succeeded. RUA-R1 finished in <strong>67.5 seconds</strong> on average, a <strong>3.1× speedup</strong> over GPT-6 Astra and <strong>1.4×</strong> over Qwen3.8 (27B) on this task.</p>
         </div>
       </div>
     </section>
@@ -791,11 +791,11 @@
             <p>The base model reaches down over the cap. <span class="model">RUA-R1</span> grips the pill bottle from the side and carries it to the pad.</p>
             <div class="grasp-pair">
               <figure>
-                <figcaption>Qwen3.8-27B <span>Top-down grasp</span></figcaption>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8-27B · The gripper points down over the cap of the pill bottle.">
+                <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
+                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The gripper points down over the cap of the pill bottle.">
                   <img loading="lazy" src="media/side-grasp/pill-base-approach.jpg" width="1920" height="1744" alt="The gripper points down over the cap of the pill bottle.">
                 </button>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8-27B · The gripper lifts the bottle from above.">
+                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The gripper lifts the bottle from above.">
                   <img loading="lazy" src="media/side-grasp/pill-base-lift.jpg" width="1920" height="1744" alt="The gripper lifts the bottle from above.">
                 </button>
               </figure>
@@ -815,11 +815,11 @@
             <p><span class="model">RUA-R1</span> uses the same side grasp with each arm to lift the red and green bottles together.</p>
             <div class="grasp-pair">
               <figure>
-                <figcaption>Qwen3.8-27B <span>Top-down grasp</span></figcaption>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8-27B · Both grippers angle down toward the red and green bottles.">
+                <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
+                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · Both grippers angle down toward the red and green bottles.">
                   <img loading="lazy" src="media/side-grasp/dual-base-approach.jpg" width="1920" height="1744" alt="Both grippers angle down toward the red and green bottles.">
                 </button>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8-27B · The arms lift the two bottles with downward-facing grips.">
+                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The arms lift the two bottles with downward-facing grips.">
                   <img loading="lazy" src="media/side-grasp/dual-base-lift.jpg" width="1920" height="1744" alt="The arms lift the two bottles with downward-facing grips.">
                 </button>
               </figure>
