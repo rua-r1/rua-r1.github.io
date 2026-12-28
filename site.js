@@ -52,19 +52,28 @@ function drawWaves(canvas) {
 const waveObserver = new ResizeObserver(entries => entries.forEach(entry => drawWaves(entry.target)));
 waveObserver.observe($('#waves'));
 
-// Keep the poster clear until the first play. Native controls work without JS.
-const filmStart = $('#film-start');
-film.controls = false;
-filmStart.hidden = false;
-filmStart.onclick = () => {
-  filmStart.hidden = true;
-  film.controls = true;
-  film.focus({preventScroll:true});
-  film.play().catch(() => {
-    film.controls = false;
-    filmStart.hidden = false;
-  });
-};
+// Keep the poster clear until playback. Native controls work without JS.
+for (const start of $$('#film-start, .grasp-start')) {
+  const video = start.previousElementSibling;
+  function showPoster() {
+    video.controls = false;
+    start.hidden = false;
+  }
+  showPoster();
+  start.onclick = () => {
+    start.hidden = true;
+    video.controls = true;
+    video.focus({preventScroll: true});
+    video.play().catch(showPoster);
+  };
+  // The gripper callouts match the poster frame, not the moving camera.
+  if (video !== film) {
+    video.onended = () => {
+      video.load();
+      showPoster();
+    };
+  }
+}
 
 // Give the project film priority over background previews.
 cycleChecks.push(() => {
