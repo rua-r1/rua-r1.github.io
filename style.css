@@ -1719,12 +1719,6 @@ table caption span {
   background: linear-gradient(to right,transparent,var(--accent-mid));
 }
 #conclusion h2 span::after { transform: scaleX(-1) }
-#conclusion p {
-  max-width: 44em; margin: clamp(16px,1.5vw,22px) auto 0;
-  font-size: clamp(16px,1.35vw,18px); line-height: 1.65;
-}
-#conclusion .reasoning-link { text-decoration: underline var(--accent-mid); text-underline-offset: .19em }
-#conclusion .reasoning-link:is(:hover,:focus-visible) { color: var(--accent) }
 #figure-viewer.photo-view { width: min(760px,94vw) }
 
 /* Paper figure viewer */
