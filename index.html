@@ -334,7 +334,6 @@
               <h3>Learning from trials that finish late</h3>
               <p>DAGPO compares <strong>eight attempts at the same task</strong>. An attempt’s advantage is its return minus the group average.</p>
               <p>A slow trial may finish after the policy has changed. DAGPO takes a snapshot of the policy at the start of each update. It uses that snapshot to separate changes since the trial began from the change being learned now.</p>
-              <p class="method-fact">To keep fast simulators from dominating training, DAGPO sets a minimum and maximum number of groups from each simulator per update.</p>
             </div>
             <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
               <canvas role="img" aria-label="Three simulators finish at different times. For each token, the lag ratio w divides the frozen snapshot probability by the behavior policy probability. The update ratio r divides the live probability by the snapshot probability. DAGPO masks w outside 0.2 to 5, caps the remaining weights at 2 and uses an asymmetric clip from 0.80 to 1.28 for r in the surrogate objective."></canvas>
@@ -345,7 +344,6 @@
               <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
               <h3>Running fast and slow simulators together</h3>
               <p>The median trial lasts 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo, a <strong>20.4× difference</strong>. RUA-Infra gives priority to simulators below their quota and pauses new work in those with a surplus.</p>
-              <p class="method-fact">Once <strong>128 groups</strong> meet the quota rules, the learner updates the policy. Unfinished trials resume after the update.</p>
             </div>
             <figure class="method-demo" data-scene="batch" aria-label="RUA-Infra demonstration">
               <canvas role="img" aria-label="Example Stage 2 batch. The scheduler first takes the minimum quota from each of seven simulators, then fills the remaining places in arrival order up to each simulator’s cap."></canvas>
