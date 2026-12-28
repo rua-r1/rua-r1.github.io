@@ -114,7 +114,6 @@ const models = {
   ours:   {name: 'RUA-R1 (Stage 2)', postTrain: 'RL (200)',
     scores: [89.0, 83.8, 66.7, 60.2, 13.7, 69.6, 64.5, 42.0, 26.5]}
 };
-const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
 
 const tableScroll = $('.table-scroll');
 const tableBody = tableScroll.querySelector('tbody');
@@ -187,7 +186,6 @@ new ResizeObserver(syncColumns).observe(tableScroll);
 // Keep the five first-stage simulators first. RoboUniverse is held out.
 const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',
   'robopaint-02','robotwin-01','robodojo-03'].map(id => episodes.find(ep => ep.id === id));
-const training = trainingClips.map(ep => ep.env);
 
 // Follow the published curriculum. The simulator mix changes at update 66.
 function setupSchedule() {
@@ -285,78 +283,6 @@ function setupSchedule() {
 }
 setupSchedule();
 
-// Figure 5(a) uses the 104-update checkpoint for five simulators. Table 4 also shows the other runs.
-const runs = $$('#table-4 tbody tr[data-curve]');
-const runColumn = index => runs.map(row => Number(row.cells[index].textContent.replace('−', '-')));
-const mixes = [['libero'], ['libero','robodojo'], training.slice(0,5), training];
-const configs = runColumn(1).map((updates, i) => ({updates, sims:mixes[i]}));
-const mix = trainingClips.map((ep, i) => {
-  const item = document.createElement('a');
-  item.href = 'tasks.html#rollouts-' + ep.id;
-  item.title = 'Watch ' + names[ep.env] + ' rollouts';
-  item.style.setProperty('--delay', i * 48 + 'ms');
-  item.innerHTML = '<img src="' + poster(ep) + '" alt="" loading="lazy"><span>' + names[ep.env] + '</span>';
-  $('.sim-mix').append(item);
-  return item;
-});
-const curve = $('#curve');
-const original = runColumn(3), shifted = runColumn(4), gaps = runColumn(5);
-// Figure 5(a) spaces the training configurations equally and shows parity at 0 pp.
-const chartX = i => 0.09 + 0.82 * i / (configs.length - 1);
-const chartY = gap => (2 - gap) / 12;
-for (const tick of [2, 0, -2, -4, -6, -8, -10]) {
-  const label = document.createElement('span');
-  label.textContent = String(tick).replace('-', '−');
-  label.style.top = chartY(tick) * 100 + '%';
-  curve.append(label);
-}
-const marks = configs.map(({sims},i) => {
-  const n = sims.length;
-  const b = document.createElement('button');
-  b.innerHTML = '<i></i><span>' + n + '-Sim</span>';
-  b.style.left = chartX(i) * 100 + '%';
-  b.onclick = () => selectConfig(i);
-  b.onpointerenter = e => { if (e.pointerType === 'mouse') selectConfig(i); };
-  b.onkeydown = e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.stopPropagation();
-    e.preventDefault();
-    const next=wrap(i+(e.key==='ArrowRight'?1:-1),configs.length);
-    marks[next].click();
-    marks[next].focus();
-  };
-  curve.append(b);
-  return b;
-});
-function selectConfig(i) {
-  const {sims,updates} = configs[i];
-  const n = sims.length;
-  mix.forEach((item, k) => {
-    const active = sims.includes(training[k]);
-    item.classList.toggle('used',active);
-    item.setAttribute('aria-label', item.title + (active ? ', used in this run' : ', held out of this run'));
-  });
-  marks.forEach((b,k) => b.setAttribute('aria-pressed',String(k===i)));
-  const value = signed(gaps[i]);
-  const score = $('#scale-score');
-  if (score.textContent !== value && !reduced) score.animate([{opacity:.25, translate:'0 6px'},{opacity:1, translate:'0 0'}],{duration:280});
-  score.textContent = value;
-  $('#scale-training').textContent = n + (n===1 ? ' simulator' : ' simulators') + ' · ' + updates + ' updates';
-  $('#scale-id').textContent = original[i].toFixed(1) + '%';
-  $('#scale-ood').textContent = shifted[i].toFixed(1) + '%';
-  $('#scale-context').textContent = runs[i].dataset.note;
-}
-const gapPath = gaps.map((gap,i) => {
-  const marker = marks[i].firstChild;
-  const n = configs[i].sims.length;
-  marker.style.top = chartY(gap) * 100 + '%';
-  marker.dataset.score = signed(gap);
-  marks[i].setAttribute('aria-label', n + (n === 1 ? ' simulator, ' : ' simulators, ') + signed(gap) + ' percentage points');
-  return chartX(i)*600 + ',' + chartY(gap)*240;
-});
-$('#trend').setAttribute('d', 'M' + gapPath.join(' L'));
-selectConfig(calm ? 3 : 0);
-
 // Show a horizontal scrolling hint only when the visible table has more columns.
 // Adding the hint changes the observed height, so apply it on the next frame.
 const tableSizes = new ResizeObserver(entries => requestAnimationFrame(() => {
@@ -431,10 +357,6 @@ for (const gallery of $$('.trial-gallery')) {
 
 // Restore bookmarked tables and figures once their controls are ready.
 followSection();
-if (!calm) {
-  const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
-  curve.addEventListener('click', () => scaleCycle.pause());
-}
 
 // Trace the overview once its image is visible and ready.
 if (!calm) {
@@ -463,8 +385,8 @@ function observeSections() {
     .analysis-grid figure, .bar-list,
     .trials-heading,
     #figure-1, .pillars > article, #curriculum-title,
-    .stages article, .sim-mix a, .results-table, .table-scroll,
-    .trial-results figure, .sim-mix, .scale-layout,
+    .stages article, .results-table, .table-scroll,
+    .trial-results figure,
     .transfer-clips, .grasp-task, .cite-tools
   `), target => {
     if (target === tableScroll) {

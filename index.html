@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=simulation-table-notes-1">
+  <link rel="stylesheet" href="style.css?v=results-demos-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=curriculum-figure-1"></script>
   <script defer src="hardware.js?v=overview-configs-1"></script>
-  <script defer src="site.js?v=simulation-table-1"></script>
+  <script defer src="site.js?v=results-demos-1"></script>
   <script defer src="method.js?v=harness-copy-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -415,6 +415,49 @@
             </table>
           </div>
         </dialog>
+        <dialog class="data-view" id="scaling-tables" aria-labelledby="scaling-tables-title">
+          <div class="viewer-head">
+            <strong id="scaling-tables-title">Scaling RL across simulators</strong>
+            <button type="button" class="round" aria-label="Close table" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
+          </div>
+          <div class="view-switch" role="group" aria-label="Scaling experiment">
+            <button type="button" aria-pressed="true" aria-controls="table-4">Evaluation scores</button>
+            <button type="button" aria-pressed="false" aria-controls="table-3">Training setup</button>
+          </div>
+          <div id="table-4">
+            <h4 id="scaling-results-title">Success rates by number of training simulators</h4>
+            <div class="data-scroll" role="region" tabindex="0" aria-label="Scaling results by training run">
+              <table aria-labelledby="scaling-results-title">
+                <caption><span>LIBERO episodes count the trials used for policy updates after filtering. The gap compares matched Spatial, Object and Goal tasks (LIBERO-PRO minus LIBERO). Rates and gaps are rounded separately. <b>*</b> The seven-simulator run also included LIBERO-10 and used frontier difficulty sampling.</span></caption>
+                <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">LIBERO (%)</th><th scope="col">LIBERO-PRO (%)</th><th scope="col">Gap (pp)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">0 (Base)</th><td>0</td><td>0</td><td>17.3</td><td>18.3</td><td>+1.0</td></tr>
+                  <tr><th scope="row">1</th><td>65</td><td>66.6k</td><td>93.3</td><td>85.1</td><td>−8.2</td></tr>
+                  <tr><th scope="row">2</th><td>65</td><td>42.5k</td><td>93.3</td><td>86.6</td><td>−6.7</td></tr>
+                  <tr><th scope="row">5 (Stage&nbsp;1)</th><td>65</td><td>24.7k</td><td>92.7</td><td>84.9</td><td>−7.8</td></tr>
+                  <tr><th scope="row">5</th><td>104</td><td>39.3k</td><td>95.3</td><td>89.5</td><td>−5.8</td></tr>
+                  <tr><th scope="row">5</th><td>130</td><td>49.1k</td><td>98.7</td><td>89.7</td><td>−9.0</td></tr>
+                  <tr><th scope="row">7 (Stage&nbsp;2)</th><td>200</td><td>69.3k<sup>*</sup></td><td>93.3</td><td>90.7</td><td>−2.7</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="table-3" hidden>
+            <h4 id="training-scale-title">Training environments, tasks and scenes</h4>
+            <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
+              <table aria-labelledby="training-scale-title">
+                <caption><span>The one- and two-simulator runs both used 65 updates. The second added two RoboDojo tasks to LIBERO. Stage 2 also favored tasks the policy sometimes solved. LIBERO share is the average fraction of the batch after filtering.</span></caption>
+                <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>1</td><td>1</td><td>30</td><td>1,500</td><td>100.0%</td></tr>
+                  <tr><th scope="row">2</th><td>2</td><td>2</td><td>32</td><td>1,818</td><td>63.8%</td></tr>
+                  <tr><th scope="row">5</th><td>4</td><td>8</td><td>218</td><td>7,650</td><td>36.9%</td></tr>
+                  <tr><th scope="row">7</th><td>5</td><td>10</td><td>332</td><td>13,890</td><td>32.3%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </dialog>
       </div>
     </section>
     <section id="results" class="chapter" aria-labelledby="results-heading">
@@ -474,96 +517,6 @@
               </dl>
             </article>
           </div>
-        </section>
-        <section aria-labelledby="scale-heading" class="sub-lead">
-          <div id="scaling" class="study-panel">
-            <div class="scale-layout">
-              <div class="scale-evidence">
-                <h3 id="scale-heading">How does RL scale across simulators?</h3>
-                <p class="intro" id="scale-key">As training expanded from one simulator to seven, the success rate gap between LIBERO and its modified tasks in LIBERO-PRO narrowed from <strong>8.2 to 2.7 percentage points</strong>.</p>
-                <figure class="chart-area" aria-labelledby="scale-heading" aria-describedby="scale-caption">
-                  <div class="scale-plot">
-                    <span class="axis-label axis-y">Success rate gap (pp)</span>
-                    <div id="curve" role="group" aria-label="Success rate gap by number of training simulators. Select a point for details." aria-describedby="scale-caption">
-                      <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
-                        <rect class="above-parity" y="-6" width="600" height="46"/>
-                        <path d="M0 0H600 M0 80H600 M0 120H600 M0 160H600 M0 200H600 M0 240H600" class="grid-lines" vector-effect="non-scaling-stroke"/>
-                        <path d="M0 40H600" class="zero-line" vector-effect="non-scaling-stroke"/>
-                        <path id="trend" vector-effect="non-scaling-stroke"/>
-                      </svg>
-                      <div class="parity">Parity</div>
-                    </div>
-                    <span class="axis-label axis-x">Number of training simulators</span>
-                  </div>
-                  <figcaption id="scale-caption">We compare 150 original LIBERO trials with 590 LIBERO-PRO trials on matched Spatial, Object and Goal tasks. Points below zero indicate lower success on the modified tasks.</figcaption>
-                </figure>
-              </div>
-              <div class="scale-details">
-                <div class="scale-summary" aria-live="polite" aria-atomic="true">
-                  <div class="scale-metric">
-                    <h4>Success rate gap</h4>
-                    <div class="stat"><b id="scale-score"></b><span>pp</span></div>
-                    <p id="scale-training"></p>
-                  </div>
-                  <dl id="scale-delta" aria-label="Success rates on matched tasks">
-                    <div><dt>LIBERO-PRO <span>Modified</span></dt><dd id="scale-ood"></dd></div>
-                    <div><dt>LIBERO <span>Original</span></dt><dd id="scale-id"></dd></div>
-                  </dl>
-                  <p class="gap-formula">Gap (pp) = LIBERO-PRO − LIBERO</p>
-                  <p class="gap-rounding">Rates and gaps are rounded separately.</p>
-                  <p id="scale-context"></p>
-                </div>
-                <div class="cycle-slot">
-                  <a class="table-link" href="#table-4" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>All training runs and scores</a>
-                </div>
-              </div>
-            </div>
-            <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
-          </div>
-
-          <dialog class="data-view" id="scaling-tables" aria-labelledby="scaling-tables-title">
-            <div class="viewer-head">
-              <strong id="scaling-tables-title">Scaling RL across simulators</strong>
-              <button type="button" class="round" aria-label="Close table" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
-            </div>
-            <div class="view-switch" role="group" aria-label="Scaling experiment">
-              <button type="button" aria-pressed="true" aria-controls="table-4">Evaluation scores</button>
-              <button type="button" aria-pressed="false" aria-controls="table-3">Training setup</button>
-            </div>
-            <div id="table-4">
-              <h4 id="scaling-results-title">Success rates by number of training simulators</h4>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="Scaling results by training run">
-                <table aria-labelledby="scaling-results-title">
-                  <caption><span>LIBERO episodes count the trials used for policy updates after filtering. The gap compares matched Spatial, Object and Goal tasks (LIBERO-PRO minus LIBERO). Rates and gaps are rounded separately. <b>*</b> The seven-simulator run also included LIBERO-10 and used frontier difficulty sampling.</span></caption>
-                  <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">LIBERO (%)</th><th scope="col">LIBERO-PRO (%)</th><th scope="col">Gap (pp)</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">0 (Base)</th><td>0</td><td>0</td><td>17.3</td><td>18.3</td><td>+1.0</td></tr>
-                    <tr data-curve data-note="The policy trained only on LIBERO, with 66,600 episodes across 30 tasks."><th scope="row">1</th><td>65</td><td>66.6k</td><td>93.3</td><td>85.1</td><td>−8.2</td></tr>
-                    <tr data-curve data-note="We added two RoboDojo tasks to LIBERO and kept the training budget at 65 updates."><th scope="row">2</th><td>65</td><td>42.5k</td><td>93.3</td><td>86.6</td><td>−6.7</td></tr>
-                    <tr><th scope="row">5 (Stage&nbsp;1)</th><td>65</td><td>24.7k</td><td>92.7</td><td>84.9</td><td>−7.8</td></tr>
-                    <tr data-curve data-note="At 104 updates, the policy had trained on 39,300 LIBERO episodes, close to the 42,500 in the two-simulator run."><th scope="row">5</th><td>104</td><td>39.3k</td><td>95.3</td><td>89.5</td><td>−5.8</td></tr>
-                    <tr><th scope="row">5</th><td>130</td><td>49.1k</td><td>98.7</td><td>89.7</td><td>−9.0</td></tr>
-                    <tr data-curve data-note="Stage 2 added RoboTwin 2.0 and RoboDojo and prioritized tasks the policy could sometimes solve."><th scope="row">7 (Stage&nbsp;2)</th><td>200</td><td>69.3k<sup>*</sup></td><td>93.3</td><td>90.7</td><td>−2.7</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <div id="table-3" hidden>
-              <h4 id="training-scale-title">Training environments, tasks and scenes</h4>
-              <div class="data-scroll" role="region" tabindex="0" aria-label="What changes as training expands?">
-                <table aria-labelledby="training-scale-title">
-                  <caption><span>The one- and two-simulator runs both used 65 updates. The second added two RoboDojo tasks to LIBERO. The chart shows the five-simulator run at 104 updates and the seven-simulator run at 200. Stage 2 also favored tasks the policy sometimes solved. LIBERO share is the average fraction of the batch after filtering.</span></caption>
-                  <thead><tr><th scope="col">Training simulators</th><th scope="col">Engines</th><th scope="col">Robot morphologies</th><th scope="col">Tasks</th><th scope="col">Scenes</th><th scope="col">LIBERO share</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">1</th><td>1</td><td>1</td><td>30</td><td>1,500</td><td>100.0%</td></tr>
-                    <tr><th scope="row">2</th><td>2</td><td>2</td><td>32</td><td>1,818</td><td>63.8%</td></tr>
-                    <tr><th scope="row">5</th><td>4</td><td>8</td><td>218</td><td>7,650</td><td>36.9%</td></tr>
-                    <tr><th scope="row">7</th><td>5</td><td>10</td><td>332</td><td>13,890</td><td>32.3%</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </dialog>
         </section>
         <section id="showcase" aria-labelledby="showcase-title">
           <h3 id="showcase-title">Simulation demos</h3>
