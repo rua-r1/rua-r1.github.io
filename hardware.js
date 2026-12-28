@@ -110,187 +110,258 @@
     }
   ];
 
-  const grid = $('#demo-photos');
-  const playlist = [];
-  for (const { id, title, films } of skills) {
-    const group = document.createElement('figure');
-    group.id = 'skill-' + id;
-    group.innerHTML = `
-      <figcaption>
-        <span id="label-${id}">${title}</span>
-        <span class="film-controls">
-          <button class="round" aria-label="Previous video in ${title}" aria-controls="films-${id}" disabled>${icon('left')}</button>
-          <span class="film-range" aria-live="polite"></span>
-          <button class="round" aria-label="Next video in ${title}" aria-controls="films-${id}">${icon('right')}</button>
-        </span>
-      </figcaption>
-      <div class="film-row" id="films-${id}" role="group" aria-labelledby="label-${id}"></div>`;
-    const strip = group.querySelector('.film-row');
-    for (const [key, robot, task, time, photo] of films) {
-      const src = `media/hardware/clips/${key}.mp4`;
-      const poster = `media/hardware/trials/${photo || key}.jpg${revision}`;
-      const preview = `media/hardware/previews/${key}.mp4${revision}`;
-      // Only the original ARX recordings with separate stills need an exposure boost.
-      const look = robot === 'arx' && photo ? 'brightness(1.15)' : '';
-      playlist.push({ robot: setups[robot], task, time, poster, preview, src: src + revision, look });
-      strip.append(document.createElement('a'));
-    }
-    grid.append(group);
-    setupRow(group, strip);
+  const gallery = $('#demo-photos');
+  const stage = gallery.querySelector('.robot-stage');
+  const panel = $('#robot-panel');
+  const deck = $('#robot-deck');
+  const categoryTitle = $('#robot-category-title');
+  const previousCategory = $('#robot-category-prev');
+  const nextCategory = $('#robot-category-next');
+  const previousTask = $('#robot-task-prev');
+  const nextTask = $('#robot-task-next');
+  const taskControls = panel.querySelector('.robot-task-controls');
+  const stops = skills.map(skill => {
+    const stop = document.createElement('div');
+    stop.className = 'robot-stop';
+    stop.id = 'skill-' + skill.id;
+    return stop;
+  });
+  gallery.querySelector('.robot-stops').append(...stops);
+
+  const recording = document.createElement('video');
+  recording.className = 'robot-recording';
+  recording.playsInline = true;
+  recording.controls = true;
+  recording.preload = 'none';
+  recording.tabIndex = 0;
+
+  const selectedTasks = skills.map(() => 0);
+  let category = -1;
+  let cards = [];
+  let transition;
+
+  function closeRecording() {
+    if (!recording.isConnected) return;
+    const cover = recording.previousElementSibling;
+    recording.pause();
+    recording.remove();
+    recording.removeAttribute('src');
+    recording.load();
+    cover.hidden = false;
   }
 
-  function setupRow(group, strip) {
-    const controls = group.querySelector('.film-controls');
-    if (strip.childElementCount === 1) {
-      controls.remove();
+  function playRecording(card) {
+    card.cover.hidden = true;
+    card.element.append(recording);
+    recording.setAttribute('aria-label', card.title + ' · ' + card.robot);
+    recording.poster = card.poster;
+    recording.style.filter = card.look;
+    recording.src = card.src;
+    recording.focus({preventScroll: true});
+    // Native controls remain available if the browser declines this play request.
+    recording.play().catch(() => {});
+  }
+
+  function selectTask(index) {
+    if (panel.inert || !cards[index]) return;
+    closeRecording();
+    selectedTasks[category] = index;
+    // With just two tasks, the same neighbor appears on one side only.
+    const slots = Array(cards.length).fill('off');
+    if (cards.length > 2 || index > 0) slots[wrap(index - 1, cards.length)] = 'left';
+    if (cards.length > 2 || index < cards.length - 1) slots[wrap(index + 1, cards.length)] = 'right';
+    slots[index] = 'center';
+    cards.forEach((card, i) => {
+      const slot = slots[i];
+      card.element.dataset.slot = slot;
+      card.element.inert = slot === 'off';
+      card.cover.tabIndex = slot === 'center' ? 0 : -1;
+      card.cover.setAttribute('aria-label', (slot === 'center' ? 'Play full recording: ' : 'Show task: ') + card.title);
+    });
+    const card = cards[index];
+    $('#robot-task-title').textContent = card.title;
+    $('#robot-task-meta').textContent = card.robot + ' · ' + card.time;
+    $('#robot-task-index').textContent = (index + 1) + ' / ' + cards.length;
+    taskControls.hidden = cards.length === 1;
+  }
+
+  function stepTask(direction) {
+    if (cards.length > 1) selectTask(wrap(selectedTasks[category] + direction, cards.length));
+  }
+
+  function renderCategory() {
+    panel.inert = false;
+    categoryTitle.textContent = skills[category].title;
+    cards = skills[category].films.map(([key, robot, title, time, photo]) => {
+      const element = document.createElement('div');
+      element.className = 'robot-card';
+      const cover = document.createElement('button');
+      cover.type = 'button';
+      cover.className = 'robot-poster';
+      const poster = 'media/hardware/trials/' + (photo || key) + '.jpg' + revision;
+      cover.innerHTML = '<img alt="" loading="lazy" draggable="false"><span class="robot-play" aria-hidden="true">' + icon('play') + '</span>';
+      cover.querySelector('img').src = poster;
+      element.append(cover);
+      return {
+        element, cover, title, time, robot: setups[robot], poster,
+        src: 'media/hardware/clips/' + key + '.mp4' + revision,
+        look: robot === 'arx' && photo ? 'brightness(1.15)' : ''
+      };
+    });
+    deck.replaceChildren(...cards.map(card => card.element));
+    selectTask(selectedTasks[category]);
+  }
+
+  function selectCategory(index) {
+    if (index === category) return;
+    const previous = category;
+    category = index;
+    transition?.cancel();
+    if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
+    closeRecording();
+    $('#robot-category-index').textContent = 'Category ' + (index + 1) + ' / ' + skills.length;
+    previousCategory.disabled = index === 0;
+    nextCategory.setAttribute('aria-label', index === skills.length - 1 ? 'Continue to zero-shot task success' : 'Next category');
+    const bounds = stage.getBoundingClientRect();
+    if (previous < 0 || reduced || bounds.bottom <= 0 || bounds.top >= innerHeight) {
+      renderCategory();
       return;
     }
-    const [back, next] = controls.querySelectorAll('button');
-    const range = group.querySelector('.film-range');
-    const items = Array.from(strip.children);
-    let step, count, first;
-
-    function update() {
-      const start = Math.max(0, Math.min(items.length - count, Math.round(strip.scrollLeft / step)));
-      if (start === first) return;
-      first = start;
-      back.disabled = first === 0;
-      next.disabled = first + count === items.length;
-      const shown = count === 1 ? first + 1 : `${first + 1}–${first + count}`;
-      range.textContent = `${shown} / ${items.length}`;
-      items.forEach((item, i) => item.classList.toggle('in-frame', i >= first && i < first + count));
-    }
-
-    new ResizeObserver(() => {
-      step = items[1].offsetLeft - items[0].offsetLeft;
-      count = Math.round(strip.clientWidth / step);
-      controls.hidden = count >= items.length;
-      first = null;
-      update();
-    }).observe(strip);
-    strip.onscroll = update;
-    function go(i) {
-      strip.scrollTo({ left: i * step, behavior: reduced ? 'instant' : 'smooth' });
-    }
-    back.onclick = () => go(first - 1);
-    next.onclick = () => go(first + 1);
-    strip.onkeydown = event => {
-      if (event.altKey || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-      event.preventDefault();
-      const i = items.indexOf(event.target) + (event.key === 'ArrowRight' ? 1 : -1);
-      items[i]?.focus({ preventScroll: true });
-      if (i < first || i >= first + count) go(i < first ? i : i - count + 1);
+    const dy = index > previous ? 16 : -16;
+    panel.inert = true;
+    const outgoing = panel.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(' + -dy + 'px)'}],
+      {duration: 130, easing: 'ease-in', fill: 'forwards'});
+    transition = outgoing;
+    outgoing.onfinish = () => {
+      if (transition !== outgoing) return;
+      outgoing.cancel();
+      renderCategory();
+      transition = panel.animate([{opacity: 0, transform: 'translateY(' + dy + 'px)'}, {opacity: 1, transform: 'none'}],
+        {duration: 240, easing: 'ease-out'});
     };
-
-    // Touch and trackpads scroll natively. Capture a mouse drag only after it moves past a click.
-    strip.onpointerdown = start => {
-      if (controls.hidden || start.pointerType !== 'mouse' || start.button !== 0) return;
-      const left = strip.scrollLeft, initial = first;
-      strip.onpointermove = move => {
-        if (!(move.buttons & 1)) return;
-        const dx = start.clientX - move.clientX;
-        if (!strip.hasPointerCapture(start.pointerId)) {
-          if (Math.abs(dx) < 6) return;
-          strip.setPointerCapture(start.pointerId);
-          strip.classList.add('dragging');
-        }
-        strip.scrollLeft = left + dx;
-      };
-      strip.onlostpointercapture = event => {
-        if (event.pointerId !== start.pointerId) return;
-        strip.onlostpointercapture = null;
-        const delta = strip.scrollLeft - left;
-        strip.classList.remove('dragging');
-        const distance = Math.max(1, Math.round(Math.abs(delta) / step));
-        go(Math.abs(delta) < 40 ? initial : initial + Math.sign(delta) * distance);
-      };
-    };
-    strip.onpointerup = strip.onpointercancel = () => { strip.onpointermove = null; };
   }
 
-  const cards = $$('.film-row a');
-  const speedNote = $('.preview-speed');
-  const visible = new Set();
-  let enabled = !reduced && !navigator.connection?.saveData;
+  function pinTop() {
+    return parseFloat(getComputedStyle(stage).top);
+  }
 
-  // Only a short 4x excerpt plays on the page. Full movies load on request at 1x.
-  const videos = cards.map((card, i) => {
-    const { robot, task, time, poster, look } = playlist[i];
-    card.className = 'trial-film';
-    card.draggable = false;
-    card.setAttribute('aria-label', `Watch ${task} · ${robot} · ${time}`);
-    card.innerHTML = `
-      <span class="film-frame">
-        <img loading="lazy" src="${poster}" alt="">
-        <video muted loop playsinline preload="none" aria-hidden="true"></video>
-        <span class="film-play">${icon('play')}${time}</span>
-      </span>
-      <strong>${task}</strong>
-      <small>${robot}</small>`;
-    const video = card.querySelector('video');
-    video.muted = true;
-    video.style.filter = look;
-    video.onplaying = () => {
-      video.classList.add('playing');
-      speedNote.hidden = false;
-    };
-    card.href = playlist[i].src;
-    card.setAttribute('aria-haspopup', 'dialog');
-    card.onclick = event => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      trialSpeed.value = '1';
-      openViewer(playlist, i, 'hardware', card);
-    };
-    return video;
+  let viewportWidth = innerWidth, viewportHeight = innerHeight, pinned = false;
+  function syncCategory() {
+    if (document.fullscreenElement === recording || recording.webkitDisplayingFullscreen) return;
+    const resized = viewportWidth !== innerWidth || viewportHeight !== innerHeight;
+    viewportWidth = innerWidth;
+    viewportHeight = innerHeight;
+    if (resized && pinned && category >= 0) {
+      // Reflow changes the spacing of the stops. Keep the category the visitor chose.
+      stops[category].scrollIntoView({block: 'start', behavior: 'instant'});
+      return;
+    }
+    const bounds = gallery.getBoundingClientRect(), top = pinTop();
+    pinned = bounds.top <= top + 2 && bounds.bottom >= top + stage.offsetHeight - 2;
+    const index = Math.round((top - bounds.top) / stops[0].getBoundingClientRect().height);
+    selectCategory(Math.max(0, Math.min(index, skills.length - 1)));
+  }
+
+  function goToCategory(index) {
+    if (index < 0) return;
+    if (index === skills.length) {
+      const nextSection = $('#real-robot-success');
+      nextSection.tabIndex = -1;
+      nextSection.focus({preventScroll: true});
+      nextSection.scrollIntoView({block: 'start', behavior: 'instant'});
+      return;
+    }
+    stops[index].scrollIntoView({block: 'start', behavior: 'instant'});
+    selectCategory(index);
+  }
+
+  // Real scroll positions support swipes, the scrollbar, and links from the old task gallery.
+  function followBookmark() {
+    const index = stops.findIndex(stop => '#' + stop.id === location.hash);
+    if (index >= 0) goToCategory(index);
+    else syncCategory();
+  }
+  window.addEventListener('scroll', syncCategory, {passive: true});
+  window.addEventListener('resize', syncCategory);
+  window.addEventListener('hashchange', followBookmark);
+  function returnFromFullscreen() {
+    if (pinned && !document.fullscreenElement && !recording.webkitDisplayingFullscreen) goToCategory(category);
+  }
+  recording.addEventListener('fullscreenchange', returnFromFullscreen);
+  recording.addEventListener('webkitendfullscreen', returnFromFullscreen);
+  followBookmark();
+
+  previousCategory.onclick = () => goToCategory(category - 1);
+  nextCategory.onclick = () => goToCategory(category + 1);
+  previousTask.onclick = () => stepTask(-1);
+  nextTask.onclick = () => stepTask(1);
+
+  // Snap one vertical wheel gesture while the stage is pinned. A fresh gesture at either end exits normally.
+  let lastWheel = 0, wheelDirection = 0, wheelDistance = 0, stepped = false;
+  $('#hardware').addEventListener('wheel', event => {
+    if (event.ctrlKey || event.shiftKey || document.fullscreenElement || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const bounds = gallery.getBoundingClientRect();
+    const top = pinTop();
+    if (bounds.top > top + 2 || bounds.bottom < top + stage.offsetHeight - 2) return;
+    const now = performance.now(), direction = Math.sign(event.deltaY);
+    if (direction !== wheelDirection || now - lastWheel > 160) {
+      wheelDirection = direction;
+      wheelDistance = 0;
+      stepped = false;
+    }
+    lastWheel = now;
+    const next = category + direction;
+    if (!stepped && (next < 0 || next >= skills.length)) return;
+    event.preventDefault();
+    if (stepped) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+    wheelDistance += Math.abs(event.deltaY) * unit;
+    if (wheelDistance >= 24) {
+      stepped = true;
+      goToCategory(next);
+    }
+  }, {passive: false});
+
+  let touchStart, swiped = false;
+  deck.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest('.robot-poster')) return;
+    touchStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    swiped = false;
+  };
+  deck.onpointercancel = () => { touchStart = null; };
+  deck.onpointerup = event => {
+    if (!touchStart || event.pointerId !== touchStart.id) return;
+    const dx = event.clientX - touchStart.x, dy = event.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      swiped = true;
+      stepTask(-Math.sign(dx));
+    }
+  };
+  deck.onclick = event => {
+    const cover = event.target.closest('.robot-poster');
+    if (!cover || panel.inert || (swiped && event.detail)) return;
+    const index = cards.findIndex(card => card.cover === cover);
+    if (index === selectedTasks[category]) playRecording(cards[index]);
+    else selectTask(index);
+  };
+  stage.onkeydown = event => {
+    if (event.target === recording || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    switch (event.key) {
+      case 'ArrowLeft': stepTask(-1); break;
+      case 'ArrowRight': stepTask(1); break;
+      case 'ArrowUp': if (category === 0) return; goToCategory(category - 1); break;
+      case 'ArrowDown': goToCategory(category + 1); break;
+      default: return;
+    }
+    event.preventDefault();
+  };
+
+  // Leaving the gallery or opening another site dialog never starts another recording.
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && recording.isConnected && !document.fullscreenElement) recording.pause();
+  }).observe(deck);
+  cycleChecks.push(() => {
+    if (recording.isConnected && (document.hidden || $('dialog[open]'))) recording.pause();
   });
-  const frames = cards.map(card => card.querySelector('.film-frame'));
-
-  // Play the recordings in view and pause the rest, so only visible ones decode.
-  function sync() {
-    const live = enabled && !document.hidden && !$('dialog[open]');
-    videos.forEach((video, i) => {
-      if (live && visible.has(i)) {
-        if (!video.getAttribute('src')) video.src = playlist[i].preview;
-        if (video.paused) video.play().catch(error => {
-          if (error.name === 'NotAllowedError' && enabled) {
-            enabled = false;
-            speedNote.hidden = true;
-            sync();
-          }
-        });
-      } else if (!video.paused) video.pause();
-    });
-  }
-  cycleChecks.push(sync);
-  $('#intro')?.addEventListener('close', sync);
-
-  const inView = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const i = frames.indexOf(entry.target);
-      if (entry.intersectionRatio >= .25) visible.add(i);
-      else visible.delete(i);
-    }
-    sync();
-  }, { threshold: .25, rootMargin: '-64px 0px 0px' });
-  // A recording far from the viewport gives back its decoder and buffer, and shows its poster again.
-  const nearby = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const video = videos[frames.indexOf(entry.target)];
-      if (entry.isIntersecting || !video.getAttribute('src')) continue;
-      video.classList.remove('playing');
-      video.removeAttribute('src');
-      video.load();
-    }
-  }, { rootMargin: '150% 0px' });
-  for (const frame of frames) {
-    inView.observe(frame);
-    nearby.observe(frame);
-  }
-
-  function relight() {
-    const film = playlist.find(item => item.src === player.getAttribute('src'));
-    player.style.filter = film && player.readyState > 1 ? film.look : '';
-  }
-  for (const type of ['loadstart', 'loadeddata', 'emptied']) player.addEventListener(type, relight);
 })();
