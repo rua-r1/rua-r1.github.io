@@ -1661,24 +1661,6 @@ table caption span {
 }
 .transfer-clips button:is(:hover,:focus-visible) span { background: linear-gradient(transparent,#37023fe6) }
 #emergence { padding-bottom: clamp(32px,4vw,56px) }
-#conclusion {
-  border: 0; padding-block: clamp(22px,2.2vw,34px) clamp(52px,5.3vw,80px);
-  text-align: center; text-wrap: balance;
-}
-#conclusion h2 {
-  margin-inline: auto; max-width: 28em; color: var(--ink);
-  font-size: clamp(min(23px,6.25vw),2.32vw,34px); font-weight: 590; line-height: 1.23; letter-spacing: -.035em;
-}
-#conclusion h2 span {
-  display: flex; align-items: center; justify-content: center; gap: 1.25em;
-  margin-bottom: clamp(18px,1.8vw,26px); color: var(--accent);
-  font-size: 12px; font-weight: 620; line-height: 1.4; letter-spacing: .15em; text-transform: uppercase;
-}
-#conclusion h2 span::before, #conclusion h2 span::after {
-  content: ""; width: min(24%,156px); height: 1px;
-  background: linear-gradient(to right,transparent,var(--accent-mid));
-}
-#conclusion h2 span::after { transform: scaleX(-1) }
 #figure-viewer.photo-view { width: min(760px,94vw) }
 
 /* Paper figure viewer */
