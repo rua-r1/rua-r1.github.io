@@ -76,22 +76,38 @@ new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) film.pause();
 }, {rootMargin: '-65px 0px 0px'}).observe(film);
 
-// Play the two RoboUniverse examples together while they are visible.
+function revealVideoControlsOnInteraction(video) {
+  video.controls = false;
+  video.tabIndex = 0;
+  const showControls = () => { video.controls = true; };
+  for (const event of ['pointerenter', 'pointerdown', 'focus']) video.addEventListener(event, showControls, {once: true});
+}
+
+// Start paired recordings together and resume only the ones that were playing.
 if (!reduced && !navigator.connection?.saveData) {
-  for (const pair of $$('.transfer-clips')) {
-    const clips = pair.querySelectorAll('video');
-    let inView = false;
+  for (const pair of $$('.transfer-clips, .trial-pair')) {
+    const clips = Array.from(pair.querySelectorAll('video'));
+    const inlineTrials = pair.classList.contains('trial-pair');
+    if (inlineTrials) clips.forEach(revealVideoControlsOnInteraction);
+    let resume = clips;
+    let inView = false, active = false;
     const syncPair = () => {
-      const play = inView && !document.hidden && !$('dialog[open]');
-      for (const clip of clips) {
-        if (play) clip.play().catch(() => {});
-        else clip.pause();
+      const fullscreen = pair.contains(document.fullscreenElement) || clips.some(clip => clip.webkitDisplayingFullscreen);
+      const play = (inView || fullscreen) && !document.hidden && !$('dialog[open]');
+      if (play === active) return;
+      active = play;
+      if (play) {
+        for (const clip of resume) clip.play().catch(() => { if (inlineTrials) clip.controls = true; });
+      } else {
+        resume = clips.filter(clip => !clip.paused && !clip.ended);
+        for (const clip of clips) clip.pause();
       }
     };
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
       syncPair();
     }, { rootMargin: '-64px 0px 0px' }).observe(pair);
+    document.addEventListener('fullscreenchange', syncPair);
     cycleChecks.push(syncPair);
   }
 }
@@ -223,47 +239,24 @@ $('#copy').onclick = async () => {
   }, 1800);
 };
 
-// Only the photos advance. A task and its measured result stay together.
-for (const gallery of $$('.trial-gallery')) {
-  const controls = gallery.querySelector('.trial-steps');
-  const steps = Array.from(controls.querySelectorAll('button'));
-  const results = gallery.querySelector('.trial-results');
-  const photos = results.querySelectorAll('.expand');
-  function showStep(step) {
-    steps.forEach((button, i) => button.setAttribute('aria-pressed', String(i === step)));
-    for (const photo of photos) {
-      const task = photo.closest('figure').querySelector('h4').textContent;
-      photo.setAttribute('aria-label', 'Enlarge ' + task + ' · ' + steps[step].textContent);
-      photo.querySelectorAll('img').forEach((img, i) => img.setAttribute('aria-hidden', String(i !== step)));
-    }
-  }
-  showStep(calm ? 2 : 0);
-  steps.forEach((button, i) => {
-    button.onclick = () => showStep(i);
-  });
-  if (!calm) {
-    const cycle = autoCycle(gallery, results, 'task photos', 2800, steps, showStep);
-    controls.addEventListener('click', () => cycle.pause());
-  }
-}
-
 function setupStopwatches() {
   const chart = $('#task-stopwatches');
   const replay = $('.watch-replay');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const watches = Array.from(chart.children, row => ({
-    row, counter: row.querySelector('.watch-count'), seconds: Number(row.style.getPropertyValue('--seconds')),
+    row, seconds: Number(row.style.getPropertyValue('--seconds')),
   }));
+  const videos = Array.from(chart.querySelectorAll('video'));
   const lastFinish = Math.max(...watches.map(watch => watch.seconds));
-  const playbackRate = 50;
-  let elapsed = 0, lastFrame = null, frame = 0, inView = false;
+  const playbackRate = 30;
+  let elapsed = 0, lastFrame = null, frame = 0, inView = false, visible = false;
+  let pending = preference.matches ? [] : videos.slice();
 
   function draw() {
-    const counting = elapsed < lastFinish;
+    const counting = !preference.matches && elapsed < lastFinish;
     chart.classList.toggle('is-counting', counting);
-    chart.style.setProperty('--watch-elapsed', elapsed);
-    for (const {row, counter, seconds} of watches) {
-      counter.textContent = Math.min(elapsed, seconds).toFixed(1);
+    chart.style.setProperty('--watch-elapsed', counting ? elapsed : lastFinish);
+    for (const {row, seconds} of watches) {
       row.classList.toggle('finished', elapsed >= seconds);
     }
   }
@@ -275,25 +268,67 @@ function setupStopwatches() {
     frame = elapsed < lastFinish ? requestAnimationFrame(advance) : 0;
   }
 
-  function sync() {
+  function pause() {
     cancelAnimationFrame(frame);
+    frame = 0;
     lastFrame = null;
-    replay.hidden = preference.matches;
-    if (preference.matches) elapsed = lastFinish;
-    draw();
-    if (elapsed < lastFinish && inView && !document.hidden && !$('dialog[open]')) {
-      frame = requestAnimationFrame(advance);
-    }
+    pending = videos.filter(video => pending.includes(video) || (!video.paused && !video.ended));
+    for (const video of videos) video.pause();
   }
 
-  replay.onclick = () => { elapsed = 0; sync(); };
-  preference.addEventListener('change', () => { elapsed = 0; sync(); });
+  function play(clips) {
+    for (const video of clips) {
+      if (!video.error) video.play().catch(() => { video.controls = true; });
+    }
+    if (!preference.matches && elapsed < lastFinish && !frame) frame = requestAnimationFrame(advance);
+  }
+
+  function startWhenReady() {
+    if (!visible || !pending.length || pending.some(video => !video.error && video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA)) return;
+    play(pending);
+    pending = [];
+  }
+  for (const video of videos) {
+    revealVideoControlsOnInteraction(video);
+    video.addEventListener('loadeddata', startWhenReady);
+    video.addEventListener('error', startWhenReady);
+    video.addEventListener('playing', () => {
+      replay.querySelector('span').textContent = 'Replay all at ' + playbackRate + '×';
+      replay.querySelector('use').setAttribute('href', '#restart');
+    }, {once: true});
+  }
+  function sync() {
+    const fullscreen = chart.contains(document.fullscreenElement) || videos.some(video => video.webkitDisplayingFullscreen);
+    const show = (inView || fullscreen) && !document.hidden && !$('dialog[open]');
+    if (visible === show) return;
+    visible = show;
+    if (!visible) { pause(); return; }
+    for (const video of videos) video.preload = 'auto';
+    startWhenReady();
+  }
+
+  replay.hidden = false;
+  replay.onclick = () => {
+    elapsed = 0;
+    lastFrame = null;
+    pending = [];
+    for (const video of videos) video.currentTime = 0;
+    draw();
+    play(videos);
+  };
+  preference.addEventListener('change', () => {
+    pause();
+    pending = preference.matches ? [] : videos.filter(video => !video.ended);
+    draw();
+    startWhenReady();
+  });
   new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .6;
+    inView = entry.intersectionRatio >= 0.5;
     sync();
-  }, {rootMargin: '-64px 0px 0px', threshold: .6}).observe(chart);
+  }, {rootMargin: '-64px 0px 0px', threshold: 0.5}).observe(chart);
+  document.addEventListener('fullscreenchange', sync);
   cycleChecks.push(sync);
-  sync();
+  draw();
 }
 setupStopwatches();
 
