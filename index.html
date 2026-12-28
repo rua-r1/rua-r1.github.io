@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=robot-gallery-1">
+  <link rel="stylesheet" href="style.css?v=token-stacks-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=robot-gallery-1"></script>
@@ -639,13 +639,22 @@
         <div class="analysis-grid" id="result-figures">
           <figure id="figure-2">
             <h3><button class="chart-detail" data-study="roadmap" aria-label="Compare token use and success across models and training runs" aria-haspopup="dialog">Tokens per episode<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
-            <p>Mean output on LIBERO-PRO</p>
-            <dl class="bar-list">
-              <div style="--amount:100%"><dt>PEAR (27B)</dt><dd>47.0k</dd></div>
-              <div style="--amount:86.81%"><dt>Qwen3.8 (27B)</dt><dd>40.8k</dd></div>
-              <div class="highlight" style="--amount:29.36%"><dt>RUA-R1</dt><dd>13.8k</dd></div>
+            <p>Mean output tokens per episode on LIBERO-PRO</p>
+            <dl class="token-stacks">
+              <div style="--tokens-k: 47">
+                <dt>PEAR (27B)</dt>
+                <dd>47.0k<span class="token-pile" aria-hidden="true"><span class="token-cap"></span></span></dd>
+              </div>
+              <div style="--tokens-k: 40.8">
+                <dt>Qwen3.8 (27B)</dt>
+                <dd>40.8k<span class="token-pile" aria-hidden="true"><span class="token-cap"></span></span></dd>
+              </div>
+              <div class="highlight" style="--tokens-k: 13.8">
+                <dt>RUA-R1</dt>
+                <dd>13.8k<span class="token-pile" aria-hidden="true"><span class="token-cap"></span></span></dd>
+              </div>
             </dl>
-            <figcaption>RUA-R1 generates <strong>70.6% fewer tokens</strong> per episode than PEAR (27B) and succeeds more often (83.8% vs. 67.6%).</figcaption>
+            <figcaption>RUA-R1 uses <strong>70.6% fewer output tokens</strong> per episode than PEAR (27B). It succeeds in 83.8% of trials, compared with 67.6% for PEAR.</figcaption>
           </figure>
           <figure id="figure-8">
             <h3><button class="chart-detail" data-study="efficiency" aria-label="See the effects of action limits and inference budgets" aria-haspopup="dialog">Test-time scaling<svg aria-hidden="true"><use href="#more"/></svg></button></h3>
