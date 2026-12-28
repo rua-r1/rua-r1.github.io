@@ -57,7 +57,15 @@
         <figure><img src="media/stills/maniskill-03.webp" alt=""><figcaption>ManiSkill 3</figcaption></figure>
         <figure class="second-stage"><img src="media/stills/robodojo-01.webp" alt=""><figcaption>RoboDojo</figcaption></figure>
       </div>
-      <div class="intro-stats" inert></div>
+      <div class="intro-stats" inert>
+        <div class="project-stats" role="group" aria-label="Training scale">
+          <a href="#table-3" aria-haspopup="dialog"><b>7</b><span>Training simulators</span></a>
+          <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Physics engines</span></a>
+          <a href="#table-1" aria-haspopup="dialog"><b>10</b><span>Robot embodiments</span></a>
+          <a href="#table-3" aria-haspopup="dialog"><b>332</b><span>Training tasks</span></a>
+          <a href="#table-3" aria-haspopup="dialog"><b>13,890</b><span>Training scenes</span></a>
+        </div>
+      </div>
       <div class="intro-art">
         <canvas id="arm"></canvas>
         <div class="target-lock"></div>
@@ -263,17 +271,6 @@
               <p class="intro">We used online RL to train a single policy, RUA-R1, across seven simulators without expert demonstrations. RUA-Harness standardizes perception and control, DAGPO stabilizes asynchronous updates, and RUA-Infra schedules trials across fast and slow simulators.</p>
               <p class="intro">As we added simulators, changes to familiar tasks had less impact on success. RUA-R1 achieved <strong>83.8% zero-shot success on LIBERO-PRO</strong>. Without fine-tuning, the same policy ran in RoboUniverse, an unseen simulator, and on <span class="config-hint"><button type="button" aria-describedby="robot-setups">four robot configurations</button><span id="robot-setups" role="tooltip" hidden></span></span> in the real world.</p>
             </div>
-            <div class="project-stats" role="group" aria-label="Training scale">
-              <a href="#table-3" aria-haspopup="dialog"><b>7</b><span>Training simulators</span></a>
-              <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Physics engines</span></a>
-              <a href="#table-1" aria-haspopup="dialog"><b>10</b><span>Robot embodiments</span></a>
-              <a href="#table-3" aria-haspopup="dialog"><b>332</b><span>Training tasks</span></a>
-              <a href="#table-3" aria-haspopup="dialog"><b>13,890</b><span>Training scenes</span></a>
-            </div>
-            <script>
-              // Keep the opening animation in sync with the overview.
-              intro.querySelector('.intro-stats').append(document.querySelector('#overview .project-stats').cloneNode(true));
-            </script>
           </div>
           <figure id="figure-1" class="paper-figure">
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Overview of RUA-R1">

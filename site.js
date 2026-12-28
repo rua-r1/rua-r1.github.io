@@ -419,21 +419,6 @@ const gapPath = gaps.map((gap,i) => {
 $('#trend').setAttribute('d', 'M' + gapPath.join(' L'));
 selectConfig(calm ? 3 : 0);
 
-// Animate each section once on entry and finish at the reported values.
-function countUp(node) {
-  const text = node.textContent;
-  const target = Number(text.replace(',', ''));
-  if (!target) return;
-  const digits = text.includes('.') ? 1 : 0;
-  const format = new Intl.NumberFormat('en-US', {minimumFractionDigits: digits, maximumFractionDigits: digits});
-  const start = performance.now();
-  function tick(now) {
-    const t = Math.min(1, Math.max(0, (now - start) / 850));
-    node.textContent = t < 1 ? format.format(target * (1 - (1 - t) ** 3)) : text;
-    if (t < 1) requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-}
 // Show a horizontal scrolling hint only when the visible table has more columns.
 // Adding the hint changes the observed height, so apply it on the next frame.
 const tableSizes = new ResizeObserver(entries => requestAnimationFrame(() => {
@@ -536,15 +521,14 @@ function observeSections() {
     return;
   }
   onArrival($$(`
-    .film-feature, #showcase, .label, .chapter h2, .chapter .intro, .overview-lead .project-stats a,
+    .film-feature, #showcase, .label, .chapter h2, .chapter .intro,
     .analysis-grid figure, .bar-list,
-    .trials-heading, .overview-lead .project-stats b,
+    .trials-heading,
     #figure-1, .pillars article, .curriculum h3,
     .stages article, .sim-mix a, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-clips, .grasp-task, .cite-tools
   `), target => {
-    if (target.matches('.project-stats b')) countUp(target);
     if (target === tableScroll) {
       Array.from(tableBody.rows).forEach((row,i) => row.animate(
         [{opacity:0, translate:'0 10px'}, {opacity:1, translate:'0 0'}],
