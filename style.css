@@ -536,13 +536,15 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 /* Keep the tallest caption's space when a task or step changes. */
 .method-demo figcaption > span { grid-area: 1/1; align-self: center }
-/* One policy and one tool interface above three simulation recordings. */
 .pillars p + p:not(.method-fact) { margin-top: .65em }
+.harness-features { display: grid; gap: clamp(14px,1.25vw,21px); margin: 0 }
+.harness-features dt { font-weight: 640; font-size: clamp(16px,1.2vw,18px); color: var(--dark); line-height: 1.35; text-wrap: balance }
+.harness-features dd { margin: 5px 0 0; color: var(--muted); font-size: clamp(15px,1.13vw,17px); line-height: 1.53; text-wrap: pretty }
 /* Three controls form a loop. Their actual bounds anchor the arrows and drawings. */
 #rua-harness .method-demo { min-width: 0 }
 .harness-loop {
-  --node-width: min(37cqw,clamp(138px,29cqw,200px));
-  position: relative; height: clamp(316px,54cqw,370px);
+  --node-width: min(39cqw,clamp(162px,32cqw,222px));
+  position: relative; height: clamp(328px,56cqw,390px);
   display: grid; grid-template-columns: var(--node-width) 1fr var(--node-width);
   grid-template-rows: 41% 41%; align-content: space-between;
   padding: clamp(13px,2.65cqw,19px) clamp(10px,5cqw,38px);
@@ -555,11 +557,14 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   padding: 0 3px clamp(8px,1.65cqw,12px); line-height: 1.3;
   transition: border-color .24s, background .24s;
 }
-.harness-node:first-child { grid-column: 1/-1; justify-self: center; width: var(--node-width) }
+.harness-node:first-child { grid-column: 1/-1; justify-self: center; width: min(45cqw,clamp(180px,36cqw,250px)) }
 .harness-node:nth-child(2) { grid-area: 2 / 3 }
 .harness-node:nth-child(3) { grid-area: 2 / 1 }
 .harness-node b { font: 650 clamp(16px,3cqw,21px)/1.2 var(--display); letter-spacing: -.025em }
 .harness-node span { margin-top: 3px; color: var(--muted); font-size: clamp(11px,2cqw,14px); text-wrap: balance }
+@container (min-width: 385px) {
+  .harness-node br { display: none }
+}
 .harness-node:hover { border-color: #c7a3ce }
 .harness-node[aria-current] { color: var(--accent); border-color: #a262ad; background: #fcf8fd }
 .harness-center {
@@ -576,6 +581,18 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 #rua-harness figcaption > span { grid-area: 1 / 2 }
 #rua-harness figcaption .round { grid-area: 1 / 1; width: 34px; height: 34px; color: var(--accent) }
 #rua-harness figcaption svg { width: 16px; height: 16px }
+.harness-legend { display: grid; grid-template-columns: repeat(4,max-content); gap: 5px 1.65em; font-size: clamp(11px,2cqw,14px) }
+@container (max-width: 450px) {
+  .harness-legend { display: flex; flex-wrap: wrap; max-width: 20.5em; column-gap: 1em }
+}
+.harness-legend span { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap }
+.harness-legend span::before { content: ""; width: .61em; aspect-ratio: 1; background: var(--sim); border-radius: 2px }
+.harness-moves { display: flex; align-items: center; font-size: clamp(11px,2.35cqw,16px); font-weight: 570; gap: clamp(3px,1.4cqw,11px) }
+.harness-moves span[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: .24em; text-decoration-thickness: 2px }
+.harness-moves i { flex: 1; max-width: 48px; height: 1px; background: #cbb6d0; position: relative }
+.harness-moves i::after { content: ""; position: absolute; top: -2px; right: 0; width: 4px; height: 4px; border: solid #b299b8; border-width: 1px 1px 0 0; transform: rotate(45deg) }
+.harness-guard { display: flex; align-items: start; gap: .4em; margin-top: .55em; font-size: clamp(12px,2.04cqw,14px) }
+.harness-guard svg { margin-top: .07em; color: #ad5a09 }
 .method-controls {
   display: flex; align-items: center; gap: clamp(6px,2cqw,16px); padding: 9px 3%;
   border-top: 1px solid var(--line); background: #fcfafd;
@@ -605,7 +622,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   #rua-harness { row-gap: 0 }
   #rua-harness > div { display: contents }
   #rua-harness .method-demo { margin: 16px 0 6px }
-  #rua-harness p + p { order: 1 }
+  #rua-harness .harness-features { order: 1; margin-top: 12px }
 }
 
 /* Same model order and camera views for each grasp comparison. */

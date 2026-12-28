@@ -175,66 +175,118 @@
     const side = act.x - .2*act.half;
     const bend = mix(side,observe.x-dx,.32);
     const rise = mix(top,act.y-7,.34);
-    arrow([observe.x+dx,top],[d.w-bend,rise],[d.w-side,locate.y-7],0,1.45,3);
-    arrow([locate.x-locate.half-6,bottom],[observe.x,bottom],[act.x+act.half+6,bottom],1,4.45,6);
-    arrow([side,act.y-7],[bend,rise],[observe.x-dx,top],2,8.8,10.5);
-    text('Feedback',bend-1,rise-5,d.w<300 ? 10 : d.w<420 ? 11 : 13,teal,600,'right');
+    arrow([observe.x+dx,top],[d.w-bend,rise],[d.w-side,locate.y-7],0,2.85,4.2);
+    arrow([locate.x-locate.half-6,bottom],[observe.x,bottom],[act.x+act.half+6,bottom],1,7.4,8.8);
+    arrow([side,act.y-7],[bend,rise],[observe.x-dx,top],2,14,15.5);
+    text('Feedback',bend-5,rise-7,d.w<300 ? 10 : d.w<420 ? 11 : 13,teal,600,'right');
 
-    function scene(node, draw) {
+    function scene(node, halfWidth, draw) {
       c.save();
       c.translate(node.x,node.y+node.art*.54);
-      const scale = Math.min(node.art/111,node.half/80);
+      const scale = Math.min(node.art/111,node.half/halfWidth);
       c.scale(scale,scale);
       draw();
       c.restore();
     }
 
-    // The camera receives the very same grasp pose at the end of the loop.
-    function grasp(lower, grip, lift) {
+    // Observe and Act use the same gripper pose. Only the jaws move during closure.
+    function grasp(approach, lower, grip, lift) {
       oval(0,40,31-8*lift,4,'#3724471c');
       cube(d,0,38-21*lift,24);
-      gripper(d,0,-18+21*lower-21*lift,24-9*grip);
+      gripper(d,-44*(1-approach),-26+29*lower-22*lift,24-9*grip);
     }
-    scene(observe,()=>{
+
+    // A query leaves the agent, then a new camera view comes back. The arm stays still.
+    scene(observe,122,()=>{
+      const {box, gradient} = d;
+      const response = feedback ? 1 : ease(time,1.65,2.85);
       const color = feedback ? teal : plum;
-      const held = feedback ? 1 : 0;
-      grasp(held,held,held);
+      path([[-82,-26],[-82,-36]],plum,3);
+      oval(-82,-37,4,4,teal);
+      box(-112,-17,60,16,6,'#ad87be');
+      box(-108,-27,52,38,12,gradient(-108,-27,42,38,'#9049a7',plum));
+      box(-102,-20,40,23,8,'#fff');
+      for (const x of [-90,-74]) oval(x+1.8*response,-9,3.1,5.3,plum);
+      text('Agent',-82,30,19,ink,640);
+
+      text('Query',-9,-25,17,plum,610);
+      path([[-44,-6],[25,-6],[18,-12],[25,-6],[18,0]],plum,2.3);
+      path([[25,16],[-44,16],[-37,10],[-44,16],[-37,22]],teal,2.3);
+      const query = ease(time,.18,1.3);
+      if (query>0 && query<1) oval(mix(-44,25,query),-6,6,6,plum,'white',1.5);
+      if (response>0 && response<1) oval(mix(25,-44,response),16,6,6,teal,'white',1.5);
+
+      c.translate(74,-1);
       for (const x of [-1,1]) for (const y of [-1,1]) {
-        path([[x*48,y*44],[x*63,y*44],[x*63,y*29]],color,2.8);
+        path([[x*23,y*43],[x*37,y*43],[x*37,y*29]],color,2.6);
       }
-      if (stage === 0) {
-        const scan = ease(time,0,1.65);
-        const y = mix(-41,41,scan);
+      c.save();
+      c.scale(.78,.78);
+      const held = feedback ? 1 : 0;
+      grasp(1,held,held,held);
+      c.restore();
+      if (stage===0) {
+        const scan = ease(time,1,1.96);
         c.globalAlpha = Math.sin(Math.PI*scan);
-        path([[-57,y],[57,y]],teal,2);
+        path([[-35,mix(-36,36,scan)],[35,mix(-36,36,scan)]],teal,2.5);
       }
       if (feedback) {
-        oval(55,33,15,15,teal,'white',2);
-        path([[48,33],[53,38],[62,28]],'white',3);
+        oval(29,31,13,13,teal,'white',2);
+        path([[23,31],[28,36],[36,26]],'white',3);
       }
     });
-    scene(locate,()=>{
-      const reveal = stage === 1 ? ease(time,3,4.3) : 1;
-      for (let i=-2; i<=2; i++) {
-        path([[-30+i*15,10-i*6],[30+i*15,34-i*6]],line,1.4);
-        path([[-30+i*15,34+i*6],[30+i*15,10+i*6]],line,1.4);
+
+    // Each source is a training simulator. They share a tool interface, not a depth sensor.
+    scene(locate,114,()=>{
+      const {box} = d;
+      pools.forEach(([,color],i)=>{
+        const y = (i-3)*13.5;
+        const start = 4.2+i*.23;
+        const t = ease(time,start,start+1.45);
+        box(-100,y-4.8,14,9.6,2.6,color);
+        c.beginPath();
+        c.moveTo(-82,y);
+        c.bezierCurveTo(-47,y,-43,0,-10,0);
+        c.strokeStyle = color+'9e';
+        c.lineWidth = 1.8;
+        c.stroke();
+        if (t>0 && t<1) {
+          const x = -82 + 105*t - 93*t*t + 60*t*t*t;
+          oval(x,y*(1-t*t*(3-2*t)),4.8,4.8,color,'white',1.3);
+        }
+      });
+      const pulse = stage===1 ? Math.sin(Math.PI*ease(time,5.5,7.55)) : 0;
+      path([[-10,0],[20,0],[14,-5],[20,0],[14,5]],plum,2.7);
+      oval(-10,0,10+6*pulse,10+6*pulse,'#6608741a');
+      oval(-10,0,6,6,plum,'white',1.6);
+      c.translate(61,3);
+      cube(d,0,16,30);
+      const axes = [[32,15,'x',plum],[-32,15,'y',teal],[0,-35,'z','#4562b5']];
+      for (const [x,y,label,color] of axes) {
+        path([[0,0],[x,y]],color,2.3);
+        oval(x,y,2.6,2.6,color);
+        text(label,x+Math.sign(x)*9,y-(x ? -3 : 10),15,color,650);
       }
-      const y = 21;
-      cube(d,0,y,34);
-      const axes = [[49,19,'x',plum],[-49,19,'y',teal],[0,-38,'z','#4562b5']];
-      for (const [x,dy,label,color] of axes) {
-        const k = .78+.22*reveal;
-        path([[0,y-14],[x*k,y-14+dy*k]],color,2.4);
-        oval(x*k,y-14+dy*k,3,3,color);
-        text(label,x*k+Math.sign(x)*11,y-14+dy*k-(x ? 0 : 9),15,color,650);
-      }
-      oval(0,y-14,4,4,ink,'white',2);
+      oval(0,0,3.8,3.8,ink,'white',1.8);
     });
-    scene(act,()=>{
-      if (stage < 2) grasp(1,1,1);
-      else grasp(ease(time,6,7.1),ease(time,7.1,7.7),ease(time,7.7,8.8));
-      const y = stage < 2 ? -15 : 6-21*ease(time,7.7,8.8);
-      path([[49,y+30],[49,y],[42,y+7],[49,y],[56,y+7]],plum,2.6);
+
+    scene(act,90,()=>{
+      const move = stage < 2 ? 4 : (time-8.8)/1.3;
+      const progress = i=>ease(move,i+.05,i+.85);
+      const lift = progress(3);
+      grasp(progress(0),progress(1),progress(2),lift);
+      if (move>=3) {
+        const y = 6-21*lift;
+        path([[49,y+30],[49,y],[42,y+7],[49,y],[56,y+7]],plum,2.6);
+      }
+      const step = Math.min(3,Math.floor(move));
+      if (step!==d.move) {
+        d.move = step;
+        d.moves.forEach((label,i)=>{
+          if (i===step) label.setAttribute('aria-current','step');
+          else label.removeAttribute('aria-current');
+        });
+      }
     });
   }
 
@@ -597,11 +649,15 @@
   }
 
   const scenes = {
-    harness: { draw:harness, duration:13.6, poster:0, steps:[
-      [0, 'Observe', 'The policy reads the camera image and checks how far the gripper is open.'],
-      [3, 'Locate', 'The policy combines the block’s image position with depth to locate it in 3D.'],
-      [6, 'Act', 'The robot approaches the block, closes the gripper and lifts it in one sequence.'],
-      [10.5, 'Observe', 'The policy checks the new view and gripper opening to see whether the grasp worked.']
+    harness: { draw:harness, duration:18.5, poster:0, steps:[
+      [0, 'Observe', '<strong>Agent query</strong> &nbsp;“Show me the block.”<br>The camera returns a fresh image while the arm stays still.'],
+      [4.2, 'Locate', '<span class="harness-legend">'+pools.map(([name,color])=>
+        '<span style="--sim:'+color+'">'+name+'</span>').join('')+'</span>'],
+      [8.8, 'Act', '<span class="harness-moves">'+['Approach','Descend','Grasp','Lift'].map(move=>
+        '<span>'+move+'</span>').join('<i aria-hidden="true"></i>')+'</span>'+
+        '<span class="harness-guard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20Z M12 9v5 M12 17v.2"/></svg>'+
+        'A blocked arm stops the sequence. Normal contact with the block lets the gripper continue lifting.</span>'],
+      [15.5, 'Observe', '<strong>Grasp check</strong><br>The new view and the gap between the fingers help the agent detect a missed grasp.']
     ]},
     dagpo: { draw:dagpo, duration:24, poster:7.2, steps:[
       [0, 'Curriculum', 'At update 66, we add RoboTwin 2.0 and RoboDojo and sample skills with intermediate success rates more often.'],
@@ -712,7 +768,10 @@
     setPlaying(playing);
     function resize() {
       view = drawing(canvas);
-      if (loop) view.nodes = loopBounds(canvas,beats);
+      if (loop) {
+        view.nodes = loopBounds(canvas,beats);
+        view.moves = caption.querySelectorAll('.harness-moves span');
+      }
       paint();
     }
     new ResizeObserver(resize).observe(canvas);
