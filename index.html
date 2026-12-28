@@ -489,6 +489,31 @@
             </table>
           </div>
         </div>
+        <section id="showcase" aria-labelledby="showcase-title">
+          <h3 id="showcase-title">Simulation demos</h3>
+          <p class="case-story">Watch different robots use the same RUA-R1 policy to complete a wide range of tasks across nine benchmarks.</p>
+          <div class="preview-stage">
+            <div id="cube">
+              <canvas tabindex="0" role="button" aria-controls="highlights" aria-label="Task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
+              <span id="cube-hint">Drag to rotate · Choose a tile to watch</span>
+            </div>
+            <div id="highlights">
+              <div class="reel">
+                <button class="shot" aria-haspopup="dialog" aria-label="Expand the selected demonstration">
+                  <video muted playsinline preload="none" aria-hidden="true"></video>
+                  <span class="scene-name"><small></small><span></span></span>
+                  <svg class="open" aria-hidden="true"><use href="#more"/></svg>
+                </button>
+              </div>
+              <div class="reel-controls" role="group" aria-label="Simulation playback">
+                <button class="round prev" aria-label="Previous task"><svg><use href="#left"/></svg></button>
+                <button class="round next" aria-label="Next task"><svg><use href="#right"/></svg></button>
+                <button id="motion" class="round" aria-label="Pause previews"><svg><use href="#pause"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <a class="table-link tasks-link" href="tasks.html">View all 90 demos <svg aria-hidden="true"><use href="#right"/></svg></a>
+        </section>
         <section id="transfer-tests" class="sub-lead" aria-labelledby="transfer-heading">
           <h3 id="transfer-heading">Zero-shot generalization</h3>
           <div class="transfer-grid">
@@ -517,31 +542,6 @@
               </dl>
             </article>
           </div>
-        </section>
-        <section id="showcase" aria-labelledby="showcase-title">
-          <h3 id="showcase-title">Simulation demos</h3>
-          <p class="case-story">Watch different robots use the same RUA-R1 policy to complete a wide range of tasks across nine benchmarks.</p>
-          <div class="preview-stage">
-            <div id="cube">
-              <canvas tabindex="0" role="button" aria-controls="highlights" aria-label="Task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
-              <span id="cube-hint">Drag to rotate · Choose a tile to watch</span>
-            </div>
-            <div id="highlights">
-              <div class="reel">
-                <button class="shot" aria-haspopup="dialog" aria-label="Expand the selected demonstration">
-                  <video muted playsinline preload="none" aria-hidden="true"></video>
-                  <span class="scene-name"><small></small><span></span></span>
-                  <svg class="open" aria-hidden="true"><use href="#more"/></svg>
-                </button>
-              </div>
-              <div class="reel-controls" role="group" aria-label="Simulation playback">
-                <button class="round prev" aria-label="Previous task"><svg><use href="#left"/></svg></button>
-                <button class="round next" aria-label="Next task"><svg><use href="#right"/></svg></button>
-                <button id="motion" class="round" aria-label="Pause previews"><svg><use href="#pause"/></svg></button>
-              </div>
-            </div>
-          </div>
-          <a class="table-link tasks-link" href="tasks.html">View all 90 demos <svg aria-hidden="true"><use href="#right"/></svg></a>
         </section>
       </div>
     </section>
