@@ -58,7 +58,7 @@
       ]
     },
     {
-      id: 'sorting', title: 'Sorting',
+      id: 'sorting', title: 'Sorting cubes',
       films: [
         ['sort-blocks', 'yam', 'Sort blocks by color', '3:14', 'demo_r4_c2'],
         ['yellow-objects', 'franka', 'Move yellow objects onto a plate', '1:05']
@@ -72,7 +72,7 @@
       ]
     },
     {
-      id: 'math', title: 'Math',
+      id: 'math', title: 'Math reasoning',
       films: [
         ['parabola', 'franka', 'Plot y = x² − 1', '2:58'],
         ['square-root', 'franka', 'Solve √x − 1 = 1', '0:34'],
