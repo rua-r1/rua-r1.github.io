@@ -243,6 +243,7 @@
     }
 
     if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
+    const direction = Math.sign(category - index);
     category = index;
     cards = incoming;
     categoryTitle.textContent = skills[index].title;
@@ -264,8 +265,17 @@
     const timing = {duration: 340, easing: 'cubic-bezier(.32,0,.24,1)'};
     dissolve = layer.animate({opacity: [0, 1]}, timing);
     dissolve.finished.then(retire, retire);
-    categoryTitle.animate({opacity: [.68, 1]}, timing);
-    panel.querySelector('.robot-task-info').animate({opacity: [.68, 1]}, timing);
+    // Move both poster layers together so the spring never exposes the old frame's edges.
+    const travel = direction * Math.min(12, deck.clientHeight * .04);
+    const spring = [0, 1, -.3, .07, 0];
+    const beats = {offset: [0, .24, .54, .79, 1], easing: 'ease-in-out'};
+    deck.animate({...beats, transform: spring.map(k =>
+      `translateY(${travel * k}px) scale(${1 - .009 * k})`
+    )}, 520);
+    for (const label of [categoryTitle, panel.querySelector('.robot-task-info')]) {
+      label.animate({opacity: [.68, 1]}, timing);
+      label.animate({...beats, transform: spring.map(k => `translateY(${travel * .65 * k}px)`)}, 520);
+    }
   }
 
   function pinTop() {
