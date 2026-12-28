@@ -98,14 +98,6 @@
   const nextCategory = $('#robot-category-next');
   const previousTask = $('#robot-task-prev');
   const nextTask = $('#robot-task-next');
-  const taskControls = panel.querySelector('.robot-task-controls');
-  const stops = skills.map(skill => {
-    const stop = document.createElement('div');
-    stop.className = 'robot-stop';
-    stop.id = 'skill-' + skill.id;
-    return stop;
-  });
-  gallery.querySelector('.robot-stops').append(...stops);
 
   const recording = document.createElement('video');
   recording.className = 'robot-recording';
@@ -119,7 +111,7 @@
   const selectedTasks = skills.map(() => 0);
   let category = -1, requested = -1;
   let cards = [];
-  let dissolve, rebound;
+  let dissolve;
   let touchStart, swiped = false;
   let deckInView = false, playWhenVisible = true;
 
@@ -184,14 +176,13 @@
       card.element.dataset.slot = slot;
       card.element.inert = slot === 'off';
       card.cover.tabIndex = slot === 'center' ? 0 : -1;
-      card.cover.setAttribute('aria-label', (slot === 'center' ? 'Play full recording: ' : 'Show task: ') + card.title);
+      card.cover.setAttribute('aria-label', (slot === 'center' ? 'Play full recording: ' : 'Show video: ') + card.title);
     });
     const card = cards[index];
     $('#robot-task-title').textContent = card.title;
     $('#robot-task-meta').textContent = card.robot + ' · ' + card.time;
-    $('#robot-task-index').textContent = (index + 1) + ' / ' + cards.length;
-    // Reserve the controls' space even for a single task so the deck stays still on mobile.
-    taskControls.style.visibility = cards.length === 1 ? 'hidden' : '';
+    $('#robot-task-index').textContent = 'Video ' + (index + 1) + ' / ' + cards.length;
+    previousTask.disabled = nextTask.disabled = cards.length === 1;
     playWhenVisible = true;
     syncRecording();
   }
@@ -223,16 +214,10 @@
     });
   }
 
-  function alignStop(index) {
-    stops[index].scrollIntoView({block: 'start', behavior: 'instant'});
-  }
-
-  async function selectCategory(index, fromWheel = false) {
+  async function selectCategory(index) {
     if (index === requested) return;
     requested = index;
     endDrag();
-    previousCategory.disabled = index === 0;
-    nextCategory.setAttribute('aria-label', index === skills.length - 1 ? 'Continue to zero-shot task success' : 'Next category');
     syncRecording();
     if (category === index) return;
 
@@ -241,23 +226,19 @@
     const bounds = stage.getBoundingClientRect();
     const visible = bounds.bottom > 0 && bounds.top < innerHeight;
     if (previous && visible) {
-      // Start every poster together, but don't let side previews hold up a wheel step.
+      // Only the center poster needs to be ready before the crossfade.
       const center = incoming[selectedTasks[index]];
-      if (fromWheel) center.image.fetchPriority = 'high';
+      center.image.fetchPriority = 'high';
       for (const {image} of incoming) image.loading = 'eager';
-      const required = fromWheel ? [center] : incoming;
-      await Promise.allSettled([dissolve?.finished, ...required.map(({image}) => image.decode())]);
+      await Promise.allSettled([dissolve?.finished, center.image.decode()]);
       if (requested !== index || previous !== deck.lastElementChild) return;
     }
 
-    // Keep page progress in sync with the new center frame.
-    if (fromWheel) alignStop(index);
     if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
-    const direction = Math.sign(category - index);
     category = index;
     cards = incoming;
     categoryTitle.textContent = skills[index].title;
-    $('#robot-category-index').textContent = 'Category ' + (index + 1) + ' / ' + skills.length;
+    $('#robot-category-index').textContent = 'Category ' + String(index + 1).padStart(2, '0') + ' / ' + skills.length;
     const layer = document.createElement('div');
     layer.className = 'robot-layer';
     layer.append(...cards.map(card => card.element));
@@ -271,122 +252,33 @@
     }
     if (!visible || reduced) return retire();
 
-    // Fade only the new layer over an opaque frame. The page never shows through.
-    const pace = fromWheel ? .5 : 1;
-    const timing = {duration: 340 * pace, easing: 'cubic-bezier(.32,0,.24,1)'};
+    const timing = {duration: 260, easing: 'cubic-bezier(.32,0,.24,1)'};
     dissolve = layer.animate({opacity: [0, 1]}, timing);
     dissolve.finished.then(retire, retire);
-    // Move both poster layers together so the spring never exposes the old frame's edges.
-    const travel = direction * Math.min(12, deck.clientHeight * .04);
-    const spring = [0, 1, -.3, .07, 0].map(k => k * pace);
-    const beats = {offset: [0, .24, .54, .79, 1], easing: 'ease-in-out'};
-    rebound = deck.animate({...beats, transform: spring.map(k =>
-      `translateY(${travel * k}px) scale(${1 - .009 * k})`
-    )}, 520 * pace);
     for (const label of [categoryTitle, panel.querySelector('.robot-task-info')]) {
-      label.animate({opacity: [.68, 1]}, timing);
-      label.animate({...beats, transform: spring.map(k => `translateY(${travel * .65 * k}px)`)}, 520 * pace);
+      label.animate({opacity: [.45, 1], transform: ['translateY(5px)', 'none']}, timing);
     }
   }
 
-  function pinTop() {
-    return parseFloat(getComputedStyle(stage).top);
+  function stepCategory(direction) {
+    selectCategory(wrap(requested + direction, skills.length));
   }
 
-  let viewportWidth = innerWidth, stopHeight = 0, pinned = false;
-  function syncCategory() {
-    if (document.fullscreenElement === recording || recording.webkitDisplayingFullscreen) return;
-    const height = stops[0].getBoundingClientRect().height;
-    const resized = viewportWidth !== innerWidth || stopHeight !== height;
-    viewportWidth = innerWidth;
-    stopHeight = height;
-    if (resized && pinned && requested >= 0) {
-      // Reflow changes the spacing of the stops. Keep the category the visitor chose.
-      alignStop(requested);
-      return;
-    }
-    const bounds = gallery.getBoundingClientRect(), top = pinTop();
-    pinned = bounds.top <= top + 2 && bounds.bottom >= top + stage.offsetHeight - 2;
-    const position = (top - bounds.top) / height;
-    // A little travel past halfway prevents bouncing between categories on touchpads.
-    if (requested >= 0 && Math.abs(position - requested) < .55) return;
-    selectCategory(Math.max(0, Math.min(Math.round(position), skills.length - 1)));
-  }
-
-  function goToCategory(index, fromControl = false) {
-    if (index < 0) return;
-    if (index === skills.length) {
-      const nextSection = $('#real-robot-success');
-      nextSection.tabIndex = -1;
-      nextSection.focus({preventScroll: true});
-      nextSection.scrollIntoView({block: 'start', behavior: reduced ? 'instant' : 'smooth'});
-      return;
-    }
-    // Before the gallery pins, let the page settle into place instead of jumping.
-    if (fromControl && !pinned && !reduced) {
-      stops[index].scrollIntoView({block: 'start', behavior: 'smooth'});
-      return;
-    }
-    alignStop(index);
-    selectCategory(index);
-  }
-
-  // Real scroll positions support swipes, the scrollbar, and links from the old task gallery.
+  // Only explicit category bookmarks should reposition the page.
   function followBookmark() {
-    const index = stops.findIndex(stop => '#' + stop.id === location.hash);
-    if (index >= 0) goToCategory(index);
-    else syncCategory();
+    const index = skills.findIndex(skill => location.hash === '#skill-' + skill.id);
+    if (index < 0) return;
+    selectCategory(index);
+    gallery.scrollIntoView({block: 'start', behavior: 'instant'});
   }
-  window.addEventListener('scroll', syncCategory, {passive: true});
-  window.addEventListener('resize', syncCategory);
   window.addEventListener('hashchange', followBookmark);
-  function returnFromFullscreen() {
-    if (pinned && !document.fullscreenElement && !recording.webkitDisplayingFullscreen) goToCategory(category);
-  }
-  recording.addEventListener('fullscreenchange', returnFromFullscreen);
-  recording.addEventListener('webkitendfullscreen', returnFromFullscreen);
   followBookmark();
+  if (category === -1) selectCategory(0);
 
-  previousCategory.onclick = () => goToCategory(requested - 1, true);
-  nextCategory.onclick = () => goToCategory(requested + 1, true);
+  previousCategory.onclick = () => stepCategory(-1);
+  nextCategory.onclick = () => stepCategory(1);
   previousTask.onclick = () => stepTask(-1);
   nextTask.onclick = () => stepTask(1);
-
-  // Keep scrolling through the gallery, but require a fresh gesture to leave either end.
-  let lastWheel = 0, wheelDirection = 0, wheelDistance = 0, stepped = false;
-  $('#hardware').addEventListener('wheel', event => {
-    if (event.ctrlKey || event.shiftKey || document.fullscreenElement || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-    const bounds = gallery.getBoundingClientRect();
-    const top = pinTop();
-    if (bounds.top > top + 2 || bounds.bottom < top + stage.offsetHeight - 2) return;
-    const now = performance.now(), direction = Math.sign(event.deltaY);
-    if (direction !== wheelDirection || now - lastWheel > 110) {
-      wheelDirection = direction;
-      wheelDistance = 0;
-      stepped = false;
-    }
-    lastWheel = now;
-    if (requested !== category || dissolve?.playState === 'running' || rebound?.playState === 'running') {
-      event.preventDefault();
-      wheelDistance = 0;
-      stepped = true;
-      return;
-    }
-    const next = category + direction;
-    if (next < 0 || next >= skills.length) {
-      if (stepped) event.preventDefault();
-      return;
-    }
-    event.preventDefault();
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
-    // A small stroke starts a step. Sustained scrolling can advance again after the animation.
-    wheelDistance += Math.abs(event.deltaY) * unit;
-    if (wheelDistance >= (stepped ? 80 : 18)) {
-      stepped = true;
-      wheelDistance = 0;
-      selectCategory(next, true);
-    }
-  }, {passive: false});
 
   deck.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0 || !event.target.closest('.robot-poster, .robot-recording')) return;
@@ -429,13 +321,9 @@
   };
   stage.onkeydown = event => {
     if (event.target === recording || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    switch (event.key) {
-      case 'ArrowLeft': stepTask(-1); break;
-      case 'ArrowRight': stepTask(1); break;
-      case 'ArrowUp': if (requested === 0) return; goToCategory(requested - 1, true); break;
-      case 'ArrowDown': goToCategory(requested + 1, true); break;
-      default: return;
-    }
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const step = event.target.closest('.robot-category-controls') ? stepCategory : stepTask;
+    step(event.key === 'ArrowLeft' ? -1 : 1);
     event.preventDefault();
   };
 
