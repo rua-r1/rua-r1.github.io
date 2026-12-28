@@ -1416,6 +1416,8 @@ table caption span {
 }
 
 /* Real-robot recordings on the project page. */
+.hardware-lead { text-align: center; text-wrap: balance }
+.hardware-lead .intro { max-width: none; margin-top: 10px; text-wrap: balance }
 .trial-actions { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; justify-content: space-between }
 #hardware .trial-actions { margin-bottom: 14px }
 #hardware .trial-actions .label { margin: 0 }
