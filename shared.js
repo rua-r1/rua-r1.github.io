@@ -327,6 +327,7 @@ const figureCaption = $('#figure-caption');
 const viewport = $('#paper-image');
 const full = $('#paper-image img');
 const regions = $('#figure-regions'), info = $('#region-info');
+const selectedRegion = () => regions.querySelector('[aria-pressed="true"]');
 const regionNotes = {
   Training: ['From five simulators to seven', 'The first 65 updates use 5 simulators and 8 robot morphologies. At step 66, RoboTwin 2.0 and RoboDojo expand training to 7 simulators and 10 robot morphologies, covering 332 tasks and 13,890 scenes.'],
   Method: ['How the agent learns', 'RUA-Harness turns observations into 3D targets and groups actions into short sequences. DAGPO trains the policy while RUA-Infra runs the simulators asynchronously.'],
@@ -334,6 +335,8 @@ const regionNotes = {
 };
 let zoom = 1;
 function setZoom(value, region) {
+  zoom = Math.max(1, Math.min(6, value));
+  for (const button of regions.children) button.setAttribute('aria-pressed', String(button === region));
   viewport.querySelectorAll('.plot-cover').forEach(el => el.remove());
   if (!full.naturalWidth) return;
   let x = (viewport.scrollLeft + viewport.clientWidth/2) / viewport.scrollWidth;
@@ -365,20 +368,18 @@ function setZoom(value, region) {
       targetWidth *= 2.46;
     }
     const width = Math.min(targetWidth / widthFraction, maxHeight * ratio / heightFraction);
-    value = Math.max(1, Math.min(6, width / fitWidth));
-    const imageWidth = fitWidth * value;
+    zoom = Math.max(1, Math.min(6, width / fitWidth));
+    const imageWidth = fitWidth * zoom;
     const cropWidth = Math.min(available, imageWidth * widthFraction);
     viewport.style.width = cropWidth + 'px';
     viewport.style.height = imageWidth * heightFraction / ratio + 'px';
     x = bounds.x / frame.width + cropWidth / (2 * imageWidth);
     y = (bounds.y + bounds.height / 2) / frame.height;
   }
-  zoom = Math.max(1, Math.min(6, value));
   full.style.width = fitWidth * zoom + 'px';
   viewport.scrollLeft = x * viewport.scrollWidth - viewport.clientWidth/2;
   viewport.scrollTop = y * viewport.scrollHeight - viewport.clientHeight/2;
   viewport.classList.toggle('zoomed', zoom > 1 && !panel);
-  for (const button of regions.children) button.setAttribute('aria-pressed', String(button === region));
   $('#smaller').disabled = zoom === 1;
   $('#larger').disabled = zoom === 6;
 }
@@ -389,7 +390,7 @@ viewport.onpointerdown = e => {
   viewport.setPointerCapture(e.pointerId);
   viewport.onpointermove = move => {
     viewport.scrollLeft = scrollLeft + e.clientX - move.clientX;
-    if (!regions.querySelector('[aria-pressed=true]')) viewport.scrollTop = scrollTop + e.clientY - move.clientY;
+    if (!selectedRegion()) viewport.scrollTop = scrollTop + e.clientY - move.clientY;
   };
 };
 viewport.onlostpointercapture = () => { viewport.onpointermove = null; };
@@ -402,7 +403,7 @@ function openFigure(src, title, origin, description) {
   viewport.style.width = viewport.style.height = '';
   figureViewer.classList.toggle('photo-view', !!origin.closest('.trial-results .expand'));
   full.onload = () => {
-    setZoom(1);
+    setZoom(zoom, selectedRegion());
     const plots = plotRegions[origin.dataset.study];
     if (plots && !calm && figureViewer.open) revealPlots(viewport, plots);
   };
@@ -410,6 +411,7 @@ function openFigure(src, title, origin, description) {
   full.src = src;
   full.alt = title;
   figureViewer.showModal();
+  setZoom(1);
   expandMedia(figureViewer, origin);
   updateMotion();
 }
@@ -421,7 +423,7 @@ document.addEventListener('click', event => {
   openFigure(img.src, button.getAttribute('aria-label').replace('Enlarge ', ''), button);
 });
 window.addEventListener('resize', () => {
-  if (figureViewer.open && full.naturalHeight) setZoom(zoom, regions.querySelector('[aria-pressed="true"]'));
+  if (figureViewer.open && full.naturalHeight) setZoom(zoom, selectedRegion());
 });
 const studies = {
   optimization: ['Training dynamics across both stages',
