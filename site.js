@@ -355,6 +355,56 @@ for (const gallery of $$('.trial-gallery')) {
   }
 }
 
+function setupStopwatches() {
+  const chart = $('#task-stopwatches');
+  const replay = $('.watch-replay');
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const watches = Array.from(chart.children, row => ({
+    row, counter: row.querySelector('.watch-count'), seconds: Number(row.style.getPropertyValue('--seconds')),
+  }));
+  const lastFinish = Math.max(...watches.map(watch => watch.seconds));
+  const playbackRate = 50;
+  let elapsed = 0, lastFrame = null, frame = 0, inView = false;
+
+  function draw() {
+    const counting = elapsed < lastFinish;
+    chart.classList.toggle('is-counting', counting);
+    chart.style.setProperty('--watch-elapsed', elapsed);
+    for (const {row, counter, seconds} of watches) {
+      counter.textContent = Math.min(elapsed, seconds).toFixed(1);
+      row.classList.toggle('finished', elapsed >= seconds);
+    }
+  }
+
+  function advance(now) {
+    if (lastFrame !== null) elapsed = Math.min(lastFinish, elapsed + (now - lastFrame) * playbackRate / 1000);
+    lastFrame = now;
+    draw();
+    frame = elapsed < lastFinish ? requestAnimationFrame(advance) : 0;
+  }
+
+  function sync() {
+    cancelAnimationFrame(frame);
+    lastFrame = null;
+    replay.hidden = preference.matches;
+    if (preference.matches) elapsed = lastFinish;
+    draw();
+    if (elapsed < lastFinish && inView && !document.hidden && !$('dialog[open]')) {
+      frame = requestAnimationFrame(advance);
+    }
+  }
+
+  replay.onclick = () => { elapsed = 0; sync(); };
+  preference.addEventListener('change', () => { elapsed = 0; sync(); });
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .6;
+    sync();
+  }, {rootMargin: '-64px 0px 0px', threshold: .6}).observe(chart);
+  cycleChecks.push(sync);
+  sync();
+}
+setupStopwatches();
+
 // Restore bookmarked tables and figures once their controls are ready.
 followSection();
 

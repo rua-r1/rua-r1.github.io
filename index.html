@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=robot-preview-size-1">
+  <link rel="stylesheet" href="style.css?v=stopwatch-motion-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-spring-1"></script>
-  <script defer src="site.js?v=results-demos-1"></script>
+  <script defer src="site.js?v=stopwatch-motion-1"></script>
   <script defer src="method.js?v=harness-copy-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -50,6 +50,7 @@
       <circle cx="60" cy="75" r="47" stroke="var(--watch-track)" stroke-width="5"/>
       <circle cx="60" cy="75" r="39.5" pathLength="24" stroke="currentColor" stroke-width="3" stroke-dasharray=".09 .91" stroke-linecap="butt" opacity=".55" transform="rotate(-90 60 75)"/>
       <path d="M60 34v5m41 36h-5m-36 41v-5m-41-36h5" stroke="currentColor" stroke-width="1.7"/>
+      <path d="m55 92 3.5 3.5 6.5-7" stroke="currentColor" stroke-width="2" opacity="var(--watch-finished, 1)"/>
     </symbol>
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
@@ -725,7 +726,7 @@
               <figcaption>
                 <h4>Place all yellow objects on the green plate</h4>
                 <p>Mean completion time over 3 trials per model. One full turn represents 240 seconds.</p>
-                <dl class="task-stopwatches">
+                <dl class="task-stopwatches" id="task-stopwatches">
                   <div style="--seconds: 96">
                     <dt>Qwen3.8 (27B)</dt>
                     <dd>
@@ -734,7 +735,7 @@
                         <circle class="watch-arc" cx="60" cy="75" r="47" pathLength="240" transform="rotate(-90 60 75)"/>
                         <path class="watch-hand" d="m60 30 2 12-2 3-2-3z"/>
                       </svg>
-                      <span class="watch-readout">96.0 <small>s</small></span>
+                      <span class="watch-readout"><span class="watch-final">96.0</span><span class="watch-count" aria-hidden="true"></span> <small>s</small></span>
                     </dd>
                   </div>
                   <div style="--seconds: 207.3">
@@ -745,7 +746,7 @@
                         <circle class="watch-arc" cx="60" cy="75" r="47" pathLength="240" transform="rotate(-90 60 75)"/>
                         <path class="watch-hand" d="m60 30 2 12-2 3-2-3z"/>
                       </svg>
-                      <span class="watch-readout">207.3 <small>s</small></span>
+                      <span class="watch-readout"><span class="watch-final">207.3</span><span class="watch-count" aria-hidden="true"></span> <small>s</small></span>
                     </dd>
                   </div>
                   <div class="highlight" style="--seconds: 67.5">
@@ -756,10 +757,11 @@
                         <circle class="watch-arc" cx="60" cy="75" r="47" pathLength="240" transform="rotate(-90 60 75)"/>
                         <path class="watch-hand" d="m60 30 2 12-2 3-2-3z"/>
                       </svg>
-                      <span class="watch-readout">67.5 <small>s</small></span>
+                      <span class="watch-readout"><span class="watch-final">67.5</span><span class="watch-count" aria-hidden="true"></span> <small>s</small></span>
                     </dd>
                   </div>
                 </dl>
+                <button type="button" class="watch-replay" aria-controls="task-stopwatches" hidden><svg aria-hidden="true"><use href="#restart"/></svg>Replay at 50×</button>
               </figcaption>
             </figure>
           </div>
