@@ -340,9 +340,9 @@
           <article id="dagpo" aria-labelledby="train-title">
             <div id="training">
               <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
-              <h3 id="train-title">How we train</h3>
-              <p>DAGPO compares <strong>eight attempts at the same task</strong>. Each attempt’s advantage is its return minus the group mean. Early in training, all eight attempts at a two-arm task can score zero, leaving nothing to compare. We start with simpler skills.</p>
-              <p>While a slow trial runs, other trials can trigger policy updates. DAGPO freezes a snapshot at the start of each update to distinguish earlier policy drift from changes during the update.</p>
+              <h3 id="train-title">How we handle policy lag</h3>
+              <p>To avoid waiting for the slowest simulator, we let long trials span multiple policy updates. Applying standard GRPO’s single probability ratio here would mix earlier policy drift with the current update.</p>
+              <p>DAGPO uses a policy snapshot frozen at the start of each update to compute two ratios per token. The <strong>lag ratio</strong> measures drift from generation to the snapshot and determines the token’s weight. We clip the <strong>update ratio</strong> separately because it measures only changes since the snapshot.</p>
             </div>
             <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
               <canvas role="img" aria-label="DAGPO samples tasks uniformly in five simulators for updates 1–65. Updates 66–200 add RoboTwin 2.0 and RoboDojo and favor skills with intermediate success rates. For the same token, the lag ratio divides the snapshot probability by the behavior probability. The update ratio divides the live probability by the snapshot probability. DAGPO masks lag ratios outside 0.2 to 5, caps weights at 2 and clips the update ratio to 0.80–1.28 in the clipped objective term."></canvas>
