@@ -524,7 +524,7 @@ function observeSections() {
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro,
     .analysis-grid figure, .bar-list,
     .trials-heading,
-    #figure-1, .pillars article, .curriculum h3,
+    #figure-1, .pillars > article, #curriculum-title,
     .stages article, .sim-mix a, .results-table, .table-scroll,
     .trial-results figure, .sim-mix, .scale-layout,
     .transfer-clips, .grasp-task, .cite-tools

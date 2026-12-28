@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=overview-layout-2">
+  <link rel="stylesheet" href="style.css?v=method-sections-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-trials-1"></script>
   <script defer src="hardware.js?v=overview-configs-1"></script>
-  <script defer src="site.js?v=real-robot-trials-1"></script>
+  <script defer src="site.js?v=method-sections-1"></script>
   <script defer src="method.js?v=harness-copy-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -291,14 +291,14 @@
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <div id="method-figures">
           <h2>How RUA-R1 learns</h2>
-          <p class="intro">We start with Qwen3.8 (27B). To learn across simulators, the model needs common tools for different robots. It also has to learn from trials that finish at different times.</p>
+          <p class="intro">We start with Qwen3.8 (27B) and train one policy from its own attempts at robot tasks. Across simulators, the robots use different controls, the tasks vary in difficulty, and trials finish at different speeds.</p>
           <button class="table-link" id="figure-3" data-study="method" aria-haspopup="dialog">System architecture <svg aria-hidden="true"><use href="#more"/></svg></button>
         </div>
         <div class="pillars">
-          <article id="rua-harness">
+          <article id="rua-harness" aria-labelledby="interface-title">
             <div>
               <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
-              <h3>One set of tools across simulators</h3>
+              <h3 id="interface-title">How we interface</h3>
               <p>RUA-Harness gives the policy a common way to see and act across simulators. It maps a point in a camera image into <strong>a shared 3D coordinate system</strong> so the policy can guide the robot to that position.</p>
               <p>To pick up a block, the policy can group the approach, grasp and lift into one sequence. It then checks how far the gripper closed to see whether it missed the block.</p>
             </div>
@@ -328,69 +328,70 @@
               </div>
             </figure>
           </article>
-          <article id="dagpo">
+          <article id="dagpo" aria-labelledby="train-title">
             <div>
               <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
-              <h3>Learning from trials that finish late</h3>
+              <h3 id="train-title">How we train</h3>
               <p>DAGPO compares <strong>eight attempts at the same task</strong>. An attempt’s advantage is its return minus the group average.</p>
-              <p>A slow trial may finish after the policy has changed. DAGPO takes a snapshot of the policy at the start of each update. It uses that snapshot to separate changes since the trial began from the change being learned now.</p>
+              <p>A slow trial may finish after the policy has changed. DAGPO takes a snapshot at the start of each update. That gives it a common reference for measuring how much the policy has changed since an action was taken and how much the current update changes it.</p>
             </div>
             <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
               <canvas role="img" aria-label="Three simulators finish at different times. For each token, the lag ratio w divides the frozen snapshot probability by the behavior policy probability. The update ratio r divides the live probability by the snapshot probability. DAGPO masks w outside 0.2 to 5, caps the remaining weights at 2 and uses an asymmetric clip from 0.80 to 1.28 for r in the surrogate objective."></canvas>
             </figure>
+            <section id="training" class="curriculum" aria-labelledby="curriculum-title">
+              <div class="evidence-head">
+                <h4 id="curriculum-title">Two-stage training curriculum</h4>
+                <a class="table-link" href="#table-1" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>Simulators and robots</a>
+              </div>
+              <div class="course-layout">
+                <div class="stages">
+                  <article>
+                    <div class="meta">Stage 1 &nbsp; / &nbsp; Updates 1–65</div>
+                    <h5>Locate and move objects</h5>
+                    <p>Early on, entire groups of attempts at two-arm tasks often fail, leaving DAGPO with no difference in task scores to learn from. We begin with reaching, grasping and drawing in five simulators, sampling tasks uniformly within each.</p>
+                  </article>
+                  <article>
+                    <div class="meta">Stage 2 &nbsp; / &nbsp; Updates 66–200</div>
+                    <h5>Expand to coordinated two-arm tasks</h5>
+                    <p>We continue training the same policy, adding RoboTwin 2.0 and RoboDojo. Within each of the seven simulators, we sample skills with intermediate success rates more often, giving DAGPO more chances to compare successes with failures.</p>
+                    <button class="table-link" id="figure-15" data-study="optimization" aria-haspopup="dialog">Training dynamics <svg aria-hidden="true"><use href="#more"/></svg></button>
+                  </article>
+                </div>
+                <figure class="schedule" aria-label="Simulators used at each training update">
+                  <div class="schedule-head">
+                    <strong><span id="sim-total">7</span> simulators</strong>
+                    <span id="training-set">332 tasks</span>
+                  </div>
+                  <div class="schedule-grid">
+                    <div class="schedule-stages">
+                      <button type="button" title="Show the end of stage 1">Stage 1</button>
+                      <button type="button" title="Show the end of stage 2">Stage 2</button>
+                    </div>
+                    <div class="lane-names"></div>
+                    <div class="lanes" aria-hidden="true"></div>
+                    <div class="schedule-player">
+                      <button type="button" class="round" aria-label="Play training timeline"><svg aria-hidden="true"><use href="#play"/></svg></button>
+                      <span>Update <b id="training-step">200</b> / 200</span>
+                    </div>
+                    <div class="schedule-rail" aria-hidden="true"></div>
+                    <input type="range" min="1" max="200" value="200" aria-label="Training update" title="Drag to explore the training timeline">
+                  </div>
+                </figure>
+              </div>
+            </section>
           </article>
-          <article id="rua-infra">
+          <article id="rua-infra" aria-labelledby="coordinate-title">
             <div>
               <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
-              <h3>Running fast and slow simulators together</h3>
-              <p>The median trial lasts 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo, a <strong>20.4× difference</strong>. RUA-Infra gives priority to simulators below their quota and pauses new work in those with a surplus.</p>
+              <h3 id="coordinate-title">How we coordinate</h3>
+              <p>The median trial lasts 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo, a <strong>20.4× difference</strong>. Filling a batch in completion order alone would give faster simulators most of the slots.</p>
+              <p>RUA-Infra uses DAGPO’s batch quotas to decide where to launch new trials. It prioritizes simulators that still need to contribute groups and holds back new work in those with a surplus. Once the batch is ready, unfinished trials pause for the update and then resume.</p>
             </div>
-            <figure class="method-demo" data-scene="batch" aria-label="RUA-Infra demonstration">
+            <figure class="method-demo" data-scene="batch" aria-label="How RUA-Infra assembles a training batch across simulators">
               <canvas role="img" aria-label="Example Stage 2 batch. The scheduler first takes the minimum quota from each of seven simulators, then fills the remaining places in arrival order up to each simulator’s cap."></canvas>
             </figure>
+            <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR (27B) reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
           </article>
-        </div>
-        <div id="training" class="curriculum">
-          <div class="evidence-head">
-            <h3>From five simulators to seven</h3>
-            <a class="table-link" href="#table-1" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>Simulators and robots</a>
-          </div>
-          <div class="course-layout">
-            <div class="stages">
-              <article>
-                <div class="meta">Stage 1 &nbsp; / &nbsp; Updates 1–65</div>
-                <h4>Locate and move objects</h4>
-                <p>Early in training, the policy rarely succeeds at coordinated two-arm tasks. We start with reaching, grasping and drawing in five simulators, sampling tasks uniformly within each.</p>
-              </article>
-              <article>
-                <div class="meta">Stage 2 &nbsp; / &nbsp; Updates 66–200</div>
-                <h4>Expand to complex dual-arm tasks</h4>
-                <p>We add RoboTwin 2.0 and RoboDojo for coordinated two-arm tasks. Across all seven simulators, we favor tasks the policy sometimes solves, so DAGPO can compare successful and unsuccessful attempts.</p>
-                <button class="table-link" id="figure-15" data-study="optimization" aria-haspopup="dialog">Training dynamics <svg aria-hidden="true"><use href="#more"/></svg></button>
-              </article>
-            </div>
-            <figure class="schedule" aria-label="Simulators used at each training update">
-              <div class="schedule-head">
-                <strong><span id="sim-total">7</span> simulators</strong>
-                <span id="training-set">332 tasks</span>
-              </div>
-              <div class="schedule-grid">
-                <div class="schedule-stages">
-                  <button type="button" title="Show the end of stage 1">Stage 1</button>
-                  <button type="button" title="Show the end of stage 2">Stage 2</button>
-                </div>
-                <div class="lane-names"></div>
-                <div class="lanes" aria-hidden="true"></div>
-                <div class="schedule-player">
-                  <button type="button" class="round" aria-label="Play training timeline"><svg aria-hidden="true"><use href="#play"/></svg></button>
-                  <span>Update <b id="training-step">200</b> / 200</span>
-                </div>
-                <div class="schedule-rail" aria-hidden="true"></div>
-                <input type="range" min="1" max="200" value="200" aria-label="Training update" title="Drag to explore the training timeline">
-              </div>
-            </figure>
-          </div>
-          <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR (27B) reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
         </div>
         <dialog class="data-view" id="table-1" aria-labelledby="platforms-title">
           <div class="viewer-head">
