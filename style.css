@@ -482,8 +482,8 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 .pillars > article + article { margin-top: clamp(30px,3.4vw,50px) }
 .pillars > article > div { display: contents }
-.pillars > article > div > :is(.meta, h3) { grid-column: 1 / -1 }
-.pillars > article > div > .meta { color: inherit; font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: none }
+.pillars > article > div > :is(.meta, h3) { grid-column: 1 / -1; color: var(--accent) }
+.pillars > article > div > .meta { font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-transform: none }
 .pillars h3 { margin: 8px 0 clamp(16px,1.45vw,22px) }
 .method-features { display: grid; align-content: space-between; gap: clamp(14px,1.25vw,21px); margin: 0 }
 .method-features dt { font-weight: 700; line-height: 1.35; text-wrap: balance }
