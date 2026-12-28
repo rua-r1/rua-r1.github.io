@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=real-robot-trials-1">
+  <link rel="stylesheet" href="style.css?v=side-grasp-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-trials-1"></script>
   <script defer src="hardware.js?v=real-robot-trials-1"></script>
@@ -796,15 +796,14 @@
       <div class="container study-panel">
         <div class="label">06 &nbsp;/&nbsp; Emergent behaviors</div>
         <div class="grasp-lead">
-          <h2 id="emergence-heading">Adaptive side grasping</h2>
-          <p class="intro"><strong>We observe <span>emergent behavior</span> in RUA-R1.</strong>
-            In RoboTwin 2.0, we rewarded <span class="model">RUA-R1</span> for completing each task. Without any demonstrations, it learned to grasp upright bottles from the side in both single-arm and dual-arm tasks.</p>
+          <h2 id="emergence-heading">How RUA-R1 picks up bottles</h2>
+          <p class="intro">We observe <strong>the same side grasp emerge</strong> in two RoboTwin 2.0 tasks, even though we rewarded <span class="model">RUA-R1</span> only for completing each task and never showed it how to hold a bottle.</p>
         </div>
         <!-- Original RoboTwin frames from the two comparisons in the paper, section 5.7. -->
         <div class="grasp-study">
           <article class="grasp-task">
-            <h3>Single-arm bottle placement</h3>
-            <p>The base model reaches down over the cap. <span class="model">RUA-R1</span> grips the pill bottle from the side and carries it to the pad.</p>
+            <h3>Moving a pill bottle with one arm</h3>
+            <p>The base model reaches straight down over the cap. <span class="model">RUA-R1</span> keeps its gripper level, grips the bottle from the side and places it on the pad.</p>
             <div class="grasp-pair">
               <figure>
                 <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
@@ -827,11 +826,11 @@
             </div>
           </article>
           <article class="grasp-task">
-            <h3>Dual-arm bottle lifting</h3>
-            <p><span class="model">RUA-R1</span> uses the same side grasp with each arm to lift the red and green bottles together.</p>
+            <h3>Lifting two bottles with both arms</h3>
+            <p>The base model angles both grippers down at 45°. <span class="model">RUA-R1</span> uses the same horizontal grip with each arm to lift both bottles at once.</p>
             <div class="grasp-pair">
               <figure>
-                <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
+                <figcaption>Qwen3.8 (27B) <span>45° downward grasp</span></figcaption>
                 <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · Both grippers angle down toward the red and green bottles.">
                   <img loading="lazy" src="media/side-grasp/dual-base-approach.jpg" width="1920" height="1744" alt="Both grippers angle down toward the red and green bottles.">
                 </button>

@@ -627,12 +627,8 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 
 /* Same model order and camera views for each grasp comparison. */
-.grasp-lead .intro { max-width: none; margin-top: 14px; font-size: clamp(15px,1.2vw,17px) }
-.grasp-lead .intro strong {
-  display: block; margin-bottom: 6px; color: var(--ink);
-  font: 600 clamp(19px,1.7vw,24px)/1.35 var(--display); letter-spacing: -.018em; text-wrap: balance;
-}
-.grasp-lead .intro strong span { color: var(--accent); white-space: nowrap }
+.grasp-lead .intro { max-width: 54em; margin-top: 14px; font-size: clamp(16px,1.2vw,18px) }
+.grasp-lead .intro strong { color: var(--accent); font-weight: 620 }
 .grasp-study {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
   margin-top: clamp(24px,3vw,42px); gap: clamp(28px,3.6vw,52px);
