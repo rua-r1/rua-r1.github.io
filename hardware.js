@@ -12,7 +12,7 @@
   // The player follows the display order of the skill groups.
   const skills = [
     {
-      id: 'gaming', title: 'Gaming',
+      id: 'gaming', title: 'Playing Games',
       films: [
         ['chinese-chess', 'arx', 'Checkmate in Chinese chess', '2:27', 'demo_r3_c2'],
         ['tic-tac-toe', 'franka', 'Play tic-tac-toe', '3:12']

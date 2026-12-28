@@ -483,26 +483,32 @@ $('#copy').onclick = async () => {
 };
 
 // Only the photos advance. A task and its measured result stay together.
-const trialSteps = $$('.trial-steps button');
-const trialPhotos = $$('.trial-results .expand');
-function showTrialStep(step) {
-  trialSteps.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
-  for (const photo of trialPhotos) {
-    const task = photo.closest('figure').querySelector('h4').textContent;
-    photo.setAttribute('aria-label', 'Enlarge ' + task + ' · ' + trialSteps[step].textContent);
-    photo.querySelectorAll('img').forEach((img, i) => img.setAttribute('aria-hidden', String(i !== step)));
+for (const gallery of $$('.trial-gallery')) {
+  const controls = gallery.querySelector('.trial-steps');
+  const steps = Array.from(controls.querySelectorAll('button'));
+  const results = gallery.querySelector('.trial-results');
+  const photos = results.querySelectorAll('.expand');
+  function showStep(step) {
+    steps.forEach((button, i) => button.setAttribute('aria-pressed', String(i === step)));
+    for (const photo of photos) {
+      const task = photo.closest('figure').querySelector('h4').textContent;
+      photo.setAttribute('aria-label', 'Enlarge ' + task + ' · ' + steps[step].textContent);
+      photo.querySelectorAll('img').forEach((img, i) => img.setAttribute('aria-hidden', String(i !== step)));
+    }
+  }
+  showStep(calm ? 2 : 0);
+  steps.forEach((button, i) => {
+    button.onclick = () => showStep(i);
+  });
+  if (!calm) {
+    const cycle = autoCycle(gallery, results, 'task photos', 2800, steps, showStep);
+    controls.addEventListener('click', () => cycle.pause());
   }
 }
-showTrialStep(calm ? 2 : 0);
 
 // Restore bookmarked tables and figures once their controls are ready.
 followSection();
-trialSteps.forEach((button, i) => {
-  button.onclick = () => showTrialStep(i);
-});
 if (!calm) {
-  const trialCycle = autoCycle($('#figure-11'), $('.trial-results'), 'task photos', 2800, trialSteps, showTrialStep);
-  $('.trial-steps').addEventListener('click', () => trialCycle.pause());
   const scaleCycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectConfig);
   curve.addEventListener('click', () => scaleCycle.pause());
 }

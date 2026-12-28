@@ -294,7 +294,7 @@ for (const b of $$('[data-episode]')) {
   };
 }
 
-const figureVersions = {roadmap: 'sim-nine-1', robustness: 'sim-nine-1', efficiency: 'paper-results-3', recovery: 'paper-results-3'};
+const figureVersions = {roadmap: 'sim-nine-1', robustness: 'sim-nine-1', efficiency: 'paper-results-3', recovery: 'paper-results-3', physical: 'real-robot-trials-1'};
 const figureFile = key => 'assets/figures/' + key + '.png?v=' + (figureVersions[key] || 'final-1');
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
@@ -302,7 +302,8 @@ const plotRegions = {
   robustness: [[8,14,91,70,5]],
   efficiency: [[5.3,20,21.8,66.4,3], [33.4,20,21.6,66.4,3], [61,20,38.2,66.4,4]],
   reasoning:  [[5.7,17,93.5,70.6,8]],
-  physical:   [[4.8,21,25.6,61.6,3], [38,21,25.8,61.6,3], [73.5,21,25.4,61.6,3]],
+  physical:   [[71.2,11.3,18,26,0], [71.2,62.2,18,26,0]],
+  'physical-time': [[71.2,22,21.6,54,0]],
   optimization: [[6.4,25,40.6,58.5,0], [56.7,25,41.7,58.5,0]],
   recovery:   [[6.1,19.5,42.7,65.7,0], [57.9,19.5,41,65.7,2]]
 };
@@ -425,8 +426,10 @@ const studies = {
     'Increasing the turn limit from 40 to 100 and the context window from 64k to 128k tokens increases success by 4.7 percentage points for the base model, 3.9 for the single-simulator policy and 9.8 for RUA-R1.'],
   reasoning: ['General capabilities after robot training',
     'Across seven general benchmarks, mean accuracy stays nearly unchanged after robot training, moving from 81.82% to 81.96%.'],
-  physical: ['Task success and completion time on real robots',
-    'Each model attempted the drawer and cup tasks ten times. All three models completed all three sorting trials. RUA-R1 averaged 67.5 seconds, compared with 96.0 for the base model Qwen3.8 (27B) and 207.3 for GPT-6 Astra.'],
+  physical: ['Zero-shot task success on the single-arm Franka FR3',
+    'Each model attempted each task ten times from matched starting positions. The bars show success rates, with successful trial counts in parentheses.'],
+  'physical-time': ['End-to-end completion time on the single-arm Franka FR3',
+    'Each model completed three trials of placing all yellow objects on the green plate. Mean times include model inference and robot motion.'],
   correction: ['Self-correction on RoboTwin 2.0',
     'The top row shows the base model. Below, RUA-R1 repositions the stapler and switches arms to put the bread in the skillet.'],
   phone: ['Phone placement on RoboTwin 2.0',
