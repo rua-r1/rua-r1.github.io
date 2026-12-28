@@ -161,7 +161,7 @@ function revealTarget(hash, source) {
     view.scrollTop = 0;
     updateMotion();
   }
-  if (target.matches('#figure-3, #figure-15') && !figureViewer.open) target.click();
+  if (target.matches('#figure-3, #figure-15') && !figureViewer.open) openStudy(target);
 }
 for (const link of $$('a[href^="#"]')) {
   link.addEventListener('click', event => {
@@ -435,10 +435,13 @@ const studies = {
   recovery: ['Recovery on matched LIBERO-PRO tasks',
     'From one to seven training simulators, success after an empty grasp rises from 59.3% to 70.2%. After a stalled move, it rises from 80.4% to 89.0%. The right panel compares reasoning tokens on routine turns and turns after an error.']
 };
-for (const button of $$('[data-study]')) {
-  const key = button.dataset.study;
+function openStudy(origin) {
+  const key = origin.dataset.study;
   const [title, description] = studies[key];
-  button.onclick = () => openFigure(figureFile(key), title, button, description);
+  openFigure(figureFile(key), title, origin, description);
+}
+for (const button of $$('button[data-study]')) {
+  button.onclick = () => openStudy(button);
 }
 $('#larger').onclick = () => setZoom(zoom + 1);
 $('#smaller').onclick = () => setZoom(zoom - 1);
