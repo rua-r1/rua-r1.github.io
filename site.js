@@ -175,93 +175,6 @@ for (const video of $$('.grasp-overview video')) {
   nextFrame();
 }
 
-// Table 2. The nine scores follow the benchmark order in names. Stars mark our evaluations.
-const models = {
-  astra:  {name: 'GPT-6 Astra', scores: [94.0, 92.9, 77.9, 78.0, 39.5, 92.0, 80.5, 54.3, 63.0]},
-  lento:  {name: 'Lento 1.0 (27B)', postTrain: 'SFT (6.6k)',
-    scores: [85.4, 81.3, 63.3, 64.0, 9.5, 36.4, 33.2, 9.2, 9.5], stars: [5,6,7,8,9]},
-  fast:   {name: 'Fast-RUA (27B)', postTrain: 'SFT (2.8k) + RL (30)',
-    scores: [88.0, 83.2, 50.8, 44.6, 16.3, 30.4, 20.5, 14.8, 7.5], stars: [1,2,4,5,6,7,8,9]},
-  bare:   {name: 'Qwen3.8 (27B) (Bare-EEF)', postTrain: 'Base',
-    scores: [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5], stars: [2,4,6,7,8,9]},
-  pear:   {name: 'PEAR (27B)', postTrain: 'RL (340)',
-    scores: [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0], stars: [2,4,6,7,8,9]},
-  base:   {name: 'Qwen3.8 (27B) (RUA-Harness)', postTrain: 'Base',
-    scores: [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5]},
-  stage1: {name: 'RUA-R1 (Stage 1)', postTrain: 'RL (65)',
-    scores: [78.5, 73.2, 65.0, 47.0, 12.2, 68.2, 63.6, 37.9, 24.0]},
-  ours:   {name: 'RUA-R1 (Stage 2)', postTrain: 'RL (200)',
-    scores: [89.0, 83.8, 66.7, 60.2, 13.7, 69.6, 64.5, 42.0, 26.5]}
-};
-
-const tableScroll = $('.table-scroll');
-const tableBody = tableScroll.querySelector('tbody');
-const tableHead = tableScroll.querySelector('thead').insertRow();
-tableHead.innerHTML = '<th scope="col">Model</th>';
-const columns = ['Avg.', ...Object.values(names)];
-const modelRows = Object.entries(models).map(([key, {name, postTrain, scores, stars = []}]) => {
-  const row = tableBody.insertRow();
-  row.dataset.model = key;
-  const marker = key === 'astra' ? '<sup>†</sup>' : '';
-  // Keep parameter counts with the model name. Only interface and stage labels wrap separately.
-  const label = (name + marker).replace(/ (\([A-Za-z][^)]*\))$/, ' <span class="variant">$1</span>');
-  row.innerHTML = '<th scope="row">' + label + (postTrain ? '<small>' + postTrain + '</small>' : '') + '</th>';
-  const avg = Number((scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1));
-  const values = [avg, ...scores];
-  values.forEach((value, i) => {
-    row.insertCell().innerHTML = value.toFixed(1) + (stars.includes(i) ? '<sup>*</sup>' : '');
-  });
-  return {row, values};
-});
-columns.forEach((name, i) => {
-  const th = document.createElement('th');
-  th.scope = 'col';
-  const heading = name === 'RoboUniverse' ? 'Robo<wbr>Universe <span>(OOD)</span>' : name;
-  th.innerHTML = '<button title="Sort by ' + name + '">' + heading + '</button>';
-  tableHead.append(th);
-  th.firstChild.onclick = () => {
-    const current = th.getAttribute('aria-sort');
-    const order = current === 'descending' ? 'ascending' : current === 'ascending' ? null : 'descending';
-    tableHead.querySelector('[aria-sort]')?.removeAttribute('aria-sort');
-    const sorted = modelRows.slice();
-    for (const cell of Array.from(tableHead.cells).slice(1)) cell.firstChild.title = 'Sort by ' + cell.textContent;
-    if (order) th.firstChild.title = order === 'descending' ? 'Sort lowest first' : 'Restore paper order';
-    if (order) {
-      th.setAttribute('aria-sort', order);
-      sorted.sort((a,b) => {
-        const x = a.values[i], y = b.values[i];
-        return order === 'descending' ? y - x : x - y;
-      });
-    }
-    const previous = sorted.map(({row}) => row.getBoundingClientRect().top);
-    tableBody.replaceChildren(...sorted.map(item => item.row));
-    if (!reduced) sorted.forEach(({row}, i) => {
-      const shift = previous[i] - row.getBoundingClientRect().top;
-      if (shift) row.animate([{transform:'translateY(' + shift + 'px)'}, {transform:'none'}],
-        {duration:410, easing:'cubic-bezier(.22,.73,.22,1)'});
-    });
-  };
-});
-
-// Keep model names visible on small screens. Use measured column widths for swipes and arrow controls.
-const columnControls = $('.column-controls');
-const [backColumn, nextColumn] = columnControls.querySelectorAll('button');
-function syncColumns() {
-  const max = tableScroll.scrollWidth - tableScroll.clientWidth;
-  columnControls.hidden = max < 2;
-  backColumn.disabled = tableScroll.scrollLeft < 2;
-  nextColumn.disabled = tableScroll.scrollLeft > max - 2;
-}
-function shiftColumns(direction) {
-  const width = tableHead.cells[1].getBoundingClientRect().width;
-  const visible = tableScroll.clientWidth - tableHead.cells[0].offsetWidth;
-  tableScroll.scrollBy({left: direction * width * Math.max(1, Math.round(visible / width)), behavior: reduced ? 'instant' : 'smooth'});
-}
-backColumn.onclick = () => shiftColumns(-1);
-nextColumn.onclick = () => shiftColumns(1);
-tableScroll.onscroll = syncColumns;
-new ResizeObserver(syncColumns).observe(tableScroll);
-
 // Show a horizontal scrolling hint only when the visible table has more columns.
 // Adding the hint changes the observed height, so apply it on the next frame.
 const tableSizes = new ResizeObserver(entries => requestAnimationFrame(() => {
@@ -413,17 +326,10 @@ function observeSections() {
     .film-feature, #showcase, .label, .chapter h2, .chapter .intro,
     .analysis-grid figure, .bar-list,
     .trials-heading,
-    #figure-1, .pillars > article, .results-table, .table-scroll,
+    #figure-1, .pillars > article, #model-results,
     .trial-results figure,
     .transfer-clips, .grasp-task, .cite-tools
-  `), target => {
-    if (target === tableScroll) {
-      Array.from(tableBody.rows).forEach((row,i) => row.animate(
-        [{opacity:0, translate:'0 10px'}, {opacity:1, translate:'0 0'}],
-        {duration:360, delay:55*i, easing:'ease-out', fill:'backwards'}
-      ));
-    }
-  });
+  `));
 }
 if (intro.open) intro.addEventListener('close', observeSections, {once: true});
 else observeSections();
