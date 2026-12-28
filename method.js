@@ -567,36 +567,31 @@
     });
   }
 
-  // Stage 2: simulator, scene color, min/max groups per 128 (Table 8), mean share in % (Appendix B).
+  // Stage 2: simulator, scene color, min/max groups per 128 (Table 8).
   const pools = [
-    ['LIBERO',       '#70358d', 20,43,32.3],
-    ['Meta-World',   '#a765bc',  6,12, 8.5],
-    ['ManiSkill 3',  '#5664bf',  4,10, 6.8],
-    ['RoboTwin 2.0', '#377eb0', 20,47,34.0],
-    ['ArkPaint',     '#13837f',  4, 8, 5.9],
-    ['RoboLab-120',  '#cb7331', 10,34, 7.8],
-    ['RoboDojo',     '#bc4d62',  2,14, 4.6]
+    ['LIBERO',       '#70358d', 20,43],
+    ['Meta-World',   '#a765bc',  6,12],
+    ['ManiSkill 3',  '#5664bf',  4,10],
+    ['RoboTwin 2.0', '#377eb0', 20,47],
+    ['ArkPaint',     '#13837f',  4, 8],
+    ['RoboLab-120',  '#cb7331', 10,34],
+    ['RoboDojo',     '#bc4d62',  2,14]
   ];
 
-  // A schematic arrival order, not a measured baseline. In this example the cap leaves
-  // 21 more places for RoboTwin and RoboDojo. Never interpolate these counts into run data.
+  // Illustrative group counts. Capping LIBERO makes room for two slower simulators.
   const arrivalExample = [64,12,10,15,6,20,1];
   const quotaExample =   [43,12,10,32,6,20,5];
   function batch(d,t) {
-    const {c,w,text,box,path,oval} = d;
+    const {c,w,text,box,path} = d;
     const small = w<510, margin = small?12:23;
     const left = margin+(small?112:135), right = w-margin-(small?63:77);
-    const x = percent=>mix(left,right,percent/50);
-    const share = groups=>100*groups/128;
+    const largest = Math.max(...arrivalExample);
+    const x = groups=>mix(left,right,groups/largest);
     const limits = ease(t,1.84,2.35), adjust = ease(t,2.42,3.65);
-    const measured = t>=4.85;
-    const reveal = measured ? ease(t,4.85,5.22) : 1-ease(t,4.53,4.85);
-    const title = measured?'Mean batch share':t<2?'Without quotas':'With DAGPO quotas';
-    text(title,margin,20,small?17:19,ink,670,'left');
-    text(measured?'Stage 2 · Measured':'Illustration',w-margin,20,small?12:14,
-      measured?teal:'#956019',610,'right');
+    const enter = ease(t,.06,1.05);
+    text(t<2?'Without quotas':'With DAGPO quotas',margin,20,small?17:19,ink,670,'left');
+    text('Illustration',w-margin,20,small?12:14,'#956019',610,'right');
 
-    // All seven rows use one axis. Numbers appear only for the measured shares.
     const range = (a,b,y,h)=>{
       box(a,y-h,b-a,2*h,2,'#cceee9');
       for (const pos of [a,b]) path([[pos,y-h],[pos,y+h]],teal,1.45);
@@ -608,44 +603,35 @@
       text(small?'Quotas':'Quota range',margin+26,47,small?11:12,teal,600,'left');
       c.restore();
     }
-    for (let tick=0;tick<=50;tick+=10) {
-      path([[x(tick),59],[x(tick),243]],tick?'#ebe6ef':'#d0c5d6');
-      if (measured) text(tick+'%',x(tick),47,small?10.5:12,muted,520);
-    }
-    pools.forEach(([name,,min,cap,mean],i)=>{
+    path([[left,59],[left,243]],'#d0c5d6');
+    pools.forEach(([name,,min,cap],i)=>{
       const y = 71+i*27;
       const before = arrivalExample[i], after = quotaExample[i];
       const changed = before!==after;
-      const color = measured||changed?plum:'#b3a5be';
-      const value = measured ? mean : share(mix(before,after,adjust))*ease(t,.06,1.05);
-      text(name,margin,y,small?12.5:14.5,ink,measured||changed?590:500,'left');
+      const tip = x(mix(before,after,adjust)*enter);
+      text(name,margin,y,small?12.5:14.5,ink,changed?590:500,'left');
       c.save();
       c.globalAlpha = limits;
-      range(x(share(min)),x(share(cap)),y,8);
-      c.globalAlpha = reveal;
-      const tip = x(value);
-      if (!measured && adjust && before>cap) {
+      range(x(min),x(cap),y,8);
+      c.globalAlpha = 1;
+      if (adjust && before>cap) {
         // Retain the original extent long enough to see how much the cap removes.
         c.save();
         c.setLineDash([3,4]);
-        path([[tip,y],[x(share(before)),y]],'#b19bb7',2);
+        path([[tip,y],[x(before),y]],'#b19bb7',2);
         c.restore();
       }
-      box(left,y-3.5,tip-left,7,3.5,color);
-      if (measured) {
-        oval(tip,y,4.4,4.4,plum,'white',1.15);
-        text(mean.toFixed(1)+'%',w-margin,y,small?13:15,plum,670,'right');
-      } else if (changed) {
+      box(left,y-3.5,tip-left,7,3.5,changed?plum:'#b3a5be');
+      if (changed) {
         const faster = before>cap;
         const label = t<2 ? (faster?'Faster':'Slower') : (faster?'Capped':'↑ More');
-        c.globalAlpha *= t<2 ? 1-limits : ease(t,2.55,3.5);
+        c.globalAlpha = t<2 ? 1-limits : ease(t,2.55,3.5);
         text(label,w-margin,y,small?12:13,t<2?muted:teal,610,'right');
       }
       c.restore();
     });
-    const note = measured?'100% of steady-state updates met all 7 quotas':
-      t<2?'Fast arrivals can crowd out slower simulators':'Each simulator gets a minimum share and a cap';
-    text(note,w/2,266,small?12.5:15,measured?teal:ink,610);
+    const note = t<2?'Fast arrivals can crowd out slower simulators':'Each simulator has reserved slots and a cap';
+    text(note,w/2,266,small?12.5:15,ink,610);
   }
 
   // The robot and the shared GPU timeline run on the same clock. Its pose holds during the update.
@@ -806,12 +792,12 @@
         'A blocked arm stops the sequence. Normal contact with the block lets the gripper continue lifting.</span>'],
       [15.5, 'Observe', '<strong>Grasp check</strong><br>The new view and the gap between the fingers help the agent detect a missed grasp.']
     ]},
-    dagpo: { duration:28.8, poster:11.7, steps:[
+    dagpo: { duration:25.6, poster:11.7, steps:[
       [0, 'Two ratios', 'Other trials can fill a batch before a long trial ends. A frozen snapshot separates earlier policy drift from the current update.',trialTimeline,
         'A token sampled under policy v1 is ready for training under v3. For that token, the lag ratio compares the frozen snapshot with the sampling policy. The update ratio compares the live policy with the same snapshot.'],
-      [12.5, 'Batch balance', 'In Stage 2, DAGPO reserves 66 of 128 group slots. The remaining 62 fill in arrival order up to each simulator’s cap.',batch,
-        'Illustration followed by measured Stage 2 mean shares. '+pools.map(([name,,,,mean])=>name+' '+mean.toFixed(1)+'%').join(', ')+'. All steady-state updates met all seven quotas.'],
-      [20.9, 'Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Skills with a recent success rate of 10–85% get full sampling weight.',curriculum,
+      [12.5, 'Batch balance', 'In this example, capping LIBERO leaves room for more results from RoboTwin 2.0 and RoboDojo.',batch,
+        'Without quotas, LIBERO fills much of the batch. DAGPO reserves slots for each simulator and limits how many each can fill.'],
+      [17.7, 'Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Skills with a recent success rate of 10–85% get full sampling weight.',curriculum,
         'Updates 1–65 sample uniformly across tasks within LIBERO, ArkPaint, Meta-World, RoboLab-120 and ManiSkill 3. Updates 66–200 retain all five and add RoboTwin 2.0 and RoboDojo. Sampling favors skills with intermediate success rates.']
     ]},
     infra: { duration:24.8, poster:4.2, steps:[
