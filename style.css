@@ -1042,7 +1042,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 .trials-heading h3, .sub-lead h3, #showcase-title {
   font-size: var(--section-size); line-height: 1.18; letter-spacing: -.022em; color: var(--dark);
 }
-#inference .intro strong, .trial-takeaway strong, .analysis-grid strong { color: var(--accent); font-weight: 640 }
+#inference .intro strong, .analysis-grid strong { color: var(--accent); font-weight: 640 }
 .analysis-grid figcaption {
   font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
 }
@@ -1547,7 +1547,6 @@ table caption span {
 
 .film-play { display: flex; align-items: center; gap: 5px; position: absolute; bottom: 10px; right: 10px; color: white; background: #1a1422c9; border-radius: 6px; padding: 5px 8px; font: 500 12px/1.15 var(--mono); font-variant-numeric: tabular-nums }
 .film-play svg { width: 12px; height: 12px }
-.trial-takeaway { font-size: 15px; margin-top: 24px; padding: 18px 22px; background: var(--panel); border-left: 3px solid var(--accent) }
 @media (prefers-reduced-motion: no-preference) {
   .film-play { transition: opacity .24s, color .2s, background-color .2s, box-shadow .2s }
 }
@@ -1565,7 +1564,6 @@ table caption span {
   .tasks-page .brand svg { width: 20px }
   .tasks-page nav { gap: 3.2vw }
   .tasks-page nav a { font-size: clamp(11px,3.35vw,14px) }
-  .trial-takeaway { font-size: 14px; padding: 14px }
   .trial-results .bar-list { font-size: 13px }
 }
 .cycle-slot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -10px 0 10px }
