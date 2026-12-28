@@ -797,15 +797,13 @@
         <div class="label">06 &nbsp;/&nbsp; Emergent behaviors</div>
         <div class="grasp-lead">
           <h2 id="emergence-heading">Emergent Adaptive Side Grasping</h2>
-          <p class="intro">We observe <strong>the same side grasp emerge</strong> in two RoboTwin 2.0 tasks, even though we rewarded <span class="model">RUA-R1</span> only for completing each task and never showed it how to hold a bottle.
-            The base model reaches down from above, while <span class="model">RUA-R1</span> grasps the bottle’s cylindrical body without turning its wrist.
-            This strategy carries over from moving a pill bottle with one arm to lifting two bottles at once, one in each gripper.</p>
+          <p class="intro">In both RoboTwin 2.0 tasks, the base model approaches the bottles from above. <span class="model">RUA-R1</span> keeps its grippers level and reaches in from the side, whether it uses one arm or both. We observed <strong>this side grasp emerge during reinforcement learning</strong>. <span class="model">RUA-R1</span> received no demonstrations, and its reward depended only on whether it completed the task.</p>
         </div>
         <!-- Original RoboTwin frames from the two comparisons in the paper, section 5.7. -->
         <div class="grasp-study">
           <article class="grasp-task">
             <h3>Moving a pill bottle with one arm</h3>
-            <p>The base model reaches straight down over the cap. <span class="model">RUA-R1</span> keeps its gripper level, grips the bottle from the side and places it on the pad.</p>
+            <p>The base model points its gripper straight down at the cap. <span class="model">RUA-R1</span> grasps the bottle by its sides without turning its wrist, then sets the bottle on the pad.</p>
             <div class="grasp-pair">
               <figure>
                 <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
@@ -829,7 +827,7 @@
           </article>
           <article class="grasp-task">
             <h3>Lifting two bottles with both arms</h3>
-            <p>The base model angles both grippers down at 45°. <span class="model">RUA-R1</span> uses the same horizontal grip with each arm to lift both bottles at once.</p>
+            <p>The base model tilts both grippers down at 45°. <span class="model">RUA-R1</span> keeps them horizontal as it grasps the red bottle with one arm and the green bottle with the other.</p>
             <div class="grasp-pair">
               <figure>
                 <figcaption>Qwen3.8 (27B) <span>45° downward grasp</span></figcaption>
