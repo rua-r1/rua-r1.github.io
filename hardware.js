@@ -81,7 +81,7 @@
       ]
     },
     {
-      id: 'whiteboard', title: 'Writing',
+      id: 'whiteboard', title: 'Drawing',
       films: [
         ['write-rua', 'franka', 'Write “RUA-R1”', '1:43'],
         ['circle', 'franka', 'Draw a circle', '1:13']
