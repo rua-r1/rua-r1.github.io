@@ -96,69 +96,57 @@ if (!reduced && !navigator.connection?.saveData) {
   }
 }
 
-// Table 2 follows the key order in names. Missing entries indicate that the paper reports no comparable score.
-const scores = {
-  bare:   [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5],
-  ours:   [89.0, 83.8, 66.7, 60.2, 13.7, 69.6, 64.5, 42.0, 26.5],
-  lento:  [85.4, 81.3, 63.3, 64.0],
-  stage1: [78.5, 73.2, 65.0, 47.0, 12.2, 68.2, 63.6, 37.9, 24.0],
-  base:   [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5],
-  pear:   [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0],
-  pyr:    [88.5, 80.6, 61.2, 57.1, 34.1],
-  astra:  [94.0, 93.0, 77.9, 78.0, 39.5, 92.0, 80.5, 54.3, 63.0]
+// Table 2. The nine scores follow the benchmark order in names. Stars mark our evaluations.
+const models = {
+  astra:  {name: 'GPT-6 Astra', scores: [94.0, 92.9, 77.9, 78.0, 39.5, 92.0, 80.5, 54.3, 63.0]},
+  lento:  {name: 'Lento 1.0 (27B)', postTrain: 'SFT (6.6k)',
+    scores: [85.4, 81.3, 63.3, 64.0, 9.5, 36.4, 33.2, 9.2, 9.5], stars: [5,6,7,8,9]},
+  fast:   {name: 'Fast-RUA (27B)', postTrain: 'SFT (2.8k) + RL (30)',
+    scores: [88.0, 83.2, 50.8, 44.6, 16.3, 30.4, 20.5, 14.8, 7.5], stars: [1,2,4,5,6,7,8,9]},
+  bare:   {name: 'Qwen3.8-27B (Bare-EEF)', postTrain: 'Base',
+    scores: [1.6, 0.6, 5.4, 8.8, 0.1, 8.2, 0.0, 3.1, 4.5], stars: [2,4,6,7,8,9]},
+  pear:   {name: 'PEAR-27B', postTrain: 'RL (340)',
+    scores: [74.4, 67.6, 37.3, 12.9, 5.5, 17.6, 11.8, 5.1, 8.0], stars: [2,4,6,7,8,9]},
+  base:   {name: 'Qwen3.8-27B (RUA-Harness)', postTrain: 'Base',
+    scores: [13.0, 15.0, 25.4, 26.1, 3.0, 18.2, 40.0, 25.7, 10.5]},
+  stage1: {name: 'RUA-R1 (Stage 1)', postTrain: 'RL (65)',
+    scores: [78.5, 73.2, 65.0, 47.0, 12.2, 68.2, 63.6, 37.9, 24.0]},
+  ours:   {name: 'RUA-R1 (Stage 2)', postTrain: 'RL (200)',
+    scores: [89.0, 83.8, 66.7, 60.2, 13.7, 69.6, 64.5, 42.0, 26.5]}
 };
-// The published mean covers only the first four benchmarks.
-const rows = [
-  ['GPT-6 Astra', 'astra', 85.7, ''],
-  ['Lento 1.0 (27B)', 'lento', 73.5, 'SFT (6.6k)'],
-  ['PyRUA-Coder 1.0 (27B)', 'pyr', 71.9, 'SFT (2.0k) + RL (390)'],
-  ['Qwen3.8-27B (PEAR Bare-EEF)', 'bare', 4.1, 'Base'],
-  ['PEAR-27B', 'pear', 48.1, 'RL (340)'],
-  ['Qwen3.8-27B (RUA-Harness)', 'base', 19.9, 'Base'],
-  ['RUA-R1 (Stage 1)', 'stage1', 65.9, 'RL (65)'],
-  ['RUA-R1 (Stage 2)', 'ours', 74.9, 'RL (200)']
-];
 const baseline = $('#baseline');
-const means = Object.fromEntries(rows.map(([,key,mean]) => [key,mean]));
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
-const isClosed = key => key === 'astra' || key === 'pyr';
 
-for (const [name,key] of rows) {
-  if (key !== 'ours') baseline.add(new Option(name,key));
+// The paper compares the published one-decimal averages, including ArkPaint.
+for (const [key, model] of Object.entries(models)) {
+  model.avg = Number((model.scores.reduce((a,b) => a + b, 0) / model.scores.length).toFixed(1));
+  if (key !== 'ours') baseline.add(new Option(model.name, key));
 }
 baseline.value = 'base';
 
-// The table and bar chart share the same data. Sorting only moves rows and always puts missing scores last.
 const tableScroll = $('.table-scroll');
 const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
 tableHead.innerHTML = '<th scope="col">Model</th>';
-const columns = ['Mean (4)', ...Object.values(names)];
-const modelRows = rows.map(([name, key, mean, postTrain]) => {
+const columns = ['Avg.', ...Object.values(names)];
+const modelRows = Object.entries(models).map(([key, {name, postTrain, scores, avg, stars = []}]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
-  const marker = isClosed(key) ? '<sup>†</sup>' : '';
+  const marker = key === 'astra' ? '<sup>†</sup>' : '';
   const model = '<span>' + (name + marker).replace(/ (\(.+\).*)$/, ' <span class="variant">$1</span>') +
     (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
   const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
     '<button type="button" aria-haspopup="dialog" aria-controls="comparison" aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
-  const values = [mean, ...scores[key]];
+  const values = [avg, ...scores];
   row.innerHTML = '<th scope="row">' + label + '</th>';
   if (key !== 'ours') row.querySelector('button').onclick = event => {
     baseline.value = key;
-    $('button[aria-controls="scores"]').click();
+    drawResults();
     revealTarget('#comparison', event.currentTarget);
   };
-  for (let i = 0; i < columns.length; i++) {
-    const cell = row.insertCell();
-    const star = ['pear','bare'].includes(key) && [2,4,6,7,8,9].includes(i);
-    if (values[i] == null) {
-      cell.textContent = '—';
-      cell.className = 'missing';
-    } else {
-      cell.innerHTML = values[i].toFixed(1) + (star ? '<sup>*</sup>' : '');
-    }
-  }
+  values.forEach((value, i) => {
+    row.insertCell().innerHTML = value.toFixed(1) + (stars.includes(i) ? '<sup>*</sup>' : '');
+  });
   return {row, values};
 });
 columns.forEach((name, i) => {
@@ -178,7 +166,6 @@ columns.forEach((name, i) => {
       th.setAttribute('aria-sort', order);
       sorted.sort((a,b) => {
         const x = a.values[i], y = b.values[i];
-        if (x == null || y == null) return Number(x == null) - Number(y == null);
         return order === 'descending' ? y - x : x - y;
       });
     }
@@ -211,88 +198,51 @@ nextColumn.onclick = () => shiftColumns(1);
 tableScroll.onscroll = syncColumns;
 new ResizeObserver(syncColumns).observe(tableScroll);
 
-// Keep the same zero-based scale when the baseline changes or more benchmarks are shown.
-for (const chart of $$('.score-chart')) {
-  for (const tick of [0,25,50,75,100]) {
-    chart.insertAdjacentHTML('beforeend',
-      '<span class="score-tick" aria-hidden="true" style="bottom:'+tick+'%">'+tick+'</span>');
-  }
-}
-const scoreRows = Object.entries(names).map(([key,name],i) => {
+// Every model has results on all nine benchmarks.
+const scoreRows = Object.entries(names).map(([key, name], i) => {
   const link = document.createElement('a');
   link.href = 'tasks.html#rollouts-' + key;
   link.className = 'score-pair';
-  link.style.setProperty('--order',i<4 ? i : i-4);
-  link.innerHTML = '<span class="score-bars" aria-hidden="true">' +
-    '<span class="score-bar" style="--value:' + scores.ours[i] + '%"><b>' + scores.ours[i].toFixed(1) + '</b></span>' +
-    '<span class="score-bar peer-bar"><b></b></span></span>' +
-    '<span class="score-name">' + icon('play') + name + '</span><span class="score-gap"></span>';
-  $(i<4 ? '#scores' : '#extra-scores').append(link);
-  return { link, name, bar:link.querySelector('.peer-bar'), gap:link.querySelector('.score-gap') };
+  const score = models.ours.scores[i];
+  link.innerHTML = '<span class="score-name">' + icon('play') + name + '</span>' +
+    '<span class="score-bars" aria-hidden="true">' +
+    '<span class="score-bar" style="--value:' + score + '%"><b>' + score.toFixed(1) + '</b></span>' +
+    '<span class="score-bar peer-bar"><b></b></span></span><span class="score-gap"></span>';
+  $('#scores').append(link);
+  return {link, key, name, bar:link.querySelector('.peer-bar'), gap:link.querySelector('.score-gap')};
 });
-
 const comparisonNote = $('#comparison-note');
 const defaultNote = comparisonNote.textContent;
 const protocolNotes = {
-  lento: 'Lento used LIBERO-130 and RUA-R1 used the standard 40 tasks. On the two LIBERO-PRO subsets both evaluated (Position and Task), RUA-R1 scored 82.1% and Lento scored 81.3% (+0.8 pp).',
-  pyr: 'PyRUA-Coder’s 195 rollout batches correspond to 390 optimizer steps. It reports 800 LIBERO-PRO trials. RUA-R1 uses 780 valid trials.',
-  pear: 'PEAR reports LIBERO at step 225 and RoboLab-120 and RoboDojo at step 340. The starred results use its native 256k context.'
+  lento: 'Lento reports LIBERO-130 and two LIBERO-PRO subsets. On those two subsets (Position and Task), RUA-R1 scored 82.1% and Lento scored 81.3% (+0.8 pp).',
+  fast: 'Fast-RUA used LIBERO-PRO demonstrations during supervised fine-tuning. RUA-R1 was evaluated on LIBERO-PRO zero-shot.',
+  pear: 'PEAR reports LIBERO at step 225 and RoboLab-120 and RoboDojo at step 340. We evaluated the remaining benchmarks at step 340 with its native 256k context.'
 };
 function drawResults() {
   const key = baseline.value;
-  const peer = rows.find(row => row[1] === key)[0];
-  const additional = !$('#other-scores').hidden;
-  const unavailable = additional && scores[key].length === 4;
-  const legend = $('.breakdown .peer-name');
-  legend.textContent = peer;
-  legend.hidden = unavailable;
-  $('.breakdown .score-key small').textContent = additional ? 'Score (0–100)' : 'Success rate (%)';
-  const label = $('#metric-label');
-  const value = $('#metric-value');
-  const context = $('#metric-context');
-  value.hidden = unavailable;
-  if (additional) {
-    const reported = scores[key].slice(4);
-    if (unavailable) {
-      label.textContent = 'RUA-R1 only';
-      value.textContent = '';
-      context.textContent = peer + ' did not report results on these five benchmarks.';
-    } else if (reported.length === 1) {
-      label.textContent = 'RoboDojo success gap';
-      value.innerHTML = signed(scores.ours[4] - reported[0]) + ' <small>pp</small>';
-      context.textContent = 'RoboDojo is the only benchmark in this group with a published score for ' + peer + '.';
-    } else {
-      const wins = reported.filter((score,i) => scores.ours[i+4] > score).length;
-      label.textContent = 'Benchmarks where RUA-R1 leads';
-      value.textContent = wins + ' of ' + reported.length;
-      context.textContent = 'Four benchmarks measure task success. RoboPaint measures how closely the painting matches the target image.';
-    }
-    comparisonNote.textContent = 'These five scores do not count toward the mean. Gaps are in percentage points (pp) for success rates and points (pts) for RoboPaint. A dash means no score was reported.';
-  } else {
-    label.textContent = key === 'lento' ? 'Difference in reported means' : 'Mean success gap';
-    value.innerHTML = signed(means.ours - means[key]) + ' <small>pp</small>';
-    context.textContent = key === 'base'
-      ? 'With the same robot interface, online RL raised mean success from ' + means.base.toFixed(1) + '% to ' + means.ours.toFixed(1) + '%.'
-      : 'Across the four shared benchmarks, RUA-R1 averaged ' + means.ours.toFixed(1) + '% and ' + peer + ' averaged ' + means[key].toFixed(1) + '%.';
-    comparisonNote.textContent = protocolNotes[key] || defaultNote;
-  }
-  scoreRows.forEach(({link,name,bar,gap},i) => {
-    const a = scores.ours[i], b = scores[key][i];
-    const unit = name === 'RoboPaint' ? ' pts' : ' pp';
-    bar.style.setProperty('--value', (b ?? 0) + '%');
-    bar.querySelector('b').textContent = b == null ? '—' : b.toFixed(1);
-    const differentSubsets = key === 'lento' && (name === 'LIBERO' || name === 'LIBERO-PRO');
-    gap.textContent = differentSubsets ? 'Different subsets' : b == null ? '—' : signed(a-b) + unit;
-    if (name === 'LIBERO' || name === 'LIBERO-PRO') link.setAttribute('aria-describedby', 'comparison-note');
-    gap.classList.toggle('behind', b != null && b>a);
-    link.classList.toggle('unreported', b == null);
-    const unitName = name === 'RoboPaint' ? ' points' : '%';
-    link.setAttribute('aria-label', 'Watch ' + name + ' rollouts. RUA-R1 ' + a.toFixed(1) + unitName +
-      ', ' + peer + ' ' + (b == null ? 'not reported' : b.toFixed(1) + unitName));
+  const peer = models[key];
+  const ours = models.ours;
+  $('.breakdown .peer-name').textContent = peer.name;
+  $('#metric-value').innerHTML = signed(ours.avg - peer.avg) + ' <small>pts</small>';
+  $('#metric-context').textContent = key === 'base'
+    ? 'With the same RUA-Harness tools, online RL raised the average from ' + peer.avg.toFixed(1) + ' to ' + ours.avg.toFixed(1) + '.'
+    : 'RUA-R1 averaged ' + ours.avg.toFixed(1) + ' points and ' + peer.name + ' averaged ' + peer.avg.toFixed(1) + '.';
+  comparisonNote.textContent = protocolNotes[key] || defaultNote;
+  scoreRows.forEach(({link, key:bench, name, bar, gap},i) => {
+    const a = ours.scores[i], b = peer.scores[i];
+    const painting = bench === 'robopaint';
+    const unit = painting ? ' points' : '%';
+    const differentSubsets = key === 'lento' && (bench === 'libero' || bench === 'liberopro');
+    bar.style.setProperty('--value', b + '%');
+    bar.querySelector('b').textContent = b.toFixed(1);
+    gap.textContent = differentSubsets ? 'Subsets differ' : signed(a-b) + (painting ? ' pts' : ' pp');
+    gap.classList.toggle('behind', !differentSubsets && b > a);
+    gap.classList.toggle('different', differentSubsets);
+    link.setAttribute('aria-label', 'Watch ' + name + ' rollouts. RUA-R1 ' + a.toFixed(1) + unit +
+      ', ' + peer.name + ' ' + b.toFixed(1) + unit + '. ' + gap.textContent);
   });
 }
 baseline.onchange = drawResults;
-$('.breakdown .view-switch').addEventListener('click', drawResults);
 drawResults();
 
 // Keep the five first-stage simulators first. RoboUniverse is held out.
@@ -396,7 +346,7 @@ function setupSchedule() {
 }
 setupSchedule();
 
-// The matched comparison excludes the base model and the longer five-simulator control.
+// Figure 5(a) uses the 104-update checkpoint for five simulators. Table 4 also shows the other runs.
 const runs = $$('#table-4 tbody tr[data-curve]');
 const runColumn = index => runs.map(row => Number(row.cells[index].textContent.replace('−', '-')));
 const mixes = [['libero'], ['libero','robodojo'], training.slice(0,5), training];

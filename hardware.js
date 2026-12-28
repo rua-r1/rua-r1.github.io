@@ -21,20 +21,26 @@
     {
       id: 'precision', title: 'Precise manipulation',
       films: [
-        ['insert-peg', 'yam', 'Insert a peg', '1:22', 'demo_r4_c3'],
         ['hang-mug', 'arx', 'Hang a mug on a hook', '1:09', 'demo_r3_c1'],
+        ['insert-peg', 'yam', 'Insert a peg', '1:22', 'demo_r4_c3'],
         ['nest-cups', 'yam', 'Nest two measuring cups', '1:13'],
         ['uncap-pen', 'arx', 'Uncap a pen', '1:33', 'demo_r3_c3']
       ]
     },
     {
-      id: 'coordination', title: 'Rotational manipulation',
+      id: 'rotation', title: 'Rotational manipulation',
       films: [
         ['rubiks-cube', 'dual-franka', 'Solve a Rubik’s Cube', '4:03'],
-        ['block-in-cup', 'dual-franka', 'Take a block out of a cup', '1:17'],
         ['pour-blocks', 'franka', 'Pour blocks from one cup to another', '3:15'],
         ['flip-cup', 'arx', 'Turn a paper cup upright', '1:41'],
         ['bottle', 'franka', 'Stand a bottle upright', '1:24']
+      ]
+    },
+    {
+      id: 'coordination', title: 'Dual-arm coordination',
+      films: [
+        ['drawer-block', 'arx', 'Open a drawer and put a block inside', '1:54'],
+        ['block-in-cup', 'dual-franka', 'Take a yellow block out of a cup', '1:17']
       ]
     },
     {
@@ -66,19 +72,19 @@
       ]
     },
     {
-      id: 'whiteboard', title: 'Writing',
-      films: [
-        ['write-rua', 'franka', 'Write “RUA-R1”', '1:43'],
-        ['circle', 'franka', 'Draw a circle', '1:13']
-      ]
-    },
-    {
       id: 'math', title: 'Math',
       films: [
         ['parabola', 'franka', 'Plot y = x² − 1', '2:58'],
         ['square-root', 'franka', 'Solve √x − 1 = 1', '0:34'],
         ['integer-roots', 'franka', 'Solve x² − x − 6 = 6', '1:16'],
         ['quadratic', 'franka', 'Solve x² − 2x − 2 = 0', '1:23']
+      ]
+    },
+    {
+      id: 'whiteboard', title: 'Writing',
+      films: [
+        ['write-rua', 'franka', 'Write “RUA-R1”', '1:43'],
+        ['circle', 'franka', 'Draw a circle', '1:13']
       ]
     }
   ];

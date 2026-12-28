@@ -81,7 +81,7 @@ const poster = ep => 'media/stills/' + ep.id + '.webp';
 const names = {
   libero: 'LIBERO', liberopro: 'LIBERO-PRO', robolab: 'RoboLab-120',
   robotwin: 'RoboTwin 2.0', robodojo: 'RoboDojo', metaworld: 'Meta-World',
-  maniskill: 'ManiSkill 3', robopaint: 'RoboPaint', robouniverse: 'RoboUniverse'
+  maniskill: 'ManiSkill 3', robopaint: 'ArkPaint', robouniverse: 'RoboUniverse'
 };
 for (const ep of episodes) {
   const [env, number] = ep.id.split('-');
@@ -145,7 +145,7 @@ for (const group of $$('.view-switch')) {
 function revealTarget(hash, source) {
   const target = document.getElementById(hash.slice(1));
   if (!target) return;
-  const panel = target.closest(':is(.breakdown, .data-view) > [hidden]');
+  const panel = target.closest('.data-view > [hidden]');
   if (panel) $('button[aria-controls="' + panel.id + '"]')?.click();
   const view = target.closest('.data-view');
   if (view) {
@@ -294,12 +294,12 @@ for (const b of $$('[data-episode]')) {
   };
 }
 
-const figureFile = key => 'assets/figures/' + key + '.png?v=' +
-  (['roadmap', 'robustness', 'efficiency', 'recovery'].includes(key) ? 'paper-results-3' : 'final-1');
+const figureVersions = {roadmap: 'sim-nine-1', robustness: 'sim-nine-1', efficiency: 'paper-results-3', recovery: 'paper-results-3'};
+const figureFile = key => 'assets/figures/' + key + '.png?v=' + (figureVersions[key] || 'final-1');
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
   roadmap:    [[28,10,54,80,0], [83,13,16.8,50,0]],
-  robustness: [[7.6,20,91,65.6,5]],
+  robustness: [[8,14,91,70,5]],
   efficiency: [[5.3,20,21.8,66.4,3], [33.4,20,21.6,66.4,3], [61,20,38.2,66.4,4]],
   reasoning:  [[5.7,17,93.5,70.6,8]],
   physical:   [[4.8,21,25.6,61.6,3], [38,21,25.8,61.6,3], [73.5,21,25.4,61.6,3]],
@@ -418,9 +418,9 @@ const studies = {
   optimization: ['Training dynamics across both stages',
     'DAGPO learns from differences in reward between attempts. The share of groups with identical rewards fell from 55.3% at the end of Stage 1 to below 39% in Stage 2.'],
   roadmap: ['Effects of the interface, simulator diversity and inference budget',
-    'With Qwen3.8-27B, switching from the bare interface to RUA-Harness raises mean success from 4.1% to 19.9%. Online RL brings it to 74.9%. The right panel tracks token use on LIBERO-PRO.'],
+    'Dark bars show the nine-benchmark average. With RUA-Harness, Qwen3.8-27B scores 19.7 before RL and RUA-R1 scores 57.3 after training. Light bars show LIBERO-PRO success, and the right panel tracks tokens per episode.'],
   robustness: ['Zero-shot generalization on LIBERO-PRO',
-    'We tested RUA-R1 without fine-tuning on 156 LIBERO-PRO tasks, with five trials per task. None of these task variants appeared in training.'],
+    'RUA-R1 was evaluated zero-shot on 156 LIBERO-PRO tasks, with five trials per task. This comparison uses PEAR-27B at step 225 on both benchmarks. The main table reports its LIBERO-PRO score at step 340.'],
   efficiency: ['Action limits and inference budgets on LIBERO-PRO',
     'Increasing the turn limit from 40 to 100 and the context window from 64k to 128k tokens increases success by 4.7 percentage points for the base model, 3.9 for the single-simulator policy and 9.8 for RUA-R1.'],
   reasoning: ['General capabilities after robot training',

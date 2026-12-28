@@ -367,7 +367,7 @@
     ['Meta-World',   '#a765bc',  6,12,12],
     ['ManiSkill 3',  '#5664bf',  4,10,10],
     ['RoboTwin 2.0', '#377eb0', 20,47,32],
-    ['RoboPaint',    '#13837f',  4, 8, 6],
+    ['ArkPaint',    '#13837f',  4, 8, 6],
     ['RoboLab-120',  '#cb7331', 10,34,20],
     ['RoboDojo',     '#bc4d62',  2,14, 5]
   ];
@@ -490,7 +490,7 @@
   };
 
   // The numbers are move_to targets from the logs, not estimates from the images.
-  // LIBERO 03 turn 4, RoboTwin 06 turn 7 (left arm), RoboPaint 04 turn 3 (final waypoint).
+  // LIBERO 03 turn 4, RoboTwin 06 turn 7 (left arm), ArkPaint 04 turn 3 (final waypoint).
   function harnessDisplay(figure) {
     const tool = figure.querySelector('.tool-node span');
     const details = [...figure.querySelectorAll('.sim-labels span')];
