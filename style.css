@@ -1419,7 +1419,7 @@ table caption span {
 }
 
 /* Real-robot recordings on the project page. */
-.hardware-lead { text-align: center; text-wrap: balance }
+.hardware-lead { text-align: left; text-wrap: balance }
 .hardware-lead .intro { max-width: none; margin-top: 10px; text-wrap: balance }
 /* The pinned gallery follows ordinary page scroll positions, including category bookmarks. */
 .robot-gallery { --stage-height: calc(100svh - var(--bar)); display: grid; grid-template-columns: minmax(0,1fr); margin-top: clamp(12px,2vw,26px) }
