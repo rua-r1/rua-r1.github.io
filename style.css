@@ -1511,8 +1511,12 @@ table caption span {
 .robot-category-controls svg { width: 14px; height: 14px }
 #robot-category-prev svg { transform: rotate(180deg) }
 .robot-panel {
-  --frame: min(var(--frame-width,82cqw),1440px,calc((var(--stage-height) - var(--category-space) - var(--panel-space)) * 16 / 9));
-  --side-offset: min(calc(49cqw - var(--frame) * .38),calc(var(--frame) * .48));
+  --preview-scale: .9;
+  --frame: calc(min(
+    var(--frame-width,82cqw), 1440px,
+    (var(--stage-height) - var(--category-space) - var(--panel-space)) * 16 / 9
+  ) * var(--preview-scale));
+  --side-offset: min(calc(49cqw * var(--preview-scale) - var(--frame) * .38),calc(var(--frame) * .48));
   container-type: inline-size; width: 100%; display: grid; justify-items: center; gap: clamp(7px,1.25svh,14px);
 }
 #robot-category-title { text-align: center; color: var(--dark); font: 630 clamp(24px,3vw,40px)/1.14 var(--display); letter-spacing: -.035em }
@@ -1561,6 +1565,7 @@ table caption span {
 }
 @media (max-width: 650px) {
   .robot-stage { width: calc(100vw - 10px); --frame-width: 92cqw; --panel-space: 142px }
+  .robot-panel { --preview-scale: .95 }
   .robot-caption { flex-direction: column; text-align: center; gap: 10px }
   .robot-task-controls .round { width: 32px; height: 32px }
 }
