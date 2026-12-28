@@ -114,37 +114,22 @@ const models = {
   ours:   {name: 'RUA-R1 (Stage 2)', postTrain: 'RL (200)',
     scores: [89.0, 83.8, 66.7, 60.2, 13.7, 69.6, 64.5, 42.0, 26.5]}
 };
-const baseline = $('#baseline');
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value).toFixed(1);
-
-// The paper compares the published one-decimal averages, including ArkPaint.
-for (const [key, model] of Object.entries(models)) {
-  model.avg = Number((model.scores.reduce((a,b) => a + b, 0) / model.scores.length).toFixed(1));
-  if (key !== 'ours') baseline.add(new Option(model.name, key));
-}
-baseline.value = 'base';
 
 const tableScroll = $('.table-scroll');
 const tableBody = tableScroll.querySelector('tbody');
 const tableHead = tableScroll.querySelector('thead').insertRow();
 tableHead.innerHTML = '<th scope="col">Model</th>';
 const columns = ['Avg.', ...Object.values(names)];
-const modelRows = Object.entries(models).map(([key, {name, postTrain, scores, avg, stars = []}]) => {
+const modelRows = Object.entries(models).map(([key, {name, postTrain, scores, stars = []}]) => {
   const row = tableBody.insertRow();
   row.dataset.model = key;
   const marker = key === 'astra' ? '<sup>†</sup>' : '';
   // Keep parameter counts with the model name. Only interface and stage labels wrap separately.
-  const model = '<span>' + (name + marker).replace(/ (\([A-Za-z][^)]*\))$/, ' <span class="variant">$1</span>') +
-    (postTrain ? '<small>' + postTrain + '</small>' : '') + '</span>';
-  const label = key === 'ours' ? '<span class="our-model"><i class="point"></i>' + model + '</span>' :
-    '<button type="button" aria-haspopup="dialog" aria-controls="comparison" aria-label="Compare RUA-R1 with ' + name + '">' + model + '</button>';
+  const label = (name + marker).replace(/ (\([A-Za-z][^)]*\))$/, ' <span class="variant">$1</span>');
+  row.innerHTML = '<th scope="row">' + label + (postTrain ? '<small>' + postTrain + '</small>' : '') + '</th>';
+  const avg = Number((scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1));
   const values = [avg, ...scores];
-  row.innerHTML = '<th scope="row">' + label + '</th>';
-  if (key !== 'ours') row.querySelector('button').onclick = event => {
-    baseline.value = key;
-    drawResults();
-    revealTarget('#comparison', event.currentTarget);
-  };
   values.forEach((value, i) => {
     row.insertCell().innerHTML = value.toFixed(1) + (stars.includes(i) ? '<sup>*</sup>' : '');
   });
@@ -198,53 +183,6 @@ backColumn.onclick = () => shiftColumns(-1);
 nextColumn.onclick = () => shiftColumns(1);
 tableScroll.onscroll = syncColumns;
 new ResizeObserver(syncColumns).observe(tableScroll);
-
-// Every model has results on all nine benchmarks.
-const scoreRows = Object.entries(names).map(([key, name], i) => {
-  const link = document.createElement('a');
-  link.href = 'tasks.html#rollouts-' + key;
-  link.className = 'score-pair';
-  const score = models.ours.scores[i];
-  link.innerHTML = '<span class="score-name">' + icon('play') + name + '</span>' +
-    '<span class="score-bars" aria-hidden="true">' +
-    '<span class="score-bar" style="--value:' + score + '%"><b>' + score.toFixed(1) + '</b></span>' +
-    '<span class="score-bar peer-bar"><b></b></span></span><span class="score-gap"></span>';
-  $('#scores').append(link);
-  return {link, key, name, bar:link.querySelector('.peer-bar'), gap:link.querySelector('.score-gap')};
-});
-const comparisonNote = $('#comparison-note');
-const defaultNote = comparisonNote.textContent;
-const protocolNotes = {
-  lento: 'Lento reports LIBERO-130 and two LIBERO-PRO subsets. On those two subsets (Position and Task), RUA-R1 scored 82.1% and Lento scored 81.3% (+0.8 pp).',
-  fast: 'Fast-RUA used LIBERO-PRO demonstrations during supervised fine-tuning. RUA-R1 was evaluated on LIBERO-PRO zero-shot.',
-  pear: 'PEAR reports LIBERO at step 225 and RoboLab-120 and RoboDojo at step 340. We evaluated the remaining benchmarks at step 340 with its native 256k context.'
-};
-function drawResults() {
-  const key = baseline.value;
-  const peer = models[key];
-  const ours = models.ours;
-  $('.breakdown .peer-name').textContent = peer.name;
-  $('#metric-value').innerHTML = signed(ours.avg - peer.avg) + ' <small>pts</small>';
-  $('#metric-context').textContent = key === 'base'
-    ? 'With the same RUA-Harness tools, online RL raised the average from ' + peer.avg.toFixed(1) + ' to ' + ours.avg.toFixed(1) + '.'
-    : 'RUA-R1 averaged ' + ours.avg.toFixed(1) + ' points and ' + peer.name + ' averaged ' + peer.avg.toFixed(1) + '.';
-  comparisonNote.textContent = protocolNotes[key] || defaultNote;
-  scoreRows.forEach(({link, key:bench, name, bar, gap},i) => {
-    const a = ours.scores[i], b = peer.scores[i];
-    const painting = bench === 'robopaint';
-    const unit = painting ? ' points' : '%';
-    const differentSubsets = key === 'lento' && (bench === 'libero' || bench === 'liberopro');
-    bar.style.setProperty('--value', b + '%');
-    bar.querySelector('b').textContent = b.toFixed(1);
-    gap.textContent = differentSubsets ? 'Subsets differ' : signed(a-b) + (painting ? ' pts' : ' pp');
-    gap.classList.toggle('behind', !differentSubsets && b > a);
-    gap.classList.toggle('different', differentSubsets);
-    link.setAttribute('aria-label', 'Watch ' + name + ' rollouts. RUA-R1 ' + a.toFixed(1) + unit +
-      ', ' + peer.name + ' ' + b.toFixed(1) + unit + '. ' + gap.textContent);
-  });
-}
-baseline.onchange = drawResults;
-drawResults();
 
 // Keep the five first-stage simulators first. RoboUniverse is held out.
 const trainingClips = ['libero-05','robolab-04','maniskill-04','metaworld-03',

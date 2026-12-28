@@ -152,11 +152,9 @@ function revealTarget(hash, source) {
     // Wait for the underlying page to finish laying out before returning from a bookmark.
     if (!source) {
       view.addEventListener('close', () => {
-        const link = view.id === 'comparison'
-          ? $('#model-results [data-model="' + $('#baseline').value + '"] button')
-          : $$('a.table-link[href^="#"]').find(a => view.contains($(a.hash)));
-        link.scrollIntoView({block:'center', behavior:'instant'});
-        link.focus({preventScroll:true});
+        const link = $$('a.table-link[href^="#"]').find(a => view.contains($(a.hash)));
+        link?.scrollIntoView({block:'center', behavior:'instant'});
+        link?.focus({preventScroll:true});
       }, {once:true});
     }
     if (!view.open) view.showModal();

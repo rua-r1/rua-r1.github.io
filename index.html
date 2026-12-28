@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=method-sections-1">
+  <link rel="stylesheet" href="style.css?v=simulation-table-1">
   <script defer src="episodes.js"></script>
-  <script defer src="shared.js?v=real-robot-trials-1"></script>
+  <script defer src="shared.js?v=simulation-table-1"></script>
   <script defer src="hardware.js?v=overview-configs-1"></script>
-  <script defer src="site.js?v=method-sections-1"></script>
+  <script defer src="site.js?v=simulation-table-1"></script>
   <script defer src="method.js?v=harness-copy-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
@@ -427,7 +427,7 @@
         </div>
         <div class="results-table" id="model-results">
           <div class="table-tools">
-            <p>Select a model to compare it with RUA-R1. Sort by any score column.</p>
+            <p>Sort by any score column.</p>
             <div class="column-controls" hidden>
               <button class="round" aria-label="Earlier score columns"><svg><use href="#left"/></svg></button>
               <button class="round" aria-label="Later score columns"><svg><use href="#right"/></svg></button>
@@ -448,34 +448,6 @@
             <p><span><b>†</b> Closed-source model evaluated with RUA-Harness.</span><span><b>*</b> We used the model’s native interface and perception stack.</span></p>
           </div>
         </div>
-        <dialog class="data-view" id="comparison" aria-label="Simulation benchmark comparison">
-          <div class="viewer-head">
-            <label for="baseline">Compare RUA-R1 with</label>
-            <div class="select">
-              <select id="baseline" aria-describedby="baseline-metric"></select>
-              <svg aria-hidden="true"><use href="#down"/></svg>
-            </div>
-            <button type="button" class="round" aria-label="Close comparison" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button>
-          </div>
-          <figure>
-            <div class="result-layout">
-              <div id="baseline-metric" aria-live="polite" aria-atomic="true">
-                <p id="metric-label">Nine-benchmark average gap</p>
-                <strong id="metric-value"></strong>
-                <p id="metric-context"></p>
-              </div>
-              <div class="breakdown">
-                <div class="score-key">
-                  <span>RUA-R1</span>
-                  <span class="peer-name"></span>
-                  <small>Score (0–100)</small>
-                </div>
-                <div class="score-chart" id="scores" role="group" aria-label="Scores on all nine benchmarks"></div>
-              </div>
-            </div>
-            <figcaption id="comparison-note">Gaps show RUA-R1 minus the selected model. We report percentage points (pp) for success rates and points (pts) for ArkPaint. Select a benchmark to watch its rollouts.</figcaption>
-          </figure>
-        </dialog>
         <section id="transfer-tests" class="sub-lead" aria-labelledby="transfer-heading">
           <h3 id="transfer-heading">Zero-shot generalization</h3>
           <div class="transfer-grid">
