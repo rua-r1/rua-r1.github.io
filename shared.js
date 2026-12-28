@@ -161,7 +161,7 @@ function revealTarget(hash, source) {
     view.scrollTop = 0;
     updateMotion();
   }
-  if (target.matches('#figure-3, #figure-15') && !figureViewer.open) openStudy(target);
+  if (target.id === 'figure-15' && !figureViewer.open) openStudy(target);
 }
 for (const link of $$('a[href^="#"]')) {
   link.addEventListener('click', event => {
@@ -412,8 +412,6 @@ window.addEventListener('resize', () => {
   if (figureViewer.open && full.naturalHeight) setZoom(zoom, regions.querySelector('[aria-pressed="true"]'));
 });
 const studies = {
-  method: ['RUA-R1 system architecture',
-    'RUA-Harness translates the policy’s requests into measurements and robot actions. RUA-Infra collects attempts from each simulator, and DAGPO uses their rewards to update the shared policy.'],
   optimization: ['Training dynamics across both stages',
     'DAGPO learns from differences in reward between attempts. The share of groups with identical rewards fell from 55.3% at the end of Stage 1 to below 39% in Stage 2.'],
   roadmap: ['Effects of the interface, simulator diversity and inference budget',
