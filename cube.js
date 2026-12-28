@@ -1,6 +1,6 @@
 // Each frame in the silent preview holds six rows of nine clips. A sticker keeps
 // its original clip ID and its two local axes through every quarter-turn.
-(() => {
+const projectCubeTiles = (() => {
   const clips = [
     'robolab-01 libero-03 robodojo-08 maniskill-04 metaworld-01 robopaint-04 robotwin-06 robouniverse-03 liberopro-06',
     'robopaint-03 metaworld-08 robolab-04 liberopro-01 maniskill-03 robouniverse-01 robodojo-01 libero-09 robotwin-02',
@@ -12,17 +12,8 @@
 
   const pane = $('#cube'), canvas = $('#cube canvas'), ctx = canvas.getContext('2d');
   const hint = $('#cube-hint'), prompt = hint.textContent;
-  // The atlas fixes the tile order. Playback starts with contrasting skills, then visits every tile.
-  const first = ['robopaint-04', 'robotwin-06', 'robodojo-04', 'robouniverse-08',
-    'maniskill-10', 'robolab-04', 'metaworld-04', 'libero-03', 'liberopro-01'];
-  const playlist = [...first.map(id => clips.find(ep => ep.id === id)), ...clips.filter(ep => !first.includes(ep.id))];
-  const label = ep => ep.id === 'robopaint-04' ? 'Paint a rainbow from a reference' : title(ep);
-  const shot = $('#highlights .shot'), preview = shot.querySelector('video'), motion = $('#motion');
-  const reel = $('#highlights .reel');
-  let selected = clips.indexOf(playlist[0]);
+  const motion = $('#motion');
   let paused = reduced || navigator.connection?.saveData === true;
-  let hold = 0, swipe = null;
-  const position = () => playlist.indexOf(clips[selected]);
   const still = new Image(), video = document.createElement('video');
   video.loop = video.muted = video.playsInline = true;
   video.preload = 'none';
@@ -51,26 +42,6 @@
     blocks.push({pos, sides});
   }
 
-  // These references follow the same physical stickers through every layer turn.
-  const stickers = [];
-  for (const block of blocks) {
-    for (const side of block.sides) if (side.id >= 0) stickers[side.id] = { block, side };
-  }
-  let camera = null;
-  function frameSelection() {
-    if (turn || drag) return;
-    const [x,y,z] = stickers[selected].side.normal;
-    const facing = (x*Math.sin(yaw) + z*Math.cos(yaw))*Math.cos(pitch) + y*Math.sin(pitch);
-    camera = null;
-    if (facing > .6) return;
-    const angle = Math.atan2(x,z)-yaw;
-    const delta = Math.atan2(Math.sin(angle),Math.cos(angle));
-    const toYaw = y ? yaw : yaw+delta-Math.sign(delta)*.53;
-    const toPitch = y ? y*.92 : (pitch < 0 ? -.42 : .42);
-    if (reduced) { yaw = toYaw; pitch = toPitch; }
-    else camera = {yaw, pitch, toYaw, toPitch, time:0};
-  }
-
   let yaw = .63, pitch = .46, turn = null, lastAxis = -1, delay = 1550;
   let visible = false, active = false, request = 0;
   let clock = 0, lastTick = 0, lastDraw = 0, dirty = true;
@@ -88,8 +59,7 @@
   function startTurn() {
     const axis = lastAxis < 0 ? Math.floor(Math.random()*3) : (lastAxis+1+Math.floor(Math.random()*2))%3;
     lastAxis = axis;
-    // Twist an outer layer without moving the playing tile out of view.
-    const layer = -stickers[selected].block.pos[axis] || (Math.random() < .5 ? -1 : 1);
+    const layer = Math.random() < .5 ? -1 : 1;
     turn = {axis, layer, direction: Math.random() < .5 ? -1 : 1, time: 0};
   }
   function finishTurn() {
@@ -177,45 +147,11 @@
         const id = side.id;
         if (id < 0) continue;
         hits.push({id,u,v,cx,cy,scale});
-        const chosen = id === selected;
-        if (chosen && preview.readyState >= 2) {
-          // Mirror the live player on the active sticker, even when the atlas loops.
-          const vw = preview.videoWidth, vh = preview.videoHeight, size = Math.min(vw,vh);
-          ctx.save();
-          ctx.clip(sticker);
-          ctx.drawImage(preview,(vw-size)/2,(vh-size)/2,size,size,-.456,-.456,.912,.912);
-          ctx.restore();
-        } else if (source) {
+        if (source) {
           ctx.save();
           ctx.clip(sticker);
           ctx.drawImage(source,id%9*tile+1,Math.floor(id/9)*tile+1,tile-2,tile-2,-.456,-.456,.912,.912);
           ctx.restore();
-        }
-        if (chosen) {
-          ctx.lineWidth = .074;
-          ctx.strokeStyle = '#800b97';
-          ctx.stroke(sticker);
-          ctx.lineWidth = .032;
-          ctx.strokeStyle = 'white';
-          ctx.stroke(sticker);
-          // Keep the playing indicator upright as the sticker tilts.
-          ctx.setTransform(scale,0,0,scale,cx,cy);
-          ctx.fillStyle = '#710881f5';
-          ctx.beginPath();
-          ctx.arc(0,0,.152,0,Math.PI*2);
-          ctx.fill();
-          ctx.lineWidth = .018;
-          ctx.stroke();
-          ctx.lineWidth = .023;
-          ctx.lineCap = 'round';
-          for (let i=-1;i<=1;i++) {
-            const bar = paused ? .018 : .05+.022*Math.sin(clock/140+i*2.3);
-            ctx.beginPath();
-            ctx.moveTo(i*.053,-bar);
-            ctx.lineTo(i*.053,bar);
-            ctx.stroke();
-          }
-          continue;
         }
         ctx.fillStyle = n[1] < -.4 ? '#fffbff0f' : n[0] > .3 ? '#14092629' : '#30054006';
         ctx.fill(sticker);
@@ -231,7 +167,7 @@
         hint.textContent = id < 0 ? prompt : title(clips[id]);
         canvas.style.cursor = id < 0 ? '' : 'pointer';
       }
-      if (id >= 0 && id !== selected) {
+      if (id >= 0) {
         const {cx,cy,u,v} = hits.find(hit => hit.id === id);
         ctx.setTransform(scale*u[0],scale*u[1],scale*v[0],scale*v[1],cx,cy);
         ctx.lineWidth = .038;
@@ -255,49 +191,31 @@
     request = 0;
     const dt = lastTick ? Math.min(now-lastTick,80) : 0;
     lastTick = now;
-    if (!drag && !reduced) {
-      if (!paused) clock += dt;
-      if (camera) {
-        const t = Math.min(1,(camera.time+=dt)/680);
-        const ease = t*t*(3-2*t);
-        yaw = camera.yaw+(camera.toYaw-camera.yaw)*ease;
-        pitch = camera.pitch+(camera.toPitch-camera.pitch)*ease;
-        if (t === 1) camera = null;
-      } else if (turn) {
+    if (!drag && !paused && !intro.open) {
+      clock += dt;
+      if (turn) {
         turn.time += dt;
-        if (turn.time >= 1060) {
-          finishTurn();
-          frameSelection();
-        }
-      } else if (!paused && !cursor && (delay -= dt) <= 0) startTurn();
-      // Leave a short result visible before the next task, especially for very short clips.
-      if (preview.ended && !paused && !swipe && (hold += dt) >= Math.max(500,4500-preview.duration*1000)) {
-        step(1);
-      }
+        if (turn.time >= 1060) finishTurn();
+      } else if (!cursor && (delay -= dt) <= 0) startTurn();
     }
-    if (dirty || now-lastDraw >= (turn || camera ? 15 : 32)) {
+    if (dirty || now-lastDraw >= (turn ? 15 : 32)) {
       draw();
       dirty = false;
       lastDraw = now;
     }
-    if (!reduced && (!paused || turn || camera) && !request) request = requestAnimationFrame(tick);
+    if (!paused && !request) request = requestAnimationFrame(tick);
   }
   function refresh() {
     dirty = true;
     if (active && !request) request = requestAnimationFrame(tick);
   }
   function sync() {
-    active = visible && !document.hidden && !document.querySelector('dialog[open]') && film.paused;
-    if (active && !still.hasAttribute('src')) still.src = 'media/task-cube.webp';
-    if (active && !paused && !reduced) {
+    const landing = intro.open && intro.dataset.step === 'landing';
+    active = visible && !document.hidden && (landing || !$('dialog[open]')) && film.paused;
+    if (active && !paused) {
       if (!video.hasAttribute('src')) video.src = 'media/task-cube.mp4';
       if (video.paused) video.play().catch(() => {});
     } else video.pause();
-    if (active && !paused && !swipe && !preview.ended) {
-      if (preview.paused) preview.play().catch(error => {
-        if (error.name === 'NotAllowedError') setPaused(true);
-      });
-    } else preview.pause();
     if (!active) {
       cancelAnimationFrame(request);
       request = lastTick = 0;
@@ -313,96 +231,25 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }, {rootMargin:'-65px 0px 0px'}).observe($('.preview-stage'));
+  }, {rootMargin:'-65px 0px 0px'}).observe(pane);
   cycleChecks.push(sync);
   still.onload = refresh;
+  still.src = 'media/task-cube.webp';
   video.onloadeddata = refresh;
 
   function setPaused(value) {
     paused = value;
-    motion.setAttribute('aria-label', paused ? 'Play previews' : 'Pause previews');
+    motion.title = paused ? 'Play cube' : 'Pause cube';
+    motion.setAttribute('aria-label', motion.title);
     motion.innerHTML = icon(paused ? 'play' : 'pause');
-    if (!paused && preview.ended) preview.currentTime = 0;
     sync();
-  }
-
-  // Every input selects one episode. Both the player and the cube read that selection.
-  function select(ep) {
-    selected = clips.indexOf(ep);
-    delay = 1800;
-    hold = 0;
-    frameSelection();
-    const task = label(ep);
-    $('.scene-name small').textContent = names[ep.env];
-    $('.scene-name span').textContent = task;
-    shot.setAttribute('aria-label', 'Expand ' + task + ' in ' + names[ep.env]);
-    shot.style.setProperty('--played', 0);
-    preview.poster = poster(ep);
-    preview.src = file(ep);
-    if (!reduced && visible) {
-      $('.scene-name').animate([{opacity:0,translate:'0 5px'},{opacity:1,translate:'none'}],
-        {duration:300,easing:'ease-out'});
-    }
-    sync();
-  }
-  function step(dir) {
-    select(playlist[wrap(position() + dir,playlist.length)]);
   }
   function openTile(id) {
     if (id < 0) return;
     clearHover();
-    select(clips[id]);
-    if (paused) setPaused(false);
+    openViewer(clips, id, 'clips', canvas);
   }
-  preview.muted = true;
-  preview.ontimeupdate = () => {
-    shot.style.setProperty('--played',preview.duration ? preview.currentTime/preview.duration : 0);
-    if (reduced) refresh();
-  };
-  preview.onended = () => { if (reduced) setPaused(true); };
   motion.onclick = () => setPaused(!paused);
-  arrows('#showcase',step);
-  document.addEventListener('keydown', e => {
-    if (!active || (e.target !== document.body && !e.target.closest('#showcase'))) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault();
-      step(e.key === 'ArrowLeft' ? -1 : 1);
-    }
-  });
-  shot.onclick = () => {
-    openViewer(playlist,position(),'clips',shot);
-    viewer.addEventListener('close', () => {
-      if (queue === playlist && index !== position()) select(playlist[index]);
-    },{once:true});
-  };
-
-  // Swiping the video changes the task. Scrolling vertically stays native.
-  reel.onpointerdown = e => {
-    if (e.isPrimary && e.button === 0) swipe = {x:e.clientX,dx:0};
-  };
-  reel.onpointermove = e => {
-    if (!swipe || !e.isPrimary) return;
-    swipe.dx = e.clientX-swipe.x;
-    if (!reel.hasPointerCapture(e.pointerId)) {
-      if (Math.abs(swipe.dx)<8) return;
-      reel.setPointerCapture(e.pointerId);
-      reel.classList.add('dragging');
-      sync();
-    }
-    reel.style.setProperty('--drag',swipe.dx*.3+'px');
-  };
-  function releaseReel(e) {
-    if (!swipe || !e.isPrimary) return;
-    const {dx} = swipe;
-    swipe = null;
-    reel.classList.remove('dragging');
-    reel.style.removeProperty('--drag');
-    if (e.type === 'pointerup' && Math.abs(dx)>38) step(-Math.sign(dx));
-    else sync();
-  }
-  window.addEventListener('pointerup',releaseReel);
-  reel.onpointercancel = releaseReel;
-  select(playlist[0]);
   setPaused(paused);
 
   function point(e) {
@@ -416,14 +263,12 @@
     hint.textContent = prompt;
   }
   function aim(x,y) {
-    camera = null;
     yaw = x;
     pitch = Math.max(-1.4,Math.min(1.4,y));
     refresh();
   }
   canvas.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return;
-    camera = null;
     const p = point(e);
     drag = {x:e.clientX,y:e.clientY,yaw,pitch,id:pick(p.x,p.y),moved:false};
     canvas.setPointerCapture(e.pointerId);
@@ -459,5 +304,14 @@
     else return;
     e.preventDefault();
     e.stopPropagation();
+  };
+
+  // Use the actual camera and sticker positions when the films fold into the hero.
+  return () => {
+    draw();
+    return hits.map(({cx,cy,u,v,scale}) => ({
+      u, v,
+      x:cx/canvas.width-.5, y:cy/canvas.height-.5, size:.912*scale/canvas.width
+    }));
   };
 })();

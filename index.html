@@ -9,22 +9,20 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=method-heading-color">
+  <link rel="stylesheet" href="style.css?v=cube-intro-3">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=paper-12-zoom"></script>
   <script defer src="hardware.js?v=robot-gallery-controls-1"></script>
-  <script defer src="site.js?v=simulation-table-1"></script>
+  <script defer src="site.js?v=cube-intro-1"></script>
   <script defer src="method.js?v=paper-method-terms-1"></script>
-  <script defer src="cube.js?v=task-player-1"></script>
-  <script defer src="arm.js?v=yellow-block-1"></script>
+  <script defer src="cube.js?v=cube-intro-3"></script>
+  <script defer src="intro.js?v=cube-intro-3"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <!-- These paths trace stroke centerlines. The transparent logo supplies the outlines and colors. -->
+      <!-- This path traces the loop of the wordmark. The transparent logo supplies the outlines and colors. -->
       <path id="rua-loop" pathLength="1" d="M1448 284C1404 240 1379 210 1340 210a74 74 0 0 0 0 148c39 0 64-30 108-74s69-74 108-74a74 74 0 0 1 0 148c-39 0-64-30-108-74Z"/>
-      <path id="rua-r" pathLength="1" d="M127 120H278C416 120 416 304 278 304H173Q124 304 124 350V448"/>
-      <path id="rua-leg" pathLength="1" d="M250 304 388 447"/>
     </defs>
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
     <symbol id="pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8L14 2Zm0 0v6h6M8 12h8m-8 4h6"/></symbol>
@@ -55,64 +53,79 @@
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   </svg>
-  <dialog id="intro" aria-label="RUA-R1 simulation scale and zero-shot transfer to real robots" autofocus>
+  <dialog id="intro" class="opening" aria-label="How RUA-R1 learns across simulators" data-step="0" autofocus>
+    <div class="intro-space" aria-hidden="true"><canvas></canvas></div>
+    <img class="intro-logo" src="assets/rua-r1.png" alt="RUA-R1">
+    <form method="dialog"><button class="skip-intro">Skip intro <svg aria-hidden="true"><use href="#right"/></svg></button></form>
+    <div class="intro-copy" aria-live="polite" aria-atomic="true">
+      <p class="intro-kicker">Online reinforcement learning</p>
+      <h2>Seven simulators.<br><em>One policy.</em></h2>
+      <p class="intro-detail"></p>
+      <span class="intro-announce"></span>
+    </div>
     <div class="intro-stage" aria-hidden="true">
+      <svg class="policy-paths" viewBox="0 0 1000 600" preserveAspectRatio="none"></svg>
       <div class="sim-scenes">
-        <figure class="second-stage"><img src="media/stills/robotwin-06.webp" alt=""><figcaption>RoboTwin 2.0</figcaption></figure>
+        <figure class="front"><img src="media/stills/metaworld-01.webp" alt=""><figcaption>Meta-World</figcaption></figure>
+        <figure class="side"><img src="media/stills/robopaint-04.webp" alt=""><figcaption>ArkPaint</figcaption></figure>
+        <figure class="top"><img src="media/stills/maniskill-03.webp" alt=""><figcaption>ManiSkill 3</figcaption></figure>
         <figure><img src="media/stills/libero-04.webp" alt=""><figcaption>LIBERO</figcaption></figure>
-        <figure><img src="media/stills/robopaint-04.webp" alt=""><figcaption>ArkPaint</figcaption></figure>
-        <figure><img src="media/stills/metaworld-01.webp" alt=""><figcaption>Meta-World</figcaption></figure>
         <figure><img src="media/stills/robolab-01.webp" alt=""><figcaption>RoboLab-120</figcaption></figure>
-        <figure><img src="media/stills/maniskill-03.webp" alt=""><figcaption>ManiSkill 3</figcaption></figure>
+        <figure class="second-stage"><img src="media/stills/robotwin-06.webp" alt=""><figcaption>RoboTwin 2.0</figcaption></figure>
         <figure class="second-stage"><img src="media/stills/robodojo-01.webp" alt=""><figcaption>RoboDojo</figcaption></figure>
       </div>
-      <div class="intro-stats" inert>
-        <div class="project-stats" role="group" aria-label="Training scale">
-          <a href="#table-3" aria-haspopup="dialog"><b>7</b><span>Training simulators</span></a>
-          <a href="#table-1" aria-haspopup="dialog"><b>5</b><span>Simulation stacks</span></a>
-          <a href="#table-1" aria-haspopup="dialog"><b>10</b><span>Robot embodiments</span></a>
-          <a href="#table-3" aria-haspopup="dialog"><b>332</b><span>Training tasks</span></a>
-          <a href="#table-3" aria-haspopup="dialog"><b>13,890</b><span>Training scenes</span></a>
-        </div>
+      <div class="policy-core">
+        <div class="policy-block"><i></i><i></i><i></i></div>
+        <span>RUA-R1</span>
       </div>
-      <div class="intro-art">
-        <canvas id="arm"></canvas>
-        <div class="target-lock"></div>
+      <div class="intro-scores">
+        <div data-score="base"><strong></strong><span>Qwen3.8 (27B)</span><small>RUA-Harness</small></div>
+        <div data-score="stage1"><strong></strong><span>RUA-R1</span><small>Stage 1</small></div>
+        <div data-score="ours"><strong></strong><span>RUA-R1</span><small>Stage 2</small></div>
       </div>
-      <div class="intro-heading">
-        <svg class="intro-word" viewBox="0 0 2376 576">
-          <defs>
-            <mask id="logo-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="2376" height="576" stroke="white" stroke-width="88">
-              <use href="#rua-loop" stroke-width="69" style="--start:.69; --draw:.104"/>
-              <path pathLength="1" d="M1188 447 1064 145Q1032 84 1004 144L880 448" style="--start:.719"/>
-              <path pathLength="1" d="M923 344H1141" style="--start:.77; --draw:.046"/>
-              <use href="#rua-r" x="1632" style="--start:.719"/>
-              <use href="#rua-leg" x="1632" style="--start:.776; --draw:.044"/>
-              <path pathLength="1" d="M776 120V315C776 497 512 497 512 315V120" style="--start:.741"/>
-              <path pathLength="1" d="M2140 187 2252 119V448" style="--start:.75; --draw:.084"/>
-              <use href="#rua-r" style="--start:.76"/>
-              <use href="#rua-leg" style="--start:.817; --draw:.044"/>
-            </mask>
-          </defs>
-          <image width="2376" height="576" href="assets/rua-r1.png" mask="url(#logo-ink)"/>
-        </svg>
-        <p>Scaling RL across simulators</p>
+      <div class="intro-transfer">
+        <figure>
+          <video data-src="media/clips/robouniverse-08.mp4" data-poster="media/stills/robouniverse-08.webp" muted loop playsinline preload="none"></video>
+          <figcaption><small>Unseen simulator</small>RoboUniverse</figcaption>
+        </figure>
+        <figure>
+          <video data-src="media/hardware/previews/write-rua.mp4" data-poster="media/hardware/trials/write-rua.jpg" muted loop playsinline preload="none"></video>
+          <figcaption>Single-arm Franka FR3</figcaption>
+        </figure>
+        <figure>
+          <video data-src="media/hardware/previews/rubiks-cube.mp4" data-poster="media/hardware/trials/rubiks-cube.jpg" muted loop playsinline preload="none"></video>
+          <figcaption>Dual-arm Franka FR3</figcaption>
+        </figure>
+        <figure>
+          <video data-src="media/hardware/previews/drawer-block.mp4" data-poster="media/hardware/trials/drawer-block.jpg" muted loop playsinline preload="none"></video>
+          <figcaption>Dual-arm ARX X5</figcaption>
+        </figure>
+        <figure>
+          <video data-src="media/hardware/previews/sort-blocks.mp4" data-poster="media/hardware/trials/demo_r4_c2.jpg" muted loop playsinline preload="none"></video>
+          <figcaption>Single-arm YAM</figcaption>
+        </figure>
       </div>
-      <div class="real-scenes">
-        <figure><img src="media/hardware/trials/demo_r3_c2.jpg" alt=""><figcaption>ARX X5 · Chinese chess</figcaption></figure>
-        <figure class="block-scene"><img src="media/hardware/trials/demo_r2_c2.jpg" alt=""><figcaption>Franka FR3 · Rubik’s Cube</figcaption></figure>
-        <figure><img src="media/hardware/trials/demo_r4_c1.jpg" alt=""><figcaption>YAM · Block tower</figcaption></figure>
-      </div>
-      <div class="real-caption">Zero-shot transfer to real robots</div>
     </div>
-    <form method="dialog"><button class="skip-intro">Skip intro <svg><use href="#right"/></svg></button></form>
-    <div id="intro-progress"></div>
+    <div class="intro-controls">
+      <div class="intro-progress" role="group" aria-label="Intro scenes">
+        <span>01</span>
+        <button aria-label="Overview" aria-current="step"></button>
+        <button aria-label="Stage 1"></button>
+        <button aria-label="Stage 2"></button>
+        <button aria-label="Actions"></button>
+        <button aria-label="Rewards"></button>
+        <button aria-label="Policy improvement"></button>
+        <button aria-label="Zero-shot generalization"></button>
+        <span>07</span>
+      </div>
+      <button class="intro-back" aria-label="Previous scene" hidden><svg aria-hidden="true"><use href="#down"/></svg></button>
+      <button class="intro-next"><span>Scroll to explore</span><svg aria-hidden="true"><use href="#down"/></svg></button>
+    </div>
   </dialog>
   <script>
     // Open the intro before parsing the navigation and page content to prevent a flash on reload.
     // Section links and reduced motion skip the intro.
     const intro = document.getElementById('intro');
-    document.getElementById('intro-progress').onanimationend = () => intro.close();
     // Override scroll restoration before revealing the home page, but preserve direct links to sections.
     intro.addEventListener('beforetoggle', event => {
       if (event.newState === 'closed' && (!location.hash || location.hash === '#home')) {
@@ -127,6 +140,7 @@
       }));
     } else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       intro.showModal();
+      intro.focus({preventScroll:true});
     }
   </script>
   <a class="skip" href="#overview">Skip to the research</a>
@@ -237,9 +251,16 @@
             </dl>
           </div>
         </div>
-        <div class="arm-art">
-          <button class="grasp round" aria-label="Replay the animated grasp" title="Replay grasp"><svg><use href="#restart"/></svg></button>
-        </div>
+        <figure class="task-cube">
+          <div id="cube">
+            <canvas tabindex="0" role="button" aria-haspopup="dialog" aria-label="Simulation videos. Drag or use arrow keys to rotate the cube. Choose a tile, or press Enter for the center tile."></canvas>
+          </div>
+          <figcaption>
+            <button id="replay-intro" class="round" aria-label="Replay intro" title="Replay intro"><svg aria-hidden="true"><use href="#restart"/></svg></button>
+            <span id="cube-hint">Drag to rotate · Select a tile to watch</span>
+            <button id="motion" class="round" aria-label="Pause cube"><svg aria-hidden="true"><use href="#pause"/></svg></button>
+          </figcaption>
+        </figure>
       </div>
     </section>
     <section id="project-film" class="container film-feature" aria-label="RUA-R1 project film">
@@ -514,33 +535,6 @@
             </table>
           </div>
         </div>
-        <section id="showcase" aria-labelledby="showcase-title">
-          <h3 id="showcase-title">Simulation demos</h3>
-          <div class="preview-stage">
-            <figure class="task-cube">
-              <div id="cube">
-                <canvas tabindex="0" role="button" aria-controls="highlights" aria-label="Task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
-              </div>
-              <figcaption>
-                <span id="cube-hint">Drag to rotate · Choose a tile to watch</span>
-              </figcaption>
-            </figure>
-            <div id="highlights">
-              <div class="reel">
-                <button class="shot" aria-haspopup="dialog" aria-label="Expand the selected demonstration">
-                  <video muted playsinline preload="none" aria-hidden="true"></video>
-                  <span class="scene-name"><small></small><span></span></span>
-                  <svg class="open" aria-hidden="true"><use href="#more"/></svg>
-                </button>
-              </div>
-              <div class="reel-controls" role="group" aria-label="Simulation playback">
-                <button class="round prev" aria-label="Previous task"><svg><use href="#left"/></svg></button>
-                <button class="round next" aria-label="Next task"><svg><use href="#right"/></svg></button>
-                <button id="motion" class="round" aria-label="Pause previews"><svg><use href="#pause"/></svg></button>
-              </div>
-            </div>
-          </div>
-        </section>
         <section id="transfer-tests" class="sub-lead" aria-labelledby="transfer-heading">
           <h3 id="transfer-heading">Zero-shot generalization</h3>
           <div class="transfer-grid">

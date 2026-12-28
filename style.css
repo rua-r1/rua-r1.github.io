@@ -71,16 +71,16 @@ nav [aria-current]::after { transform: scaleX(1) }
 
 /* Hero */
 .hero { position: relative; isolation: isolate; overflow: clip; text-align: center; background: linear-gradient(var(--hero) 43%,#fff) }
-/* The intro and hero share a title box. Fit the arm between the navigation bar and the title. */
+
 .hero-lead {
-  --arm-space: calc(50dvh - var(--bar) - var(--word-size) / 2);
+  --cube-space: max(165px,calc(50dvh - var(--bar) - var(--word-size) / 2 + 28px));
   position: relative; display: flex; flex-direction: column; align-items: center;
   width: 100vw; min-height: calc(100dvh - var(--bar)); padding: 0 3vw 3dvh;
 }
 .hero-lead::before { content: ""; position: absolute; inset: calc(-1 * var(--bar)) 0 0; z-index: -1; pointer-events: none }
 #waves { width: 110%; height: 56dvh; position: absolute; top: 0; z-index: -1; pointer-events: none; opacity: .44 }
 .hero-copy { width: 100%; position: relative }
-.hero h1, .intro-word { display: block; width: min(94vw,var(--word-size) * 4.125); height: var(--word-size); margin-inline: auto }
+.hero h1 { display: block; width: min(94vw,var(--word-size) * 4.125); height: var(--word-size); margin-inline: auto }
 h1 { position: relative }
 h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .logo-flow { position: absolute; inset: 0; pointer-events: none; stroke: #e9fcff }
@@ -89,26 +89,6 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .stat { color: var(--accent) }
 .subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; color: var(--ink); text-wrap: balance; max-width: 26em }
 .actions, .upcoming { justify-content: center }
-.project-stats {
-  --digits: clamp(30px,3.3vw,46px);
-  display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
-  width: min(100%,900px); margin: clamp(24px,2.4vw,36px) auto 0;
-  font: 520 clamp(12px,1vw,15px)/1.3 Inter,sans-serif; color: var(--muted);
-}
-.project-stats a { position: relative; display: grid; justify-items: center; align-content: start; gap: .32em }
-.project-stats a + a::before {
-  content: ""; position: absolute; left: 0; top: 9%; height: 82%; width: 1px;
-  background: linear-gradient(transparent,#6608744d 24% 76%,transparent);
-}
-.project-stats b { font: 670 var(--digits)/1 var(--display); letter-spacing: -.022em; color: var(--accent) }
-.project-stats span { text-wrap: balance }
-.project-stats a:nth-child(2) { --order: 1 }
-.project-stats a:nth-child(3) { --order: 2 }
-.project-stats a:nth-child(4) { --order: 3 }
-.project-stats a:nth-child(5) { --order: 4 }
-@media (max-width: 720px) {
-  .project-stats { --digits: clamp(22px,6.4vw,32px); font-size: clamp(10px,2.95vw,13px) }
-}
 @media (max-height: 940px) {
   .hero .resources { margin-top: 1.15dvh }
   .hero .upcoming { margin-top: .9dvh }
@@ -171,14 +151,20 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .upcoming { display: flex; margin-top: 1.55dvh }
 #soon-label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; padding: 5px 10px; font-size: 12px; font-weight: 520 }
 #soon-label svg { height: 15px; width: 15px }
-.arm-art { order: -1; position: relative; isolation: isolate; height: var(--arm-space); width: min(87vw,var(--arm-space) * 1.25) }
-#arm { width: 100%; height: 100%; position: absolute; inset: 0; pointer-events: none }
-/* Leave room for the ground rings when the viewer tilts the arm. */
-.arm-art #arm { height: 112%; top: -6% }
-.arm-art::before { content: ""; position: absolute; left: 49%; top: 78%; width: 34%; height: 17%; background: radial-gradient(ellipse,#4b055721,transparent 68%); z-index: -1 }
-.grasp { position: absolute; left: 94%; bottom: 12%; color: var(--accent); background: #ffffffa6; width: 36px; height: 36px }
-.grasp svg { width: 16px; height: 16px; transition: transform .5s }
-.grasp:hover svg { transform: rotate(-150deg) }
+/* The canvas stays in the hero. The closing scene meets it at its actual page position. */
+.task-cube {
+  order: -1; position: relative; height: var(--cube-space); width: min(92vw,max(300px,var(--cube-space) * 1.25));
+  display: flex; flex-direction: column; align-items: center;
+}
+#cube { position: relative; height: calc(100% - 28px); aspect-ratio: 1.12; max-width: 100%; isolation: isolate }
+#cube::before { content: ""; position: absolute; z-index: -1; width: 70%; height: 9%; left: 15%; bottom: -1%; background: radial-gradient(ellipse closest-side,#410a583b,transparent); filter: blur(4px) }
+#cube canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-tap-highlight-color: transparent }
+#cube canvas:active { cursor: grabbing }
+.task-cube figcaption { display: flex; align-items: center; justify-content: center; margin: 0; width: 100%; gap: 6px }
+#cube-hint { color: var(--muted); font-size: clamp(11px,.92vw,14px); text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.task-cube .round { color: var(--accent); width: 28px; height: 28px; border: 0; background: transparent }
+.task-cube .round:hover { background: var(--soft) }
+.task-cube .round svg { width: 14px; height: 14px }
 @media (min-height: 860px) and (min-width: 840px) {
   .hero-lead { padding-bottom: 1.4dvh }
 }
@@ -188,246 +174,382 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #film-start { position: absolute; inset: 0; outline-offset: -3px }
 #film-start .film-play { background: var(--accent); font-size: clamp(12px,1.1vw,15px) }
 #film-start:is(:hover,:focus-visible) .film-play { background: var(--dark) }
-#showcase { container-type: inline-size; scroll-margin-top: 12px }
-.case-story { margin-top: 10px }
-.preview-stage {
-  display: grid; grid-template-columns: minmax(0,42fr) minmax(0,54fr); gap: 4%; align-items: start;
-  margin-top: clamp(20px,2.5cqw,30px); --preview-height: 35cqw; --control-gap: 14px;
-}
-.task-cube { min-width: 0 }
-.task-cube figcaption { margin-top: var(--control-gap); text-align: center }
-#cube {
-  position: relative; height: var(--preview-height);
-  background: radial-gradient(ellipse closest-side, #8226a113, transparent); isolation: isolate;
-}
-#cube-hint {
-  display: block;
-  color: var(--muted); font-size: clamp(13px,1.23cqw,14px); line-height: 36px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
-#cube::before { position: absolute; pointer-events: none; content: ""; width: 69%; height: 10%; bottom: 1%; left: 15.5%; background: radial-gradient(ellipse closest-side,#37035138,transparent); filter: blur(5px) }
-#cube canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; user-select: none; cursor: grab; -webkit-tap-highlight-color: transparent }
-#cube canvas:active { cursor: grabbing }
-#highlights { min-width: 0 }
-.reel {
-  position: relative; height: var(--preview-height); overflow: hidden; border-radius: 10px;
-  touch-action: pan-y; user-select: none; background: #21192b;
-}
-.shot {
-  display: block; position: relative; width: 100%; height: 100%; color: white; text-align: left;
-  border-radius: inherit; overflow: hidden; translate: var(--drag,0) 0; transition: translate .25s;
-}
-.reel.dragging .shot { cursor: grabbing; transition: none }
-.shot:focus-visible { outline-offset: -3px }
-.shot video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none }
-.shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px #24183224; background: linear-gradient(0deg,#10071cef,transparent 42%) }
-.shot .scene-name {
-  display: grid; gap: 6px; position: absolute; left: 3.6%; right: 11%; bottom: 5%; z-index: 1;
-  font: 600 clamp(17px,1.92cqw,22px)/1.15 var(--display); text-shadow: 0 1px 5px #0008; letter-spacing: -.022em;
-}
-.scene-name small { font: 600 clamp(11px,1.06cqw,12px)/1.2 Inter,sans-serif; letter-spacing: .1em; text-transform: uppercase }
-.shot .open { position: absolute; z-index: 1; right: 3.5%; bottom: 5.5%; width: clamp(17px,1.8cqw,21px); transition: scale .2s }
-.shot:is(:hover,:focus-visible) .open { scale: 1.15 }
-.shot::before { position: absolute; content: ""; height: 3px; bottom: 0; left: 0; width: 100%; background: #dc9bee; z-index: 1; transform: scaleX(var(--played,0)); transform-origin: left }
-.reel-controls, .browse { display: flex; align-items: center; justify-content: center; gap: 22px }
-.reel-controls { margin: var(--control-gap) auto 0; gap: 16px }
-.reel-controls .round { width: 36px; height: 36px; background: transparent; border-color: #d9cede }
-.reel-controls .round:hover { border-color: var(--accent); background: var(--panel) }
-.reel-controls svg { width: 17px; height: 17px }
-#motion { color: var(--accent); border: none }
-#motion svg { width: 14px; height: 14px }
-@media (width < 720px) {
-  #showcase { scroll-margin-top: 0 }
-  #showcase-title { text-wrap: balance }
-  .preview-stage { grid-template-columns: 1fr; gap: 12px; width: min(100%,480px); margin: 12px auto 0; --control-gap: 8px }
-  .task-cube figcaption { margin-top: 0 }
-  #cube { height: clamp(200px,min(74cqw,32svh),300px) }
-  #cube-hint { line-height: 30px; font-size: 12px }
-  #cube::before { width: 52%; left: 24% }
-  .reel { height: auto; aspect-ratio: 1.55 }
-  .shot .scene-name { bottom: 14px; right: 44px; gap: 4px; text-wrap: balance }
-  .shot .open { bottom: 14px; right: 14px }
-  .shot::after { background: linear-gradient(0deg,#10071cf5,transparent 52%) }
-  .reel-controls .round { width: 40px; height: 40px }
-}
+.browse { display: flex; align-items: center; justify-content: center; gap: 22px }
+.hero-lead::before { background: radial-gradient(ellipse at center,white 2%,transparent 70%) }
 
-/* Sync the training scenes, point-cloud grasp and real-world footage with the progress bar. */
+/* Only the opening dialog owns the scroll gestures. */
 :root:has(#intro[open]) { overflow: hidden }
-body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 #intro {
   --ease: cubic-bezier(.22,.76,.18,1);
-  --duration: 5.5s;
-  position: fixed; inset: 0; margin: 0; max-width: none; max-height: none;
-  width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; overflow: hidden;
-  color: var(--ink); background: var(--hero);
+  --edge: clamp(24px,5.1vw,120px);
+  --inset: clamp(18px,5.1dvh,76px);
+  --scene-x: 72%;
+  --scene-y: 47.5%;
+  --unit: min(14.2vw,21dvh);
+  --light: #b6a0ff;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; isolation: isolate;
+  color: #fcfbff; background: transparent; overscroll-behavior: contain; touch-action: pinch-zoom;
 }
-#intro::backdrop { background: var(--hero); backdrop-filter: none }
-#intro form { position: absolute; top: 3dvh; right: max(14px,4vw); animation: finish-label var(--duration) ease both }
-.skip-intro { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); font-size: 14px; font-weight: 550; padding: 9px 12px; border-radius: 30px }
-.skip-intro:hover { background: var(--soft) }
-.skip-intro:focus:not(:focus-visible) { outline: none }
-.skip-intro svg { width: 17px }
-#intro-progress { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent); transform-origin: left; animation: intro-time var(--duration) linear both }
-@keyframes intro-time { from { transform: scaleX(0) } 94% { opacity: 1 } to { opacity: 0 } }
-.intro-stage { position: absolute; inset: 0; text-align: center; pointer-events: none }
-.intro-stage, .hero-lead::before { background: radial-gradient(ellipse at center,white 2%,transparent 70%) }
-.intro-stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(#66087427 .85px, transparent 1px) center/18px 18px; mask-image: radial-gradient(ellipse,transparent 12%,black 62%,transparent 88%); animation: breathe var(--duration) ease-in-out both }
-@keyframes breathe {
-  0%,100% { opacity: 0 }
-  12%,85% { opacity: .8 }
-  38% { transform: scale(.9); opacity: .3 }
+#intro:focus { outline: none }
+#intro::backdrop { background: transparent; backdrop-filter: none }
+#intro :focus-visible { outline-color: #cfc2ff }
+#intro[data-step="0"] { --unit: min(29.25vw,42dvh) }
+#intro[data-step="1"] { --scene-y: 49%; --unit: min(15.2vw,24dvh) }
+#intro.network { --scene-x: 50%; --scene-y: 55%; --unit: min(13.8vw,17.4dvh); --light: #77deff }
+#intro[data-step="4"] { --light: #e3a2ff }
+.intro-space {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 72% 46%,#28195c 0%,#120e28 43%,#090914 80%);
 }
-.sim-scenes { --tile: min(12vw,20vh,224px); --spacing: min(13.1vw,22vh,246px); position: absolute; inset: 0 }
-.sim-scenes figure {
-  --rise: calc(var(--lane) * var(--lane) * var(--tile) * .036);
-  --slant: calc(var(--lane) * 3deg);
-  width: var(--tile); position: absolute; left: calc(50% + var(--lane) * var(--spacing) - var(--tile) / 2);
-  top: calc(35% - var(--tile) / 2 + var(--rise)); rotate: var(--slant);
-  animation: fan-in var(--duration) var(--ease) both;
+.intro-space::before {
+  content: ""; position: absolute; top: var(--scene-y); left: var(--scene-x); width: min(108vw,138vh); aspect-ratio: 1; translate: -50% -50%;
+  background: radial-gradient(ellipse at 36% 40%,#7535d677,transparent 41%),
+    radial-gradient(ellipse at 62% 52%,#3c6ffa54,transparent 37%);
+  transition: left .95s var(--ease), top .95s var(--ease);
+  animation: sky-glow 9s ease-in-out infinite alternate;
 }
-.sim-scenes figure:nth-child(1) { --lane: -3 }
-.sim-scenes figure:nth-child(2) { --lane: -2 }
-.sim-scenes figure:nth-child(3) { --lane: -1 }
-.sim-scenes figure:nth-child(4) { --lane: 0 }
-.sim-scenes figure:nth-child(5) { --lane: 1 }
-.sim-scenes figure:nth-child(6) { --lane: 2 }
-.sim-scenes figure:nth-child(7) { --lane: 3 }
-.sim-scenes .second-stage { animation-name: add-arms }
-.intro-stage figure img { width: 100%; object-fit: cover; border-radius: min(1.25vw,20px); border: clamp(2px,.29vw,6px) solid white; box-shadow: 0 2px 3px #3204420c, 0 10px 25px -10px #37114649 }
-.sim-scenes img { aspect-ratio: 1 }
-.sim-scenes figcaption { animation: scene-label var(--duration) ease both }
-@keyframes scene-label { 0%,24% { opacity: 1 } 27%,100% { opacity: 0 } }
-.intro-stage figcaption { font-size: clamp(11px,1.05vw,19px); font-weight: 550; color: #46334f; margin-top: clamp(6px,1.2vh,16px); line-height: 1.2; letter-spacing: -.015em }
-@keyframes fan-in {
-  0% { opacity: 0; translate: calc(var(--lane) * -88%) 60%; scale: .42; rotate: calc(var(--slant)*-4) }
-  10% { opacity: 1; translate: calc(var(--lane)*12%) 0; scale: 1.13; rotate: var(--slant) }
-  14% { translate: calc(var(--lane)*12%) 0; scale: 1.13 }
-  23%,26% { opacity: 1; translate: 0; scale: 1; rotate: var(--slant); animation-timing-function: ease-in-out }
-  34%,100% { opacity: 0; scale: .32; translate: 0 30% }
+@keyframes sky-glow {
+  from { transform: rotate(-18deg) scale(.93); opacity: .76 }
+  to { transform: rotate(26deg) scale(1.12); opacity: 1 }
 }
-@keyframes add-arms {
-  0%,6% { opacity: 0; translate: calc(var(--lane)*35%) -36%; scale: .8; rotate: calc(var(--slant)*3) }
-  17%,26% { opacity: 1; translate: 0; scale: 1; rotate: var(--slant); animation-timing-function: ease-in-out }
-  34%,100% { opacity: 0; scale: .32; translate: 0 30% }
+.network .intro-space::before {
+  background: radial-gradient(closest-side,color-mix(in srgb,var(--light) 28%,transparent),transparent);
+  animation: policy-glow 2.1s ease-in-out infinite;
 }
-.intro-stats {
-  position: absolute; inset: 0; z-index: 1; display: grid; justify-items: center; align-items: start;
-  animation: carry-stats var(--duration) var(--ease) both;
+#intro[data-step="4"] .intro-space::before { animation-direction: reverse }
+@keyframes policy-glow {
+  0% { transform: scale(.35); opacity: 0 }
+  35% { opacity: .98 }
+  100% { transform: scale(1.27); opacity: 0 }
 }
-.intro-stats .project-stats {
-  --digits: min(5.5vw,10.5dvh,80px);
-  width: min(91vw,1320px); margin: 0; color: var(--ink);
-  font: 540 clamp(13px,min(1.62vw,2.65dvh),26px)/1.25 var(--display);
-  letter-spacing: -.02em;
+.intro-space canvas { position: absolute; width: 100%; height: 100%; inset: 0 }
+.intro-logo, #intro form, .intro-controls { position: absolute; z-index: 2 }
+.intro-logo { left: var(--edge); top: var(--inset); width: clamp(110px,10.6vw,205px); filter: brightness(0) invert(1) }
+#intro form { right: var(--edge); top: calc(var(--inset) - 4px) }
+.skip-intro, .intro-next, .intro-back {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 40px;
+  color: #e2ddf5; font-weight: 500; font-size: clamp(13px,.97vw,18px); transition: color .2s;
 }
-.intro-stats .project-stats b { letter-spacing: -.05em }
-.intro-stats a { gap: .58em; animation: stat-in .58s calc(.18s + var(--order,0) * .09s) var(--ease) backwards }
-@keyframes stat-in {
-  from { opacity: 0; transform: translateY(.6em) scale(.96); clip-path: inset(100% 0 0) }
-  to { opacity: 1; transform: none; clip-path: inset(0) }
+.skip-intro:hover, .intro-next:hover, .intro-back:hover { color: white }
+.skip-intro svg { width: 18px; transition: translate .3s }
+.skip-intro:hover svg { translate: 4px 0 }
+.intro-copy {
+  position: absolute; z-index: 1; left: 7.1%; top: 49%; width: 40.5%; translate: 0 -50%; pointer-events: none;
 }
-@keyframes carry-stats {
-  0%,24% { transform: translateY(59%); opacity: 1 }
-  39%,57% { transform: translateY(74%); opacity: 1 }
-  65%,100% { transform: translateY(77%); opacity: 0 }
+.intro-kicker {
+  display: flex; align-items: center; gap: .9em; font-size: clamp(11px,.93vw,17px);
+  font-weight: 580; color: var(--light); text-transform: uppercase; letter-spacing: .15em;
 }
-.intro-art { position: absolute; inset: 0; animation: arm-scene var(--duration) ease-in-out both }
-.target-lock { position: absolute; inset: 0 auto auto 0; width: 1em; height: 1em; translate: -50% -50%; animation: lock-on var(--duration) var(--ease) both }
-.target-lock::before {
-  content: ""; position: absolute; inset: 0; border: 2px solid var(--accent);
-  mask: linear-gradient(90deg, black 14%, transparent 14% 86%, black 86%),
-        linear-gradient(black 14%, transparent 14% 86%, black 86%);
-  mask-composite: intersect;
+.intro-kicker::before { content: ""; width: 2.5em; height: 1px; background: currentColor; box-shadow: 0 0 7px currentColor }
+.intro-copy h2 {
+  color: #fcfbff; font: 560 min(5.04vw,9.1dvh)/1.045 var(--display); letter-spacing: -.059em; margin-top: .31em;
 }
-.target-lock::after { content: ""; position: absolute; inset: 0; border: 1px solid #66087496; border-radius: 50%; animation: ping var(--duration) ease-out both }
-@keyframes arm-scene { 0%,20%,72%,100% { opacity: 0 } 26%,68% { opacity: 1 } }
-@keyframes lock-on {
-  0%,43% { opacity: 0; scale: 1.85 }
-  50%,66% { opacity: .83; scale: 1 }
-  72%,100% { opacity: 0; scale: 1.52 }
+.intro-copy em {
+  font-style: normal; background: linear-gradient(100deg,#d5a3ff,#a39bff 53%,#78cdff);
+  color: transparent; background-clip: text;
 }
-@keyframes ping { 0%,51% { opacity: 0; scale: .78 } 53% { opacity: .9 } 62%,100% { opacity: 0; scale: 2 } }
+.intro-detail { font-size: clamp(16px,1.35vw,25px); line-height: 1.52; max-width: 32ch; text-wrap: pretty; margin-top: 1.22em; color: #d4cee9 }
+.intro-detail:empty { display: none }
+.network .intro-copy { top: 12%; left: 50%; width: 74%; translate: -50% -50%; text-align: center }
+.network .intro-kicker { justify-content: center }
+.network .intro-kicker::before { display: none }
+.network .intro-copy h2 { font-size: min(3.45vw,5.5dvh); letter-spacing: -.045em }
+.intro-controls { bottom: var(--inset); left: var(--edge); right: var(--edge); display: flex; align-items: center; gap: 14px }
+.intro-progress { display: flex; align-items: center; margin-right: auto; font: 500 clamp(12px,.96vw,16px)/1 var(--mono) }
+.intro-progress span:first-child { margin-right: 14px }
+.intro-progress span:last-child { margin-left: 14px; color: #c0bbd9 }
+.intro-progress button { width: clamp(27px,3.2vw,62px); height: 38px; padding-inline: 3px }
+.intro-progress button::before { content: ""; display: block; height: 3px; background: #ffffff3a; border-radius: 2px; transition: background .3s }
+.intro-progress button:hover::before { background: #ffffff9e }
+.intro-progress button[aria-current]::before { background: #b8a0ff; box-shadow: 0 0 12px #a781ffac }
+.intro-back svg, .intro-next svg { width: 40px; height: 40px; padding: 9px; border-radius: 50%; border: 1px solid #efedff55; transition: background .3s }
+.intro-next:hover svg, .intro-back:hover svg { background: #e6deff22 }
+.intro-back svg { rotate: 180deg }
+.intro-back:not([hidden]) + .intro-next span { position: absolute; right: 112px }
 
-/* Align the block with its position in the Franka photo for the transition. */
-.intro-heading { --start: -24dvh; position: absolute; z-index: 2; top: 50%; translate: 0 -50%; width: 100%; animation: finish-word var(--duration) var(--ease) both }
-.intro-heading p { position: absolute; width: 100%; top: 100%; margin-top: .35em; color: var(--dark); font: 500 min(2.1vw,3.3vh,38px)/1.28 var(--display); letter-spacing: -.03em; animation: finish-label var(--duration) ease both }
-.real-scenes { --photo: min(23.5vw,38vh,400px); position: absolute; inset: 0 }
-.real-scenes figure { --side: 0; position: absolute; width: var(--photo); left: calc(50% + var(--photo)*(var(--side)*1.07 - .5)); top: calc(59% - var(--photo)*.34); animation: real-side var(--duration) var(--ease) both }
-.real-scenes figure:first-child { --side: -1 }
-.real-scenes figure:last-child { --side: 1 }
-.real-scenes .block-scene { z-index: 1; animation-name: real-center }
-.real-scenes figure img { aspect-ratio: 1.47; background: white }
-.block-scene img { animation: from-block var(--duration) ease-in-out both }
-.real-scenes figcaption { animation: real-label var(--duration) var(--ease) both }
-.real-caption { position: absolute; top: 82%; width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px; font: 500 clamp(12px,1.15vw,20px)/1.3 var(--display); color: var(--accent); animation: real-label var(--duration) var(--ease) both }
-.real-caption::before, .real-caption::after { content: ""; width: 2.4em; height: 1px; background: currentColor; opacity: .5 }
-@keyframes finish-word {
-  0%,68% { opacity: 0; transform: translateY(calc(var(--start) + 12%)) }
-  74%,88% { opacity: 1; transform: translateY(var(--start)); animation-timing-function: cubic-bezier(.55,0,.2,1) }
-  100% { opacity: 1; transform: none }
+/* The same seven films move from the cube faces to the training layout. */
+.intro-stage {
+  position: absolute; left: var(--scene-x); top: var(--scene-y); width: min(91vw,150dvh); height: min(66dvh,55vw);
+  translate: -50% -50%; perspective: min(180vw,240dvh); pointer-events: none;
+  transition: left .95s var(--ease), top .95s var(--ease);
 }
-@keyframes finish-label { 0%,87% { opacity: 1 } 92%,100% { opacity: 0 } }
-/* Keep the two cubes registered while the photograph replaces the particles. */
-@keyframes from-block { 0%,71% { scale: var(--cube-zoom, 1) } 81%,100% { scale: 1 } }
-@keyframes real-center {
-  0%,66% { opacity: 0; clip-path: var(--cube-crop, inset(50%)); animation-timing-function: ease-in-out }
-  71% { opacity: 1; clip-path: var(--cube-crop, inset(50%)); animation-timing-function: ease-in-out }
-  81% { opacity: 1; clip-path: inset(0 0 calc(100% - var(--photo)/1.47) round min(1.25vw,20px)) }
-  83%,88% { opacity: 1; translate: 0 0; scale: 1; clip-path: inset(-20% round 16px); animation-timing-function: ease-in-out }
-  95%,100% { opacity: 0; translate: 0 13%; scale: .9; clip-path: inset(-20% round 16px) }
-}
-@keyframes real-side {
-  0%,74% { opacity: 0; translate: calc(var(--side)*var(--slide,-80%)) 10%; scale: .78; rotate: 0deg }
-  82%,88% { opacity: 1; translate: 0 0; scale: .96; rotate: calc(var(--side)*3.25deg); animation-timing-function: ease-in-out }
-  95%,100% { opacity: 0; translate: calc(var(--side)*10%) 17%; scale: .88; rotate: calc(var(--side)*5deg) }
-}
-@keyframes real-label { 0%,81% { opacity: 0; translate: 0 8px } 84%,88% { opacity: 1; translate: 0 0 } 93%,100% { opacity: 0 } }
-@media (max-aspect-ratio: 4/5) {
-  .sim-scenes { --tile: min(21vw,13vh); --spacing: min(23vw,14.5vh) }
-  .sim-scenes figure { top: calc(22% - var(--tile)*.5 + var(--rise)); --slant: calc(var(--lane)*2deg) }
-  .sim-scenes figure:nth-child(2) { --lane: -.5 }
-  .sim-scenes figure:nth-child(6) { --lane: .5 }
-  .sim-scenes figure:first-child { --lane: -1.5 }
-  .sim-scenes figure:last-child { --lane: 1.5 }
-  .sim-scenes figure:is(:nth-child(-n+2), :nth-last-child(-n+2)) { top: calc(23% + var(--tile)*1.14 + var(--rise)) }
-  .intro-stage figcaption { font-size: clamp(9px,2.4vw,15px); margin-top: 6px }
-  .intro-stage figure img { border-radius: 2.4vw }
-  .intro-stats { animation-name: carry-stats-tall }
-  .intro-stats .project-stats { --digits: min(9vw,6.8dvh); width: 96vw; grid-template-columns: repeat(6,1fr); row-gap: 2dvh; font-size: min(3.3vw,2.1dvh) }
-  .intro-stats a { grid-column: span 2; gap: .28em; text-align: center }
-  .intro-stats a:nth-child(n+4) { grid-column: span 3 }
-  .intro-stats a:nth-child(4)::before { display: none }
-  .intro-stats small { display: block }
-  @keyframes carry-stats-tall {
-    0%,24% { transform: translateY(54%); opacity: 1 }
-    39%,57% { transform: translateY(68%); opacity: 1 }
-    65%,100% { transform: translateY(70%); opacity: 0 }
-  }
-  .intro-heading { --start: min(-26dvh,calc(-24dvh - var(--word-size) / 2)) }
-  .intro-heading p { font-size: min(4.6vw,3vh) }
-  .real-scenes { --photo: min(42vw,28vh); --slide: 0% }
-  .real-scenes figure { top: 58%; left: calc(50% + var(--photo)*(var(--side)*.55 - .5)) }
-  .real-scenes .block-scene { top: calc(52% - var(--photo)*.68) }
-  .real-caption { top: 83%; font-size: min(3.7vw,2.4vh) }
-}
-@media (max-height: 510px) and (orientation: landscape) {
-  .skip-intro { font-size: 12px; padding: 6px }
-  #intro form { top: 8px }
-  .real-caption { top: 87% }
-  .intro-stats .project-stats { --digits: 9dvh; width: 81vw; font-size: min(1.78vw,3dvh) }
-  .intro-stage figcaption { font-size: 10px }
-}
+.sim-scenes { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.05s var(--ease) }
+#intro[data-step="0"] .sim-scenes { transform: rotateX(-24deg) rotateY(-37deg); animation: float-cube 9s ease-in-out infinite }
 @media (prefers-reduced-motion: no-preference) {
-  /* Draw the infinity symbol first, then reveal the letters on both sides. Reset the timing on intro replay. */
-  #logo-ink > * {
-    stroke-dasharray: 1 2;
-    animation: sign-logo calc(var(--duration) * var(--draw,.098)) calc(var(--duration) * var(--start)) cubic-bezier(.36,.05,.25,1) both;
+  #intro.opening .sim-scenes {
+    animation: float-cube 9s ease-in-out infinite, unfold-cube 1.35s cubic-bezier(.16,.72,.23,1) backwards;
   }
-  @keyframes sign-logo {
-    from { stroke-dashoffset: 1.06 }
-    to { stroke-dashoffset: 0 }
+  #intro.opening .intro-copy { animation: lift-copy .85s .1s var(--ease) backwards }
+  @keyframes unfold-cube {
+    from { transform: rotateX(-13deg) rotateY(-68deg) scale3d(.78,.78,.78) }
   }
-  .intro-heading p { animation-name: show-tagline }
-  @keyframes show-tagline { 0%,74%,92%,100% { opacity: 0 } 81%,87% { opacity: 1 } }
+  @keyframes lift-copy { from { opacity: 0; transform: translateY(20px) } }
+}
+@keyframes float-cube {
+  0%,100% { translate: 0 0; rotate: 0 1 0 -3deg }
+  50% { translate: 0 -1.5dvh; rotate: 0 1 0 5deg }
+}
+#intro[data-step="1"] .sim-scenes { transform: rotateX(6deg) rotateY(-13deg) rotateZ(3deg) }
+#intro[data-step="2"] .sim-scenes { transform: rotateX(-6deg) rotateY(11deg) rotateZ(-3deg) }
+.sim-scenes figure {
+  position: absolute; top: 50%; left: 50%; width: var(--unit); height: var(--unit); translate: -50% -50%;
+  transform: translate3d(var(--x),var(--y),0); overflow: hidden;
+  background: #221d39; border-radius: 7%; border: 1px solid #e5dbff66;
+  box-shadow: 0 18px 38px -12px #03000eab, 0 0 12px #bc99ff29;
+  transition: transform 1s var(--ease), opacity .46s ease, width .9s var(--ease), height .9s var(--ease),
+    left .95s var(--ease), top .95s var(--ease), border-radius .65s, box-shadow .5s;
+}
+.sim-scenes :is(img,video), .cube-seams, .sim-scenes figure::after {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.sim-scenes video { opacity: 0; transition: opacity .32s }
+.sim-scenes .playing { opacity: 1 }
+.sim-scenes figure::after { content: ""; background: linear-gradient(155deg,#fffdff17,transparent 34%,#32204712), linear-gradient(transparent 56%,#09051ad9); box-shadow: inset 0 0 0 1px #f3ebff30; border-radius: inherit }
+.sim-scenes figcaption {
+  position: absolute; z-index: 1; bottom: 0; width: 100%; text-align: center; margin: 0; padding-bottom: 6%;
+  color: white; font-size: clamp(12px,calc(var(--unit) * .087),21px); font-weight: 560; text-shadow: 0 1px 5px #000c;
+  transition: opacity .3s .34s;
+}
+#intro[data-step="0"] .sim-scenes figure {
+  border-radius: 2.8%; border: none; transform: rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) translateZ(calc(var(--unit) / 2));
+  box-shadow: 0 0 3px #e5d6ff,0 0 26px #9777ff70;
+}
+.sim-scenes .side { --ry: 90deg }
+.sim-scenes .top { --rx: 90deg }
+#intro[data-step="0"] .sim-scenes figure::after { background: linear-gradient(133deg,#f8e3ff27,transparent 43%,#09012814) }
+#intro[data-step="0"] .side::after { background: linear-gradient(135deg,#19055038,#1c0c41a1) }
+#intro[data-step="0"] .top::after { background: linear-gradient(135deg,#f6f1ff36,transparent 73%) }
+#intro[data-step="0"] figcaption { opacity: 0; transition-delay: 0s }
+#intro[data-step="0"] .sim-scenes figure:nth-of-type(n+4),
+#intro[data-step="1"] .sim-scenes .second-stage { opacity: 0; transform: translateZ(calc(var(--unit) * -.25)) scale(.18) rotate(28deg) }
+#intro[data-step="1"] .sim-scenes .second-stage { transform: translate3d(var(--x),145%,0) scale(.35) rotateX(-65deg) }
+#intro[data-step="2"] .sim-scenes .second-stage {
+  border-color: #dcceff; box-shadow: 0 0 0 2px #aa82ff,0 0 27px #a363ffb3,0 18px 35px -10px #03000ec7;
+}
+.cube-seams {
+  display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr);
+  opacity: 0; transition: opacity .3s; z-index: 1;
+}
+#intro[data-step="0"] .cube-seams { opacity: 1 }
+#intro[data-step="0"] .cube-seams::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg,transparent 42%,#ffffff32,transparent 57%) center / 300% 100%;
+  animation: sheen 8s ease-in-out infinite;
+}
+#intro[data-step="0"] .side .cube-seams::after { animation-delay: .66s }
+@keyframes sheen { 0% { background-position: 100% } 26%,100% { background-position: 0% } }
+.cube-seams i {
+  border-radius: 8%; border: max(1.8px,calc(var(--unit)*.007)) solid #17112c;
+  box-shadow: 0 0 0 2px #17112c, inset 0 0 0 1px #eee1ffaa, inset 0 0 6px #16112dbf;
+  background: linear-gradient(145deg,#f5e6ff25,transparent 40%,#1a09341a 95%);
+}
+#intro[data-step="0"] .intro-stage::before {
+  content: ""; position: absolute; top: calc(50% + var(--unit)*.93); left: 50%; translate: -50% -50%;
+  width: calc(var(--unit)*1.75); height: calc(var(--unit)*.22);
+  background: radial-gradient(ellipse closest-side,#07051bcc 12%,#8e5cee4d 60%,transparent); filter: blur(9px);
+}
+
+.network .sim-scenes figure { top: var(--ny); left: var(--nx); transform: translateZ(0); box-shadow: 0 2px 25px #03000ea8,0 0 20px #b798ff25 }
+.policy-paths, .policy-core { position: absolute; opacity: 0; transition: opacity .22s }
+.policy-paths { inset: 0; width: 100%; height: 100%; color: var(--light); transition: color .45s, opacity .28s }
+.policy-paths path { vector-effect: non-scaling-stroke; stroke-width: 1.3; stroke-opacity: .47 }
+.policy-paths .signal {
+  stroke-width: 3; stroke-opacity: 1; stroke-dasharray: .08 .92; filter: drop-shadow(0 0 5px currentColor);
+  animation: signal 2.1s var(--offset) linear infinite;
+}
+@keyframes signal { to { stroke-dashoffset: -1 } }
+#intro[data-step="4"] .signal { animation-direction: reverse }
+.network :is(.policy-paths,.policy-core) { opacity: 1; transition-delay: .45s, .46s }
+.policy-core {
+  --block: min(6.1vw,9dvh); left: 50%; top: 50%; translate: -50% -50%; text-align: center;
+  display: grid; justify-items: center; color: var(--light);
+}
+.policy-block {
+  position: relative; width: var(--block); height: var(--block); transform-style: preserve-3d;
+  transform: rotateX(-25deg) rotateY(-130deg) scale(.15); transition: transform 1s var(--ease);
+}
+.network .policy-block { transform: rotateX(-25deg) rotateY(-33deg) scale(1); transition-delay: .3s }
+.policy-block i {
+  display: block; position: absolute; inset: 0; border-radius: 7%; border: 1.5px solid #f0f3ff; background-color: #341876;
+  background-image: url(assets/infinity.png),linear-gradient(140deg,#eff5ff 10%,#ccbcff);
+  background-position: center; background-size: 79% auto,cover; background-repeat: no-repeat;
+  box-shadow: 0 0 1.6em currentColor, inset 0 0 .9em #ffffff6e; transform: translateZ(calc(var(--block)/2));
+}
+.policy-block i:nth-child(2) { transform: rotateY(90deg) translateZ(calc(var(--block)/2)); background: linear-gradient(145deg,#3a5deb,#161439) }
+.policy-block i:last-child { transform: rotateX(90deg) translateZ(calc(var(--block)/2)); background: linear-gradient(145deg,#d1b8ff,#758eff) }
+.policy-core::before, .policy-core::after {
+  content: ""; position: absolute; inset: -46%; border: 1px solid currentColor; border-radius: 50%;
+  opacity: 0; animation: broadcast 2.1s linear infinite;
+}
+.policy-core::after { animation-delay: -.5s }
+#intro[data-step="4"] .policy-core::before, #intro[data-step="4"] .policy-core::after { animation-direction: reverse }
+@keyframes broadcast { 0% { transform: scale(.65) } 28% { opacity: .47 } 85%,100% { opacity: 0; transform: scale(1.6) } }
+.policy-core span { position: absolute; top: 137%; white-space: nowrap; font: 600 clamp(14px,1.3vw,22px)/1 var(--display); color: white; text-shadow: 0 0 8px #100635 }
+#intro[data-step="4"] .policy-block { animation: update-policy 2.1s .3s ease infinite }
+#intro[data-step="4"] .policy-block i:nth-child(2) { background: linear-gradient(145deg,#914def,#310e60) }
+@keyframes update-policy {
+  0%,50%,100% { transform: rotateX(-25deg) rotateY(-33deg) }
+  68% { transform: rotateX(-29deg) rotateY(-46deg) scale(1.12) }
+}
+/* The seven training views converge on the policy before we show the results. */
+.intro-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+#intro.outcomes { --light: #c3aeff }
+#intro.outcomes .intro-copy { top: 15%; width: 88% }
+#intro.outcomes .intro-copy h2 { font-size: min(3.24vw,5.3dvh) }
+#intro.outcomes .intro-space::before { animation: sky-glow 7s ease-in-out infinite alternate }
+.outcomes .sim-scenes figure { left: 50%; top: 50%; transform: scale(.14) rotateY(65deg); opacity: 0; transition-duration: .72s }
+.outcomes .policy-paths, .outcomes .policy-core span { opacity: 0; transition-delay: 0s }
+.outcomes .policy-core { transition: top .82s .2s var(--ease),opacity .35s }
+#intro[data-step="5"] .policy-core { top: 26% }
+#intro[data-step="5"] .policy-block { animation: score-turn 1.2s .16s var(--ease) both }
+#intro[data-step="5"] .policy-block i, #intro[data-step="5"] .policy-block::before, #intro[data-step="5"] .policy-block::after { backface-visibility: hidden }
+#intro[data-step="5"] .policy-block::before, #intro[data-step="5"] .policy-block::after {
+  content: ""; position: absolute; inset: 0; border: 1px solid #e5deff; border-radius: 6%;
+  transform: rotateY(180deg) translateZ(calc(var(--block)/2)); background: linear-gradient(155deg,#dfa5ff,#5615ab);
+}
+#intro[data-step="5"] .policy-block::after { transform: rotateY(-90deg) translateZ(calc(var(--block)/2)); background: linear-gradient(120deg,#6440d4,#77c5ff) }
+@keyframes score-turn {
+  from { transform: rotateX(-25deg) rotateY(-33deg) }
+  54% { transform: rotateX(-37deg) rotateY(-317deg) scale(1.72) }
+  to { transform: rotateX(-25deg) rotateY(-393deg) scale(1.34) }
+}
+.intro-scores {
+  position: absolute; left: 50%; top: 69%; translate: -50% -50%; width: min(100%,82vw);
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); text-align: center;
+  opacity: 0; transition: opacity .26s;
+}
+#intro[data-step="5"] .intro-scores { opacity: 1; transition-delay: .44s }
+.intro-scores > div { --delay: .46s; position: relative; display: grid; justify-items: center }
+.intro-scores > div:nth-child(2) { --delay: .72s }
+.intro-scores > div:last-child { --delay: .98s }
+.intro-scores strong {
+  font: 580 min(7.2vw,11dvh)/1.14 var(--display); color: #d0c9e4; letter-spacing: -.035em;
+}
+.intro-scores > div:nth-child(2) strong { color: #efeaff }
+.intro-scores > div:last-child strong {
+  background: linear-gradient(110deg,#e8acff,#baa6ff 40%,#71d8ff); background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 24px #945eff6e);
+}
+.intro-scores span { margin-top: .65em; font: 580 min(1.8vw,3.1dvh)/1.3 var(--display); letter-spacing: -.02em }
+.intro-scores small { font-size: min(1.22vw,2.2dvh); color: #c1bad7; margin-top: .14em }
+.intro-scores > div:not(:last-child)::after {
+  content: ""; position: absolute; width: 29%; height: min(2vw,3.5dvh); left: 85.5%; top: min(3.2vw,4.55dvh);
+  background: linear-gradient(90deg,#9282f044,#aff1ff); transform-origin: left;
+  clip-path: polygon(0 46%,91% 46%,79% 0,85% 0,100% 50%,85% 100%,79% 100%,91% 54%,0 54%);
+}
+#intro[data-step="5"] .intro-scores > div { animation: score-in .65s var(--delay) var(--ease) backwards }
+#intro[data-step="5"] .intro-scores > div:not(:last-child)::after { animation: score-arrow .42s calc(var(--delay) + .18s) var(--ease) backwards }
+@keyframes score-in { from { opacity: 0; transform: translateY(20px) scale(.88) } }
+@keyframes score-arrow { from { scale: 0 1 } }
+
+/* Give the held-out simulator one large view and the four physical setups equal space. */
+#intro:is([data-step="6"],[data-step="landing"]) .policy-core { opacity: 0; transition-delay: 0s }
+.intro-transfer {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(88vw,173dvh); height: min(31vw,57dvh);
+  display: grid; grid-template-columns: 1.8fr 1fr 1fr; grid-template-rows: repeat(2,minmax(0,1fr)); gap: min(1.15vw,2dvh);
+  opacity: 0; visibility: hidden; transition: opacity .26s, visibility 0s .26s;
+}
+#intro:is([data-step="6"],[data-step="landing"]) .intro-transfer { opacity: 1; visibility: visible; transition-delay: 0s }
+.intro-transfer figure {
+  position: relative; min-width: 0; overflow: hidden; border-radius: min(1.15vw,2dvh);
+  background: #231d38; box-shadow: 0 0 0 1px #e8d8ff50,0 15px 40px -15px #060515c9;
+}
+.intro-transfer figure:first-child { grid-row: span 2; --from: 52%; --angle: 40deg }
+.intro-transfer figure:nth-child(2n) { --delay: .26s }
+.intro-transfer figure:nth-child(2n+3) { --delay: .35s }
+#intro[data-step="6"] .intro-transfer figure {
+  animation: transfer-in .84s var(--delay,.14s) var(--ease) backwards;
+}
+@keyframes transfer-in {
+  from { opacity: 0; transform: perspective(900px) translateX(var(--from,-58%)) rotateY(var(--angle,-45deg)) scale(.32) }
+}
+.intro-transfer video { width: 100%; height: 100%; object-fit: cover }
+.intro-transfer figcaption {
+  position: absolute; inset: auto 0 0; padding: 14% 6% 5%; margin: 0;
+  background: linear-gradient(transparent,#070616d9); color: white; text-shadow: 0 1px 3px #0008;
+  font: 560 min(1.27vw,2.35dvh)/1.3 Inter,sans-serif;
+}
+.intro-transfer figure:first-child figcaption { font: 580 min(2.45vw,4.45dvh)/1.3 var(--display); letter-spacing: -.03em }
+.intro-transfer small { display: block; font: 600 min(1vw,1.8dvh)/1.55 Inter,sans-serif; letter-spacing: .13em; text-transform: uppercase }
+#intro[data-step="landing"] .intro-transfer figcaption { opacity: 0; transition: opacity .18s }
+@media (max-aspect-ratio: 10/11) {
+  #intro.outcomes .intro-copy { top: 18% }
+  #intro.outcomes .intro-copy h2 { font-size: min(6.9vw,4dvh); max-width: 21ch }
+  #intro[data-step="5"] .policy-core { top: 24% }
+  .intro-scores { top: 68%; width: 95vw }
+  .intro-scores strong { font-size: min(10.2vw,6.5dvh) }
+  .intro-scores span { font-size: min(3.35vw,2.55dvh) }
+  .intro-scores small { font-size: min(2.8vw,2dvh) }
+  .intro-scores > div:not(:last-child)::after { top: min(4.85vw,3dvh); width: 18%; left: 91% }
+  .intro-transfer { width: min(89vw,75dvh); height: min(122vw,57dvh); grid-template-columns: 1fr 1fr; grid-template-rows: 1.6fr 1fr 1fr; gap: 2vw }
+  .intro-transfer figure { border-radius: 2.4vw }
+  .intro-transfer figure:first-child { grid-area: 1/1/2/3 }
+  .intro-transfer figcaption { font-size: min(2.92vw,2.05dvh) }
+  .intro-transfer figure:first-child figcaption { font-size: min(5.1vw,3.4dvh) }
+  .intro-transfer small { font-size: min(2.5vw,1.8dvh) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro *, #intro *::after, #intro *::before { animation: none !important }
+}
+body:has(#intro[open]) :is(header,#waves,.hero-copy,.task-cube figcaption) { opacity: 0 }
+#intro[data-step="landing"] :is(.intro-logo,form,.intro-controls,.intro-copy,.policy-core,.policy-paths) { opacity: 0; pointer-events: none; transition: opacity .22s }
+#intro[data-step="landing"] .intro-space { opacity: 0; transition: opacity .62s .91s }
+
+@media (max-aspect-ratio: 10/11) {
+  #intro { --scene-x: 50%; --scene-y: 36%; --unit: min(27.2vw,14dvh) }
+  #intro[data-step="0"] { --unit: min(56vw,27dvh) }
+  #intro[data-step="1"] { --scene-y: 36%; --unit: min(28vw,18dvh) }
+  .intro-stage { width: 96vw; height: 59dvh; perspective: 330vw }
+  .intro-copy { top: 75%; left: 50%; width: 92%; translate: -50% -50%; text-align: center }
+  .intro-detail { margin: .85em auto 0; max-width: 36ch; font-size: clamp(14px,min(4vw,2dvh),20px) }
+  .intro-copy h2 { font-size: min(9vw,5.3dvh) }
+  .intro-kicker { justify-content: center; font-size: clamp(10px,2.3vw,14px) }
+  .intro-kicker::before { display: none }
+  .network .intro-copy { width: 90%; top: 19% }
+  .network .intro-copy h2 { font-size: min(7.2vw,4.2dvh); max-width: 22ch; margin-inline: auto }
+  #intro.network { --scene-y: 58%; --unit: min(22vw,12.2dvh) }
+  .network .policy-core { --block: min(12vw,6dvh) }
+  .sim-scenes figcaption { font-size: clamp(10px,2.35vw,15px) }
+  .intro-progress button { width: min(5.1vw,22px); padding-inline: 2px }
+  .intro-progress span:first-child { margin-right: 6px }
+  .intro-progress span:last-child { margin-left: 6px }
+  .intro-controls { gap: 9px }
+  .intro-back:not([hidden]) + .intro-next span { display: none }
+}
+@media (max-width: 540px) {
+  #intro { --inset: max(22px,3.8dvh); --edge: 5.5vw }
+  .intro-logo { width: 103px }
+  #intro form { top: calc(var(--inset) - 8px) }
+  .intro-next { gap: 7px; font-size: 12px }
+  .intro-next svg, .intro-back svg { width: 35px; height: 35px }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #intro { --inset: 12px; --edge: 4vw; --scene-y: 46% }
+  #intro.network { --scene-y: 54% }
+  .intro-logo { width: 95px }
+  #intro form { top: 6px }
+  .intro-kicker { font-size: 10px }
+  .intro-detail { font-size: clamp(12px,3.8dvh,16px) }
+  .network .intro-copy { width: 61% }
+  .network .intro-copy h2 { font-size: 4.8dvh }
+  .intro-stage { height: 61dvh }
+  .sim-scenes figcaption { font-size: 9px }
+  .policy-core span { font-size: 11px }
+  .intro-controls { bottom: 5px }
+  .intro-next svg, .intro-back svg { width: 32px; height: 32px; padding: 6px }
+}
+@media (max-aspect-ratio: 10/11) and (max-height: 680px) {
+  #intro[data-step="1"] .intro-copy { top: 72% }
+  .intro-detail { font-size: 13px; line-height: 1.4 }
+  #intro[data-step="2"] .intro-copy { top: 73% }
+}
+@media (max-width: 355px), (max-height: 360px) {
+  .intro-next span { display: none }
+}
+
+@media (prefers-reduced-motion: no-preference) {
   /* Move the highlight from RUA around the infinity symbol once and out through R1. */
   body:not(:has(#intro[open])) .logo-flow :is(rect,use) { animation: follow-loop 8s .2s linear infinite }
   body:not(:has(#intro[open])) .logo-flow rect { animation-name: sweep-name }
@@ -447,9 +569,7 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
   body header .brand img { transition: transform .35s ease, filter .35s ease }
   body header .brand:is(:hover,:focus-visible) img { transform: translateY(-2px); filter: saturate(1.22) drop-shadow(0 3px 6px #7243ec38) }
   body:not(:has(#intro[open])) header { animation: fade .5s ease-out backwards }
-  body:not(:has(#intro[open])) .arm-art { animation: reveal-arm .72s cubic-bezier(.16,.75,.22,1) backwards }
-  @keyframes reveal-arm { from { opacity: 0; transform: translateY(12%) scale(.91) } }
-  body:not(:has(#intro[open])) .hero-copy > :not(h1) { animation: arrive .65s cubic-bezier(.15,.7,.24,1) backwards }
+  body:not(:has(#intro[open])) :is(.hero-copy > *, .task-cube figcaption) { animation: arrive .65s cubic-bezier(.15,.7,.24,1) backwards }
   body:not(:has(#intro[open])) .hero-copy .subtitle { animation-delay: .08s }
   body:not(:has(#intro[open])) .hero-copy .resources { animation-delay: .16s }
   body:not(:has(#intro[open])) .hero-copy .byline { animation-delay: .22s }
@@ -672,7 +792,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 #copy.copied { color: var(--teal); border-color: #add9d2; background: #e4f6f1 }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #392d43; margin-top: 18px; border: 1px solid var(--line); padding: clamp(16px,2vw,26px); background: white; border-radius: 12px; font: 14px/1.8 var(--mono) }
 
-/* The loop shares the point-cloud motif of the opening sequence. */
+/* Point-cloud loop in the footer. */
 .project-footer {
   overflow: hidden;
   background: radial-gradient(ellipse 46% 125% at 50% 55%, #301944 0%, transparent 95%), #130d1d;
@@ -811,7 +931,7 @@ figcaption { margin-top: 8px; font-size: 13px }
   max-width: 880px; margin: 16px auto 0; text-align: center; text-wrap: balance;
   font-size: 15px; line-height: 1.55; color: var(--muted);
 }
-.trials-heading, .sub-lead, #showcase {
+.trials-heading, .sub-lead {
   border-top: 1px solid var(--line);
   margin-top: clamp(35px,4.6vw,64px); padding-top: clamp(30px,4vw,54px);
 }
@@ -1403,7 +1523,6 @@ table caption span {
   }
   .navbar, .container { width: 90% }
   .brand { width: min(34vw,125px) }
-  .grasp { width: 32px; height: 32px }
   .subtitle { font-size: clamp(18px,min(4.9vw,3.1dvh),26px); max-width: 24em }
   .actions { gap: 8px }
   .actions .btn { height: 42px; padding: 0 14px; gap: 7px; font-size: 13px }
@@ -1432,7 +1551,6 @@ table caption span {
 }
 @media (max-width: 540px) {
   .hero-lead { padding-bottom: 2dvh }
-  .grasp { left: auto; right: -3% }
   .resources { margin-top: 1.85dvh }
   .upcoming { margin-top: 1.4dvh }
   .zoom-tools .round { width: 31px; height: 31px }
@@ -1496,7 +1614,7 @@ h3 { font-size: 22px }
 .chapter h4 { font-size: var(--detail-size) }
 
 /* Narrative paragraphs share a left edge with their heading, including in two-column figures. */
-.chapter :is(.intro, .case-story, .method-features, .transfer-grid p, .grasp-task p) {
+.chapter :is(.intro, .method-features, .transfer-grid p, .grasp-task p) {
   font: 400 var(--body-size)/1.6 var(--display);
   color: #000; text-align: start; text-wrap: pretty;
 }
@@ -1532,6 +1650,5 @@ figcaption { line-height: 1.55 }
 
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
-  .grasp { display: none }
   *, *::before, *::after { transition: none !important }
 }

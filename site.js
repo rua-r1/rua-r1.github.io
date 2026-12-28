@@ -447,7 +447,7 @@ function observeSections() {
     return;
   }
   onArrival($$(`
-    .film-feature, #showcase, .label, .chapter h2, .chapter .intro,
+    .film-feature, .label, .chapter h2, .chapter .intro,
     .analysis-grid figure, .bar-list,
     .trials-heading,
     #figure-1, .pillars > article, #model-results,
