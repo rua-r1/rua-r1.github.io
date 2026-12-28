@@ -15,7 +15,7 @@
   <script defer src="hardware.js?v=gallery-wheel-2"></script>
   <script defer src="site.js?v=trial-outcomes-2"></script>
   <script defer src="radar.js?v=1"></script>
-  <script defer src="method.js?v=dagpo-balance-brief-1"></script>
+  <script defer src="method.js?v=paper-method-terms-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
 </head>
@@ -296,41 +296,41 @@
       <div class="container">
         <div class="label">02 &nbsp;/&nbsp; Method</div>
         <div id="method-figures">
-          <h2>How RUA-R1 learns</h2>
+          <h2>Co-Designed Method Architecture of RUA-R1</h2>
           <div class="intro">
-            <p>Training a single policy across diverse simulators presents three challenges:</p>
+            <p>Training a single policy across heterogeneous simulators presents three coupled challenges:</p>
             <ol>
-              <li>How can we unify <strong>perception and control interfaces</strong> across robots?</li>
-              <li>How can we balance training across <strong>tasks of varying difficulty</strong>?</li>
-              <li>How can we schedule trials when simulators run at <strong>very different speeds</strong>?</li>
+              <li>How can we unify <strong>robot interfaces</strong> across embodiments?</li>
+              <li>How can we stabilize <strong>off-policy training</strong> and balance <strong>multi-simulator sampling</strong>?</li>
+              <li>How can <strong>RL training infrastructure</strong> sustain high throughput across simulators?</li>
             </ol>
           </div>
         </div>
         <div class="pillars">
           <article id="rua-harness" aria-labelledby="interface-title">
             <div>
-              <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
-              <h3 id="interface-title">How we unify robot interfaces</h3>
+              <div class="meta">01 &nbsp; / &nbsp; How we interface</div>
+              <h3 id="interface-title">RUA-Harness: Native Robot-Interaction Interface</h3>
               <dl class="method-features">
                 <div>
-                  <dt>Perception on demand</dt>
-                  <dd>The agent decides when to look again. It can request a fresh camera view without moving the arm.</dd>
+                  <dt>Active Perception</dt>
+                  <dd>The policy calls <code>view_env</code> to request a camera view without moving the arm.</dd>
                 </div>
                 <div>
-                  <dt>One interface across diverse simulators</dt>
-                  <dd>For 3D tasks, RUA-Harness converts an image point and its depth into coordinates in centimeters relative to the robot.</dd>
+                  <dt>Cross-Simulator Coordinate and State Unification</dt>
+                  <dd>RUA-Harness expresses positions in centimeters in a canonical mounting-base frame. For 3D manipulation, <code>segment</code> and <code>back_project</code> return measurements in that frame.</dd>
                 </div>
                 <div>
-                  <dt>A full grasp in one model call</dt>
-                  <dd>One command combines four actions. If the arm is blocked, the sequence stops. The agent can replan using the reported pose and position error.</dd>
+                  <dt>Contact-Non-Blocking Action Chunking</dt>
+                  <dd>With <code>execute_actions</code>, the policy can approach, descend, grasp, and lift in one turn. A blocked <code>move_to</code> stops the chunk. Normal gripper contact allows the lift to continue.</dd>
                 </div>
               </dl>
             </div>
-            <figure class="method-demo" data-scene="harness" aria-label="RUA-Harness feedback loop">
+            <figure class="method-demo" data-scene="harness" aria-label="RUA-Harness closed-loop robot interaction">
               <div class="harness-loop">
-                <button class="harness-node" type="button"><b>Observe</b><span>View on demand</span></button>
-                <button class="harness-node" type="button"><b>Locate</b><span>Diverse simulators <br>→ 1 interface</span></button>
-                <button class="harness-node" type="button"><b>Act</b><span>1 model call <br>→ 4 actions</span></button>
+                <button class="harness-node" type="button"><b>Active Perception</b><span>view_env</span></button>
+                <button class="harness-node" type="button"><b>Canonical Base Frame</b><span>Positions in centimeters</span></button>
+                <button class="harness-node" type="button"><b>Chunked Action</b><span>execute_actions</span></button>
                 <div class="harness-center"><img src="assets/infinity.png" alt="">RUA-Harness</div>
                 <canvas aria-hidden="true"></canvas>
               </div>
@@ -338,50 +338,50 @@
           </article>
           <article id="dagpo" aria-labelledby="train-title">
             <div>
-              <div class="meta" id="training">02 &nbsp; / &nbsp; DAGPO</div>
-              <h3 id="train-title">How we train a shared policy</h3>
+              <div class="meta" id="training">02 &nbsp; / &nbsp; How we train</div>
+              <h3 id="train-title">DAGPO: Decoupled Asynchronous Group Policy Optimization</h3>
               <dl class="method-features">
                 <div>
-                  <dt>Learning from trials that span updates</dt>
-                  <dd>DAGPO uses a frozen snapshot to compute two ratios per token. One corrects for policy lag. The other limits the current update.</dd>
+                  <dt>Staleness-Bounded Three-Policy Decoupling</dt>
+                  <dd>DAGPO discards rollout groups beyond the staleness bound. At each learner step, a fixed anchor policy separates the off-policy lag ratio from the proximal optimization ratio.</dd>
                 </div>
                 <div>
-                  <dt>Balanced training batches</dt>
-                  <dd>Each batch reserves space for every active simulator and caps its share so fast trials can’t crowd out slower ones.</dd>
+                  <dt>Cross-Simulator Batch Balancing</dt>
+                  <dd>Each active simulator has a minimum group quota and a maximum cap. DAGPO reserves the minimum for each simulator, then fills the batch with valid rollout groups in arrival order up to each cap.</dd>
                 </div>
                 <div>
-                  <dt>A two-stage curriculum</dt>
-                  <dd>The agent learns basic skills in five simulators. Stage 2 adds two more for dual-arm tasks and prioritizes skills with intermediate success rates.</dd>
+                  <dt>Two-Stage Simulator Curriculum</dt>
+                  <dd>Stage 1 samples tasks uniformly within five simulators. Stage 2 adds RoboTwin 2.0 and RoboDojo for coordinated bimanual manipulation and uses frontier difficulty sampling within each simulator.</dd>
                 </div>
               </dl>
             </div>
             <figure class="method-demo" data-scene="dagpo" aria-label="Decoupled Asynchronous Group Policy Optimization">
-              <canvas role="img" aria-label="DAGPO separates policy lag from the current update, balances each batch across simulators and trains in two stages."></canvas>
+              <canvas role="img" aria-label="DAGPO combines three-policy decoupling, cross-simulator batch balancing, and a two-stage simulator curriculum."></canvas>
             </figure>
           </article>
           <article id="rua-infra" aria-labelledby="coordinate-title">
             <div>
-              <div class="meta">03 &nbsp; / &nbsp; RUA-Infra</div>
-              <h3 id="coordinate-title">How we coordinate heterogeneous simulators</h3>
+              <div class="meta">03 &nbsp; / &nbsp; How we coordinate</div>
+              <h3 id="coordinate-title">RUA-Infra: Scalable RL Infrastructure for Heterogeneous Simulators</h3>
               <dl class="method-features">
                 <div>
-                  <dt>Training without scene reloads</dt>
-                  <dd>Training and inference share GPUs. Separate GPUs keep scenes loaded so unfinished trials can resume after each update.</dd>
+                  <dt>Hybrid Placement and Runtime Isolation</dt>
+                  <dd>Rollout serving and actor updates share a pool of RL GPUs. Disaggregated simulator GPUs retain scene state so in-flight episodes can resume after each update.</dd>
                 </div>
                 <div>
-                  <dt>Early reuse of simulator slots</dt>
-                  <dd>Trials that finish without a retry free their slots immediately. In our runs, 35.7% of slots were available before the group finished.</dd>
+                  <dt>Clean-Trajectory Early Slot Release</dt>
+                  <dd>Each episode that finishes without a schema retry releases its worker slot immediately. This freed 35.7% of in-flight slots before the slowest rollout in each group finished.</dd>
                 </div>
                 <div>
-                  <dt>Scheduling for fast and slow simulators</dt>
-                  <dd>RoboDojo’s median trial lasts 20.4× as long as LIBERO’s. RUA-Infra prioritizes simulators below quota and holds back surplus work.</dd>
+                  <dt>Quota-Driven Ready-Buffer Backpressure</dt>
+                  <dd>Median episode durations differ by 20.4× between LIBERO and RoboDojo. The rollout dispatcher prioritizes pools below their minimum group quota and pauses new launches for saturated pools.</dd>
                 </div>
               </dl>
             </div>
-            <figure class="method-demo" data-scene="infra" aria-label="How RUA-Infra coordinates simulation and training">
-              <canvas role="img" aria-label="RUA-Infra keeps scenes loaded, reuses simulator slots as trials finish and schedules new trials according to demand."></canvas>
+            <figure class="method-demo" data-scene="infra" aria-label="RUA-Infra GPU scheduling">
+              <canvas role="img" aria-label="RUA-Infra combines hybrid GPU placement, early slot release, and quota-driven ready-buffer backpressure."></canvas>
             </figure>
-            <p class="training-cost">Training and simulation took <strong>11,000 H100 GPU-hours</strong> over 200 updates. PEAR (27B) reports about 50,000 H100-equivalent GPU-hours, roughly 4.5 times as much.</p>
+            <p class="training-cost">Two-stage training took <strong>11,000 NVIDIA H100 GPU-hours</strong> over 200 steps, including both RL compute nodes and disaggregated simulation nodes.</p>
           </article>
         </div>
         <dialog class="data-view" id="table-1" aria-labelledby="platforms-title">

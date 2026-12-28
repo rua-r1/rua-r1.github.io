@@ -209,7 +209,7 @@
       for (const x of [-90,-74]) oval(x+1.8*response,-9,3.1,5.3,plum);
       text('Agent',-82,30,19,ink,640);
 
-      text('Query',-9,-25,17,plum,610);
+      text('view_env',-9,-25,15,plum,610);
       path([[-44,-6],[25,-6],[18,-12],[25,-6],[18,0]],plum,2.3);
       path([[25,16],[-44,16],[-37,10],[-44,16],[-37,22]],teal,2.3);
       const query = ease(time,.18,1.3);
@@ -410,13 +410,13 @@
       const mid = w*(second ? .75 : .25), color = second ? teal : plum;
       c.save();
       c.globalAlpha = second ? .4+.6*expand : 1;
-      text(second ? 'Stage 2 · Updates 66–200' : 'Stage 1 · Updates 1–65',
+      text(second ? 'Stage 2 · Steps 66–200' : 'Stage 1 · Steps 1–65',
         mid,21,w<420 ? 11.5 : 14,muted,560);
       text(second ? '7 simulators' : '5 simulators',mid,y,compact ? 18 : 22,color,670);
       // Relative weights before the additional backoff for repeated all-zero groups.
       const emphasize = second ? ease(t,3.4,5.5) : 0;
       const pitch = Math.min(80,w*.145);
-      text(second ? 'Frontier sampling' : 'Uniform sampling',mid,215,compact?14:16,ink,610);
+      text(second ? 'Frontier Sampling' : 'Uniform Sampling',mid,215,compact?14:16,ink,610);
       [['<10%',.45],['10–85%',1],['>85%',.15]].forEach(([name,weight],i)=>{
         const x = mid+(i-1)*pitch;
         const height = 15*mix(1,weight,emphasize);
@@ -432,20 +432,20 @@
   function trialTimeline(d,t) {
     const {w,c,box,text,oval,path} = d;
     const small = w<510, pad = small?14:24;
-    const xs = [.145*w,.5*w,.855*w], y = 91;
+    const xs = [w/6,w/2,5*w/6], y = 91;
     const stops = [(xs[0]+xs[1])/2,(xs[1]+xs[2])/2];
     const updates = [ease(t,1.04,1.66),ease(t,2.55,3.17)];
     const finish = ease(t,3.17,4.08);
     const cursor = mix(xs[0],stops[0],ease(t,.14,1.04))+
       (stops[1]-stops[0])*ease(t,1.66,2.55)+(xs[2]-stops[1])*finish;
-    text('One trial, two policy updates',pad,23,small?16:19,ink,650,'left');
+    text('One episode, two policy updates',pad,23,small?16:19,ink,650,'left');
     text('Example',w-pad,23,small?12:14,muted,550,'right');
     path([[xs[0],y],[xs[2],y]],line,5);
     path([[xs[0],y],[cursor,y]],plum,5);
 
     // The sample at the start still belongs to v1 when the trial finishes on v3.
     text('Token sampled',xs[0],60,small?12:14,ink,570);
-    text('Trial ends',xs[2],60,small?12:14,finish===1?teal:muted,570);
+    text('Episode ends',xs[2],60,small?12:14,finish===1?teal:muted,570);
     oval(xs[0],y,7,7,'white',plum,3);
     oval(cursor,y,12,12,plum+'18');
     oval(cursor,y,6,6,finish===1?teal:plum,'white',2);
@@ -485,7 +485,7 @@
     c.globalAlpha = ease(t,3.12,3.93);
     path([[xs[0],207],[xs[0],220],[xs[2],220],[xs[2],207]],teal,1.6);
     path([[w/2,220],[w/2,230]],teal,1.6);
-    text('Policy lag',w/2,252,small?17:20,teal,650);
+    text('Off-Policy Lag',w/2,252,small?17:20,teal,650);
     c.restore();
   }
 
@@ -493,10 +493,12 @@
     const {c,w,path,text} = d;
     const compact = w<540;
     // Match the preceding trial's time axis. The snapshot divides lag from the update.
-    const xs = [.145*w,.5*w,.855*w], y = 91;
+    const xs = [w/6,w/2,5*w/6], y = 91;
     const colors = [muted,teal,plum];
-    const labels = compact ? ['Behavior · v1','Snapshot · v3','Live policy']
-      : ['Behavior policy · v1','Frozen snapshot · v3','Live policy'];
+    const labels = compact ? ['Behavior Policy','Anchor Policy','Actor Policy']
+      : ['Behavior Policy · v1','Anchor Policy · v3','Actor Policy'];
+    const ratioLabels = compact ? ['Off-Policy Lag','Proximal Update']
+      : ['Off-policy lag ratio','Proximal optimization ratio'];
     const lag = ease(t,.16,1.28), update = ease(t,2,3.12);
 
     // Use the exact same glyphs on the timeline and in the two fractions.
@@ -540,7 +542,7 @@
       const mid = w*(i ? .72 : .28), half = compact ? 37 : 42;
       c.save();
       c.globalAlpha = .34+.66*ease(age,0,.42);
-      text(i ? 'Update ratio' : 'Lag ratio',mid,128,compact?17:19,color,650);
+      text(ratioLabels[i],mid,128,compact?16:17,color,650);
       c.globalAlpha = ease(age,.15,.63);
       c.fillStyle = color;
       c.textAlign = 'center';
@@ -562,7 +564,7 @@
       });
       c.save();
       c.globalAlpha = ease(age,.72,1.18);
-      text(i ? 'Limits the update' : 'Weights the token',mid,253,compact?13:15,ink,550);
+      text(i ? 'Proximal clipping' : 'Importance truncation',mid,253,compact?13:15,ink,550);
       c.restore();
     });
   }
@@ -630,7 +632,7 @@
       }
       c.restore();
     });
-    const note = t<2?'Fast arrivals can crowd out slower simulators':'Each simulator has reserved slots and a cap';
+    const note = t<2?'Fast simulators dominate the batch':'Min / Max Group Quotas';
     text(note,w/2,266,small?12.5:15,ink,610);
   }
 
@@ -641,8 +643,8 @@
     const phase = t<2.4 ? 0 : t<5.2 ? 1 : 2;
     const armPhase = .6*ease(t,.24,2.4)+.4*ease(t,5.2,7.45);
     const split = w*.49, mid = split/2, x = split+w*.085;
-    text('Simulation GPUs',mid,26,small?15:17,ink,640);
-    text('Shared RL GPUs',(split+w)/2,26,small?15:17,ink,640);
+    text(small?'Simulator GPUs':'Disaggregated simulator GPUs',mid,26,small?15:16,ink,640);
+    text('Collocated RL GPUs',(split+w)/2,26,small?15:16,ink,640);
     path([[split,16],[split,268]],line);
     practiceLift(d,mid,Math.min(.92,w*.45/290),armPhase);
     const state = ['Grasp','Pose held','Lift'][phase];
@@ -652,7 +654,7 @@
     const progress = ease(t,times[phase],times[phase+1]);
     path([[x,ys[0]],[x,ys[2]]],line,2);
     path([[x,ys[0]],[x,ys[phase]]],teal,2);
-    ['Inference','Policy update','Inference'].forEach((label,i)=>{
+    ['Rollout','Actor update','Rollout'].forEach((label,i)=>{
       const y = ys[i], current = phase===i;
       const tone = phase<i?'#b4aabd':phase>i?teal:color;
       if (current) {
@@ -691,7 +693,7 @@
     const reuse = .57;
     const released = [.29,1.14,.41,.35,1.08,.81,.2,1.17];
     text(small?'8 slots':'8 simulator slots',pad,26,small?15:17,ink,640,'left');
-    [small?'Original':'Original trial',small?'Reused':'New trial'].forEach((label,i)=>{
+    [small?'Original':'Original episode',small?'Reused':'New episode'].forEach((label,i)=>{
       const x0 = w*(i ? .80 : .54);
       box(x0-15,21,10,10,3,i?teal:plum);
       text(label,x0,26,13,muted,560,'left');
@@ -713,7 +715,7 @@
       c.restore();
     }
     path([[x(cursor),45],[x(cursor),236]],'#77688d',1.2);
-    const status = cursor<.2?'Trials run together':cursor<reuse?'Completed trials release slots':'New trials start in free slots';
+    const status = cursor<.2?'Episodes run together':cursor<reuse?'Completed episodes release slots':'Free slots launch a new rollout group';
     text(status,w/2,259,small?14:16,cursor<reuse?plum:teal,620);
   }
 
@@ -730,8 +732,8 @@
     const slow = t<3.5 ? 0 : t<7 ? 1 : need;
     const paused = fast>=threshold;
     const font = small?13:15;
-    text('New trials',hub,25,font,ink,630);
-    text(small?'Median time':'Median trial time',mid,25,font,ink,630);
+    text('New rollouts',hub,25,font,ink,630);
+    text(small?'Median duration':'Median episode duration',mid,25,font,ink,630);
     text('Ready groups',end,25,font,ink,630);
     path([[15,45],[w-15,45]],line);
     path([[a,y],[split,y]],plum,2);
@@ -777,36 +779,36 @@
       path([[hub-13,y+dy],[hub+13,y+dy]],plum,1.7);
       oval(hub+(dy===0?7:-5),y+dy,3.8,3.8,plum);
     }
-    const status = !paused?'Both simulators receive trials':slow<need?'New trials go to RoboDojo':'RoboDojo reaches its minimum';
+    const status = !paused?'Both pools receive rollouts':slow<need?'New rollouts go to RoboDojo':'RoboDojo reaches its minimum group quota';
     text(status,w/2,266,small?14:16,paused?teal:plum,620);
   }
 
   const scenes = {
     harness: { draw:harness, duration:18.5, poster:0, steps:[
-      [0, 'Observe', '<strong>Agent query</strong> &nbsp;“Show me the block.”<br>The camera returns a fresh image while the arm stays still.'],
-      [4.2, 'Locate', '<span class="harness-legend">'+pools.map(([name,color])=>
+      [0, 'Active Perception', '<code>view_env</code> returns the requested camera view while the arm stays still.'],
+      [4.2, 'Canonical Base Frame', '<span class="harness-legend">'+pools.map(([name,color])=>
         '<span style="--sim:'+color+'">'+name+'</span>').join('')+'</span>'],
-      [8.8, 'Act', '<span class="harness-moves">'+['Approach','Descend','Grasp','Lift'].map(move=>
+      [8.8, 'Chunked Action', '<span class="harness-moves">'+['Approach','Descend','Grasp','Lift'].map(move=>
         '<span>'+move+'</span>').join('<i aria-hidden="true"></i>')+'</span>'+
         '<span class="harness-guard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20Z M12 9v5 M12 17v.2"/></svg>'+
-        'A blocked arm stops the sequence. Normal contact with the block lets the gripper continue lifting.</span>'],
-      [15.5, 'Observe', '<strong>Grasp check</strong><br>The new view and the gap between the fingers help the agent detect a missed grasp.']
+        '<span>A partial or failed <code>move_to</code> stops the chunk. Gripper contact during <code>set_gripper</code> allows the lift to continue.</span></span>'],
+      [15.5, 'Active Perception', '<strong>Structured Execution Feedback</strong><br>The measured jaw clearance (<code>jaw_mm</code>) helps the policy detect an empty grasp.']
     ]},
     dagpo: { duration:25.6, poster:11.7, steps:[
-      [0, 'Two ratios', 'Other trials can fill a batch before a long trial ends. A frozen snapshot separates earlier policy drift from the current update.',trialTimeline,
-        'A token sampled under policy v1 is ready for training under v3. For that token, the lag ratio compares the frozen snapshot with the sampling policy. The update ratio compares the live policy with the same snapshot.'],
-      [12.5, 'Batch balance', 'In this example, capping LIBERO leaves room for more results from RoboTwin 2.0 and RoboDojo.',batch,
-        'Without quotas, LIBERO fills much of the batch. DAGPO reserves slots for each simulator and limits how many each can fill.'],
-      [17.7, 'Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Skills with a recent success rate of 10–85% get full sampling weight.',curriculum,
-        'Updates 1–65 sample uniformly across tasks within LIBERO, ArkPaint, Meta-World, RoboLab-120 and ManiSkill 3. Updates 66–200 retain all five and add RoboTwin 2.0 and RoboDojo. Sampling favors skills with intermediate success rates.']
+      [0, 'Three-Policy Decoupling', 'The off-policy lag ratio compares the anchor policy with the behavior policy. The proximal optimization ratio compares the actor policy with the same anchor.',trialTimeline,
+        'A token sampled by the behavior policy at v1 is used at learner step v3. The anchor policy stays fixed during the step while the actor policy is updated.'],
+      [12.5, 'Batch Balancing', 'In this example, the maximum cap for LIBERO leaves room for valid rollout groups from RoboTwin 2.0 and RoboDojo.',batch,
+        'Without quotas, LIBERO dominates the batch. Cross-simulator batch balancing assigns each active simulator a minimum group quota and a maximum cap.'],
+      [17.7, 'Two-Stage Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Frontier difficulty sampling gives full weight to skill buckets with a 10–85% success rate.',curriculum,
+        'Steps 1–65 sample tasks uniformly within five simulators. Steps 66–200 use frontier difficulty sampling within all seven simulators.']
     ]},
     infra: { duration:24.8, poster:4.2, steps:[
-      [0, 'GPU sharing', 'The arm holds its pose while the policy updates. Inference resumes from the same scene and the arm lifts the block.',keepScene,
-        'The simulation stays on separate GPUs while the shared GPU pool switches from inference to training and back.'],
-      [8.5, 'Slot reuse', 'In this example, four slots from this group join four freed by other groups to run eight new trials.',reuseSlots,
-        'Each horizontal lane is one simulator slot. Green segments show new work starting before all eight original trials finish.'],
-      [16.4, 'Scheduling', 'In this example, LIBERO has enough results in reserve. The scheduler pauses new launches there and prioritizes RoboDojo.',dispatch,
-        'The median trial lasts 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo. Trials already running continue when new launches pause.']
+      [0, 'Hybrid GPU Placement', 'Disaggregated simulator GPUs retain the scene during an actor update. When rollout serving resumes, the arm lifts the block.',keepScene,
+        'Collocated RL GPUs alternate between rollout serving and actor updates. The same episode resumes with its scene state retained on the simulator GPUs.'],
+      [8.5, 'Early Slot Release', 'In this example, four worker slots from this group join four released by other groups to launch a new rollout group.',reuseSlots,
+        'Each lane is one worker slot. Green segments show a new rollout group starting before all eight original episodes finish.'],
+      [16.4, 'Ready-Buffer Backpressure', 'Once the LIBERO ready buffer reaches its threshold, the rollout dispatcher pauses new LIBERO launches and prioritizes RoboDojo.',dispatch,
+        'Median episode durations are 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo. In-flight episodes finish while new launches for a saturated pool are paused.']
     ]}
   };
 
@@ -847,7 +849,7 @@
         features.forEach((feature,i)=>feature.classList.toggle('in-view',i===index));
         if (!loop) canvas.setAttribute('aria-label',steps[index][4]);
         beats.forEach((b,i)=>{
-          // The last feedback step returns to the Observe control.
+          // The final feedback step returns to active perception.
           if (i===index % beats.length) b.setAttribute('aria-current','step');
           else b.removeAttribute('aria-current');
           if (!loop) b.style.setProperty('--played',i<index ? 1 : 0);
