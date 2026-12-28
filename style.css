@@ -1391,11 +1391,7 @@ table caption span {
 .results-table :is([data-model="bare"],[data-model="base"]) .variant { display: block }
 .results-table sup { line-height: 0; vertical-align: .35em; margin-left: 1px }
 .results-table p { font-size: 13px; color: var(--muted); text-wrap: pretty }
-#table-notes { display: flex; justify-content: space-between; gap: 6%; margin-top: 14px }
-#table-notes > p { flex: 0 0 auto; max-width: 45% }
-#table-notes p + p { margin-top: 6px }
-#table-notes b { display: inline-block; width: 15px; color: var(--accent); text-align: center }
-#table-notes span { display: block }
+#table-notes b { color: var(--accent) }
 @container (max-width: 1110px) {
   .results-table table { --name: 152px }
   .results-table th:first-child { padding-inline: 10px }
@@ -1415,9 +1411,6 @@ table caption span {
   .results-table tbody :is(th,td) { height: 52px }
 }
 @media (max-width: 840px) {
-  #table-notes { display: block }
-  #table-notes > p { margin-top: 6px; max-width: none }
-  #table-notes span + span { margin-top: 3px }
   .results-table p { font-size: 12px }
   .table-tools { margin-bottom: 13px }
 }
