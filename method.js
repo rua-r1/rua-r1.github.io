@@ -490,13 +490,14 @@
   }
 
   function policyRatios(d,t) {
-    const {c,w,box,oval,path,text,gradient} = d;
+    const {c,w,path,text} = d;
     const compact = w<540;
-    const xs = [.16*w,.5*w,.84*w], y = 68;
-    const radius = compact ? 30 : 33;
+    // Match the preceding trial's time axis. The snapshot divides lag from the update.
+    const xs = [.145*w,.5*w,.855*w], y = 91;
     const colors = [muted,teal,plum];
-    const labels = compact ? ['Behavior','Snapshot','Live'] : ['Behavior policy','Frozen snapshot','Live policy'];
-    const when = ['Sampled · v1','Update start · v3','During update'];
+    const labels = compact ? ['Behavior · v1','Snapshot · v3','Live policy']
+      : ['Behavior policy · v1','Frozen snapshot · v3','Live policy'];
+    const lag = ease(t,.16,1.28), update = ease(t,2,3.12);
 
     // Use the exact same glyphs on the timeline and in the two fractions.
     function policy(i,x,cy,size) {
@@ -516,77 +517,52 @@
       c.restore();
     }
 
-    for (let i=0;i<2;i++) {
-      const a = xs[i]+radius+5, b = xs[i+1]-radius-5;
-      const color = colors[i+1], progress = ease(t,.2+i*1.35,1.5+i*1.35);
-      path([[a,y],[b,y]],line,1.5);
-      if (w>=490) text(i?'This update':'Prior updates',(a+b)/2,y-19,12,color,570);
-      if (i===0) {
-        // The rollout can outlast multiple learner updates before the snapshot.
-        for (const f of [.33,.67]) {
-          const x = mix(a,b,f);
-          path([[x,y-5],[x,y+5]],progress>f?teal:line,1.4);
-        }
-      }
-      if (progress) {
-        const tip = mix(a,b,progress);
-        path([[a,y],[tip,y]],gradient(a,y,b-a,0,color+'52',color),2.5);
-        path([[tip-6,y-5],[tip,y],[tip-6,y+5]],color,2.2);
-      }
-    }
+    const split = xs[1];
+    path([[xs[0],y],[xs[2],y]],line,2);
+    path([[xs[0],y-5],[xs[0],y+5]],muted,2);
+    path([[xs[2],y-5],[xs[2],y+5]],update===1?plum:line,2);
+    if (lag) path([[xs[0],y],[mix(xs[0],split,lag),y]],teal,2.5);
+    if (update) path([[split,y],[mix(split,xs[2],update),y]],plum,2.5);
+    const freeze = ease(t,1,1.54);
+    path([[split,y-12],[split,y+12]],freeze?teal:line,2.5);
+    if (freeze) path([[split,y+12],[split,mix(y+12,268,freeze)]],line);
+
     xs.forEach((x,i)=>{
-      const color = colors[i];
-      const reveal = i ? ease(t,i*1.35-.15,i*1.35+.28) : 1;
       c.save();
-      c.globalAlpha = .18+.82*reveal;
-      text(labels[i],x,18,compact ? 14 : 15,color,640);
-      text(when[i],x,121,compact ? 12 : 14,muted,530);
-      oval(x,y,radius+4,radius+4,color+'0b');
-      oval(x,y,radius,radius,gradient(x,y-radius,0,2*radius,'white',color+'16'),color+'72',1.4);
-      policy(i,x,y,compact ? 21 : 23);
-      if (i===1) {
-        const cx = x+radius*.72, cy = y+radius*.72;
-        oval(cx,cy,14,14,teal,'white',2);
-        c.beginPath();
-        c.arc(cx,cy-2,4,Math.PI,0);
-        c.lineWidth = 2;
-        c.strokeStyle = 'white';
-        c.stroke();
-        box(cx-6,cy-2,12,9,2,'white');
-        oval(cx,cy+2,1.5,1.5,teal);
-      }
+      c.globalAlpha = .43+.57*[1,lag,update][i];
+      text(labels[i],x,23,compact?13:15,colors[i],620);
+      policy(i,x,54,compact?29:33);
       c.restore();
     });
 
-    path([[w/2,147],[w/2,270]],line);
     [teal,plum].forEach((color,i)=>{
-      const age = t-1.5-i*1.65;
-      const reveal = .2+.8*ease(age,0,.48);
-      const mid = w*(i ? .75 : .25), half = 38;
+      const age = t-1.13-i*1.84;
+      const mid = w*(i ? .72 : .28), half = compact ? 37 : 42;
       c.save();
-      c.globalAlpha = reveal;
-      text(i ? 'Update ratio' : 'Lag ratio',mid,151,compact ? 16 : 18,color,650);
+      c.globalAlpha = .34+.66*ease(age,0,.42);
+      text(i ? 'Update ratio' : 'Lag ratio',mid,128,compact?17:19,color,650);
+      c.globalAlpha = ease(age,.15,.63);
       c.fillStyle = color;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.font = 'italic 26px "Times New Roman", serif';
+      c.font = 'italic '+(compact?26:30)+'px "Times New Roman", serif';
       const lhs = i ? 'r(θ) =' : 'w =';
-      const x = mid + (c.measureText(lhs).width+9)/2;
-      c.fillText(lhs,mid-half-4.5,204);
-      path([[x-half,204],[x+half,204]],color,1.5);
+      const x = mid + (c.measureText(lhs).width+10)/2;
+      c.fillText(lhs,mid-half-5,188);
+      path([[x-half,188],[x+half,188]],color,1.4);
       c.restore();
 
-      // Reveal the two terms in place so no moving symbol crosses a label.
+      // The snapshot is the numerator on the left and the denominator on the right.
       [i+1,i].forEach((id,row)=>{
-        const p = ease(age,.12+row*.22,.87+row*.22);
+        const reveal = ease(age,.22+row*.16,.77+row*.16);
         c.save();
-        c.globalAlpha = .16+.84*p;
-        policy(id,x,204+(row ? 18 : -19)+4*(1-p),27);
+        c.globalAlpha = reveal;
+        policy(id,x,188+(row?21:-23)+5*(1-reveal),compact?28:31);
         c.restore();
       });
       c.save();
-      c.globalAlpha = ease(age,.96,1.48);
-      text(i ? 'Limits the update' : 'Weights the token',mid,259,compact ? 13 : 15,ink,550);
+      c.globalAlpha = ease(age,.72,1.18);
+      text(i ? 'Limits the update' : 'Weights the token',mid,253,compact?13:15,ink,550);
       c.restore();
     });
   }
