@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=gallery-spring-1">
+  <link rel="stylesheet" href="style.css?v=task-stopwatches-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-spring-1"></script>
@@ -43,6 +43,14 @@
     <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.59.1.8-.25.8-.57v-2.18c-3.26.71-3.95-1.38-3.95-1.38-.53-1.36-1.3-1.72-1.3-1.72-1.07-.74.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.04 1.79 2.74 1.28 3.41.98.11-.76.41-1.28.75-1.57-2.6-.3-5.34-1.31-5.34-5.81 0-1.29.46-2.34 1.21-3.16-.12-.3-.52-1.5.12-3.12 0 0 .99-.32 3.23 1.2a11.1 11.1 0 0 1 5.88 0c2.24-1.52 3.22-1.2 3.22-1.2.64 1.62.24 2.82.12 3.12.75.82 1.21 1.87 1.21 3.16 0 4.51-2.74 5.51-5.35 5.8.42.36.8 1.08.8 2.18v3.22c0 .32.21.68.81.57A11.7 11.7 0 0 0 12 .6Z"/></symbol>
     <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="restart" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+    <symbol id="stopwatch-case" viewBox="0 0 120 134">
+      <path d="M60 12v10m37 16 7-8m-3-3 6 6" stroke="currentColor" stroke-width="2.6"/>
+      <rect x="50" y="6" width="20" height="6" rx="2" fill="currentColor"/>
+      <circle cx="60" cy="75" r="53" fill="var(--watch-paper)" stroke="var(--watch-rim)" stroke-width="1.2"/>
+      <circle cx="60" cy="75" r="47" stroke="var(--watch-track)" stroke-width="5"/>
+      <circle cx="60" cy="75" r="39.5" pathLength="24" stroke="currentColor" stroke-width="3" stroke-dasharray=".09 .91" stroke-linecap="butt" opacity=".55" transform="rotate(-90 60 75)"/>
+      <path d="M60 34v5m41 36h-5m-36 41v-5m-41-36h5" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
     <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
     <symbol id="layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
   </svg>
@@ -716,11 +724,41 @@
               </button>
               <figcaption>
                 <h4>Place all yellow objects on the green plate</h4>
-                <p>Mean completion time over 3 trials per model</p>
-                <dl class="bar-list">
-                  <div style="--amount:46.31%"><dt>Qwen3.8 (27B)</dt><dd>96.0 s</dd></div>
-                  <div style="--amount:100%"><dt>GPT-6 Astra</dt><dd>207.3 s</dd></div>
-                  <div class="highlight" style="--amount:32.56%"><dt>RUA-R1</dt><dd>67.5 s</dd></div>
+                <p>Mean completion time over 3 trials per model. One full turn represents 240 seconds.</p>
+                <dl class="task-stopwatches">
+                  <div style="--seconds: 96">
+                    <dt>Qwen3.8 (27B)</dt>
+                    <dd>
+                      <svg viewBox="0 0 120 134" aria-hidden="true">
+                        <use href="#stopwatch-case"/>
+                        <circle class="watch-arc" cx="60" cy="75" r="47" pathLength="240" transform="rotate(-90 60 75)"/>
+                        <path class="watch-hand" d="m60 30 2 12-2 3-2-3z"/>
+                      </svg>
+                      <span class="watch-readout">96.0 <small>s</small></span>
+                    </dd>
+                  </div>
+                  <div style="--seconds: 207.3">
+                    <dt>GPT-6 Astra</dt>
+                    <dd>
+                      <svg viewBox="0 0 120 134" aria-hidden="true">
+                        <use href="#stopwatch-case"/>
+                        <circle class="watch-arc" cx="60" cy="75" r="47" pathLength="240" transform="rotate(-90 60 75)"/>
+                        <path class="watch-hand" d="m60 30 2 12-2 3-2-3z"/>
+                      </svg>
+                      <span class="watch-readout">207.3 <small>s</small></span>
+                    </dd>
+                  </div>
+                  <div class="highlight" style="--seconds: 67.5">
+                    <dt>RUA-R1</dt>
+                    <dd>
+                      <svg viewBox="0 0 120 134" aria-hidden="true">
+                        <use href="#stopwatch-case"/>
+                        <circle class="watch-arc" cx="60" cy="75" r="47" pathLength="240" transform="rotate(-90 60 75)"/>
+                        <path class="watch-hand" d="m60 30 2 12-2 3-2-3z"/>
+                      </svg>
+                      <span class="watch-readout">67.5 <small>s</small></span>
+                    </dd>
+                  </div>
                 </dl>
               </figcaption>
             </figure>
