@@ -292,7 +292,7 @@ for (const b of $$('[data-episode]')) {
   };
 }
 
-const figureVersions = {roadmap: 'sim-nine-1', robustness: 'sim-nine-1', efficiency: 'paper-results-3', recovery: 'paper-results-3', physical: 'real-robot-trials-1'};
+const figureVersions = {roadmap: 'sim-nine-1', robustness: 'sim-nine-1', efficiency: 'paper-results-3', recovery: 'paper-results-3', physical: 'real-robot-success-2'};
 const figureFile = key => 'assets/figures/' + key + '.png?v=' + (figureVersions[key] || 'final-1');
 // Define each plot as percentages of the source image to preserve the axes, legends and data.
 const plotRegions = {
