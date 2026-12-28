@@ -131,6 +131,113 @@
     joint(x,wy,13);
   }
 
+  // Use the layout of the three focusable controls for both wide and narrow screens.
+  function loopBounds(canvas, nodes) {
+    const unit = 288 / canvas.clientHeight;
+    return [...nodes].map(node => ({
+      x: (node.offsetLeft + node.offsetWidth / 2) * unit,
+      y: node.offsetTop * unit,
+      half: node.offsetWidth * unit / 2,
+      art: node.querySelector('b').offsetTop * unit
+    }));
+  }
+
+  function harness(d, time, stage) {
+    const {c, path, oval, text} = d;
+    const [observe, locate, act] = d.nodes;
+    const feedback = stage === 3;
+
+    // The signal leaves a node only after its operation finishes.
+    function arrow(a, bend, b, step, start, end) {
+      const color = step === 2 ? teal : plum;
+      const active = step === stage || (step === 2 && feedback);
+      const stroke = active ? color : step === 2 ? '#76afa9' : '#c1acc9';
+      c.beginPath();
+      c.moveTo(...a);
+      c.quadraticCurveTo(...bend,...b);
+      c.lineWidth = 1.6;
+      c.strokeStyle = stroke;
+      c.stroke();
+      c.save();
+      c.translate(...b);
+      c.rotate(Math.atan2(b[1]-bend[1],b[0]-bend[0]));
+      path([[-7,-4],[0,0],[-7,4]],stroke,1.8);
+      c.restore();
+      const t = ease(time,start,end);
+      if (t <= 0 || t >= 1) return;
+      const [x,y] = a.map((v,i)=>mix(mix(v,bend[i],t),mix(bend[i],b[i],t),t));
+      oval(x,y,8,8,color+'20');
+      oval(x,y,4,4,color,'white',1.3);
+    }
+    const top = observe.y + observe.art * .92;
+    const bottom = act.y + act.art * .85;
+    const dx = observe.half + 6;
+    const side = act.x - .2*act.half;
+    const bend = mix(side,observe.x-dx,.32);
+    const rise = mix(top,act.y-7,.34);
+    arrow([observe.x+dx,top],[d.w-bend,rise],[d.w-side,locate.y-7],0,1.45,3);
+    arrow([locate.x-locate.half-6,bottom],[observe.x,bottom],[act.x+act.half+6,bottom],1,4.45,6);
+    arrow([side,act.y-7],[bend,rise],[observe.x-dx,top],2,8.8,10.5);
+    text('Feedback',bend-1,rise-5,d.w<300 ? 10 : d.w<420 ? 11 : 13,teal,600,'right');
+
+    function scene(node, draw) {
+      c.save();
+      c.translate(node.x,node.y+node.art*.54);
+      const scale = Math.min(node.art/111,node.half/80);
+      c.scale(scale,scale);
+      draw();
+      c.restore();
+    }
+
+    // The camera receives the very same grasp pose at the end of the loop.
+    function grasp(lower, grip, lift) {
+      oval(0,40,31-8*lift,4,'#3724471c');
+      cube(d,0,38-21*lift,24);
+      gripper(d,0,-18+21*lower-21*lift,24-9*grip);
+    }
+    scene(observe,()=>{
+      const color = feedback ? teal : plum;
+      const held = feedback ? 1 : 0;
+      grasp(held,held,held);
+      for (const x of [-1,1]) for (const y of [-1,1]) {
+        path([[x*48,y*44],[x*63,y*44],[x*63,y*29]],color,2.8);
+      }
+      if (stage === 0) {
+        const scan = ease(time,0,1.65);
+        const y = mix(-41,41,scan);
+        c.globalAlpha = Math.sin(Math.PI*scan);
+        path([[-57,y],[57,y]],teal,2);
+      }
+      if (feedback) {
+        oval(55,33,15,15,teal,'white',2);
+        path([[48,33],[53,38],[62,28]],'white',3);
+      }
+    });
+    scene(locate,()=>{
+      const reveal = stage === 1 ? ease(time,3,4.3) : 1;
+      for (let i=-2; i<=2; i++) {
+        path([[-30+i*15,10-i*6],[30+i*15,34-i*6]],line,1.4);
+        path([[-30+i*15,34+i*6],[30+i*15,10+i*6]],line,1.4);
+      }
+      const y = 21;
+      cube(d,0,y,34);
+      const axes = [[49,19,'x',plum],[-49,19,'y',teal],[0,-38,'z','#4562b5']];
+      for (const [x,dy,label,color] of axes) {
+        const k = .78+.22*reveal;
+        path([[0,y-14],[x*k,y-14+dy*k]],color,2.4);
+        oval(x*k,y-14+dy*k,3,3,color);
+        text(label,x*k+Math.sign(x)*11,y-14+dy*k-(x ? 0 : 9),15,color,650);
+      }
+      oval(0,y-14,4,4,ink,'white',2);
+    });
+    scene(act,()=>{
+      if (stage < 2) grasp(1,1,1);
+      else grasp(ease(time,6,7.1),ease(time,7.1,7.7),ease(time,7.7,8.8));
+      const y = stage < 2 ? -15 : 6-21*ease(time,7.7,8.8);
+      path([[49,y+30],[49,y],[42,y+7],[49,y],[56,y+7]],plum,2.6);
+    });
+  }
+
   function dagpo(d,time,stage) {
     const t = time-scenes.dagpo.steps[stage][0];
     if (stage===0) curriculum(d,t);
@@ -490,10 +597,11 @@
   }
 
   const scenes = {
-    harness: { duration:15.1, steps:[
-      [0, 'Observe', 'The policy can take another look at the scene while the robot stays still.'],
-      [4, 'Locate', 'The rings mark the grippers and brush tip. The numbers give target positions in centimeters from the arm base, or from the midpoint between the bases on a two-arm robot.'],
-      [9, 'Act', 'The policy can group several movements into one sequence. Each simulator reports the outcome so the policy can choose its next move.']
+    harness: { draw:harness, duration:13.6, poster:0, steps:[
+      [0, 'Observe', 'The policy reads the camera image and checks how far the gripper is open.'],
+      [3, 'Locate', 'The policy combines the block’s image position with depth to locate it in 3D.'],
+      [6, 'Act', 'The robot approaches the block, closes the gripper and lifts it in one sequence.'],
+      [10.5, 'Observe', 'The policy checks the new view and gripper opening to see whether the grasp worked.']
     ]},
     dagpo: { draw:dagpo, duration:24, poster:7.2, steps:[
       [0, 'Curriculum', 'At update 66, we add RoboTwin 2.0 and RoboDojo and sample skills with intermediate success rates more often.'],
@@ -507,85 +615,60 @@
     ]}
   };
 
-  // The numbers are move_to targets from the logs, not estimates from the images.
-  // LIBERO 03 turn 4, RoboTwin 06 turn 7 (left arm), ArkPaint 04 turn 3 (final waypoint).
-  function harnessDisplay(figure) {
-    const tool = figure.querySelector('.tool-node span');
-    const details = [...figure.querySelectorAll('.sim-labels span')];
-    const labels = [
-      ['View the scene', 'Single arm', 'Dual arms', 'Paintbrush'],
-      [tool.textContent, ...details.map(el => el.textContent)],
-      ['Move the robot', 'Place a bottle', 'Stack blocks', 'Paint a rainbow']
-    ];
-    return (index, animate) => {
-      figure.dataset.phase = index;
-      tool.textContent = labels[index][0];
-      details.forEach((el,i) => { el.textContent = labels[index][i+1]; });
-      if (index === 1 && animate) {
-        figure.querySelectorAll('.tool-sights i').forEach((mark,i) => mark.animate(
-          [{opacity:0,scale:1.65},{opacity:1,scale:1}],
-          {duration:420,delay:i*100,easing:'ease-out',fill:'backwards'}
-        ));
-      }
-    };
-  }
-
   function setup(figure) {
     const {draw,duration,steps,poster = duration-1} = scenes[figure.dataset.scene];
     const canvas = figure.querySelector('canvas');
-    const video = figure.querySelector('video');
-    const showPhase = video && harnessDisplay(figure);
+    const loop = figure.querySelector('.harness-loop');
     const name = figure.getAttribute('aria-label');
+    const toggleHTML = '<button type="button" class="round"></button>';
+    const controls = loop ? '' : '<div class="method-controls">' + toggleHTML +
+      steps.map(([,label])=>'<button class="beat">'+label+'</button>').join('') + '</div>';
     figure.insertAdjacentHTML('beforeend',
-      '<figcaption>'+steps.map(([,,text])=>'<span>'+text+'</span>').join('')+'</figcaption>' +
-      '<div class="method-controls">' +
-      '<button class="round"></button>' +
-      steps.map(([,label])=>'<button class="beat">'+label+'</button>').join('') +
-      '</div>');
+      '<figcaption>'+steps.map(([,,text])=>'<span>'+text+'</span>').join('')+
+      (loop ? toggleHTML : '')+'</figcaption>'+controls);
     const caption = figure.querySelector('figcaption');
     const toggle = figure.querySelector('.round');
-    const beats = figure.querySelectorAll('.beat');
+    const beats = figure.querySelectorAll('.beat, .harness-node');
     const end = index=>steps[index+1]?.[0] ?? duration;
     // A direct link to the walkthrough plays it once. Normal reading keeps the site's motion setting.
-    const direct = video && location.hash === '#rua-harness' && !reduced && !navigator.connection?.saveData;
+    const direct = loop && location.hash === '#rua-harness' && !reduced && !navigator.connection?.saveData;
     let view, current = -1, visible = false, playing = !calm || direct;
-    let time = playing ? 0 : video ? steps[1][0] : poster, frame, last;
+    let time = playing ? 0 : poster, frame, last;
     let playFrom = playing ? null : 0;
 
     function paint() {
-      if (!view && !video) return;
+      if (!view) return;
       const index = steps.findLastIndex(([start])=>time>=start);
       const start = steps[index][0];
       if (current!==index) {
         current = index;
-        if (video) showPhase(index, playing && !reduced);
-        if (playing && !reduced) caption.animate(
+        if (playing && !reduced) caption.children[index].animate(
           [{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],
           {duration:300,easing:'ease-out'}
         );
+        steps.forEach((_,i)=>{ caption.children[i].style.visibility = i===index ? 'visible' : 'hidden'; });
         beats.forEach((b,i)=>{
-          caption.children[i].style.visibility = i===index ? 'visible' : 'hidden';
-          if (i===index) b.setAttribute('aria-current','step');
+          // The last feedback step returns to the Observe control.
+          if (i===index % beats.length) b.setAttribute('aria-current','step');
           else b.removeAttribute('aria-current');
-          b.style.setProperty('--played',i<index ? 1 : 0);
+          if (!loop) b.style.setProperty('--played',i<index ? 1 : 0);
         });
       }
-      const progress = (time-start)/(end(index)-start);
-      beats[index].style.setProperty('--played',progress);
-      if (video) {
-        // Observations and final feedback travel up. Motion targets travel down.
-        const up = index === 0 || (index === 2 && progress > .74);
-        const phase = (time * .75) % 1;
-        if (!reduced) figure.style.setProperty('--signal',18 - (up ? 1-phase : phase)*103);
-      } else {
-        view.c.clearRect(0,0,view.w,288);
-        draw(view,time,index);
-      }
+      if (!loop) beats[index].style.setProperty('--played',(time-start)/(end(index)-start));
+      view.c.clearRect(0,0,view.w,288);
+      draw(view,time,index);
     }
     function tick(now) {
-      if (video) time = video.currentTime;
-      else if (last !== undefined) time = (time+Math.min((now-last)/1000,.1))%duration;
+      if (last !== undefined) time += Math.min((now-last)/1000,.1);
       last = now;
+      if (loop && time>=duration) {
+        time = duration;
+        paint();
+        playFrom = 0;
+        setPlaying(false);
+        return;
+      }
+      time %= duration;
       paint();
       frame = requestAnimationFrame(tick);
     }
@@ -593,19 +676,11 @@
       cancelAnimationFrame(frame);
       if (visible && playing && !document.hidden && !document.querySelector('dialog[open]')) {
         last = undefined;
-        if (video) video.play().catch(error => {
-          if (error.name !== 'AbortError') setPlaying(false);
-        });
         frame = requestAnimationFrame(tick);
-      } else if (video) video.pause();
+      }
     }
     function seek(t) {
       time = t;
-      if (video) {
-        // A step can be selected before a paused video has loaded its metadata.
-        if (!video.readyState) video.preload = 'auto';
-        video.currentTime = t;
-      }
       paint();
     }
     function setPlaying(value) {
@@ -623,27 +698,25 @@
     };
     beats.forEach((beat,index)=>{
       beat.onclick = ()=>{
+        if (loop && !reduced) {
+          playFrom = null;
+          seek(steps[index][0]);
+          if (!playing) setPlaying(true);
+          return;
+        }
         // A paused step shows its outcome, so the sequence also works without motion.
         seek(playing ? steps[index][0] : end(index)-.35);
         playFrom = playing ? null : steps[index][0];
       };
     });
     setPlaying(playing);
-    if (video) {
-      video.onended = () => {
-        time = duration;
-        paint();
-        playFrom = 0;
-        setPlaying(false);
-      };
+    function resize() {
+      view = drawing(canvas);
+      if (loop) view.nodes = loopBounds(canvas,beats);
       paint();
-    } else {
-      new ResizeObserver(()=>{
-        view = drawing(canvas);
-        paint();
-      }).observe(canvas);
     }
-    const threshold = video ? .35 : .6;
+    new ResizeObserver(resize).observe(canvas);
+    const threshold = loop ? .35 : .6;
     new IntersectionObserver(([entry])=>{
       visible = entry.intersectionRatio>=threshold;
       sync();
@@ -651,7 +724,7 @@
     document.addEventListener('visibilitychange',sync);
     const observer = new MutationObserver(sync);
     document.querySelectorAll('dialog').forEach(el=>observer.observe(el,{attributeFilter:['open']}));
-    document.fonts.ready.then(paint);
+    document.fonts.ready.then(resize);
   }
   document.querySelectorAll('.method-demo').forEach(setup);
 })();

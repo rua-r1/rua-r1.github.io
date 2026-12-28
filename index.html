@@ -9,13 +9,13 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=simulation-radar-1">
+  <link rel="stylesheet" href="style.css?v=harness-loop-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-dissolve-1"></script>
   <script defer src="site.js?v=simulation-radar-1"></script>
   <script defer src="radar.js?v=1"></script>
-  <script defer src="method.js?v=dagpo-stages-1"></script>
+  <script defer src="method.js?v=harness-loop-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
 </head>
@@ -312,29 +312,13 @@
               <p>RUA-Harness gives the policy a common way to see and act across simulators. It maps a point in a camera image into <strong>a shared 3D coordinate system</strong> so the policy can guide the robot to that position.</p>
               <p>To pick up a block, the policy can group the approach, grasp and lift into one sequence. It then checks how far the gripper closed to see whether it missed the block.</p>
             </div>
-            <figure class="method-demo" data-scene="harness" data-phase="1" aria-label="RUA-Harness perception and action tools across three simulators">
-              <div class="harness-map">
-                <div class="policy-node"><img src="assets/infinity.png" alt="">RUA-R1 policy</div>
-                <div class="tool-node"><b>RUA-Harness</b><span>Locate in 3D</span></div>
-                <svg class="tool-bus" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
-                  <g id="sim-paths">
-                    <path pathLength="100" d="M300 0 C300 30 100 10 100 40"/>
-                    <path pathLength="100" d="M300 0 V40"/>
-                    <path pathLength="100" d="M300 0 C300 30 500 10 500 40"/>
-                  </g>
-                  <use href="#sim-paths"/>
-                </svg>
-                <!-- Time-aligned excerpts from libero-03, robotwin-06 and robopaint-04. -->
-                <div class="sim-films">
-                  <video muted playsinline preload="none" poster="media/harness/tools.webp" src="media/harness/simulators.mp4"
-                    aria-label="Three simulation excerpts. A single gripper places a bottle in a basket, two arms stack blocks and a brush paints a rainbow."></video>
-                  <span class="tool-sights" aria-hidden="true"><i></i><i></i><i></i></span>
-                </div>
-                <div class="sim-labels">
-                  <div><b>LIBERO</b><span>66, 25, 30</span></div>
-                  <div><b>RoboTwin 2.0</b><span>35, 0, 12</span></div>
-                  <div><b>ArkPaint</b><span>38, −21, 16</span></div>
-                </div>
+            <figure class="method-demo" data-scene="harness" aria-label="RUA-Harness feedback loop">
+              <div class="harness-loop">
+                <button class="harness-node" type="button"><b>Observe</b><span>Camera &amp; gripper state</span></button>
+                <button class="harness-node" type="button"><b>Locate</b><span>Find the block in 3D</span></button>
+                <button class="harness-node" type="button"><b>Act</b><span>Grasp and lift</span></button>
+                <div class="harness-center"><img src="assets/infinity.png" alt="">RUA-Harness</div>
+                <canvas aria-hidden="true"></canvas>
               </div>
             </figure>
           </article>
