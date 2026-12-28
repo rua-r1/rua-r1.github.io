@@ -340,7 +340,7 @@
           <article id="dagpo" aria-labelledby="train-title">
             <div id="training">
               <div class="meta">02 &nbsp; / &nbsp; DAGPO</div>
-              <h3 id="train-title">How we handle policy lag</h3>
+              <h3 id="train-title">How we train</h3>
               <p>To avoid waiting for the slowest simulator, we let long trials span multiple policy updates. Applying standard GRPO’s single probability ratio here would mix earlier policy drift with the current update.</p>
               <p>DAGPO uses a policy snapshot frozen at the start of each update to compute two ratios per token. The <strong>lag ratio</strong> measures drift from generation to the snapshot and determines the token’s weight. We clip the <strong>update ratio</strong> separately because it measures only changes since the snapshot.</p>
             </div>
