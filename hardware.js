@@ -223,7 +223,7 @@
     stops[index].scrollIntoView({block: 'start', behavior: 'instant'});
   }
 
-  async function selectCategory(index, alignOnDisplay = false) {
+  async function selectCategory(index, fromWheel = false) {
     if (index === requested) return;
     requested = index;
     endDrag();
@@ -237,17 +237,17 @@
     const visible = bounds.bottom > 0 && bounds.top < innerHeight;
     if (recording.isConnected) recording.pause();
     if (previous && visible) {
-      // Keep the current frame until the next posters are decoded. Rapid swipes only
-      // commit their latest destination, without cutting short an active dissolve.
-      await Promise.allSettled([dissolve?.finished, ...incoming.map(({image}) => {
-        image.loading = 'eager';
-        return image.decode();
-      })]);
+      // Start every poster together, but don't let side previews hold up a wheel step.
+      const center = incoming[selectedTasks[index]];
+      if (fromWheel) center.image.fetchPriority = 'high';
+      for (const {image} of incoming) image.loading = 'eager';
+      const required = fromWheel ? [center] : incoming;
+      await Promise.allSettled([dissolve?.finished, ...required.map(({image}) => image.decode())]);
       if (requested !== index || previous !== deck.lastElementChild) return;
     }
 
-    // A wheel step moves the page only once its posters are ready to display.
-    if (alignOnDisplay) alignStop(index);
+    // Keep page progress in sync with the new center frame.
+    if (fromWheel) alignStop(index);
     if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
     const direction = Math.sign(category - index);
     category = index;
@@ -268,19 +268,20 @@
     if (!visible || reduced) return retire();
 
     // Fade only the new layer over an opaque frame. The page never shows through.
-    const timing = {duration: 340, easing: 'cubic-bezier(.32,0,.24,1)'};
+    const pace = fromWheel ? .5 : 1;
+    const timing = {duration: 340 * pace, easing: 'cubic-bezier(.32,0,.24,1)'};
     dissolve = layer.animate({opacity: [0, 1]}, timing);
     dissolve.finished.then(retire, retire);
     // Move both poster layers together so the spring never exposes the old frame's edges.
     const travel = direction * Math.min(12, deck.clientHeight * .04);
-    const spring = [0, 1, -.3, .07, 0];
+    const spring = [0, 1, -.3, .07, 0].map(k => k * pace);
     const beats = {offset: [0, .24, .54, .79, 1], easing: 'ease-in-out'};
     rebound = deck.animate({...beats, transform: spring.map(k =>
       `translateY(${travel * k}px) scale(${1 - .009 * k})`
-    )}, 520);
+    )}, 520 * pace);
     for (const label of [categoryTitle, panel.querySelector('.robot-task-info')]) {
       label.animate({opacity: [.68, 1]}, timing);
-      label.animate({...beats, transform: spring.map(k => `translateY(${travel * .65 * k}px)`)}, 520);
+      label.animate({...beats, transform: spring.map(k => `translateY(${travel * .65 * k}px)`)}, 520 * pace);
     }
   }
 
@@ -347,7 +348,7 @@
   previousTask.onclick = () => stepTask(-1);
   nextTask.onclick = () => stepTask(1);
 
-  // Snap one vertical wheel gesture while the stage is pinned. A fresh gesture at either end exits normally.
+  // Keep scrolling through the gallery, but require a fresh gesture to leave either end.
   let lastWheel = 0, wheelDirection = 0, wheelDistance = 0, stepped = false;
   $('#hardware').addEventListener('wheel', event => {
     if (event.ctrlKey || event.shiftKey || document.fullscreenElement || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
@@ -355,24 +356,30 @@
     const top = pinTop();
     if (bounds.top > top + 2 || bounds.bottom < top + stage.offsetHeight - 2) return;
     const now = performance.now(), direction = Math.sign(event.deltaY);
-    if (direction !== wheelDirection || now - lastWheel > 160) {
+    if (direction !== wheelDirection || now - lastWheel > 110) {
       wheelDirection = direction;
       wheelDistance = 0;
       stepped = false;
     }
     lastWheel = now;
-    // Discard the whole gesture, including its momentum at the first and last stops.
     if (requested !== category || dissolve?.playState === 'running' || rebound?.playState === 'running') {
+      event.preventDefault();
+      wheelDistance = 0;
       stepped = true;
+      return;
     }
-    const next = requested + direction;
-    if (!stepped && (next < 0 || next >= skills.length)) return;
+    const next = category + direction;
+    if (next < 0 || next >= skills.length) {
+      if (stepped) event.preventDefault();
+      return;
+    }
     event.preventDefault();
-    if (stepped) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+    // A small stroke starts a step. Sustained scrolling can advance again after the animation.
     wheelDistance += Math.abs(event.deltaY) * unit;
-    if (wheelDistance >= 24) {
+    if (wheelDistance >= (stepped ? 80 : 18)) {
       stepped = true;
+      wheelDistance = 0;
       selectCategory(next, true);
     }
   }, {passive: false});
