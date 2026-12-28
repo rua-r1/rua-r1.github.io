@@ -138,7 +138,7 @@
   const selectedTasks = skills.map(() => 0);
   let category = -1, requested = -1;
   let cards = [];
-  let dissolve;
+  let dissolve, rebound;
   let touchStart, swiped = false;
 
   function endDrag() {
@@ -219,7 +219,11 @@
     });
   }
 
-  async function selectCategory(index) {
+  function alignStop(index) {
+    stops[index].scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+
+  async function selectCategory(index, alignOnDisplay = false) {
     if (index === requested) return;
     requested = index;
     endDrag();
@@ -242,6 +246,8 @@
       if (requested !== index || previous !== deck.lastElementChild) return;
     }
 
+    // A wheel step moves the page only once its posters are ready to display.
+    if (alignOnDisplay) alignStop(index);
     if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
     const direction = Math.sign(category - index);
     category = index;
@@ -269,7 +275,7 @@
     const travel = direction * Math.min(12, deck.clientHeight * .04);
     const spring = [0, 1, -.3, .07, 0];
     const beats = {offset: [0, .24, .54, .79, 1], easing: 'ease-in-out'};
-    deck.animate({...beats, transform: spring.map(k =>
+    rebound = deck.animate({...beats, transform: spring.map(k =>
       `translateY(${travel * k}px) scale(${1 - .009 * k})`
     )}, 520);
     for (const label of [categoryTitle, panel.querySelector('.robot-task-info')]) {
@@ -291,7 +297,7 @@
     stopHeight = height;
     if (resized && pinned && requested >= 0) {
       // Reflow changes the spacing of the stops. Keep the category the visitor chose.
-      stops[requested].scrollIntoView({block: 'start', behavior: 'instant'});
+      alignStop(requested);
       return;
     }
     const bounds = gallery.getBoundingClientRect(), top = pinTop();
@@ -316,7 +322,7 @@
       stops[index].scrollIntoView({block: 'start', behavior: 'smooth'});
       return;
     }
-    stops[index].scrollIntoView({block: 'start', behavior: 'instant'});
+    alignStop(index);
     selectCategory(index);
   }
 
@@ -355,6 +361,10 @@
       stepped = false;
     }
     lastWheel = now;
+    // Discard the whole gesture, including its momentum at the first and last stops.
+    if (requested !== category || dissolve?.playState === 'running' || rebound?.playState === 'running') {
+      stepped = true;
+    }
     const next = requested + direction;
     if (!stepped && (next < 0 || next >= skills.length)) return;
     event.preventDefault();
@@ -363,7 +373,7 @@
     wheelDistance += Math.abs(event.deltaY) * unit;
     if (wheelDistance >= 24) {
       stepped = true;
-      goToCategory(next);
+      selectCategory(next, true);
     }
   }, {passive: false});
 
