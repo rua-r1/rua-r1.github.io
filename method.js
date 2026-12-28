@@ -473,9 +473,9 @@
 
   const scenes = {
     harness: { duration:15.1, steps:[
-      [0, 'Observe', 'RUA-R1 starts with camera views. It can request a fresh image without moving the robot.'],
-      [4, 'Locate', 'The rings mark the grippers and brush tip. Motion targets use the same axes in centimeters, relative to the arm base or the midpoint between two bases.'],
-      [9, 'Act', 'One call can combine move_to and set_gripper commands. Each simulator reports the outcome.']
+      [0, 'Observe', 'The policy can take another look at the scene while the robot stays still.'],
+      [4, 'Locate', 'The rings mark the grippers and brush tip. The numbers give target positions in centimeters from the arm base, or from the midpoint between the bases on a two-arm robot.'],
+      [9, 'Act', 'The policy can group several movements into one sequence. Each simulator reports the outcome so the policy can choose its next move.']
     ]},
     dagpo: { draw:dagpo, duration:24, poster:14.8, steps:[
       [0, 'Rollouts', 'In this example, v1 issues the grasp command. Faster trials advance the policy to v3 before the red cube lifts.'],
@@ -495,9 +495,9 @@
     const tool = figure.querySelector('.tool-node span');
     const details = [...figure.querySelectorAll('.sim-labels span')];
     const labels = [
-      ['view_env', 'Single arm', 'Dual arms', 'Paintbrush'],
+      ['View the scene', 'Single arm', 'Dual arms', 'Paintbrush'],
       [tool.textContent, ...details.map(el => el.textContent)],
-      ['execute_actions', 'Place a bottle', 'Stack blocks', 'Paint a rainbow']
+      ['Move the robot', 'Place a bottle', 'Stack blocks', 'Paint a rainbow']
     ];
     return (index, animate) => {
       figure.dataset.phase = index;

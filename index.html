@@ -14,7 +14,7 @@
   <script defer src="shared.js?v=real-robot-trials-1"></script>
   <script defer src="hardware.js?v=overview-configs-1"></script>
   <script defer src="site.js?v=real-robot-trials-1"></script>
-  <script defer src="method.js?v=sim-nine-1"></script>
+  <script defer src="method.js?v=harness-copy-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
   <script defer src="arm.js?v=yellow-block-1"></script>
 </head>
@@ -301,13 +301,13 @@
             <div>
               <div class="meta">01 &nbsp; / &nbsp; RUA-Harness</div>
               <h3>One set of tools across simulators</h3>
-              <p>RUA-Harness gives the policy <strong>a shared 3D coordinate system</strong> and a common interface for the tools available in each simulator. Each turn, the policy calls one tool. It can refresh the camera view with <code>view_env</code>, locate an object with <code>segment</code> or map a pixel to a 3D point with <code>back_project</code>.</p>
-              <p>To pick up a block, the policy can group four actions in one <code>execute_actions</code> call. The arm approaches, descends, closes the gripper and lifts. The policy checks the gripper opening to detect a missed grasp.</p>
+              <p>RUA-Harness gives the policy a common way to see and act across simulators. It maps a point in a camera image into <strong>a shared 3D coordinate system</strong> so the policy can guide the robot to that position.</p>
+              <p>To pick up a block, the policy can group the approach, grasp and lift into one sequence. It then checks how far the gripper closed to see whether it missed the block.</p>
             </div>
             <figure class="method-demo" data-scene="harness" data-phase="1" aria-label="RUA-Harness perception and action tools across three simulators">
               <div class="harness-map">
                 <div class="policy-node"><img src="assets/infinity.png" alt="">RUA-R1 policy</div>
-                <div class="tool-node"><b>RUA-Harness</b><span>segment or back_project</span></div>
+                <div class="tool-node"><b>RUA-Harness</b><span>Locate in 3D</span></div>
                 <svg class="tool-bus" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
                   <g id="sim-paths">
                     <path pathLength="100" d="M300 0 C300 30 100 10 100 40"/>
