@@ -303,7 +303,6 @@
               <h3>One set of tools across simulators</h3>
               <p>RUA-Harness gives the policy <strong>a shared 3D coordinate system</strong> and a common interface for the tools available in each simulator. Each turn, the policy calls one tool. It can refresh the camera view with <code>view_env</code>, locate an object with <code>segment</code> or map a pixel to a 3D point with <code>back_project</code>.</p>
               <p>To pick up a block, the policy can group four actions in one <code>execute_actions</code> call. The arm approaches, descends, closes the gripper and lifts. The policy checks the gripper opening to detect a missed grasp.</p>
-              <p class="method-fact">Before RL, Qwen3.8 (27B) averaged <strong>3.6 points</strong> across nine benchmarks with direct end-effector control and <strong>19.7</strong> with RUA-Harness.</p>
             </div>
             <figure class="method-demo" data-scene="harness" data-phase="1" aria-label="RUA-Harness perception and action tools across three simulators">
               <div class="harness-map">
