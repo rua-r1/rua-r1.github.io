@@ -2027,8 +2027,15 @@ h3 { font-size: 22px }
 :is(.btn, .round):where(:not(.hero *)):active { transform: none }
 figcaption { line-height: 1.55 }
 
-/* The question spans the page above the motivation, method and results. */
-.overview-copy { display: grid; gap: 14px; margin-top: clamp(16px,1.65vw,24px) }
+/* Center the question above a narrower reading column. */
+.overview-lead .label { justify-content: center }
+.overview-lead h2 { text-align: center }
+.overview-copy {
+  display: grid;
+  gap: 14px;
+  max-width: 58rem;
+  margin: clamp(16px,1.65vw,24px) auto 0;
+}
 .overview-copy .intro { margin: 0; max-width: none; font-size: clamp(16px,1.2vw,18px); line-height: 1.6 }
 .config-hint { position: relative; display: inline-block }
 .config-hint button {
