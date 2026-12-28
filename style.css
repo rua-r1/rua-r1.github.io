@@ -192,8 +192,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   container-type: inline-size; scroll-margin-top: 12px;
   display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 20px;
 }
-.case-story { grid-column: 1/-1; margin-top: 10px; font-size: clamp(15px,1.45cqw,17px); color: var(--muted); line-height: 1.6; text-wrap: pretty }
-.case-story strong { color: var(--accent); font-weight: 620 }
+.case-story { grid-column: 1/-1; margin-top: 10px }
 .preview-stage {
   grid-column: 1/-1; display: grid; grid-template-columns: minmax(0,42fr) minmax(0,54fr); gap: 4%; align-items: center;
   margin-top: clamp(20px,2.5cqw,30px); --preview-height: 35cqw; --control-gap: 14px;
@@ -238,9 +237,8 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #motion { color: var(--accent); border: none }
 #motion svg { width: 14px; height: 14px }
 @media (width < 720px) {
-  #showcase { grid-template-columns: minmax(0,1fr); text-align: center; scroll-margin-top: 0 }
+  #showcase { grid-template-columns: minmax(0,1fr); scroll-margin-top: 0 }
   #showcase-title { text-wrap: balance }
-  .case-story { max-width: 35em; margin: 9px auto 0; text-wrap: balance; font-size: 14px; line-height: 1.5 }
   .preview-stage { grid-template-columns: 1fr; gap: 12px; width: min(100%,480px); margin: 12px auto 0; --control-gap: 8px }
   #cube { width: 100%; height: clamp(200px,min(74cqw,32svh),300px); margin-bottom: 30px }
   #cube-hint { top: 100%; line-height: 30px; font-size: 12px }
@@ -474,24 +472,21 @@ body:has(#intro[open]) > :is(header, main, footer, .skip) { visibility: hidden }
 }
 h2 { color: var(--accent); font-size: clamp(40px,4vw,66px); letter-spacing: -.022em }
 h3 { font-size: 25px; letter-spacing: -.022em }
-.intro, .pillars p, .events p, #instruction { color: var(--muted); line-height: 1.7; text-wrap: pretty }
-.intro { margin-top: 18px; max-width: 760px; font-size: clamp(16px,1.3vw,19px); text-wrap: pretty }
+.events p, #instruction { color: var(--muted); line-height: 1.7; text-wrap: pretty }
 /* Each method pairs its explanation with one demonstration. */
 .pillars { margin-top: clamp(28px,3vw,44px) }
 .pillars > article {
-  display: grid; grid-template-columns: 34% minmax(0,1fr); gap: clamp(22px,2.5vw,36px) 6%; align-items: center;
+  display: grid; grid-template-columns: 34% minmax(0,1fr); gap: clamp(22px,2.5vw,36px) 6%; align-items: start;
   padding-top: clamp(26px,3vw,42px); border-top: 1px solid var(--line); scroll-margin-top: 5px;
 }
 .pillars > article + article { margin-top: clamp(30px,3.4vw,50px) }
-.pillars > article > div > .meta { color: var(--accent); font-size: 13px; letter-spacing: .04em; text-transform: none }
-.pillars h3 { font-size: clamp(25px,2.35vw,35px); margin: 12px 0 15px }
-.pillars p { font-size: clamp(15px,1.13vw,17px); line-height: 1.62 }
-.pillars strong { font-weight: 620; color: var(--dark) }
+.pillars > article > div > .meta { color: inherit; font-size: 13px; letter-spacing: .04em; text-transform: none }
+.pillars h3 { margin: 12px 0 15px }
 .method-features { display: grid; gap: clamp(14px,1.25vw,21px); margin: 0 }
-.method-features dt { font-weight: 640; font-size: clamp(16px,1.2vw,18px); color: var(--dark); line-height: 1.35; text-wrap: balance }
-.method-features dd { margin: 5px 0 0; color: var(--muted); font-size: clamp(15px,1.13vw,17px); line-height: 1.53; text-wrap: pretty }
+.method-features dt { font-weight: 700; line-height: 1.35; text-wrap: balance }
+.method-features dd { margin: 4px 0 0 }
+.method-features code, .method-demo figcaption code { font: inherit }
 .method-features > .in-view { position: relative }
-.method-features > .in-view dt { color: var(--accent) }
 .method-features > .in-view::before {
   content: ""; position: absolute; left: clamp(-14px,-1.2vw,-9px); top: .13em;
   height: 1.1em; width: 3px; border-radius: 2px; background: var(--accent);
@@ -507,8 +502,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 .method-demo figcaption {
   display: grid; align-content: center; margin: 0; padding: 0 4% 12px;
-  min-height: 3.7em; font-size: clamp(13px,2.3cqw,16px); font-weight: 520;
-  text-align: center; text-wrap: balance; color: var(--ink); line-height: 1.4;
+  min-height: 3.7em; text-align: start; text-wrap: pretty;
 }
 /* Keep the tallest caption's space when a task or step changes. */
 .method-demo figcaption > span { grid-area: 1/1; align-self: center }
@@ -545,12 +539,12 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 .harness-center img { width: 1.6em; height: 1.6em; object-fit: contain }
 #rua-harness figcaption {
-  grid-template-columns: auto 1fr; gap: 0 clamp(9px,2.4cqw,16px); align-items: center;
+  grid-template-columns: minmax(0,1fr) auto; gap: 0 clamp(9px,2.4cqw,16px); align-items: center;
   padding: 11px 4%; border-top: 1px solid var(--line); text-align: left; text-wrap: pretty;
-  background: #fcfafd; color: var(--muted); font-size: clamp(13px,2.15cqw,15px); font-weight: 480;
+  background: #fcfafd;
 }
-#rua-harness figcaption > span { grid-area: 1 / 2 }
-#rua-harness figcaption .round { grid-area: 1 / 1; width: 34px; height: 34px; color: var(--accent) }
+#rua-harness figcaption > span { grid-area: 1 / 1 }
+#rua-harness figcaption .round { grid-area: 1 / 2; width: 34px; height: 34px; color: var(--accent) }
 #rua-harness figcaption svg { width: 16px; height: 16px }
 .harness-legend { display: grid; grid-template-columns: repeat(4,max-content); gap: 5px 1.65em; font-size: clamp(11px,2cqw,14px) }
 @container (max-width: 450px) {
@@ -562,7 +556,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .harness-moves span[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: .24em; text-decoration-thickness: 2px }
 .harness-moves i { flex: 1; max-width: 48px; height: 1px; background: #cbb6d0; position: relative }
 .harness-moves i::after { content: ""; position: absolute; top: -2px; right: 0; width: 4px; height: 4px; border: solid #b299b8; border-width: 1px 1px 0 0; transform: rotate(45deg) }
-.harness-guard { display: flex; align-items: start; gap: .4em; margin-top: .55em; font-size: clamp(12px,2.04cqw,14px) }
+.harness-guard { display: flex; align-items: start; gap: .4em; margin-top: .55em }
 .harness-guard svg { margin-top: .07em; color: #ad5a09 }
 .method-controls {
   display: flex; align-items: center; gap: clamp(6px,2cqw,16px); padding: 9px 3%;
@@ -595,15 +589,12 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 
 /* Same model order and camera views for each grasp comparison. */
-.grasp-lead .intro { max-width: 54em; margin-top: 14px; font-size: clamp(16px,1.2vw,18px) }
-.grasp-lead .intro strong { color: var(--accent); font-weight: 620 }
 .grasp-study {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
   margin-top: clamp(24px,3vw,42px); gap: clamp(28px,3.6vw,52px);
 }
 .grasp-task { display: grid; grid-template-rows: auto 1fr auto; border-top: 1px solid var(--line); padding-top: 18px }
-.grasp-task h3 { font-size: clamp(19px,1.65vw,23px) }
-.grasp-task p { margin: 8px 0 16px; font-size: 15px; text-wrap: pretty }
+.grasp-task p { margin: 8px 0 16px }
 .grasp-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(9px,1vw,14px) }
 .grasp-pair figure {
   display: flex; flex-direction: column;
@@ -613,11 +604,10 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 }
 .grasp-pair figure:last-child { --guide: var(--accent) }
 .grasp-pair figcaption {
-  margin-bottom: auto; padding-bottom: 10px; color: var(--ink);
-  font-size: clamp(16px,1.45vw,18px); font-weight: 680; line-height: 1.32; letter-spacing: -.015em;
+  margin-bottom: auto; padding-bottom: 10px;
+  font-size: var(--body-size); font-weight: 700; line-height: 1.32; letter-spacing: -.015em;
 }
-.grasp-pair figure:last-child figcaption { color: var(--accent) }
-.grasp-pair figcaption span { display: block; margin-top: 2px; font-size: clamp(13px,4vw,15px); font-weight: 550 }
+.grasp-pair figcaption span { display: block; margin-top: 2px }
 .grasp-overview {
   position: relative; margin-bottom: var(--detail-gap);
   --roi-left: calc(100% * var(--crop-x) / 1920);
@@ -654,7 +644,6 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .grasp-detail canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 @media (max-width: 810px) {
   .grasp-study { grid-template-columns: 1fr }
-  .grasp-task p { font-size: 14px }
 }
 
 .model { white-space: nowrap }
@@ -673,8 +662,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
   #results { padding-top: clamp(58px,5vw,82px) }
 }
 /* Keep the formatted citation separate from the text copied to the clipboard. */
-#citation h2 { max-width: 980px; font-size: var(--chapter-size); line-height: 1.22; text-wrap: pretty; letter-spacing: -.022em }
-#bib a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
+#bib a { color: inherit; text-decoration: underline; text-underline-offset: 3px }
 .cite-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px }
 #copy { height: 40px; min-width: 140px; padding: 0 16px; font-size: 14px; color: var(--accent) }
 #copy svg { width: 16px }
@@ -765,7 +753,6 @@ figcaption { margin-top: 8px; font-size: 13px }
 .gallery-note a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line) }
 .gallery-note a:hover { text-decoration-color: currentColor }
 .overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px) }
-.overview-lead .intro strong, #results .intro strong, .sub-lead .intro strong { color: var(--accent); font-weight: 620 }
 #results .intro strong { font-variant-numeric: tabular-nums }
 #figure-1 .expand { padding: clamp(8px,1vw,16px); box-shadow: 0 7px 23px #46005808 }
 .overview-map { display: block; position: relative }
@@ -825,13 +812,7 @@ figcaption { margin-top: 8px; font-size: 13px }
   border-top: 1px solid var(--line);
   margin-top: clamp(35px,4.6vw,64px); padding-top: clamp(30px,4vw,54px);
 }
-.trials-heading h3, .sub-lead h3, #showcase-title {
-  font-size: var(--section-size); line-height: 1.18; letter-spacing: -.022em; color: var(--dark);
-}
-#inference .intro strong, .analysis-grid strong { color: var(--accent); font-weight: 640 }
-.analysis-grid figcaption {
-  font: 400 14px/1.55 Inter,sans-serif; color: var(--muted); margin-top: 18px; text-wrap: pretty; text-align: left;
-}
+.analysis-grid figcaption { margin-top: 18px }
 .bar-list { display: grid; gap: 11px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4 }
 .bar-list > div { display: grid; grid-template-columns: 7.4em 1fr 4.25em; align-items: center; gap: .65em }
 .bar-list dt { white-space: nowrap }
@@ -854,7 +835,6 @@ figcaption { margin-top: 8px; font-size: 13px }
 @media (min-width: 941px) {
   .analysis-grid > figure { display: grid; grid-row: span 3; grid-template-rows: subgrid }
 }
-.analysis-grid h3 { font: 600 clamp(18px,1.55vw,23px)/1.28 var(--display); letter-spacing: -.02em }
 .token-stacks {
   --px-per-k: clamp(2.5px,.21vw,3px);
   --chip-step: calc(3 * var(--px-per-k));
@@ -960,7 +940,7 @@ figcaption { margin-top: 8px; font-size: 13px }
 }
 .table-link svg { width: 16px; height: 16px }
 .table-link:hover { text-decoration: underline; text-underline-offset: 3px }
-.study-lead .table-link, #method button.table-link { margin-top: 7px }
+#method button.table-link { margin-top: 7px }
 .view-switch {
   display: flex; gap: clamp(12px,2vw,26px); border-bottom: 1px solid var(--line);
   color: var(--muted); font-size: 14px; font-weight: 540; line-height: 1.3;
@@ -998,8 +978,8 @@ figcaption { margin-top: 8px; font-size: 13px }
   content: "↔  Scroll for more columns"; display: block; position: sticky; left: 0;
   font-size: 12px; font-weight: 500; padding: 5px 10px; color: var(--muted); text-align: right;
 }
-.data-view h4 { margin-bottom: 12px; color: var(--ink); font: 590 17px/1.4 var(--display); letter-spacing: -.015em }
-.data-view p { color: var(--muted); margin-top: 12px; font-size: 14px; text-wrap: pretty }
+.data-view h4 { margin-bottom: 12px }
+.data-view p { margin-top: 12px }
 .data-scroll { container-type: inline-size }
 /* Keep captions readable while the data columns scroll horizontally. */
 table caption { caption-side: bottom; text-align: left; white-space: normal; background: var(--panel); border-top: 1px solid var(--line) }
@@ -1030,8 +1010,6 @@ table caption span {
   .data-view:has(> .view-switch) { --inset: 4dvh }
   .data-view .viewer-head { padding-block: 12px }
   .data-view > div[id], .data-view > .data-scroll { margin-top: 15px }
-  .data-view h4 { font-size: 15px }
-  .data-view p, .data-view caption span { font-size: 13px }
   .data-view table:not(.platforms) tr > :first-child { white-space: normal; max-width: 110px; min-width: 83px }
   .data-view .data-scroll .platforms tr > :first-child { width: 108px }
   .data-scroll :is(th,td) { font-size: 12px; padding: 8px 9px }
@@ -1040,7 +1018,6 @@ table caption span {
 .test-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 20px }
 .test-heading .study-link { padding: 0 }
 /* Simulation benchmark comparison */
-.simulation-lead .intro { max-width: none; margin-top: 12px }
 /* Pin model names while the score columns scroll on narrow screens. */
 .results-table { margin-top: 30px; scroll-margin-top: 20px }
 .table-tools, .column-controls { display: flex; align-items: center; gap: 8px }
@@ -1072,8 +1049,6 @@ table caption span {
 .results-table .variant { white-space: nowrap }
 .results-table :is([data-model="bare"],[data-model="base"]) .variant { display: block }
 .results-table sup { line-height: 0; vertical-align: .35em; margin-left: 1px }
-.results-table p { font-size: 13px; color: var(--muted); text-wrap: pretty }
-#table-notes b { color: var(--accent) }
 @container (max-width: 1110px) {
   .results-table table { --name: 152px }
   .results-table th:first-child { padding-inline: 10px }
@@ -1094,26 +1069,16 @@ table caption span {
 }
 @media (max-width: 840px) {
   .results-table { margin-top: 20px }
-  .results-table p { font-size: 12px }
   .table-tools { margin-bottom: 13px }
 }
 
 /* Section headings */
 #hardware { padding-block: clamp(46px,7vh,88px) }
-@media (min-width: 960px) {
-  .study-lead { display: grid; grid-template-columns: 43% 1fr; align-items: center; gap: 6% }
-  .study-lead .intro { margin-top: 0; font-size: clamp(16px,1.2vw,18px); line-height: 1.6 }
-  .study-lead h2 { font-size: clamp(40px,3.7vw,54px) }
-}
 @media (min-width: 960px) and (max-height: 830px) {
   #hardware { padding-block: 32px 44px }
-  .study-lead h2 { font-size: clamp(38px,3.3vw,46px) }
-  .study-lead .intro { font-size: 16px }
 }
 
 /* Real-robot recordings on the project page. */
-.hardware-lead { text-align: left; text-wrap: balance }
-.hardware-lead .intro { max-width: none; margin-top: 10px; text-wrap: balance }
 /* The pinned gallery follows ordinary page scroll positions, including category bookmarks. */
 .robot-gallery { --stage-height: calc(100svh - var(--bar)); display: grid; grid-template-columns: minmax(0,1fr); margin-top: clamp(12px,2vw,26px) }
 .robot-stage, .robot-stops { grid-area: 1 / 1; min-width: 0 }
@@ -1143,7 +1108,7 @@ table caption span {
   --side-offset: min(calc(49cqw * var(--preview-scale) - var(--frame) * .38),calc(var(--frame) * .48));
   container-type: inline-size; width: 100%; display: grid; justify-items: center; gap: clamp(7px,1.25svh,14px);
 }
-#robot-category-title { text-align: center; color: var(--dark); font: 630 clamp(24px,3vw,40px)/1.14 var(--display); letter-spacing: -.035em }
+#robot-category-title { text-align: center }
 .robot-deck { width: 100%; height: calc(var(--frame) * 9 / 16); position: relative; overflow-x: clip; touch-action: pan-y pinch-zoom }
 .robot-layer { position: absolute; inset: 0; isolation: isolate; background: var(--bg) }
 .robot-card {
@@ -1173,8 +1138,7 @@ table caption span {
 .robot-recording { object-fit: contain; background: #17121c }
 .robot-caption { width: var(--frame); display: flex; align-items: center; justify-content: space-between; gap: 8px 16px }
 .robot-task-info { min-width: 0 }
-.robot-task-info h4 { margin: 0; color: var(--ink); font: 610 clamp(15px,1.55vw,21px)/1.25 var(--display); letter-spacing: -.018em }
-.robot-task-info p { margin-top: 3px; color: var(--muted); font-size: clamp(12px,1.05vw,14px); line-height: 1.4 }
+.robot-task-info p { margin-top: 3px }
 .robot-task-controls { flex: none; gap: 8px }
 .robot-task-controls .round { width: 34px; height: 34px }
 .robot-task-controls svg { width: 16px; height: 16px }
@@ -1198,16 +1162,12 @@ table caption span {
   .robot-stage { --category-space: 0px; display: grid; grid-template-columns: minmax(0,1fr); align-content: center; align-items: start }
   .robot-panel, .robot-category-controls { grid-area: 1 / 1 }
   .robot-category-controls { z-index: 1; justify-self: end; margin-right: 1vw }
-  #robot-category-title { font-size: clamp(23px,2.5vw,34px) }
 }
 @media (max-height: 540px) {
   .robot-stage, .robot-panel { gap: 4px }
   .robot-stage { --panel-space: 82px; padding-block: 3px }
-  #robot-category-title { font-size: 21px }
   .robot-caption { flex-direction: row; text-align: left; gap: 7px }
   .robot-category-controls .round, .robot-task-controls .round { width: 25px; height: 25px }
-  .robot-task-info h4 { font-size: 14px }
-  .robot-task-info p { font-size: 12px }
 }
 
 .film-play { display: flex; align-items: center; gap: 5px; position: absolute; bottom: 10px; right: 10px; color: white; background: #1a1422c9; border-radius: 6px; padding: 5px 8px; font: 500 12px/1.15 var(--mono); font-variant-numeric: tabular-nums }
@@ -1223,12 +1183,11 @@ table caption span {
 }
 
 .cycle-slot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -10px 0 10px }
-#hardware .intro strong { color: var(--accent); font-weight: 600 }
 .trial-results {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(22px,3vw,40px);
   margin-top: clamp(22px,3vw,38px); scroll-margin-top: 16px;
 }
-.trial-results h4 { margin-bottom: 12px; font: 600 clamp(17px,1.55vw,22px)/1.25 var(--display); letter-spacing: -.022em; text-wrap: balance }
+.trial-results h4 { margin-bottom: 12px }
 .trial-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(8px,1vw,14px) }
 .trial-clip { position: relative; border-radius: clamp(6px,.9vw,13px) }
 .trial-clip video { width: 100%; height: auto; aspect-ratio: 4/3; border-radius: inherit; background: var(--panel) }
@@ -1261,7 +1220,6 @@ table caption span {
 }
 #task-time { margin-top: clamp(24px,3vw,40px); scroll-margin-top: 16px; text-align: center }
 #task-time > figcaption { margin: 0 }
-#sorting-task-title { font: 600 clamp(17px,1.55vw,22px)/1.25 var(--display); letter-spacing: -.022em; text-wrap: balance }
 .task-stopwatches {
   --dial-seconds: 240; --watch-ink: #82718c; --watch-paper: #fff; --watch-rim: #d6cddc; --watch-track: #ece6ef;
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
@@ -1305,9 +1263,7 @@ table caption span {
   margin-top: clamp(20px,2vw,28px);
 }
 .transfer-grid article { display: grid; grid-row: span 3; grid-template-rows: subgrid }
-.transfer-grid h4 { font: 600 clamp(18px,1.6vw,23px)/1.3 var(--display); letter-spacing: -.02em }
-.transfer-grid p { margin: 10px 0 20px; font-size: clamp(15px,1.2vw,17px); color: var(--muted); text-wrap: pretty }
-.transfer-grid strong { color: var(--accent); font-weight: 620 }
+.transfer-grid p { margin: 10px 0 20px }
 .transfer-grid .bar-list { margin: 0; font-size: clamp(13px,1.1vw,16px) }
 .transfer-grid .bar-list > div { grid-template-columns: 9.6em 1fr 3.8em }
 .transfer-grid .bar-list > div::after { background: var(--accent) }
@@ -1501,9 +1457,36 @@ table caption span {
 #intro, .hero { --display: "Space Grotesk", Inter, sans-serif }
 :is(h1, h2, h3):where(:not(.hero *)) { line-height: 1.16 }
 h2:where(:not(.hero *)) { font-size: var(--chapter-size); font-weight: 640 }
-.chapter .study-lead h2, .chapter .overview-lead h2 { font-size: var(--chapter-size) }
 h3 { font-size: 22px }
-.chapter { padding: clamp(48px,5.2vw,80px) 0 }
+.chapter {
+  --body-size: clamp(1rem,1.2vw,1.125rem);
+  --detail-size: clamp(1.125rem,1.55vw,1.375rem);
+  --intro-gap: 14px;
+  padding: clamp(48px,5.2vw,80px) 0;
+  color: #000;
+}
+.chapter :is(h2, h3, h4) {
+  color: #000; font-family: var(--display); font-weight: 650; line-height: 1.2;
+  letter-spacing: -.022em; text-wrap: balance;
+}
+.chapter h2 { font-size: var(--chapter-size); color: var(--accent) }
+.chapter h3 { font-size: var(--section-size) }
+.chapter h4 { font-size: var(--detail-size) }
+
+/* Narrative paragraphs share a left edge with their heading, including in two-column figures. */
+.chapter :is(.intro, .case-story, .method-features, .transfer-grid p, .grasp-task p) {
+  font: 400 var(--body-size)/1.6 var(--display);
+  color: #000; text-align: start; text-wrap: pretty;
+}
+.chapter .intro { max-width: 58rem; margin: var(--intro-gap) 0 0 }
+.chapter :is(p, li, dd, figcaption) strong, .chapter .config-hint button { color: inherit; font-weight: 700 }
+.chapter :is(.method-demo figcaption, .analysis-grid figcaption, .grasp-pair figcaption span,
+             .robot-task-info p, .table-tools p, .data-view p, table caption span) {
+  color: #000; font: 400 .875rem/1.5 var(--display); letter-spacing: normal;
+}
+.chapter pre { color: inherit }
+#method-figures ol { margin: .4em 0 0; padding-inline-start: 1.4em }
+#method-figures li + li { margin-block-start: .2em }
 #method, #citation, #emergence { background: none }
 .label, .meta { font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .1em }
 .label { margin-bottom: 14px; gap: 9px }
@@ -1516,9 +1499,9 @@ figcaption { line-height: 1.55 }
   display: grid;
   gap: 14px;
   max-width: 58rem;
-  margin-top: clamp(16px,1.65vw,24px);
+  margin-top: var(--intro-gap);
 }
-.overview-copy .intro { margin: 0; max-width: none; font-size: clamp(16px,1.2vw,18px); line-height: 1.6 }
+.overview-copy .intro { margin: 0 }
 .config-hint { position: relative; display: inline-block }
 .config-hint button {
   color: var(--accent); font-weight: 620; cursor: help;
@@ -1538,15 +1521,10 @@ figcaption { line-height: 1.55 }
 #robot-setups.below { inset: calc(100% + 8px) 0 auto }
 #robot-setups.below::before { top: -5px }
 #robot-setups.below::after { inset: auto 0 100% }
-@media (min-width: 960px) {
-  .chapter .overview-lead h2 { font-size: clamp(1.5rem,2.5vw,2.0625rem) }
-  .study-lead { align-items: start }
-}
 
 /* Media. Flat frames, hairline borders and no depth effects. */
 #figure-1 .expand, .method-demo { box-shadow: none }
 .method-demo { border-radius: 12px }
-.pillars h3 { font-size: clamp(21px,1.8vw,26px) }
 .stat { font-size: clamp(46px,4.6vw,66px) }
 
 @media (prefers-reduced-motion: reduce) {
