@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=gallery-dissolve-1">
+  <link rel="stylesheet" href="style.css?v=task-time-alignment-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-dissolve-1"></script>
@@ -689,15 +689,15 @@
           <p class="intro">We timed the sorting task on the single-arm Franka FR3, including both model inference and robot motion. Each of the three models completed all three trials.</p>
         </div>
         <div class="trial-gallery">
-          <div class="cycle-slot">
-            <div class="trial-steps" role="group" aria-label="Select a stage of the sorting task">
-              <button>Start</button>
-              <button>In progress</button>
-              <button aria-pressed="true">Finish</button>
-            </div>
-          </div>
           <div class="trial-results">
             <figure id="task-time">
+              <div class="cycle-slot">
+                <div class="trial-steps" role="group" aria-label="Select a stage of the sorting task">
+                  <button>Start</button>
+                  <button>In progress</button>
+                  <button aria-pressed="true">Finish</button>
+                </div>
+              </div>
               <button class="expand" aria-haspopup="dialog" aria-label="Enlarge sorting task">
                 <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c1.jpg" alt="Yellow objects sit among other colors beside a green plate." aria-hidden="true">
                 <img loading="lazy" width="1200" height="900" src="media/hardware/trials/quant_r3_c2.jpg" alt="The gripper lifts a yellow cube." aria-hidden="true">
