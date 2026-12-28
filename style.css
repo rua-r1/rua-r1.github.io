@@ -523,6 +523,12 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .method-features { display: grid; gap: clamp(14px,1.25vw,21px); margin: 0 }
 .method-features dt { font-weight: 640; font-size: clamp(16px,1.2vw,18px); color: var(--dark); line-height: 1.35; text-wrap: balance }
 .method-features dd { margin: 5px 0 0; color: var(--muted); font-size: clamp(15px,1.13vw,17px); line-height: 1.53; text-wrap: pretty }
+.method-features > .in-view { position: relative }
+.method-features > .in-view dt { color: var(--accent) }
+.method-features > .in-view::before {
+  content: ""; position: absolute; left: clamp(-14px,-1.2vw,-9px); top: .13em;
+  height: 1.1em; width: 3px; border-radius: 2px; background: var(--accent);
+}
 .method-demo {
   min-width: 0;
   background: white; border-radius: 18px; border: 1px solid var(--line);

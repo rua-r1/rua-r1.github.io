@@ -290,11 +290,32 @@
     });
   }
 
-  function dagpo(d,time,stage) {
-    const t = time-scenes.dagpo.steps[stage][0];
-    if (stage===0) curriculum(d,t);
-    if (stage===1) policyRatios(d,t);
-    if (stage===2) updateRules(d,t);
+  // Keep a still of the previous diagram only for the brief dissolve between views.
+  function diagram(d,draw,t) {
+    const {c,w} = d;
+    if (d.lastDraw!==draw) {
+      if (d.lastDraw && !reduced && t<.32) {
+        const still = document.createElement('canvas');
+        still.width = c.canvas.width;
+        still.height = c.canvas.height;
+        const ctx = still.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,still.width,still.height);
+        ctx.drawImage(c.canvas,0,0);
+        d.still = still;
+      }
+      d.lastDraw = draw;
+    }
+    c.clearRect(0,0,w,288);
+    c.save();
+    draw(d,t);
+    c.restore();
+    if (d.still && t<.32) {
+      c.save();
+      c.globalAlpha = 1-ease(t,0,.32);
+      c.drawImage(d.still,0,0,w,288);
+      c.restore();
+    } else d.still = null;
   }
 
   // Both jaws close before the shared load moves. Mirror the arm, not the tray.
@@ -350,14 +371,29 @@
     }
     for (const paired of [false,true]) {
       const mid = w*(paired ? .75 : .25);
-      const scale = paired ? Math.min(.76,w*.46/454) : Math.min(.84,w*.42/286);
+      const scale = paired ? Math.min(.76,w*.46/454) : Math.min(.79,w*.42/286);
       c.save();
       c.globalAlpha = paired ? .38+.62*expand : 1;
       text(paired ? 'Stage 2 · Updates 66–200' : 'Stage 1 · Updates 1–65',
         mid,24,w<420 ? 11.5 : 14,muted,560);
       text(paired ? '7 simulators' : '5 simulators',mid,y,compact ? 18 : 22,paired ? teal : plum,670);
+      c.translate(0,-17);
       practiceLift(d,mid,scale,paired ? (t-3.45)/2.9 : (t-.12)/2.45,paired);
-      text(paired ? 'Frontier sampling' : 'Uniform sampling',mid,256,compact ? 14 : 16,ink,610);
+      c.restore();
+
+      // Appendix B weights for the three success bands, before any all-zero backoff.
+      const emphasize = paired ? ease(t,3.45,5.5) : 0;
+      const color = paired ? teal : plum;
+      const pitch = Math.min(80,w*.145);
+      c.save();
+      c.globalAlpha = paired ? .4+.6*expand : 1;
+      text(paired ? 'Frontier sampling' : 'Uniform sampling',mid,220,compact ? 14 : 16,ink,610);
+      [['<10%',.45],['10–85%',1],['>85%',.15]].forEach(([name,weight],i)=>{
+        const x = mid+(i-1)*pitch;
+        const height = 13*mix(1,weight,emphasize);
+        d.box(x-pitch*.43,248-height,pitch*.86,height,1.5,color);
+        text(name,x,263,compact?12:14,ink,550);
+      });
       c.restore();
     }
   }
@@ -369,7 +405,7 @@
     const radius = compact ? 30 : 33;
     const colors = [muted,teal,plum];
     const labels = compact ? ['Behavior','Snapshot','Live'] : ['Behavior policy','Frozen snapshot','Live policy'];
-    const when = ['At generation','At update start','During update'];
+    const when = ['Token sampled','Update starts','During update'];
 
     // Use the exact same glyphs on the timeline and in the two fractions.
     function policy(i,x,cy,size) {
@@ -391,8 +427,16 @@
 
     for (let i=0;i<2;i++) {
       const a = xs[i]+radius+5, b = xs[i+1]-radius-5;
-      const color = colors[i+1], progress = ease(t,.25+i*.8,1.15+i*.8);
+      const color = colors[i+1], progress = ease(t,.2+i*1.35,1.5+i*1.35);
       path([[a,y],[b,y]],line,1.5);
+      if (w>=490) text(i?'This update':'Prior updates',(a+b)/2,y-19,12,color,570);
+      if (i===0) {
+        // The rollout can outlast multiple learner updates before the snapshot.
+        for (const f of [.33,.67]) {
+          const x = mix(a,b,f);
+          path([[x,y-5],[x,y+5]],progress>f?teal:line,1.4);
+        }
+      }
       if (progress) {
         const tip = mix(a,b,progress);
         path([[a,y],[tip,y]],gradient(a,y,b-a,0,color+'52',color),2.5);
@@ -401,7 +445,7 @@
     }
     xs.forEach((x,i)=>{
       const color = colors[i];
-      const reveal = i ? ease(t,i*.8-.25,i*.8+.25) : 1;
+      const reveal = i ? ease(t,i*1.35-.15,i*1.35+.28) : 1;
       c.save();
       c.globalAlpha = .18+.82*reveal;
       text(labels[i],x,18,compact ? 14 : 15,color,640);
@@ -425,9 +469,8 @@
 
     path([[w/2,147],[w/2,270]],line);
     [teal,plum].forEach((color,i)=>{
-      const age = t-1.95-i*2.05;
-      const reveal = ease(age,0,.48);
-      if (!reveal) return;
+      const age = t-1.5-i*1.65;
+      const reveal = .2+.8*ease(age,0,.48);
       const mid = w*(i ? .75 : .25), half = 38;
       c.save();
       c.globalAlpha = reveal;
@@ -442,18 +485,17 @@
       path([[x-half,204],[x+half,204]],color,1.5);
       c.restore();
 
-      // The snapshot supplies the numerator on the left and denominator on the right.
+      // Reveal the two terms in place so no moving symbol crosses a label.
       [i+1,i].forEach((id,row)=>{
-        const p = ease(age,.12+row*.22,1.18+row*.22);
-        if (!p) return;
+        const p = ease(age,.12+row*.22,.87+row*.22);
         c.save();
-        c.globalAlpha = Math.min(1,p*3);
-        policy(id,mix(xs[id],x,p),mix(y,204+(row ? 18 : -19),p),27);
+        c.globalAlpha = .16+.84*p;
+        policy(id,x,204+(row ? 18 : -19)+4*(1-p),27);
         c.restore();
       });
       c.save();
-      c.globalAlpha = ease(age,1.34,1.82);
-      text(i ? 'Clip the update ratio' : 'Scale the advantage',mid,259,compact ? 13 : 15,ink,550);
+      c.globalAlpha = ease(age,.96,1.48);
+      text(i ? 'Limit this update' : 'Weight this token',mid,259,compact ? 13 : 15,ink,550);
       c.restore();
     });
   }
@@ -469,9 +511,9 @@
       const left = start+(compact ? 39 : 49), right = start+w/2-(compact ? 14 : 26);
       const x = v=>mix(left,right,i ? (v-.6)/.88 : v/5.7);
       const y = v=>mix(floor,top,i ? (v-.6)/.88 : v/2.6);
-      const progress = ease(t,.25+i*2.85,3.45+i*2.85);
+      const progress = ease(t,.18+i*.85,2.9+i*.85);
       const cursor = mix(left,right,progress);
-      text(i ? 'Asymmetric clip' : 'IcePop + TIS',
+      text(i ? 'Limit the update' : 'Correct for lag',
         mid,25,compact ? 15 : 18,color,660);
       text(i ? 'Clipped ratio' : 'Token weight',left,59,font,muted,550,'left');
       text(i ? 'Update ratio r' : 'Lag ratio w',mid,264,compact ? 14 : 15,color,620);
@@ -556,37 +598,14 @@
       return Array.from({length:n},(_,i)=>({ row, at:mix(start,finish,(i+.5)/n) }));
     }).sort((a,b)=>a.at-b.at);
   }
-  const batchSlots = [...arrivals(false,3.2,6.25), ...arrivals(true,7.8,10.9)];
-
-  // Eight trial outcomes form one group in the training batch.
-  const exampleRewards = [0,1,1,0,1,0,0,1];
-  function showGroup(d,t,mid,pitch) {
-    const {c,box,oval,text} = d;
-    const fold = ease(t,.95,2.35), place = ease(t,2.95,batchSlots[0].at+.58);
-    const x = mid-7.5*pitch*place, y = 164-3.5*pitch*place;
-    const size = mix(63,pitch*.78,place);
-    c.save();
-    c.globalAlpha = fold;
-    box(x-size/2,y-size/2,size,size,size*.2,pools[batchSlots[0].row][1]);
-    c.globalAlpha = 1-place;
-    text('8 attempts',mid,76,17,plum,650);
-    text('1 group',mid,246,17,plum,650);
-    exampleRewards.forEach((score,i)=>{
-      const px = x+(i%4-1.5)*mix(Math.min(42,pitch*3.8),11,fold)*(1-place);
-      const py = y+(Math.floor(i/4)-.5)*mix(46,13,fold)*(1-place);
-      const r = mix(14,4,fold)*(1-place);
-      oval(px,py,r,r,fold>.7 ? '#ffffff' : score ? '#d8f3ed' : '#fae9e5');
-      if (fold<.44) text(score,px,py+1,14,score?teal:coral,630);
-    });
-    c.restore();
-  }
+  const batchSlots = [...arrivals(false,.3,2.8), ...arrivals(true,3.95,6.6)];
 
   function batch(d,t) {
     const {c,w,box,oval,path,text} = d;
     const compact = w<530;
     const margin = compact ? 12 : 22;
-    const left = margin+(compact ? 121 : 117);
-    const gate = .535*w, mid = w*.775;
+    const left = margin+(compact ? 110 : 117);
+    const gate = w*.535, mid = w*.775;
     const pitch = Math.min(16,w*.024);
     const yOf = row=>67+row*31;
     const counts = pools.map(()=>0);
@@ -596,56 +615,190 @@
     text('Training batch',mid,28,15,ink,620);
     path([[margin,46],[w-margin,46]],line);
     path([[gate,57],[gate,263]],'#ded6e9',2);
-    const reveal = ease(t,3,3.5);
-    c.globalAlpha = reveal;
-    if (reveal) batchSlots.forEach(({row,at},i)=>{
+    // Each cell is one group. Reserve the first 66 before accepting other arrivals.
+    batchSlots.forEach(({row,at},i)=>{
       const x = mid + (i%16-7.5)*pitch, y = 164+(Math.floor(i/16)-3.5)*pitch;
       const color = pools[row][1];
       const f = ease(t,at,at+.58);
       const size = pitch*.78;
       if (f===1) { total++; counts[row]++; }
-      box(x-size/2,y-size/2,size,size,size*.2,f===1 ? color : '#e8e4f0');
-      if (i && f>0 && f<1) flying.push({x,y,row,color,f});
+      box(x-size/2,y-size/2,size,size,size*.2,f===1 ? color : i<66 ? color+'32' : '#eeebf2');
+      if (f>0 && f<1) flying.push({x,y,row,color,f});
     });
-    c.globalAlpha = 1;
     pools.forEach(([name,color,min,max],row)=>{
-      const y = yOf(row);
-      const full = counts[row]===max;
-      const stop = compact ? gate-10 : gate-76;
+      const y = yOf(row), count = counts[row];
+      const full = count===max;
+      const stop = gate-(compact ? 12 : 76);
       oval(margin+4,y,4,4,color);
       text(name,margin+16,y,compact?12:14,ink,550,'left');
-      path([[left,y],[stop,y]],line,1.5);
-      const speed = 1.22-row*.156;
-      const n = row<2 ? 3 : row<5 ? 2 : 1;
-      for (let j=0;j<n;j++) {
-        const f = (t*speed/n+j/n)%1;
-        const x = full ? stop-j*12 : mix(left,stop,f);
-        c.globalAlpha = full ? .4 : Math.min(1,f*6,(1-f)*6);
-        box(x-4,y-4,8,8,2,color);
-      }
-      c.globalAlpha = 1;
-      if (!compact) {
-        text(t<3.2 ? min+'–'+max : counts[row]+' / '+max,gate-38,y,13,full ? plum : muted,full?700:550);
-      }
+      path([[left,y],[stop,y]],line,3);
+      path([[left,y],[mix(left,stop,count/max),y]],color,3);
+      const mark = mix(left,stop,min/max);
+      path([[mark,y-5],[mark,y+5]],color,1.4);
+      if (!compact) text(count+' / '+max,gate-38,y,13,full ? plum : muted,full?700:550);
       if (full) {
         box(gate-8,y-8,16,16,5,color);
         for (const dx of [-3.5,1.5]) box(gate+dx,y-4,2,8,1,'white');
-      } else oval(gate,y,5,5,counts[row]>=min ? color:'white',color,1.5);
+      } else oval(gate,y,5,5,count>=min ? color:'white',color,1.5);
     });
-    if (!compact) text(t<3.2?'Min–max':'Used / cap',gate-38,28,13,muted);
+    if (!compact) text('Used / cap',gate-38,28,13,muted);
     for (const {x,y,row,color,f} of flying) {
       const px = mix(gate,x,f);
-      const sy = Math.max(yOf(row),102);
+      const sy = Math.min(230,Math.max(yOf(row),102));
       const py = mix(yOf(row),sy,1-(1-f)**6)+(y-sy)*f*f;
       path([[px-7,py-7*f*(y-sy)/(x-gate)],[px,py]],color+'60',3);
-      oval(px,py,4,4,color);
+      oval(px,py,4,4,color,'white',1.25);
     }
-    c.globalAlpha = reveal;
     text(total+' / 128',mid,74,compact?22:26,plum,690);
-    const state = total===128?'Ready to train':t<7.8?'Reserved slots':'Filling open slots';
+    const state = total===128?'Ready to train':t<3.95?'Reserve 66 groups':'Fill 62 open slots';
     text(state,mid,250,compact?13:15,total===128 ? teal : muted,600);
-    c.globalAlpha = 1;
-    if (!total) showGroup(d,t,mid,pitch);
+  }
+
+  // The robot and the shared GPU timeline run on the same clock. Its pose holds during the update.
+  function keepScene(d,t) {
+    const {c,w,text,oval,path,box} = d;
+    const small = w<530;
+    const phase = t<2.4 ? 0 : t<5.2 ? 1 : 2;
+    const armPhase = .6*ease(t,.24,2.4)+.4*ease(t,5.2,7.45);
+    const split = w*.49, mid = split/2, x = split+w*.085;
+    text('Simulation GPUs',mid,26,small?15:17,ink,640);
+    text('Shared RL GPUs',(split+w)/2,26,small?15:17,ink,640);
+    path([[split,16],[split,268]],line);
+    practiceLift(d,mid,Math.min(.92,w*.45/290),armPhase,false);
+    const state = ['Grasp','Pose held','Lift'][phase];
+    const color = phase===1 ? plum : teal;
+    text(state,mid,251,17,color,620);
+    const ys = [77,153,229], times = [0,2.4,5.2,7.55];
+    const progress = ease(t,times[phase],times[phase+1]);
+    path([[x,ys[0]],[x,ys[2]]],line,2);
+    path([[x,ys[0]],[x,ys[phase]]],teal,2);
+    ['Inference','Policy update','Inference'].forEach((label,i)=>{
+      const y = ys[i], current = phase===i;
+      const tone = phase<i?'#b4aabd':phase>i?teal:color;
+      if (current) {
+        box(x-27,y-28,w-x+10,56,10,color+'0d');
+        c.beginPath();
+        c.arc(x,y,19,-Math.PI/2,(2*progress-.5)*Math.PI);
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.stroke();
+      }
+      oval(x,y,14,14,phase>=i?tone:'white',tone,1.4);
+      const fg = phase>=i?'white':tone;
+      if (i<phase) path([[x-6,y],[x-2,y+4],[x+6,y-5]],fg,2.3);
+      else if (i===1) {
+        c.save();
+        c.translate(x,y);
+        c.rotate(phase===1?progress*2*Math.PI:0);
+        c.beginPath();
+        c.arc(0,0,6,0,1.7*Math.PI);
+        c.strokeStyle = fg;
+        c.lineWidth = 1.8;
+        c.stroke();
+        path([[-1,-6],[4,-5],[3,-10]],fg,1.8);
+        c.restore();
+      } else path([[x-3,y-6],[x+6,y],[x-3,y+6]],fg,1,fg);
+      text(label,x+29,y,small?14:17,current?tone:muted,current?680:540,'left');
+    });
+  }
+
+  // Illustrative worker timings. New groups can use slots released by several earlier groups.
+  function reuseSlots(d,t) {
+    const {c,w,text,path,box,oval} = d;
+    const small = w<500, pad = small?16:26;
+    const left = pad+26, right = w-pad-7, cursor = .04+.96*ease(t,0,7);
+    const x = f=>mix(left,right,f);
+    const reuse = .57;
+    const released = [.29,1.14,.41,.35,1.08,.81,.2,1.17];
+    text(small?'8 slots':'8 simulator slots',pad,26,small?15:17,ink,640,'left');
+    [small?'Original':'Original trial',small?'Reused':'New trial'].forEach((label,i)=>{
+      const x0 = w*(i ? .80 : .54);
+      box(x0-15,21,10,10,3,i?teal:plum);
+      text(label,x0,26,13,muted,560,'left');
+    });
+    const top = 60, pitch = 23;
+    released.forEach((end,i)=>{
+      const y = top+i*pitch;
+      text(String(i+1),pad+4,y,12,muted);
+      box(left,y-5,right-left,10,4,'#edeaf1');
+      box(left,y-5,x(Math.min(end,cursor))-left,10,4,plum);
+      if (cursor<end) return;
+      oval(x(end),y,5.5,5.5,'white',plum,2);
+      if (end<reuse && cursor>reuse) box(x(reuse),y-5,x(cursor)-x(reuse),10,4,teal);
+    });
+    if (cursor>=reuse) {
+      c.save();
+      c.setLineDash([3,4]);
+      path([[x(reuse),45],[x(reuse),236]],teal,1.4);
+      c.restore();
+    }
+    path([[x(cursor),45],[x(cursor),236]],'#77688d',1.2);
+    const status = cursor<.2?'Trials run together':cursor<reuse?'Completed trials release slots':'New trials start in free slots';
+    text(status,w/2,259,small?14:16,cursor<reuse?plum:teal,620);
+  }
+
+  // Example ready buffers. Launches stop above the buffer threshold, not at the batch cap.
+  function dispatch(d,t) {
+    const {c,w,text,box,path,oval} = d;
+    const small = w<530;
+    const hub = .136*w, mid = .518*w, end = .834*w;
+    const r = small?23:28, a = hub+r, b = mid-(small?56:75);
+    const split = mix(a,b,.42), y = 152;
+    const threshold = Math.ceil(1.3*pools[0][3]);
+    const need = pools[6][2];
+    const fast = Math.min(threshold,threshold-5+Math.floor(t/.59));
+    const slow = t<3.5 ? 0 : t<7 ? 1 : need;
+    const paused = fast>=threshold;
+    const font = small?13:15;
+    text('New trials',hub,25,font,ink,630);
+    text(small?'Median time':'Median trial time',mid,25,font,ink,630);
+    text('Ready groups',end,25,font,ink,630);
+    path([[15,45],[w-15,45]],line);
+    path([[a,y],[split,y]],plum,2);
+    for (const [i,row] of [0,6].entries()) {
+      const cy = i?207:95, stop = !i && paused;
+      const color = stop ? '#9990a4' : i?teal:plum;
+      const count = i ? slow : fast, target = i ? need : threshold;
+      // A fork sends work to both pools. The slow branch keeps moving after the fast one closes.
+      const bend = Math.min(14,(b-split)/2);
+      const direction = i?1:-1;
+      c.beginPath();
+      c.moveTo(split,y);
+      c.lineTo(split,cy-direction*bend);
+      c.quadraticCurveTo(split,cy,split+bend,cy);
+      c.lineTo(b,cy);
+      c.strokeStyle = stop ? line : color+'8a';
+      c.lineWidth = 2;
+      c.stroke();
+      if (stop) {
+        oval(b,cy,10,10,'#eae5ee');
+        for (const dx of [-4,1]) box(b+dx,cy-4.5,3,9,1,muted);
+      } else {
+        path([[b-6,cy-5],[b,cy],[b-6,cy+5]],color,2);
+        const p = (t/(i?1.5:.93))%1;
+        const px = mix(split,b,ease(p,.57,1));
+        const py = mix(y,cy,ease(p,0,.58));
+        oval(px,py,5,5,color,'white',1.4);
+      }
+      text(pools[row][0],mid,cy-11,small?16:18,ink,660);
+      text(i?'946.8 s':'46.4 s',mid,cy+14,font,muted,550);
+      const columns = i?need:14, pitch = i?18:Math.min(8,.02*w);
+      const size = pitch*.75;
+      for(let k=0;k<target;k++) {
+        const cx = end+(k%columns-(columns-1)/2)*pitch;
+        const yy = cy-13+(i?0:Math.floor(k/columns)-1.5)*pitch;
+        box(cx-size/2,yy-size/2,size,size,1.5,k<count?color:'#e6e0eb');
+      }
+      const status = i ? (count<need?'Priority':'Minimum met') : stop?'On hold':'Filling';
+      text(status,end,cy+18,small?12:14,stop?muted:color,640);
+    }
+    box(hub-r,y-r,2*r,2*r,10,'#f5ebf8','#d4b8db');
+    for (const dy of [-11,0,11]) {
+      path([[hub-13,y+dy],[hub+13,y+dy]],plum,1.7);
+      oval(hub+(dy===0?7:-5),y+dy,3.8,3.8,plum);
+    }
+    const status = !paused?'Both simulators receive trials':slow<need?'New trials go to RoboDojo':'RoboDojo reaches its minimum';
+    text(status,w/2,266,small?14:16,paused?teal:plum,620);
   }
 
   const scenes = {
@@ -659,15 +812,21 @@
         'A blocked arm stops the sequence. Normal contact with the block lets the gripper continue lifting.</span>'],
       [15.5, 'Observe', '<strong>Grasp check</strong><br>The new view and the gap between the fingers help the agent detect a missed grasp.']
     ]},
-    dagpo: { draw:dagpo, duration:24, poster:7.2, steps:[
-      [0, 'Curriculum', 'At update 66, we add RoboTwin 2.0 and RoboDojo and sample skills with intermediate success rates more often.'],
-      [7.6, 'Two ratios', 'DAGPO scores the same token in the same context under all three policies. Both ratios use the frozen snapshot.'],
-      [15.6, 'Update', 'DAGPO masks tokens with extreme lag ratios and caps the remaining weights at 2. It clips the update ratio separately.']
+    dagpo: { duration:28.8, poster:6.45, steps:[
+      [0, 'Two ratios', 'The policy can change before a trial ends. A frozen snapshot separates this lag from the current update.',policyRatios,
+        'The lag ratio divides snapshot probability by sampling probability. The update ratio divides live probability by snapshot probability. Lag ratios outside 0.2 to 5 are masked. Token weights are capped at 2. The clipped update term uses 0.80 to 1.28.'],
+      [12.5, 'Batch balance', 'Each square represents eight trials. After 66 reserved groups, 62 more enter in arrival order up to each simulator’s cap.',batch,
+        'Example allocation. Only groups from simulators still below their cap can fill the remaining places.'],
+      [20.9, 'Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Skills with a recent success rate of 10–85% get full sampling weight.',curriculum,
+        'Updates 1–65 sample uniformly in five simulators. Updates 66–200 prioritize skills with intermediate success rates across seven simulators.']
     ]},
-    batch: { draw:batch, duration:13.4, steps:[
-      [0, 'Collect', 'Each square is a group of eight attempts at one task.'],
-      [3.2, 'Reserve', 'In Stage 2, the minimum quotas reserve 66 of the 128 group slots across seven simulators.'],
-      [7.8, 'Fill', 'The next 62 groups enter in arrival order, skipping simulators that have reached their cap.']
+    infra: { duration:24.8, poster:4.2, steps:[
+      [0, 'GPU sharing', 'The arm holds its pose while the policy updates. Inference resumes from the same scene and the arm lifts the block.',keepScene,
+        'The simulation stays on separate GPUs while the shared GPU pool switches from inference to training and back.'],
+      [8.5, 'Slot reuse', 'In this example, four slots from this group join four freed by other groups to run eight new trials.',reuseSlots,
+        'Each horizontal lane is one simulator slot. Green segments show new work starting before all eight original trials finish.'],
+      [16.4, 'Scheduling', 'In this example, LIBERO has enough results in reserve. The scheduler pauses new launches there and prioritizes RoboDojo.',dispatch,
+        'The median trial lasts 46.4 seconds in LIBERO and 946.8 seconds in RoboDojo. Trials already running continue when new launches pause.']
     ]}
   };
 
@@ -675,6 +834,8 @@
     const {draw,duration,steps,poster = duration-1} = scenes[figure.dataset.scene];
     const canvas = figure.querySelector('canvas');
     const loop = figure.querySelector('.harness-loop');
+    const article = figure.closest('article');
+    const features = loop ? [] : article.querySelectorAll('.method-features > div');
     const name = figure.getAttribute('aria-label');
     const toggleHTML = '<button type="button" class="round"></button>';
     const controls = loop ? '' : '<div class="method-controls">' + toggleHTML +
@@ -687,7 +848,7 @@
     const beats = figure.querySelectorAll('.beat, .harness-node');
     const end = index=>steps[index+1]?.[0] ?? duration;
     // A direct link to the walkthrough plays it once. Normal reading keeps the site's motion setting.
-    const direct = loop && location.hash === '#rua-harness' && !reduced && !navigator.connection?.saveData;
+    const direct = location.hash === '#'+article.id && !reduced && !navigator.connection?.saveData;
     let view, current = -1, visible = false, playing = !calm || direct;
     let time = playing ? 0 : poster, frame, last;
     let playFrom = playing ? null : 0;
@@ -703,6 +864,8 @@
           {duration:300,easing:'ease-out'}
         );
         steps.forEach((_,i)=>{ caption.children[i].style.visibility = i===index ? 'visible' : 'hidden'; });
+        features.forEach((feature,i)=>feature.classList.toggle('in-view',i===index));
+        if (!loop) canvas.setAttribute('aria-label',steps[index][4]);
         beats.forEach((b,i)=>{
           // The last feedback step returns to the Observe control.
           if (i===index % beats.length) b.setAttribute('aria-current','step');
@@ -711,13 +874,20 @@
         });
       }
       if (!loop) beats[index].style.setProperty('--played',(time-start)/(end(index)-start));
-      view.c.clearRect(0,0,view.w,288);
-      draw(view,time,index);
+      if (loop) {
+        view.c.clearRect(0,0,view.w,288);
+        draw(view,time,index);
+      } else {
+        const t = time-start;
+        // The two curves are the effect of the same pair of ratios, within the same chapter.
+        if (steps[index][3]===policyRatios && t>=7) diagram(view,updateRules,t-7);
+        else diagram(view,steps[index][3],t);
+      }
     }
     function tick(now) {
       if (last !== undefined) time += Math.min((now-last)/1000,.1);
       last = now;
-      if (loop && time>=duration) {
+      if ((loop || direct) && time>=duration) {
         time = duration;
         paint();
         playFrom = 0;
@@ -754,7 +924,7 @@
     };
     beats.forEach((beat,index)=>{
       beat.onclick = ()=>{
-        if (loop && !reduced) {
+        if (!reduced) {
           playFrom = null;
           seek(steps[index][0]);
           if (!playing) setPlaying(true);
