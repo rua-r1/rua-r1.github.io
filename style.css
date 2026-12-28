@@ -1070,9 +1070,6 @@ figcaption { margin-top: 8px; font-size: 13px }
   .analysis-grid > figure figcaption { min-height: 3.1em }
 }
 .analysis-grid h3 { font: 600 clamp(18px,1.55vw,23px)/1.28 var(--display); letter-spacing: -.02em }
-.chart-detail { display: inline-flex; align-items: center; gap: 9px; text-align: left; letter-spacing: inherit }
-.chart-detail svg { width: 15px; height: 15px; color: var(--accent) }
-.chart-detail:hover { color: var(--accent) }
 .analysis-grid > figure > p { margin-top: 10px }
 .token-stacks {
   --px-per-k: clamp(2.5px,.21vw,3px);
