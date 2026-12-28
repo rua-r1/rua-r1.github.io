@@ -188,21 +188,20 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #film-start { position: absolute; inset: 0; outline-offset: -3px }
 #film-start .film-play { background: var(--accent); font-size: clamp(12px,1.1vw,15px) }
 #film-start:is(:hover,:focus-visible) .film-play { background: var(--dark) }
-#showcase {
-  container-type: inline-size; scroll-margin-top: 12px;
-  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 20px;
-}
-.case-story { grid-column: 1/-1; margin-top: 10px }
+#showcase { container-type: inline-size; scroll-margin-top: 12px }
+.case-story { margin-top: 10px }
 .preview-stage {
-  grid-column: 1/-1; display: grid; grid-template-columns: minmax(0,42fr) minmax(0,54fr); gap: 4%; align-items: center;
+  display: grid; grid-template-columns: minmax(0,42fr) minmax(0,54fr); gap: 4%; align-items: start;
   margin-top: clamp(20px,2.5cqw,30px); --preview-height: 35cqw; --control-gap: 14px;
 }
+.task-cube { min-width: 0 }
+.task-cube figcaption { margin-top: var(--control-gap); text-align: center }
 #cube {
-  position: relative; height: var(--preview-height); margin-bottom: calc(36px + var(--control-gap));
+  position: relative; height: var(--preview-height);
   background: radial-gradient(ellipse closest-side, #8226a113, transparent); isolation: isolate;
 }
 #cube-hint {
-  position: absolute; top: calc(100% + var(--control-gap)); left: 0; width: 100%; text-align: center;
+  display: block;
   color: var(--muted); font-size: clamp(13px,1.23cqw,14px); line-height: 36px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 #cube::before { position: absolute; pointer-events: none; content: ""; width: 69%; height: 10%; bottom: 1%; left: 15.5%; background: radial-gradient(ellipse closest-side,#37035138,transparent); filter: blur(5px) }
@@ -237,11 +236,12 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #motion { color: var(--accent); border: none }
 #motion svg { width: 14px; height: 14px }
 @media (width < 720px) {
-  #showcase { grid-template-columns: minmax(0,1fr); scroll-margin-top: 0 }
+  #showcase { scroll-margin-top: 0 }
   #showcase-title { text-wrap: balance }
   .preview-stage { grid-template-columns: 1fr; gap: 12px; width: min(100%,480px); margin: 12px auto 0; --control-gap: 8px }
-  #cube { width: 100%; height: clamp(200px,min(74cqw,32svh),300px); margin-bottom: 30px }
-  #cube-hint { top: 100%; line-height: 30px; font-size: 12px }
+  .task-cube figcaption { margin-top: 0 }
+  #cube { height: clamp(200px,min(74cqw,32svh),300px) }
+  #cube-hint { line-height: 30px; font-size: 12px }
   #cube::before { width: 52%; left: 24% }
   .reel { height: auto; aspect-ratio: 1.55 }
   .shot .scene-name { bottom: 14px; right: 44px; gap: 4px; text-wrap: balance }
@@ -1502,25 +1502,6 @@ figcaption { line-height: 1.55 }
   margin-top: var(--intro-gap);
 }
 .overview-copy .intro { margin: 0 }
-.config-hint { position: relative; display: inline-block }
-.config-hint button {
-  color: var(--accent); font-weight: 620; cursor: help;
-  text-decoration: underline dotted; text-underline-offset: .22em; text-decoration-thickness: 1px;
-}
-#robot-setups {
-  position: absolute; z-index: 4; inset: auto 0 calc(100% + 8px);
-  padding: 10px 14px; border-radius: 10px; background: var(--ink); color: #fff;
-  font-size: 13px; font-weight: 500; line-height: 1.75; white-space: pre-line;
-  box-shadow: 0 6px 18px #21192b24;
-}
-#robot-setups::before {
-  content: ""; position: absolute; left: calc(50% - 5px); bottom: -5px;
-  width: 10px; height: 10px; rotate: 45deg; background: inherit;
-}
-#robot-setups::after { content: ""; position: absolute; inset: 100% 0 auto; height: 9px }
-#robot-setups.below { inset: calc(100% + 8px) 0 auto }
-#robot-setups.below::before { top: -5px }
-#robot-setups.below::after { inset: auto 0 100% }
 
 /* Media. Flat frames, hairline borders and no depth effects. */
 #figure-1 .expand, .method-demo { box-shadow: none }

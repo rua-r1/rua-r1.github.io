@@ -9,27 +9,6 @@
   };
   const revision = '?v=franka-camera-1';
 
-  // Use the same hardware names in the overview and the video gallery.
-  const hint = $('.config-hint');
-  const trigger = hint.querySelector('button');
-  const tooltip = $('#robot-setups');
-  tooltip.textContent = Object.values(setups).join('\n');
-
-  function showSetups() {
-    tooltip.hidden = false;
-    const spaceAbove = trigger.getBoundingClientRect().top - $('header').getBoundingClientRect().bottom;
-    tooltip.classList.toggle('below', spaceAbove < tooltip.offsetHeight + 10);
-  }
-  function hideSetups() { tooltip.hidden = true; }
-
-  hint.onpointerenter = e => { if (e.pointerType === 'mouse') showSetups(); };
-  hint.onpointerleave = e => { if (e.pointerType === 'mouse' && !trigger.matches(':focus-visible')) hideSetups(); };
-  trigger.onfocus = () => { if (trigger.matches(':focus-visible')) showSetups(); };
-  trigger.onblur = hideSetups;
-  trigger.onclick = () => tooltip.hidden ? showSetups() : hideSetups();
-  document.addEventListener('pointerdown', e => { if (!hint.contains(e.target)) hideSetups(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSetups(); });
-
   // The player follows the display order of the skill groups.
   const skills = [
     {
@@ -131,6 +110,8 @@
   const recording = document.createElement('video');
   recording.className = 'robot-recording';
   recording.playsInline = true;
+  recording.defaultMuted = true;
+  recording.muted = true;
   recording.controls = true;
   recording.preload = 'none';
   recording.tabIndex = 0;
@@ -140,6 +121,7 @@
   let cards = [];
   let dissolve, rebound;
   let touchStart, swiped = false;
+  let deckInView = false, playWhenVisible = true;
 
   function endDrag() {
     if (touchStart && deck.hasPointerCapture(touchStart.id)) deck.releasePointerCapture(touchStart.id);
@@ -159,21 +141,38 @@
   }
 
   function playRecording(card) {
-    closeRecording();
-    card.cover.hidden = true;
-    card.element.append(recording);
-    recording.setAttribute('aria-label', card.title + ' · ' + card.robot);
-    recording.poster = card.poster;
-    recording.style.filter = card.look;
-    recording.src = card.src;
-    recording.focus({preventScroll: true});
-    // Native controls remain available if the browser declines this play request.
+    playWhenVisible = false;
+    if (recording.parentElement !== card.element) {
+      if (recording.previousElementSibling) recording.previousElementSibling.hidden = false;
+      card.cover.hidden = true;
+      // Keep focus and fullscreen when the browser supports state-preserving moves.
+      if (recording.isConnected && card.element.moveBefore) card.element.moveBefore(recording, null);
+      else card.element.append(recording);
+      recording.setAttribute('aria-label', card.title + ' · ' + card.robot);
+      recording.poster = card.poster;
+      recording.style.filter = card.look;
+      recording.loop = cards.length === 1;
+      recording.src = card.src;
+    }
+    // Native controls also allow playback when the browser restricts autoplay.
     recording.play().catch(() => {});
+  }
+
+  function syncRecording() {
+    const fullscreen = document.fullscreenElement === recording || recording.webkitDisplayingFullscreen;
+    if ((!deckInView && !fullscreen) || document.hidden || $('dialog[open]') || category !== requested) {
+      if (!recording.paused) {
+        playWhenVisible = true;
+        recording.pause();
+      }
+      return;
+    }
+    const card = cards[selectedTasks[category]];
+    if (card && playWhenVisible) playRecording(card);
   }
 
   function selectTask(index) {
     if (category !== requested || !cards[index]) return;
-    if (cards.some(card => card.element === recording.parentElement)) closeRecording();
     selectedTasks[category] = index;
     // With just two tasks, the same neighbor appears on one side only.
     const slots = Array(cards.length).fill('off');
@@ -193,11 +192,16 @@
     $('#robot-task-index').textContent = (index + 1) + ' / ' + cards.length;
     // Reserve the controls' space even for a single task so the deck stays still on mobile.
     taskControls.style.visibility = cards.length === 1 ? 'hidden' : '';
+    playWhenVisible = true;
+    syncRecording();
   }
 
   function stepTask(direction) {
     if (cards.length > 1) selectTask(wrap(selectedTasks[category] + direction, cards.length));
   }
+  recording.onended = () => {
+    if (recording.ended && category === requested) stepTask(1);
+  };
 
   function buildCards(index) {
     return skills[index].films.map(([key, robot, title, time, photo]) => {
@@ -229,13 +233,13 @@
     endDrag();
     previousCategory.disabled = index === 0;
     nextCategory.setAttribute('aria-label', index === skills.length - 1 ? 'Continue to zero-shot task success' : 'Next category');
+    syncRecording();
     if (category === index) return;
 
     const previous = deck.lastElementChild;
     const incoming = buildCards(index);
     const bounds = stage.getBoundingClientRect();
     const visible = bounds.bottom > 0 && bounds.top < innerHeight;
-    if (recording.isConnected) recording.pause();
     if (previous && visible) {
       // Start every poster together, but don't let side previews hold up a wheel step.
       const center = incoming[selectedTasks[index]];
@@ -257,8 +261,8 @@
     const layer = document.createElement('div');
     layer.className = 'robot-layer';
     layer.append(...cards.map(card => card.element));
-    selectTask(selectedTasks[index]);
     deck.append(layer);
+    selectTask(selectedTasks[index]);
     if (!previous) return;
     previous.inert = true;
     function retire() {
@@ -385,7 +389,9 @@
   }, {passive: false});
 
   deck.onpointerdown = event => {
-    if (!event.isPrimary || event.button !== 0 || !event.target.closest('.robot-poster')) return;
+    if (!event.isPrimary || event.button !== 0 || !event.target.closest('.robot-poster, .robot-recording')) return;
+    // Leave the native control strip available for seeking and volume.
+    if (event.target === recording && event.clientY >= recording.getBoundingClientRect().bottom - 54) return;
     touchStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
     swiped = false;
   };
@@ -416,8 +422,10 @@
     const cover = event.target.closest('.robot-poster');
     if (!cover || requested !== category || (swiped && event.detail)) return;
     const index = cards.findIndex(card => card.cover === cover);
-    if (index === selectedTasks[category]) playRecording(cards[index]);
-    else selectTask(index);
+    if (index === selectedTasks[category]) {
+      playRecording(cards[index]);
+      recording.focus({preventScroll: true});
+    } else selectTask(index);
   };
   stage.onkeydown = event => {
     if (event.target === recording || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -431,11 +439,9 @@
     event.preventDefault();
   };
 
-  // Leaving the gallery or opening another site dialog never starts another recording.
   new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting && recording.isConnected && !document.fullscreenElement) recording.pause();
-  }).observe(deck);
-  cycleChecks.push(() => {
-    if (recording.isConnected && (document.hidden || $('dialog[open]'))) recording.pause();
-  });
+    deckInView = entry.isIntersecting && entry.intersectionRatio >= .25;
+    syncRecording();
+  }, {threshold: .25}).observe(deck);
+  cycleChecks.push(syncRecording);
 })();

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css?v=article-typography-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
-  <script defer src="hardware.js?v=gallery-wheel-2"></script>
+  <script defer src="hardware.js?v=gallery-wheel-playback-3"></script>
   <script defer src="site.js?v=simulation-table-1"></script>
   <script defer src="method.js?v=paper-method-terms-1"></script>
   <script defer src="cube.js?v=task-player-1"></script>
@@ -260,9 +260,8 @@
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
             <h2>Scaling RL across heterogeneous simulators improves generalization</h2>
             <div class="overview-copy">
-              <p class="intro">Even after extensive training in one simulator, a policy may rely on that simulator’s physics and camera setup. A robot that reliably grasps an object may miss it when the camera moves.</p>
-              <p class="intro">We developed <strong>RUA-Harness</strong> to unify perception and control, <strong>DAGPO</strong> to stabilize asynchronous policy updates, and <strong>RUA-Infra</strong> to schedule trials efficiently across fast and slow simulators. With these components, we trained a single policy across seven heterogeneous simulators using online RL without expert demonstrations. We call this policy <strong>RUA-R1</strong>.</p>
-              <p class="intro">As we added simulators, changes to familiar tasks had less impact on success. RUA-R1 achieved <strong>83.8% zero-shot success on LIBERO-PRO</strong>. Without fine-tuning, the same policy ran in RoboUniverse, an unseen simulator, and on <span class="config-hint"><button type="button" aria-describedby="robot-setups">four robot configurations</button><span id="robot-setups" role="tooltip" hidden></span></span> in the real world.</p>
+              <p class="intro">Even a policy that performs well in its training simulator may generalize poorly to environments with different physics or camera settings.</p>
+              <p class="intro">To address this, we developed <strong>RUA-R1</strong>, a single policy trained jointly across seven heterogeneous simulators using online RL without expert demonstrations.</p>
             </div>
           </div>
           <figure id="figure-1" class="paper-figure">
@@ -517,12 +516,15 @@
         </div>
         <section id="showcase" aria-labelledby="showcase-title">
           <h3 id="showcase-title">Simulation demos</h3>
-          <p class="case-story">Watch different robots use the same RUA-R1 policy to complete a wide range of tasks across nine benchmarks.</p>
           <div class="preview-stage">
-            <div id="cube">
-              <canvas tabindex="0" role="button" aria-controls="highlights" aria-label="Task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
-              <span id="cube-hint">Drag to rotate · Choose a tile to watch</span>
-            </div>
+            <figure class="task-cube">
+              <div id="cube">
+                <canvas tabindex="0" role="button" aria-controls="highlights" aria-label="Task cube. Use the arrow keys to rotate and Enter to play the center tile."></canvas>
+              </div>
+              <figcaption>
+                <span id="cube-hint">Drag to rotate · Choose a tile to watch</span>
+              </figcaption>
+            </figure>
             <div id="highlights">
               <div class="reel">
                 <button class="shot" aria-haspopup="dialog" aria-label="Expand the selected demonstration">
