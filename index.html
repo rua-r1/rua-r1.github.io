@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=task-stopwatches-1">
+  <link rel="stylesheet" href="style.css?v=grasp-details-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=real-robot-success-2"></script>
   <script defer src="hardware.js?v=gallery-spring-1"></script>
@@ -774,29 +774,37 @@
           <h2 id="emergence-heading">Emergent Adaptive Side Grasping</h2>
           <p class="intro">We observed <strong>this side grasp emerge during reinforcement learning</strong>. <span class="model">RUA-R1</span> received no demonstrations, and its reward depended only on whether it completed the task.</p>
         </div>
-        <!-- Original RoboTwin frames from the two comparisons in the paper, section 5.7. -->
+        <!-- RoboTwin comparisons from paper section 5.7. Crop coordinates use the original 1920 × 1744 frames. -->
         <div class="grasp-study">
           <article class="grasp-task">
             <h3>Moving a pill bottle with one arm</h3>
             <p>The base model points its gripper straight down at the cap. <span class="model">RUA-R1</span> grasps the bottle by its sides without turning its wrist, then sets the bottle on the pad.</p>
             <div class="grasp-pair">
-              <figure>
+              <figure style="--crop-x: 555; --crop-y: 235; --crop-w: 840; --crop-h: 595">
                 <figcaption>Qwen3.8 (27B) <span>Top-down grasp</span></figcaption>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The gripper points down over the cap of the pill bottle.">
-                  <img loading="lazy" src="media/side-grasp/pill-base-approach.jpg" width="1920" height="1744" alt="The gripper points down over the cap of the pill bottle.">
-                </button>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The gripper lifts the bottle from above.">
-                  <img loading="lazy" src="media/side-grasp/pill-base-lift.jpg" width="1920" height="1744" alt="The gripper lifts the bottle from above.">
-                </button>
+                <div class="grasp-overview">
+                  <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The gripper points down over the cap of the pill bottle.">
+                    <img loading="lazy" src="media/side-grasp/pill-base-approach.jpg" width="1920" height="1744" alt="The gripper points down over the cap of the pill bottle.">
+                  </button>
+                  <svg class="grasp-leader left" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 L0 100"/></svg>
+                  <svg class="grasp-leader right" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L100 100"/></svg>
+                </div>
+                <div class="grasp-detail">
+                  <img loading="lazy" src="media/side-grasp/pill-base-approach.jpg" width="1920" height="1744" alt="Close-up of the wrist and fingers pointing down above the pill-bottle cap.">
+                </div>
               </figure>
-              <figure>
+              <figure style="--crop-x: 385; --crop-y: 248; --crop-w: 840; --crop-h: 595">
                 <figcaption>RUA-R1 <span>Horizontal side grasp</span></figcaption>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge RUA-R1 · The gripper approaches the upright pill bottle horizontally.">
-                  <img loading="lazy" src="media/side-grasp/pill-r1-approach.jpg" width="1920" height="1744" alt="The gripper approaches the upright pill bottle horizontally.">
-                </button>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge RUA-R1 · The fingers hold the bottle by its sides as it rises.">
-                  <img loading="lazy" src="media/side-grasp/pill-r1-lift.jpg" width="1920" height="1744" alt="The fingers hold the bottle by its sides as it rises.">
-                </button>
+                <div class="grasp-overview">
+                  <button class="expand" aria-haspopup="dialog" aria-label="Enlarge RUA-R1 · The gripper approaches the upright pill bottle horizontally.">
+                    <img loading="lazy" src="media/side-grasp/pill-r1-approach.jpg" width="1920" height="1744" alt="The gripper approaches the upright pill bottle horizontally.">
+                  </button>
+                  <svg class="grasp-leader left" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 L0 100"/></svg>
+                  <svg class="grasp-leader right" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L100 100"/></svg>
+                </div>
+                <div class="grasp-detail">
+                  <img loading="lazy" src="media/side-grasp/pill-r1-approach.jpg" width="1920" height="1744" alt="Close-up of the gripper reaching horizontally toward the pill bottle.">
+                </div>
               </figure>
             </div>
           </article>
@@ -804,23 +812,31 @@
             <h3>Lifting two bottles with both arms</h3>
             <p>The base model tilts both grippers down at 45°. <span class="model">RUA-R1</span> keeps them horizontal as it grasps the red bottle with one arm and the green bottle with the other.</p>
             <div class="grasp-pair">
-              <figure>
+              <figure style="--crop-x: 385; --crop-y: 395; --crop-w: 655; --crop-h: 464">
                 <figcaption>Qwen3.8 (27B) <span>45° downward grasp</span></figcaption>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · Both grippers angle down toward the red and green bottles.">
-                  <img loading="lazy" src="media/side-grasp/dual-base-approach.jpg" width="1920" height="1744" alt="Both grippers angle down toward the red and green bottles.">
-                </button>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · The arms lift the two bottles with downward-facing grips.">
-                  <img loading="lazy" src="media/side-grasp/dual-base-lift.jpg" width="1920" height="1744" alt="The arms lift the two bottles with downward-facing grips.">
-                </button>
+                <div class="grasp-overview">
+                  <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Qwen3.8 (27B) · Both grippers angle down toward the red and green bottles.">
+                    <img loading="lazy" src="media/side-grasp/dual-base-approach.jpg" width="1920" height="1744" alt="Both grippers angle down toward the red and green bottles.">
+                  </button>
+                  <svg class="grasp-leader left" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 L0 100"/></svg>
+                  <svg class="grasp-leader right" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L100 100"/></svg>
+                </div>
+                <div class="grasp-detail">
+                  <img loading="lazy" src="media/side-grasp/dual-base-approach.jpg" width="1920" height="1744" alt="Close-up of the gripper tilted down toward the green bottle.">
+                </div>
               </figure>
-              <figure>
+              <figure style="--crop-x: 372; --crop-y: 505; --crop-w: 655; --crop-h: 464">
                 <figcaption>RUA-R1 <span>Horizontal side grasp</span></figcaption>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge RUA-R1 · One horizontal gripper holds the red bottle as the other approaches the green one.">
-                  <img loading="lazy" src="media/side-grasp/dual-r1-approach.jpg" width="1920" height="1744" alt="One horizontal gripper holds the red bottle as the other approaches the green one.">
-                </button>
-                <button class="expand" aria-haspopup="dialog" aria-label="Enlarge RUA-R1 · Both arms hold their bottles off the table with side grasps.">
-                  <img loading="lazy" src="media/side-grasp/dual-r1-lift.jpg" width="1920" height="1744" alt="Both arms hold their bottles off the table with side grasps.">
-                </button>
+                <div class="grasp-overview">
+                  <button class="expand" aria-haspopup="dialog" aria-label="Enlarge RUA-R1 · One horizontal gripper holds the red bottle as the other approaches the green one.">
+                    <img loading="lazy" src="media/side-grasp/dual-r1-approach.jpg" width="1920" height="1744" alt="One horizontal gripper holds the red bottle as the other approaches the green one.">
+                  </button>
+                  <svg class="grasp-leader left" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0 L0 100"/></svg>
+                  <svg class="grasp-leader right" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L100 100"/></svg>
+                </div>
+                <div class="grasp-detail">
+                  <img loading="lazy" src="media/side-grasp/dual-r1-approach.jpg" width="1920" height="1744" alt="Close-up of the level gripper approaching the green bottle.">
+                </div>
               </figure>
             </div>
           </article>
