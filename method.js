@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const plum = '#660874', ink = '#251b36', muted = '#635973';
-  const teal = '#087e78', coral = '#bd4a2a', line = '#dfd9e9';
+  const teal = '#087e78', line = '#dfd9e9';
   const clamp = value => Math.max(0, Math.min(1, value));
   const mix = (a, b, t) => a + (b - a) * t;
   function ease(t, a, b) {
@@ -318,84 +318,175 @@
     } else d.still = null;
   }
 
-  // Both jaws close before the shared load moves. Mirror the arm, not the tray.
-  function practiceLift(d,mid,scale,phase,paired) {
-    const {c,path,box,oval,gradient} = d;
+  // RUA-Infra keeps this exact scene and pose throughout the policy update.
+  function practiceLift(d,mid,scale,phase) {
+    const {c,path,oval,gradient} = d;
     const lower = ease(phase,0,.4), grip = ease(phase,.4,.6);
     const rise = 55*ease(phase,.6,1);
     const wrist = 90+45*lower-rise, base = 184-rise;
-    const half = paired ? 210 : 131;
     c.save();
     c.translate(mid,214-184*scale);
     c.scale(scale,scale);
-    path([[-half-12,194],[half-12,194],[half+12,157],[12-half,157]],'#dad5e7',1,
+    path([[-143,194],[119,194],[143,157],[-119,157]],'#dad5e7',1,
       gradient(0,157,0,37,'#f7f6fc','#e7e3ef'));
-    if (paired) {
-      oval(0,185,82,8,'#4229521c');
-      const shade = gradient(0,base-42,0,42,'#54c8bd',teal);
-      path([[-78,base-8],[-69,base-16],[78,base-16],[69,base-8]],'#62c6bd',1,'#93e0d4');
-      path([[69,base-8],[78,base-16],[78,base-7],[69,base+1]],teal,1,teal);
-      box(-78,base-8,147,10,2,teal);
-      for (const side of [-1,1]) {
-        const x = side*46;
-        box(x-14,base-39,28,30,3,shade);
-        box(x-14,base-40,28,5,2,'#95ede0');
-        c.save();
-        c.translate(x,0);
-        c.scale(-side,1);
-        c.translate(-177,0);
-        arm(d,177,wrist);
-        gripper(d,177,wrist,26-11*grip);
-        c.restore();
-      }
-    } else {
-      oval(80,185,31,6,'#4229521c');
-      c.translate(-127,0);
-      arm(d,207,wrist);
-      cube(d,207,base,36);
-      gripper(d,207,wrist,28-10*grip);
-    }
+    oval(80,185,31,6,'#4229521c');
+    c.translate(-127,0);
+    arm(d,207,wrist);
+    cube(d,207,base,36);
+    gripper(d,207,wrist,28-10*grip);
     c.restore();
   }
 
+  // Reuse the seven scene thumbnails already loaded by the opening sequence.
+  const simulators = Array.from(document.querySelectorAll('#intro .sim-scenes figure'),figure=>({
+    image: figure.querySelector('img'),
+    name: figure.querySelector('figcaption').textContent.trim(),
+    added: figure.classList.contains('second-stage')
+  })).sort((a,b)=>Number(a.added)-Number(b.added));
+
   function curriculum(d,t) {
-    const {c,w,path,text} = d;
-    const compact = w<500;
-    const expand = ease(t,2.6,3.6);
-    const y = 56, halfArrow = Math.min(52,w*.065);
+    const {c,w,path,text,box,oval} = d;
+    const compact = w<580;
+    const expand = ease(t,2.2,3.35);
+    const y = 50, halfArrow = Math.min(46,w*.06);
     const start = w/2-halfArrow, end = w/2+halfArrow;
     path([[start,y],[end,y]],line,1.6);
     if (expand) {
       const x = mix(start,end,expand);
       path([[start,y],[x,y],[x-6,y-5],[x,y],[x-6,y+5]],teal,2);
     }
-    for (const paired of [false,true]) {
-      const mid = w*(paired ? .75 : .25);
-      const scale = paired ? Math.min(.76,w*.46/454) : Math.min(.79,w*.42/286);
-      c.save();
-      c.globalAlpha = paired ? .38+.62*expand : 1;
-      text(paired ? 'Stage 2 · Updates 66–200' : 'Stage 1 · Updates 1–65',
-        mid,24,w<420 ? 11.5 : 14,muted,560);
-      text(paired ? '7 simulators' : '5 simulators',mid,y,compact ? 18 : 22,paired ? teal : plum,670);
-      c.translate(0,-17);
-      practiceLift(d,mid,scale,paired ? (t-3.45)/2.9 : (t-.12)/2.45,paired);
-      c.restore();
 
-      // Appendix B weights for the three success bands, before any all-zero backoff.
-      const emphasize = paired ? ease(t,3.45,5.5) : 0;
-      const color = paired ? teal : plum;
-      const pitch = Math.min(80,w*.145);
+    simulators.forEach(({image,name,added},i)=>{
+      const secondRow = compact && i>=4;
+      const cols = compact ? (secondRow?3:4) : 7;
+      const pitch = (w-18)/cols;
+      const x = 9+pitch*((secondRow?i-4:i)+.5);
+      const cy = compact ? (secondRow?148:85) : 119;
+      const width = compact ? 57 : Math.min(91,pitch-13);
+      const height = compact ? 33 : 56;
+      const show = added ? ease(t,2.75+.65*(i-5),3.6+.65*(i-5)) : 1;
+      const color = added?teal:plum;
       c.save();
-      c.globalAlpha = paired ? .4+.6*expand : 1;
-      text(paired ? 'Frontier sampling' : 'Uniform sampling',mid,220,compact ? 14 : 16,ink,610);
+      c.translate(x,cy);
+      if (show<1) {
+        c.setLineDash([4,4]);
+        box(-width/2,-height/2,width,height,8,'#faf8fc','#c6b8cc',1.4);
+        c.setLineDash([]);
+        path([[-6,0],[6,0]],'#ad9eb9',1.8);
+        path([[0,-6],[0,6]],'#ad9eb9',1.8);
+      }
+      if (show) {
+        c.save();
+        c.globalAlpha = show;
+        const zoom = .82+.18*show;
+        c.scale(zoom,zoom);
+        box(-width/2-2,-height/2-2,width+4,height+4,9,'white',color+(added?'':'64'),added?2:1.2);
+        c.save();
+        c.beginPath();
+        c.roundRect(-width/2,-height/2,width,height,7);
+        c.clip();
+        if (image.naturalWidth) {
+          const s = Math.max(width/image.naturalWidth,height/image.naturalHeight);
+          const iw = image.naturalWidth*s, ih = image.naturalHeight*s;
+          c.drawImage(image,-iw/2,-ih/2,iw,ih);
+        } else {
+          text(name.slice(0,2),0,0,14,color,620);
+        }
+        c.restore();
+        if (added) {
+          const cx = width/2-1, top = 1-height/2;
+          oval(cx,top,8,8,teal,'white',1.6);
+          path([[cx-3.5,top],[cx+3.5,top]],'white',1.6);
+          path([[cx,top-3.5],[cx,top+3.5]],'white',1.6);
+        }
+        c.restore();
+      }
+      c.globalAlpha = .32+.68*show;
+      text(name,0,height/2+(compact?13:19),compact?11.8:12.3,added?teal:ink,added?650:530);
+      c.restore();
+    });
+
+    for (const second of [false,true]) {
+      const mid = w*(second ? .75 : .25), color = second ? teal : plum;
+      c.save();
+      c.globalAlpha = second ? .4+.6*expand : 1;
+      text(second ? 'Stage 2 · Updates 66–200' : 'Stage 1 · Updates 1–65',
+        mid,21,w<420 ? 11.5 : 14,muted,560);
+      text(second ? '7 simulators' : '5 simulators',mid,y,compact ? 18 : 22,color,670);
+      // Relative weights before the additional backoff for repeated all-zero groups.
+      const emphasize = second ? ease(t,3.4,5.5) : 0;
+      const pitch = Math.min(80,w*.145);
+      text(second ? 'Frontier sampling' : 'Uniform sampling',mid,215,compact?14:16,ink,610);
       [['<10%',.45],['10–85%',1],['>85%',.15]].forEach(([name,weight],i)=>{
         const x = mid+(i-1)*pitch;
-        const height = 13*mix(1,weight,emphasize);
-        d.box(x-pitch*.43,248-height,pitch*.86,height,1.5,color);
+        const height = 15*mix(1,weight,emphasize);
+        box(x-pitch*.43,247-height,pitch*.86,height,1.5,color);
         text(name,x,263,compact?12:14,ink,550);
       });
       c.restore();
     }
+  }
+
+  // Example: a single rollout pauses twice as other trials supply complete batches.
+  const lagIntroSeconds = 5.25;
+  function trialTimeline(d,t) {
+    const {w,c,box,text,oval,path} = d;
+    const small = w<510, pad = small?14:24;
+    const xs = [.145*w,.5*w,.855*w], y = 91;
+    const stops = [(xs[0]+xs[1])/2,(xs[1]+xs[2])/2];
+    const updates = [ease(t,1.04,1.66),ease(t,2.55,3.17)];
+    const finish = ease(t,3.17,4.08);
+    const cursor = mix(xs[0],stops[0],ease(t,.14,1.04))+
+      (stops[1]-stops[0])*ease(t,1.66,2.55)+(xs[2]-stops[1])*finish;
+    text('One trial, two policy updates',pad,23,small?16:19,ink,650,'left');
+    text('Example',w-pad,23,small?12:14,muted,550,'right');
+    path([[xs[0],y],[xs[2],y]],line,5);
+    path([[xs[0],y],[cursor,y]],plum,5);
+
+    // The sample at the start still belongs to v1 when the trial finishes on v3.
+    text('Token sampled',xs[0],60,small?12:14,ink,570);
+    text('Trial ends',xs[2],60,small?12:14,finish===1?teal:muted,570);
+    oval(xs[0],y,7,7,'white',plum,3);
+    oval(cursor,y,12,12,plum+'18');
+    oval(cursor,y,6,6,finish===1?teal:plum,'white',2);
+    stops.forEach((x,i)=>{
+      const p = updates[i];
+      const tone = p>0 ? teal : '#b9adbf';
+      path([[x,y+15],[x,113]],tone,1.4);
+      text('Update',x,128,small?12:14,p>0?teal:muted,600);
+      oval(x,y,11,11,'white',tone,1.5);
+      if (p===1) {
+        path([[x-5,y],[x-1,y+4],[x+6,y-4]],teal,2);
+      } else {
+        for (const offset of [-4,1]) box(x+offset,y-4.5,3,9,1,tone);
+        c.beginPath();
+        c.arc(x,y,15,-Math.PI/2,2*Math.PI*p-Math.PI/2);
+        c.lineWidth = 2;
+        c.strokeStyle = teal;
+        c.stroke();
+      }
+    });
+
+    const half = Math.min(63,w*.125);
+    xs.forEach((x,i)=>{
+      const tone = i===0?muted:teal;
+      const progress = i===0 ? 1 : updates[i-1];
+      c.save();
+      c.globalAlpha = .26+.74*progress;
+      if (i) {
+        const end = x-half-7;
+        path([[xs[i-1]+half+7,174],[end,174],[end-5,169],[end,174],[end-5,179]],tone,1.7);
+      }
+      box(x-half,154,half*2,40,10,tone+'0f',tone+'65',1.2);
+      text('Policy v'+(i+1),x,174,small?14:16,tone,630);
+      c.restore();
+    });
+    c.save();
+    c.globalAlpha = ease(t,3.12,3.93);
+    path([[xs[0],207],[xs[0],220],[xs[2],220],[xs[2],207]],teal,1.6);
+    path([[w/2,220],[w/2,230]],teal,1.6);
+    text('Policy lag',w/2,252,small?17:20,teal,650);
+    c.restore();
   }
 
   function policyRatios(d,t) {
@@ -405,7 +496,7 @@
     const radius = compact ? 30 : 33;
     const colors = [muted,teal,plum];
     const labels = compact ? ['Behavior','Snapshot','Live'] : ['Behavior policy','Frozen snapshot','Live policy'];
-    const when = ['Token sampled','Update starts','During update'];
+    const when = ['Sampled · v1','Update start · v3','During update'];
 
     // Use the exact same glyphs on the timeline and in the two fractions.
     function policy(i,x,cy,size) {
@@ -495,90 +586,10 @@
       });
       c.save();
       c.globalAlpha = ease(age,.96,1.48);
-      text(i ? 'Limit this update' : 'Weight this token',mid,259,compact ? 13 : 15,ink,550);
+      text(i ? 'Limits the update' : 'Weights the token',mid,259,compact ? 13 : 15,ink,550);
       c.restore();
     });
   }
-
-  // These are the two analytical transfer functions, not measured training curves.
-  function updateRules(d,t) {
-    const {c,w,path,text,box,oval} = d;
-    const compact = w<540, font = compact ? 12 : 13;
-    const top = 78, floor = 212;
-    path([[w/2,18],[w/2,268]],line);
-    [teal,plum].forEach((color,i)=>{
-      const start = w*i/2, mid = start+w/4;
-      const left = start+(compact ? 39 : 49), right = start+w/2-(compact ? 14 : 26);
-      const x = v=>mix(left,right,i ? (v-.6)/.88 : v/5.7);
-      const y = v=>mix(floor,top,i ? (v-.6)/.88 : v/2.6);
-      const progress = ease(t,.18+i*.85,2.9+i*.85);
-      const cursor = mix(left,right,progress);
-      text(i ? 'Limit the update' : 'Correct for lag',
-        mid,25,compact ? 15 : 18,color,660);
-      text(i ? 'Clipped ratio' : 'Token weight',left,59,font,muted,550,'left');
-      text(i ? 'Update ratio r' : 'Lag ratio w',mid,264,compact ? 14 : 15,color,620);
-      if (i) {
-        box(x(.8),top,x(1.28)-x(.8),floor-top,0,plum+'0c');
-      } else {
-        // IcePop rejects either tail. Endpoints themselves remain in the trust band.
-        box(left,top,x(.2)-left,floor-top,0,coral+'15');
-        box(x(5),top,right-x(5),floor-top,0,coral+'15');
-      }
-      const xticks = i ? [.8,1,1.28] : [.2,2,5];
-      const yticks = i ? [.8,1,1.28] : [0,1,2];
-      const label = v=>i && v!==1 ? v.toFixed(2) : String(v);
-      for (const v of yticks) {
-        path([[left,y(v)],[right,y(v)]],line);
-        text(label(v),left-7,y(v),font,muted,530,'right');
-      }
-      path([[left,top],[left,floor],[right,floor]],'#beb7cd',1.2);
-      c.save();
-      c.setLineDash([3,4]);
-      for (const v of xticks) {
-        path([[x(v),top],[x(v),floor]],color+'48',1.2);
-        text(label(v),x(v),floor+17,font,ink,550);
-      }
-      c.restore();
-      if (!i) {
-        // Point into the excluded bands without covering their open and closed endpoints.
-        function masked(target,dir,cy) {
-          const tail = target+dir*16;
-          path([[tail,cy],[target,cy],[target+dir*5,cy-3.5],[target,cy],[target+dir*5,cy+3.5]],coral,1.5);
-          text('Masked',tail+dir*5,cy,font,coral,640,dir>0?'left':'right');
-        }
-        masked(x(.1),1,top+14);
-        masked(x(5.35),-1,compact ? y(1.5) : top+14);
-      }
-      const marker = (v,value,open=false)=>oval(x(v),y(value),4,4,open?'white':color,color,1.6);
-      c.save();
-      c.beginPath();
-      c.rect(left-6,top-6,cursor-left+6,floor-top+12);
-      c.clip();
-      if (i) {
-        // This is the clipped term. The objective also retains the raw ratio.
-        path([[left,y(.8)],[x(.8),y(.8)],[x(1.28),y(1.28)],[right,y(1.28)]],color,3);
-        marker(.8,.8);
-        marker(1.28,1.28);
-      } else {
-        path([[left,floor],[x(.2),floor]],coral,3);
-        path([[x(.2),y(.2)],[x(2),y(2)],[x(5),y(2)]],color,3);
-        path([[x(5),floor],[right,floor]],coral,3);
-        marker(.2,0,true);
-        marker(.2,.2);
-        marker(2,2);
-        marker(5,2);
-        marker(5,0,true);
-      }
-      c.restore();
-      if (progress>0 && progress<1) {
-        const v = i ? mix(.6,1.48,progress) : 5.7*progress;
-        const value = i ? Math.max(.8,Math.min(v,1.28)) : v<.2 || v>5 ? 0 : Math.min(v,2);
-        oval(cursor,y(value),9,9,color+'24');
-        oval(cursor,y(value),5,5,color,'white',1.5);
-      }
-    });
-  }
-
 
   // Stage 2: simulator, scene color, min/max groups per 128 (Table 8), mean share in % (Appendix B).
   const pools = [
@@ -671,7 +682,7 @@
     text('Simulation GPUs',mid,26,small?15:17,ink,640);
     text('Shared RL GPUs',(split+w)/2,26,small?15:17,ink,640);
     path([[split,16],[split,268]],line);
-    practiceLift(d,mid,Math.min(.92,w*.45/290),armPhase,false);
+    practiceLift(d,mid,Math.min(.92,w*.45/290),armPhase);
     const state = ['Grasp','Pose held','Lift'][phase];
     const color = phase===1 ? plum : teal;
     text(state,mid,251,17,color,620);
@@ -819,13 +830,13 @@
         'A blocked arm stops the sequence. Normal contact with the block lets the gripper continue lifting.</span>'],
       [15.5, 'Observe', '<strong>Grasp check</strong><br>The new view and the gap between the fingers help the agent detect a missed grasp.']
     ]},
-    dagpo: { duration:28.8, poster:6.45, steps:[
-      [0, 'Two ratios', 'The policy can change before a trial ends. A frozen snapshot separates this lag from the current update.',policyRatios,
-        'The lag ratio divides snapshot probability by sampling probability. The update ratio divides live probability by snapshot probability. Lag ratios outside 0.2 to 5 are masked. Token weights are capped at 2. The clipped update term uses 0.80 to 1.28.'],
+    dagpo: { duration:28.8, poster:11.7, steps:[
+      [0, 'Two ratios', 'Other trials can fill a batch before a long trial ends. A frozen snapshot separates earlier policy drift from the current update.',trialTimeline,
+        'A token sampled under policy v1 is ready for training under v3. For that token, the lag ratio compares the frozen snapshot with the sampling policy. The update ratio compares the live policy with the same snapshot.'],
       [12.5, 'Batch balance', 'In Stage 2, DAGPO reserves 66 of 128 group slots. The remaining 62 fill in arrival order up to each simulator’s cap.',batch,
         'Illustration followed by measured Stage 2 mean shares. '+pools.map(([name,,,,mean])=>name+' '+mean.toFixed(1)+'%').join(', ')+'. All steady-state updates met all seven quotas.'],
       [20.9, 'Curriculum', 'Stage 2 adds RoboTwin 2.0 and RoboDojo. Skills with a recent success rate of 10–85% get full sampling weight.',curriculum,
-        'Updates 1–65 sample uniformly in five simulators. Updates 66–200 prioritize skills with intermediate success rates across seven simulators.']
+        'Updates 1–65 sample uniformly across tasks within LIBERO, ArkPaint, Meta-World, RoboLab-120 and ManiSkill 3. Updates 66–200 retain all five and add RoboTwin 2.0 and RoboDojo. Sampling favors skills with intermediate success rates.']
     ]},
     infra: { duration:24.8, poster:4.2, steps:[
       [0, 'GPU sharing', 'The arm holds its pose while the policy updates. Inference resumes from the same scene and the arm lifts the block.',keepScene,
@@ -886,8 +897,8 @@
         draw(view,time,index);
       } else {
         const t = time-start;
-        // The two curves are the effect of the same pair of ratios, within the same chapter.
-        if (steps[index][3]===policyRatios && t>=7) diagram(view,updateRules,t-7);
+        // One chapter follows the same token from the long trial to the two ratios.
+        if (steps[index][3]===trialTimeline && t>=lagIntroSeconds) diagram(view,policyRatios,t-lagIntroSeconds);
         else diagram(view,steps[index][3],t);
       }
     }
