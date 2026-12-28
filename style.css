@@ -183,8 +183,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   .hero-lead { padding-bottom: 1.4dvh }
 }
 #project-film { max-width: min(864px,115svh); margin-block: clamp(20px,3vw,40px) clamp(32px,4vw,56px); scroll-margin-top: 24px }
-#film-title { font-size: clamp(19px,1.6vw,22px); color: var(--ink); letter-spacing: -.022em }
-#film { position: relative; width: 100%; aspect-ratio: 16/9; margin-top: 16px; overflow: hidden; border-radius: 10px; background: #0b0e10 }
+#film { position: relative; width: 100%; aspect-ratio: 16/9; overflow: hidden; border-radius: 10px; background: #0b0e10 }
 #film > video { width: 100%; height: 100% }
 #film-start { position: absolute; inset: 0; outline-offset: -3px }
 #film-start .film-play { background: var(--accent); font-size: clamp(12px,1.1vw,15px) }
