@@ -83,12 +83,34 @@ function revealVideoControlsOnInteraction(video) {
   for (const event of ['pointerenter', 'pointerdown', 'focus']) video.addEventListener(event, showControls, {once: true});
 }
 
+for (const clip of $$('.trial-clip')) {
+  const video = clip.querySelector('video');
+  const button = clip.querySelector('.trial-controls');
+  const outcome = clip.querySelector('.trial-outcome');
+  video.controls = false;
+  button.hidden = false;
+
+  button.addEventListener('click', () => {
+    video.controls = true;
+    button.hidden = true;
+    outcome.hidden = true;
+    video.focus({preventScroll: true});
+    if (video.paused && !video.ended) video.play().catch(() => {});
+  });
+  video.addEventListener('ended', () => {
+    const hadFocus = document.activeElement === video;
+    video.controls = false;
+    button.hidden = false;
+    outcome.hidden = false;
+    if (hadFocus) button.focus({preventScroll: true});
+  });
+  video.addEventListener('play', () => { outcome.hidden = true; });
+}
+
 // Start paired recordings together and resume only the ones that were playing.
 if (!reduced && !navigator.connection?.saveData) {
   for (const pair of $$('.transfer-clips, .trial-pair')) {
     const clips = Array.from(pair.querySelectorAll('video'));
-    const inlineTrials = pair.classList.contains('trial-pair');
-    if (inlineTrials) clips.forEach(revealVideoControlsOnInteraction);
     let resume = clips;
     let inView = false, active = false;
     const syncPair = () => {
@@ -97,7 +119,7 @@ if (!reduced && !navigator.connection?.saveData) {
       if (play === active) return;
       active = play;
       if (play) {
-        for (const clip of resume) clip.play().catch(() => { if (inlineTrials) clip.controls = true; });
+        for (const clip of resume) clip.play().catch(() => {});
       } else {
         resume = clips.filter(clip => !clip.paused && !clip.ended);
         for (const clip of clips) clip.pause();
