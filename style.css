@@ -312,7 +312,7 @@ h3 { font-size: 25px; letter-spacing: -.022em }
 .harness-center img { width: 1.6em; height: 1.6em; object-fit: contain }
 #rua-harness figcaption {
   grid-template-columns: minmax(0,1fr) auto; gap: 0 clamp(9px,2.4cqw,16px); align-items: center;
-  padding: 11px 4%; border-top: 1px solid var(--line); text-align: left; text-wrap: pretty;
+  padding: 11px 4%; border-top: 1px solid var(--line); text-wrap: pretty;
   background: #fcfafd;
 }
 #rua-harness figcaption > span { grid-area: 1 / 1 }
@@ -530,7 +530,7 @@ figcaption { margin-top: 8px; font-size: 13px }
   display: grid; grid-template-columns: minmax(0,1.8fr) minmax(308px,1fr);
   column-gap: clamp(32px,4.5vw,64px);
 }
-#scale-key { margin: 12px 0 0; font-size: clamp(15px,1.2vw,17px); text-wrap: balance }
+#scale-key { margin: 12px 0 0; font-size: clamp(15px,1.2vw,17px); text-wrap: pretty }
 #scale-key strong { white-space: nowrap }
 .chart-area { margin-top: 30px }
 .scale-plot {
@@ -1338,10 +1338,15 @@ h3 { font-size: 22px }
 .chapter h3 { font-size: var(--section-size) }
 .chapter h4 { font-size: var(--detail-size) }
 
-/* Narrative paragraphs share a left edge with their heading, including in two-column figures. */
+/* Justify article prose within its own column. */
 .chapter :is(.intro, .method-features, .transfer-grid p, .grasp-task p) {
   font: 400 var(--body-size)/1.6 var(--display);
-  color: #000; text-align: start; text-wrap: pretty;
+  color: #000; text-wrap: pretty;
+}
+.chapter :is(.intro, .method-features dd, article > p, .data-view p, .scale-summary p:not(.gap-formula),
+             .method-demo figcaption, .analysis-grid figcaption, table caption span),
+#figure-caption, #region-info p, #instruction {
+  text-align: justify;
 }
 .chapter .intro { max-width: 58rem; margin: var(--intro-gap) 0 0 }
 .chapter :is(p, li, dd, figcaption) strong, .chapter .config-hint button { color: inherit; font-weight: 700 }
@@ -1362,11 +1367,15 @@ figcaption { line-height: 1.55 }
 
 .overview-copy {
   display: grid;
+  width: fit-content;
+  max-width: 100%;
   gap: 14px;
-  max-width: 58rem;
   margin-top: var(--intro-gap);
 }
-.overview-copy > p.intro { max-width: 44em; margin: 0; text-wrap: balance }
+.overview-copy > p.intro { max-width: none; margin: 0 }
+@media (min-width: 60rem) {
+  .overview-copy > p.intro { text-align-last: justify }
+}
 
 /* Media. Flat frames, hairline borders and no depth effects. */
 #figure-1 .expand, .method-demo { box-shadow: none }
