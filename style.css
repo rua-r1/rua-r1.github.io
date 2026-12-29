@@ -530,7 +530,12 @@ figcaption { margin-top: 8px; font-size: 13px }
   display: grid; grid-template-columns: minmax(0,1.8fr) minmax(308px,1fr);
   column-gap: clamp(32px,4.5vw,64px);
 }
-#scale-key { margin: 12px 0 0; font-size: clamp(15px,1.2vw,17px); text-wrap: pretty }
+#scale-key {
+  margin: 12px 0 0;
+  font-size: clamp(15px,1.2vw,17px);
+  text-align: start;
+  text-wrap: balance;
+}
 #scale-key strong { white-space: nowrap }
 .chart-area { margin-top: 30px }
 .scale-plot {
