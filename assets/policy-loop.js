@@ -207,39 +207,32 @@ function createPolicyLoop(canvas,paths) {
       uniform float reward;
       out vec4 frag;
 
-      // Broad studio panels reflected in the metal, with a dark horizon line.
-      float softbox(float x, float width, float feather) {
-        return 1.-smoothstep(width-feather,width+feather,abs(x));
-      }
+      // Soft overhead light and a muted reflection of the surrounding scene.
       void main() {
         vec3 n = normalize(N);
         vec3 view = normalize(vec3(0.,0.,${distance})-P);
         vec3 r = reflect(-view,n);
-        float rim = pow(1.-abs(dot(n,view)),3.);
-        float sky = smoothstep(-.75,.76,r.y);
-        vec3 metal = mix(vec3(.14,.16,.235),vec3(.65,.715,.81),sky);
-        float horizon = r.y-.29*r.x+.075*P.x;
-        metal *= 1.-.71*softbox(horizon+.17,.16,.15);
-        metal += vec3(.59,.56,.51)*softbox(horizon-.59,.34,.2);
-        metal += vec3(.46,.47,.54)*softbox(horizon+.78,.115,.09);
-        metal += vec3(.52,.56,.66)*softbox(r.x+.78-.13*r.y,.11,.105);
-        metal += vec3(.48,.43,.4)*softbox(r.x-.88,.085,.09);
-        metal += vec3(.22,.255,.33)*rim;
-        vec3 accent = mix(vec3(.12,.61,1.),vec3(.51,.20,1.),smoothstep(-1.5,1.5,-P.x+reward));
+        float rim = pow(1.-abs(dot(n,view)),2.6);
+        float key = .5+.5*dot(n,normalize(vec3(-.48,.84,.52)));
+        vec3 metal = mix(vec3(.171,.161,.25),vec3(.572,.57,.66),key);
+        float horizon = r.y-.22*r.x+.064*P.x;
+        metal += vec3(.157,.16,.17)*smoothstep(-.12,.79,horizon);
+        float band = horizon+.19;
+        metal -= vec3(.117,.118,.111)*exp(-6.*band*band);
+        metal += vec3(.084,.082,.095)*smoothstep(.36,.84,-horizon);
+        metal += vec3(.075,.077,.093)*smoothstep(.42,.99,-r.x);
+        vec3 edgeTint = mix(vec3(.565,.58,.72),vec3(.64,.59,.755),reward);
+        metal += .24*rim*edgeTint;
         float edge = abs(strip.x);
-        float wall = 1.-smoothstep(.065,.12,edge);
-        metal *= 1.-.32*wall;
-        metal += accent*wall*.17;
-        metal *= .91+.108*P.z;
-        // A soft shoulder keeps the highlights on the bevel from clipping.
-        vec3 bright = max(metal-vec3(.69),vec3(0.));
-        metal = min(metal,vec3(.69))+.317*(1.-exp(-bright*3.25));
+        float wall = 1.-smoothstep(.055,.13,edge);
+        metal = mix(metal,metal*.68+edgeTint*.22,wall);
+        metal *= .94+.074*P.z;
         float aa = clamp(fwidth(strip.x)*.58,.002,.025);
         float inset = 1.-smoothstep(.021-aa,.021+aa,edge);
         float silk = 1.-smoothstep(.013-aa,.013+aa,edge);
-        vec3 color = mix(metal,vec3(.09,.103,.22),inset);
-        color = mix(color,accent*1.11+vec3(.11,.08,.05),silk);
-        color *= pow(strip.y,.68);
+        vec3 color = mix(metal,vec3(.19,.18,.285),inset*.78);
+        color = mix(color,edgeTint,silk*.90);
+        color *= pow(strip.y,.49);
         frag = vec4(color,1.);
       }`);
     gl.linkProgram(program);
