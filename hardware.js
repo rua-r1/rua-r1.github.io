@@ -95,8 +95,6 @@
   const categoryTitle = $('#robot-category-title');
   const previousCategory = $('#robot-category-prev');
   const nextCategory = $('#robot-category-next');
-  const previousTask = $('#robot-task-prev');
-  const nextTask = $('#robot-task-next');
 
   const recording = document.createElement('video');
   recording.className = 'robot-recording';
@@ -179,8 +177,7 @@
     const card = cards[index];
     $('#robot-task-title').textContent = card.title;
     $('#robot-task-meta').textContent = card.robot + ' · ' + card.time;
-    $('#robot-task-index').textContent = 'Video ' + (index + 1) + ' / ' + cards.length;
-    previousTask.disabled = nextTask.disabled = cards.length === 1;
+    $('#robot-task-index').textContent = cards.length > 1 ? 'Video ' + (index + 1) + ' / ' + cards.length : '';
     playWhenVisible = true;
     syncRecording();
   }
@@ -247,8 +244,6 @@
 
   previousCategory.onclick = () => stepCategory(-1);
   nextCategory.onclick = () => stepCategory(1);
-  previousTask.onclick = () => stepTask(-1);
-  nextTask.onclick = () => stepTask(1);
 
   deck.onpointerdown = event => {
     if (!event.isPrimary || event.button !== 0 || !event.target.closest('.robot-poster, .robot-recording')) return;

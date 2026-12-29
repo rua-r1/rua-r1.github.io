@@ -1262,16 +1262,10 @@ table caption span {
 .robot-card:not([data-slot="center"]) .robot-play { opacity: 0 }
 .robot-poster:is(:hover,:focus-visible) .robot-play { background: var(--accent) }
 .robot-recording { object-fit: contain; background: #17121c }
-.robot-caption { width: var(--frame); display: flex; align-items: center; justify-content: space-between; gap: 8px 16px }
-.robot-task-info { min-width: 0 }
+.robot-task-info { width: var(--frame) }
 .robot-task-info p { margin-top: 3px }
-.robot-task-controls {
-  display: flex; flex: none; align-items: center; align-self: flex-start; gap: 10px; margin-top: 6px;
-  color: var(--muted); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums;
-}
-#robot-task-index { text-align: center; min-width: 5.5em }
-.robot-task-controls .round { width: 36px; height: 36px }
-.robot-task-controls svg { width: 16px; height: 16px }
+#robot-task-index { white-space: nowrap; font-variant-numeric: tabular-nums }
+#robot-task-index:not(:empty)::before { content: "· " }
 @media (prefers-reduced-motion: no-preference) {
   /* Only ease the return from a drag. Button navigation switches instantly. */
   .robot-deck:not(.dragging) .robot-card { transition: translate .14s ease-out }
@@ -1284,9 +1278,7 @@ table caption span {
   .robot-category-controls svg { width: 20px; height: 20px }
   #robot-category-index { font-size: 11px }
   .robot-panel { --frame: 86cqw; --side-offset: 17cqw; gap: 13px }
-  .robot-caption { flex-direction: column; text-align: center; gap: 12px }
-  .robot-task-controls { align-self: center; margin-top: 0 }
-  .robot-task-controls .round { width: 38px; height: 38px }
+  .robot-task-info { text-align: center }
 }
 @media (max-width: 440px) {
   /* Keep the controls in place when names wrap to a second line. */
