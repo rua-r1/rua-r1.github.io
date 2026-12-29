@@ -214,14 +214,8 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
   to { transform: rotate(26deg) scale(1.12); opacity: 1 }
 }
 .network .intro-space::before {
-  background: radial-gradient(closest-side,color-mix(in srgb,var(--light) 28%,transparent),transparent);
-  animation: policy-glow 2.1s ease-in-out infinite;
-}
-#intro[data-step="4"] .intro-space::before { animation-direction: reverse }
-@keyframes policy-glow {
-  0% { transform: scale(.35); opacity: 0 }
-  35% { opacity: .98 }
-  100% { transform: scale(1.27); opacity: 0 }
+  background: radial-gradient(closest-side,color-mix(in srgb,var(--light) 15%,transparent),transparent);
+  animation: sky-glow 7s ease-in-out infinite alternate;
 }
 .intro-space canvas { position: absolute; width: 100%; height: 100%; inset: 0 }
 .intro-logo, #intro form, .intro-controls { position: absolute; z-index: 2 }
@@ -353,67 +347,61 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .network .sim-scenes figure { top: var(--ny); left: var(--nx); transform: translateZ(0); box-shadow: 0 2px 25px #03000ea8,0 0 20px #b798ff25 }
 .policy-paths, .policy-core { position: absolute; opacity: 0; transition: opacity .22s }
 .policy-paths { inset: 0; width: 100%; height: 100%; color: var(--light); transition: color .45s, opacity .28s }
-.policy-paths path { vector-effect: non-scaling-stroke; stroke-width: 1.3; stroke-opacity: .47 }
+.policy-paths path { vector-effect: non-scaling-stroke; stroke-width: 1.2; stroke-opacity: .42 }
 .policy-paths .signal {
-  stroke-width: 3; stroke-opacity: 1; stroke-dasharray: .08 .92; filter: drop-shadow(0 0 5px currentColor);
+  stroke-width: 2.4; stroke-opacity: 1; stroke-dasharray: .082 .918; filter: drop-shadow(0 0 4px currentColor);
   animation: signal 2.1s var(--offset) linear infinite;
 }
 @keyframes signal { to { stroke-dashoffset: -1 } }
 #intro[data-step="4"] .signal { animation-direction: reverse }
-.network :is(.policy-paths,.policy-core) { opacity: 1; transition-delay: .45s, .46s }
+.network :is(.policy-paths,.policy-core) { opacity: 1; transition-delay: .45s }
 .policy-core {
-  --block: min(6.1vw,9dvh); left: 50%; top: 50%; translate: -50% -50%; text-align: center;
-  display: grid; justify-items: center; color: var(--light);
+  left: 50%; top: 50%; translate: -50% -50%; text-align: center; width: min(26vw,37dvh);
+  aspect-ratio: 1.42; transition: top .8s var(--ease),opacity .32s;
 }
-.policy-block {
-  position: relative; width: var(--block); height: var(--block); transform-style: preserve-3d;
-  transform: rotateX(-25deg) rotateY(-130deg) scale(.15); transition: transform 1s var(--ease);
+.policy-loop {
+  width: 100%; height: 100%; display: block; background: url(assets/infinity.png) center / 78% auto no-repeat;
+  transform: scale(.25); transition: transform .9s var(--ease);
+  filter: drop-shadow(0 9px 10px #03061961);
 }
-.network .policy-block { transform: rotateX(-25deg) rotateY(-33deg) scale(1); transition-delay: .3s }
-.policy-block i {
-  display: block; position: absolute; inset: 0; border-radius: 7%; border: 1.5px solid #f0f3ff; background-color: #341876;
-  background-image: url(assets/infinity.png),linear-gradient(140deg,#eff5ff 10%,#ccbcff);
-  background-position: center; background-size: 79% auto,cover; background-repeat: no-repeat;
-  box-shadow: 0 0 1.6em currentColor, inset 0 0 .9em #ffffff6e; transform: translateZ(calc(var(--block)/2));
+.policy-loop canvas { display: block; width: 100%; height: 100%; visibility: hidden }
+.policy-loop .rendered { visibility: visible }
+.network:not(.outcomes) .policy-loop .rendered { pointer-events: auto; cursor: grab; touch-action: none }
+.network:not(.outcomes) .policy-loop .rendered:active { cursor: grabbing }
+.policy-loop:has(.rendered) { background: none }
+.network .policy-loop { transform: none; transition-delay: .24s }
+.policy-core span {
+  position: absolute; top: 94%; left: 50%; translate: -50% 0; white-space: nowrap;
+  font: 600 clamp(14px,1.3vw,22px)/1 var(--display); color: white; transition: opacity .25s;
 }
-.policy-block i:nth-child(2) { transform: rotateY(90deg) translateZ(calc(var(--block)/2)); background: linear-gradient(145deg,#3a5deb,#161439) }
-.policy-block i:last-child { transform: rotateX(90deg) translateZ(calc(var(--block)/2)); background: linear-gradient(145deg,#d1b8ff,#758eff) }
-.policy-core::before, .policy-core::after {
-  content: ""; position: absolute; inset: -46%; border: 1px solid currentColor; border-radius: 50%;
-  opacity: 0; animation: broadcast 2.1s linear infinite;
+.policy-word {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: 130%; aspect-ratio: 2376/576;
+  transform: scale(.8); opacity: 0; transition: opacity .2s, transform .4s;
 }
-.policy-core::after { animation-delay: -.5s }
-#intro[data-step="4"] .policy-core::before, #intro[data-step="4"] .policy-core::after { animation-direction: reverse }
-@keyframes broadcast { 0% { transform: scale(.65) } 28% { opacity: .47 } 85%,100% { opacity: 0; transform: scale(1.6) } }
-.policy-core span { position: absolute; top: 137%; white-space: nowrap; font: 600 clamp(14px,1.3vw,22px)/1 var(--display); color: white; text-shadow: 0 0 8px #100635 }
-#intro[data-step="4"] .policy-block { animation: update-policy 2.1s .3s ease infinite }
-#intro[data-step="4"] .policy-block i:nth-child(2) { background: linear-gradient(145deg,#914def,#310e60) }
-@keyframes update-policy {
-  0%,50%,100% { transform: rotateX(-25deg) rotateY(-33deg) }
-  68% { transform: rotateX(-29deg) rotateY(-46deg) scale(1.12) }
+.policy-word::before {
+  content: ""; position: absolute; inset: 0;
+  mask: url(assets/rua-r1.png) center / contain no-repeat; background: linear-gradient(#fff,#dbdcff);
+  clip-path: polygon(0 0,51.8% 0,51.8% 98%,70.5% 98%,70.5% 0,100% 0,100% 100%,0 100%);
+}
+.policy-word::after {
+  content: ""; position: absolute; inset: 0; background: url(assets/rua-r1.png) center / contain no-repeat;
+  clip-path: inset(0 29.5% 0 51.8%); filter: brightness(1.45) saturate(.88);
 }
 /* The seven training views converge on the policy before we show the results. */
 .intro-announce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 #intro.outcomes { --light: #c3aeff }
 #intro.outcomes .intro-copy { top: 15%; width: 88% }
 #intro.outcomes .intro-copy h2 { font-size: min(3.24vw,5.3dvh) }
-#intro.outcomes .intro-space::before { animation: sky-glow 7s ease-in-out infinite alternate }
 .outcomes .sim-scenes figure { left: 50%; top: 50%; transform: scale(.14) rotateY(65deg); opacity: 0; transition-duration: .72s }
 .outcomes .policy-paths, .outcomes .policy-core span { opacity: 0; transition-delay: 0s }
 .outcomes .policy-core { transition: top .82s .2s var(--ease),opacity .35s }
 #intro[data-step="5"] .policy-core { top: 26% }
-#intro[data-step="5"] .policy-block { animation: score-turn 1.2s .16s var(--ease) both }
-#intro[data-step="5"] .policy-block i, #intro[data-step="5"] .policy-block::before, #intro[data-step="5"] .policy-block::after { backface-visibility: hidden }
-#intro[data-step="5"] .policy-block::before, #intro[data-step="5"] .policy-block::after {
-  content: ""; position: absolute; inset: 0; border: 1px solid #e5deff; border-radius: 6%;
-  transform: rotateY(180deg) translateZ(calc(var(--block)/2)); background: linear-gradient(155deg,#dfa5ff,#5615ab);
+/* The ribbon settles into the center of the original wordmark. */
+#intro[data-step="5"] .policy-loop {
+  transform: translate(14.23%,-.35%) scale(.263); opacity: 0;
+  transition: transform .9s .24s var(--ease), opacity .26s .98s;
 }
-#intro[data-step="5"] .policy-block::after { transform: rotateY(-90deg) translateZ(calc(var(--block)/2)); background: linear-gradient(120deg,#6440d4,#77c5ff) }
-@keyframes score-turn {
-  from { transform: rotateX(-25deg) rotateY(-33deg) }
-  54% { transform: rotateX(-37deg) rotateY(-317deg) scale(1.72) }
-  to { transform: rotateX(-25deg) rotateY(-393deg) scale(1.34) }
-}
+#intro[data-step="5"] .policy-word { opacity: 1; transform: none; transition: opacity .46s .78s,transform .62s .64s var(--ease) }
 .intro-scores {
   position: absolute; left: 50%; top: 69%; translate: -50% -50%; width: min(100%,82vw);
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); text-align: center;
@@ -510,7 +498,7 @@ body:has(#intro[open]) :is(header,#waves,.hero-copy,.task-cube figcaption) { opa
   .network .intro-copy { width: 90%; top: 19% }
   .network .intro-copy h2 { font-size: min(7.2vw,4.2dvh); max-width: 22ch; margin-inline: auto }
   #intro.network { --scene-y: 58%; --unit: min(22vw,12.2dvh) }
-  .network .policy-core { --block: min(12vw,6dvh) }
+  .network .policy-core { width: min(49vw,27dvh) }
   .sim-scenes figcaption { font-size: clamp(10px,2.35vw,15px) }
   .intro-progress button { width: min(5.1vw,22px); padding-inline: 2px }
   .intro-progress span:first-child { margin-right: 6px }

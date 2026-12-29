@@ -14,7 +14,7 @@
   const copy = $('.intro-copy');
   const next = $('.intro-next');
   const back = $('.intro-back');
-  const paths = $('.policy-paths');
+  let policy;
   const scenes = [
     [$('.intro-kicker').textContent, $('.intro-copy h2').innerHTML],
     ['Stage 1  /  Updates 1–65', 'We start with<br><em>five simulators.</em>',
@@ -74,13 +74,10 @@
       card.style.setProperty('--nx', orbit[i][0]+'%');
       card.style.setProperty('--ny', orbit[i][1]+'%');
     });
-    // The path and its travelling light use the same endpoints as the films.
-    if (step < 3 || step > 4) return;
-    paths.innerHTML = orbit.map(([x,y],i) => {
-      const bend = x === 50 && y > 50 ? 75 : 0;
-      const d = 'M500 300 C' + (x*10+bend) + ' 300 ' + (500+bend) + ' ' + y*6 + ' ' + x*10 + ' ' + y*6;
-      return '<path d="'+d+'"/><path class="signal" style="--offset:-'+i*.27+'s" d="'+d+'" pathLength="1"/>';
-    }).join('');
+    if (step < 3 || step > 5) return;
+    policy ??= createPolicyLoop($('.policy-loop canvas'),$('.policy-paths'));
+    policy.connect(orbit,portrait.matches);
+    policy.draw(performance.now(),step);
   }
 
   // Move the real canvas through the dialog, then return it to the hero.
@@ -172,7 +169,7 @@
 
   let touch;
   intro.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 ? event.touches[0].clientY : null;
+    touch = event.touches.length === 1 && !event.target.closest('.policy-loop') ? event.touches[0].clientY : null;
   }, {passive:true});
   intro.addEventListener('touchend', event => {
     if (touch === null) return;
@@ -284,7 +281,9 @@
       }
     }
     ctx.globalAlpha = 1;
-    boxes.forEach(drawBox);
+    boxes.forEach((box,i) => {
+      if (step < 3 || (i !== 2 && i !== 3)) drawBox(box,i);
+    });
   }
 
   function drift(now) {
@@ -294,6 +293,7 @@
       last = now;
       drawSky();
     }
+    if (step >= 3 && step <= 5) policy.draw(now,step);
     frame = requestAnimationFrame(drift);
   }
   function syncSky() {
@@ -325,4 +325,5 @@
   }).observe(sky);
   intro.addEventListener('close',syncSky);
   document.addEventListener('visibilitychange',syncSky);
+  if (intro.open && new URLSearchParams(location.search).get('intro') === 'actions') show(3);
 })();
