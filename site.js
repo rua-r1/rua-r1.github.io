@@ -224,11 +224,11 @@ function setupScoreTable() {
   const tableScroll = results.querySelector('.table-scroll');
   const tableHead = table.tHead.rows[0];
   const tableBody = table.tBodies[0];
+  const headers = Array.from(tableHead.cells).slice(2);
   const modelRows = Array.from(tableBody.rows, row => ({
     row,
-    scores: Array.from(row.cells).slice(1).map(cell => parseFloat(cell.textContent))
+    scores: headers.map(header => parseFloat(row.cells[header.cellIndex].textContent))
   }));
-  const headers = Array.from(tableHead.cells).slice(1);
   headers.forEach((heading, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -267,7 +267,7 @@ function setupScoreTable() {
     nextColumn.disabled = tableScroll.scrollLeft > max - 2;
   }
   function shiftColumns(direction) {
-    const width = tableHead.cells[1].getBoundingClientRect().width;
+    const width = headers[0].getBoundingClientRect().width;
     const visible = tableScroll.clientWidth - tableHead.cells[0].offsetWidth;
     tableScroll.scrollBy({left: direction * width * Math.max(1, Math.round(visible / width)), behavior: reduced ? 'instant' : 'smooth'});
   }

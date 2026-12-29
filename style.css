@@ -1135,16 +1135,16 @@ table caption span {
 .column-controls .round { width: 33px; height: 33px }
 .column-controls svg { width: 16px }
 .table-scroll { container-type: inline-size; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c6adce transparent; border: 1px solid var(--line); border-radius: 15px }
-.results-table table { --name: 218px; width: 100%; table-layout: fixed; border-spacing: 0; text-align: center; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums }
+.results-table table { --name: 168px; width: 100%; table-layout: fixed; border-spacing: 0; text-align: center; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums }
 .results-table th { font-weight: 580 }
-.results-table tbody small { display: block; font: 400 11px/1.45 var(--mono); color: var(--muted); margin-top: 3px }
+.results-table thead th:nth-child(2) { width: 88px }
 .results-table tr > :last-child { border-left: 2px solid #d3b5dc }
 .results-table thead th:last-child span { display: block; color: var(--accent); font-size: 11px; font-weight: 650 }
 .results-table thead th:last-child button { padding-block: 5px 11px; line-height: 1.2 }
 .results-table thead th:last-child button::after { bottom: 4px }
 .results-table tr { --row: #fff }
 .results-table :is(th,td) { background: var(--row); padding: 0; transition: background-color .18s }
-.results-table :is(th,td):nth-child(2) { font-weight: 680; box-shadow: inset -1px 0 var(--line); background-image: linear-gradient(#66087406,#66087406) }
+.results-table :is(th,td):nth-child(3) { font-weight: 680; box-shadow: inset -1px 0 var(--line); background-image: linear-gradient(#66087406,#66087406) }
 .results-table th:first-child { width: var(--name); text-align: left; position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--line); padding-inline: 13px }
 .results-table thead tr { --row: var(--hero); font-size: 12px; color: #494152 }
 .results-table thead button { position: relative; width: 100%; padding-inline: 3px; min-height: 49px; font-weight: inherit }
