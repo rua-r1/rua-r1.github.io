@@ -1362,7 +1362,7 @@ figcaption { line-height: 1.55 }
   max-width: 58rem;
   margin-top: var(--intro-gap);
 }
-.overview-copy .intro { margin: 0 }
+.overview-copy > p.intro { max-width: 44em; margin: 0; text-wrap: balance }
 
 /* Media. Flat frames, hairline borders and no depth effects. */
 #figure-1 .expand, .method-demo { box-shadow: none }
