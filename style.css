@@ -1355,6 +1355,8 @@ h3 { font-size: 22px }
   text-align: justify;
 }
 .chapter .intro { max-width: 58rem; margin: var(--intro-gap) 0 0 }
+#overview .intro { max-width: none }
+#overview .intro strong { white-space: nowrap }
 .chapter :is(p, li, dd, figcaption) strong, .chapter .config-hint button { color: inherit; font-weight: 700 }
 .chapter :is(.method-demo figcaption, .analysis-grid figcaption, .grasp-pair figcaption span,
              .robot-task-info p, .data-view p, table caption span) {
