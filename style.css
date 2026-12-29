@@ -1359,8 +1359,7 @@ h3 { font-size: 22px }
 #figure-caption, #region-info p, #instruction {
   text-align: justify;
 }
-.chapter .intro { max-width: 58rem; margin: var(--intro-gap) 0 0 }
-#overview .intro { max-width: none }
+.chapter .intro { margin: var(--intro-gap) 0 0 }
 #overview .intro strong { white-space: nowrap }
 .chapter :is(p, li, dd, figcaption) strong, .chapter .config-hint button { color: inherit; font-weight: 700 }
 .chapter :is(.method-demo figcaption, .analysis-grid figcaption, .grasp-pair figcaption span,
