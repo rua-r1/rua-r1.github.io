@@ -1273,13 +1273,8 @@ table caption span {
 .robot-task-controls .round { width: 36px; height: 36px }
 .robot-task-controls svg { width: 16px; height: 16px }
 @media (prefers-reduced-motion: no-preference) {
-  .robot-deck { --task-spring: cubic-bezier(.22,1.4,.36,1) }
-  @supports (transition-timing-function: linear(0,1)) {
-    .robot-deck { --task-spring: linear(0,.08 5%,.27 11%,.57 19%,.83 27%,.99 35%,1.055 43%,1.068 49%,1.05 56%,1.018 65%,.995 74%,.991 81%,.998 93%,1) }
-  }
-  /* Swap the foreground after the cards start crossing; fade the rear card before hiding it. */
-  .robot-card { transition: transform .62s var(--task-spring), translate .62s var(--task-spring), opacity .27s ease-out, z-index .13s step-end, visibility .27s }
-  .robot-deck.dragging .robot-card { transition-duration: .62s,0s,.27s,.13s,.27s }
+  /* Only ease the return from a drag. Button navigation switches instantly. */
+  .robot-deck:not(.dragging) .robot-card { transition: translate .14s ease-out }
   .robot-play { transition: opacity .22s, background .22s }
 }
 @media (max-width: 650px) {
