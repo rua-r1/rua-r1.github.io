@@ -15,8 +15,8 @@
   <script defer src="hardware.js?v=robot-category-only-1"></script>
   <script defer src="site.js?v=matched-gap-1"></script>
   <script defer src="method.js?v=paper-method-terms-1"></script>
-  <script defer src="cube.js?v=cube-hover-1"></script>
-  <script defer src="intro.js?v=video-loop-1"></script>
+  <script defer src="cube.js?v=reassembly-1"></script>
+  <script defer src="intro.js?v=reassembly-1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -942,7 +942,7 @@
 
 <template id="storyFrame"><style>
 *{box-sizing:border-box}
-:host{color-scheme:dark;--gutter:clamp(24px,5.2vw,112px);--margin:clamp(18px,5.5vh,76px);--pale:#c4c5ee;--accent:#a6caff;--logo:url("assets/rua-r1.png");--large:"Space Grotesk","Inter",sans-serif}
+:host{color-scheme:dark;--gutter:clamp(24px,5.2vw,112px);--margin:clamp(16px,4.45vh,64px);--pale:#c4c5ee;--accent:#a6caff;--logo:url("assets/rua-r1.png");--large:"Space Grotesk","Inter",sans-serif}
 :host{display:block;margin:0;color:#f7f7ff;overflow:hidden;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 main{position:fixed;inset:0;isolation:isolate;overflow:hidden;touch-action:pan-x;user-select:none}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0}
@@ -950,7 +950,7 @@ nav,footer{display:flex;align-items:center;justify-content:space-between;positio
 nav{top:var(--margin)}
 footer{bottom:var(--margin)}
 .logo{display:block;background:var(--logo) center/100% 100% no-repeat;aspect-ratio:4.125;filter:brightness(0) invert(1)}
-.logo{width:clamp(114px,10.5vw,224px)}
+.logo{width:clamp(108px,min(10.3vw,17vh),211px)}
 button{display:inline-grid;place-items:center;padding:0;cursor:pointer;background:none;border:0;color:inherit;font:inherit;border-radius:26px;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid #aebfff;outline-offset:4px}
 button:hover{color:#fff}
@@ -962,98 +962,107 @@ svg{display:block;width:1.45em;height:1.45em;stroke:currentColor;stroke-linecap:
 .arrow{width:clamp(40px,3.2vw,60px);aspect-ratio:1;border:1px solid #c1cafd69;color:#e2e4ff;transition:background-color .2s,border-color .2s}
 .arrow:hover:enabled{background:#bcc6ff26;border-color:#ebefff}
 .arrow svg{width:47%;height:47%}
-.controls{display:flex;align-items:center;gap:1.1vw}
+.controls{margin-left:auto;display:flex;align-items:center;gap:1.1vw}
 #scrollPrompt{position:absolute;left:50%;transform:translateX(-50%);font-weight:400;color:#cccced}
 #scrollPrompt svg{height:1.55em}
-.progress{display:flex;align-items:center;gap:1.1vw;font-family:var(--large);font-size:clamp(13px,1vw,20px);font-weight:500;font-variant-numeric:tabular-nums}
-.progress span:last-child{opacity:.6}
-#steps{display:flex;gap:clamp(4px,.4vw,9px)}
-#steps button{width:clamp(24px,2.5vw,52px);height:34px;position:relative}
-#steps button:after{content:"";width:100%;height:3px;background:#a2aadc46;border-radius:3px}
-#steps button:hover:after{background:#cdd8ff99}
-#steps button[aria-current]:after{background:linear-gradient(90deg,#bca6ff,#9dcfff);box-shadow:0 0 12px #9679ff77}
-.copy{position:absolute;z-index:2;left:7.7%;width:41.4%;top:49.5%;pointer-events:none;opacity:0;will-change:opacity,transform}
-.eyebrow{display:flex;align-items:center;gap:1em;margin:0 0 1.35em;text-transform:uppercase;letter-spacing:.195em;font-weight:560;font-size:clamp(12px,min(1.03vw,1.92vh),22px);color:#b9c7ff}
-.eyebrow:before{content:"";width:3.2em;height:1px;background:linear-gradient(90deg,#998bff,#93dbff)}
+
+/* One line of sight for the whole sequence. The title stays on its baseline
+   even when a scene also has an eyebrow and a supporting line. */
+.copy{position:absolute;left:4%;width:92%;top:18.6%;z-index:2;text-align:center;pointer-events:none;opacity:0;will-change:opacity,transform}
 h1,h2,p{margin:0}
-h1,h2{font:570 clamp(30px,min(4.38vw,8.2vh),111px)/1.055 var(--large);letter-spacing:-.06em;text-wrap:balance}
+h1,h2{font:575 clamp(24px,min(3.58vw,6.04vh),106px)/1.1 var(--large);letter-spacing:-.051em;text-wrap:balance}
 em{font-style:normal;color:#cbd2ff;background:linear-gradient(108deg,#c9afff 2%,#a5beff 50%,#a1e2ff 98%);background-clip:text;-webkit-text-fill-color:transparent}
-#a h1{font-size:clamp(28px,min(3.95vw,7.25vh),102px)}
-#c h2{font-size:clamp(27px,min(4.14vw,7.42vh),105px)}
-.desc{font-size:clamp(15px,min(1.38vw,2.52vh),30px);letter-spacing:-.019em;line-height:1.48;color:#d0d7f4;margin-top:1.35em;max-width:26em;text-wrap:balance}
+.eyebrow,.desc{position:absolute;left:0;width:100%;text-wrap:balance}
+.eyebrow{bottom:calc(100% + .74em);text-transform:uppercase;letter-spacing:.19em;font-weight:565;font-size:clamp(10px,min(1.03vw,1.68vh),23px);color:#b9caff}
+.desc{top:calc(100% + .76em);font-size:clamp(14px,min(1.3vw,2.24vh),30px);letter-spacing:-.017em;line-height:1.37;color:#d2daf4}
 #ink{z-index:1;pointer-events:none}
-#d,#test,#realWorld{width:96%;left:2%;text-align:center}
-#d{top:21%;width:92%;left:4%}
-#test,#realWorld{top:14.2%}
-#d h2,#test h2,#realWorld h2{font-size:clamp(28px,min(3.53vw,6.25vh),84px);letter-spacing:-.05em;line-height:1.1}
-#d .desc{margin:.86em auto 0;max-width:55em}
-#d .eyebrow{justify-content:center;margin-bottom:.68em}
-#d .eyebrow:before{display:none}
-#test h2,#realWorld h2{font-size:clamp(24px,min(2.86vw,5.25vh),72px)}
 #speed{position:absolute;transform:translate(-100%,-100%);background:#0506209e;border:1px solid #ffffff33;backdrop-filter:blur(6px);color:#fff;padding:.28em .5em;font-size:clamp(10px,min(1vw,1.66vh),21px);line-height:1;font-weight:570;pointer-events:none;border-radius:.44em}
 #gallery{position:absolute;inset:0;z-index:1;pointer-events:none;visibility:hidden}
-figure{position:absolute;top:0;left:0;margin:0;transform-origin:0 0;will-change:transform;opacity:0}
-figure video{display:block;aspect-ratio:4/3;width:100%;height:100%;object-fit:cover;border-radius:clamp(8px,.93vw,23px);box-shadow:0 0 0 1px #edeaff52,0 14px 44px #00061c59,0 0 32px #6461ef18}
-figcaption{position:absolute;top:calc(100% + clamp(10px,1.9vh,30px));width:120%;left:-10%;font-size:clamp(14px,min(1.47vw,2.48vh),32px);letter-spacing:-.029em;line-height:1.22;font-weight:565;text-align:center;color:#f9f9ff;white-space:nowrap;text-shadow:0 2px 5px #0004}
-figcaption small{display:block;margin-top:.38em;font-size:.74em;letter-spacing:-.005em;font-weight:400;color:#bac5ed}
-figure .tag{position:absolute;right:.8em;bottom:.8em;padding:.23em .48em;border-radius:.4em;font:530 clamp(10px,min(.95vw,1.67vh),20px)/1.12 Inter,sans-serif;background:#0507219e;backdrop-filter:blur(5px)}
+figure{position:absolute;top:0;left:0;overflow:hidden;isolation:isolate;margin:0;transform-origin:50% 50%;will-change:transform,opacity;opacity:0;background:#15152c;backface-visibility:hidden}
+figure video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 #simPanel,#lead,#fr3{z-index:1}
-#fr3 video{object-position:31% center}
-#lead video{object-position:50% 8%}
+#fr3 video{object-position:32% center}
+#lead video{object-position:50% 20%}
+
+figure:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(0deg,rgba(4,5,19,.83),rgba(7,7,26,.45) 16%,transparent 42%);opacity:var(--veil,1)}
+figcaption{position:absolute;z-index:1;bottom:clamp(15px,2.8vh,40px);left:clamp(15px,1.9vw,42px);right:3%;font:600 clamp(19px,min(1.94vw,3.18vh),42px)/1.12 var(--large);letter-spacing:-.035em;color:#fff;text-align:left;text-shadow:0 1px 8px #07071f4a}
+figcaption small{display:block;font:425 clamp(12px,min(1.09vw,1.83vh),24px)/1.28 Inter,sans-serif;letter-spacing:-.004em;margin-top:.35em;color:#edefff}
+#gallery figure:not(#simPanel) figcaption{left:7.1%;bottom:7%;font-size:clamp(13px,min(1.44vw,2.42vh),31px);line-height:1.18;letter-spacing:-.024em}
+figure .tag{position:absolute;z-index:1;right:5%;top:6%;padding:.29em .52em;border-radius:.38em;font:530 clamp(10px,min(.86vw,1.47vh),18px)/1.1 Inter,sans-serif;background:#03051880;backdrop-filter:blur(5px);color:#fcfcff}
+
+figure:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px #c6d1ff86,inset 0 1px 1px #ffffff57,inset 0 0 0 3px #534c9f28,inset 0 0 24px #647fde17;background:linear-gradient(121deg,#9d91ec0d,transparent 38%,#6baff70c);opacity:var(--glass,1)}
+#gallery{--rim:.098}
+#gallery figure:not(#simPanel) figcaption{bottom:8%;left:5.8%;font-size:clamp(12px,min(1.31vw,2.3vh),30px);white-space:nowrap}
+#simPanel figcaption{bottom:6.2%;left:5.6%}
+#gallery figure:not(#simPanel):after{background:linear-gradient(0deg,rgba(3,5,24,.82),rgba(8,12,36,.33) 22%,transparent 45%)}
+figure{box-shadow:0 9px 32px #03051e38,0 0 18px rgb(143 159 255 / var(--rim))}
+#fr3,#simPanel,#lead{z-index:1}
+#arx,#yam{z-index:0}
 #toolbar{display:flex;gap:clamp(17px,2.1vw,36px);align-items:center}
 #go{display:flex;gap:.4em;align-items:center;color:#c1c4e4;font-size:clamp(13px,1.03vw,20px)}
 #go svg{width:1.15em}
 #go:hover{color:white}
 #stage:not(.ready){background:#070919}
+
 @media(max-aspect-ratio: 11/10){
- :host{--margin:max(3.75vh,18px);--gutter:6vw}
- .copy,#d{width:94%;left:3%;top:24%;text-align:center}
- .eyebrow,#d .eyebrow{justify-content:center;margin-bottom:.89em;font-size:clamp(10px,1.79vw,18px)}
- .eyebrow:before{display:none}
- h1,h2,#c h2,#a h1{font-size:clamp(26px,min(7.66vw,5.38vh),74px);line-height:1.06}
- #a h1{font-size:clamp(23px,min(6.95vw,5.16vh),72px);max-width:86vw;margin:auto}
- #d h2{font-size:clamp(24px,min(6vw,5.13vh),68px);max-width:79vw;margin:auto}
- #d em{white-space:nowrap}
- #test,#realWorld{top:15.9%;width:88%;left:6%}
- #test em{display:block}
- #test h2,#realWorld h2{font-size:clamp(21px,min(5.2vw,4.32vh),60px)}
- .desc,#d .desc{font-size:clamp(13px,min(3.4vw,2.36vh),25px);margin:.91em auto 0;max-width:min(85vw,29em);text-wrap:balance}
- figcaption{font-size:clamp(11px,min(3.1vw,2.16vh),23px);top:calc(100% + 1.24vh)}
- figcaption small{font-size:.83em}
- .logo{width:clamp(96px,21vw,155px)}
+ :host{--margin:max(3.5vh,16px);--gutter:5.6vw}
+ .copy{top:19.2%;width:93%;left:3.5%}
+ h1,h2{font-size:clamp(24px,min(5.33vw,4.65vh),68px)}
+ .eyebrow{font-size:clamp(10px,min(1.64vw,1.55vh),19px)}
+ .desc{font-size:clamp(13px,min(2.23vw,1.91vh),25px);line-height:1.38}
+ figcaption{font-size:clamp(16px,2.64vw,27px)}
+ #gallery figure:not(#simPanel) figcaption{font-size:clamp(11px,1.54vw,21px)}
+ .logo{width:clamp(94px,20vw,155px)}
  #play,#go{font-size:clamp(12px,1.79vw,17px)}
- .progress{gap:1.2vw}.controls{gap:2.5vw}
- #steps button{width:min(6vw,39px)}
+ .controls{gap:2.5vw}
  #scrollPrompt{display:none}
 }
-@media(min-aspect-ratio:93/100) and (max-aspect-ratio:11/10){
- figcaption{font-size:1.82vw}
+@media(max-aspect-ratio:4/5){
+ h1,h2{font-size:min(6.5vw,4.5vh);line-height:1.12}
+ #d em,#realWorld em,#c h2 span,#b h2 span{display:block}
+ #c h2{font-size:min(6.08vw,3.84vh)}
+ #b h2{font-size:min(6.3vw,3.84vh)}
+ .copy{top:20.3%}
+ #realWorld{top:16%}#realWorld h2{font-size:min(6vw,3.56vh)}
+ .desc{left:2%;width:96%;font-size:clamp(12px,min(3.45vw,1.82vh),21px);top:calc(100% + .77em)}
+ .eyebrow{font-size:clamp(9px,min(2.45vw,1.35vh),17px)}
+ figcaption{bottom:8%;left:6%;font-size:clamp(15px,4.5vw,29px)}
+ figcaption small{font-size:clamp(11px,3.2vw,16px)}
+ #gallery figure:not(#simPanel) figcaption{font-size:clamp(10px,min(3.1vw,1.72vh),20px);max-width:90%}
 }
 @media(max-height:510px) and (min-aspect-ratio:11/10){
- :host{--margin:4vh}.logo{width:92px}#d{top:22%}#d h2{font-size:5.6vh}#d .desc{margin-top:.45em}.eyebrow{font-size:10px}.arrow{width:36px}.desc,#d .desc{font-size:clamp(11px,3.2vh,15px)}
- #a h1,#c h2{font-size:min(4.05vw,7.5vh)}#test h2,#realWorld h2{font-size:4.7vh}figcaption{font-size:2.6vh;top:calc(100% + 1.45vh)}
+ :host{--margin:3.4vh;--gutter:4vw}
+ .logo{width:82px}
+ .copy{top:19.6%}
+ h1,h2{font-size:min(3.65vw,5.75vh)}
+ .desc{font-size:clamp(10px,min(1.5vw,2.65vh),15px);top:calc(100% + .44em)}
+ .eyebrow{font-size:clamp(8px,2.26vh,11px);bottom:calc(100% + .42em)}
+ .arrow{width:32px}
+ #play,#go,#scrollPrompt{font-size:11px}
+ figcaption{font-size:4vh;bottom:7%;left:5%}
+ figcaption small{font-size:2.85vh}
+ #gallery figure:not(#simPanel) figcaption{font-size:3.1vh}
 }
+@media(max-width:370px){#toolbar{gap:12px}.logo{width:80px}#go,#play{font-size:11px}}
 </style>
 <main id="stage" aria-label="RUA-R1">
   <canvas id="world" aria-hidden="true"></canvas>
   <canvas id="ink" aria-hidden="true"></canvas>
   <nav><div class="logo" role="img" aria-label="RUA-R1"></div><div id="toolbar"><button id="play" type="button"></button><button id="go" type="button">Skip intro <svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div></nav>
   <span id="speed">10×</span>
-  <section class="copy" id="a"><h1>Can a policy trained<br> in simulation do this<br> <em>on a real robot?</em></h1></section>
-  <section class="copy" id="b"><p class="eyebrow">The challenge</p><h2>A grasp that<br> works here can<br> <em>fail elsewhere.</em></h2><p class="desc">A policy trained in one simulator can struggle when the physics or camera angle changes.</p></section>
-  <section class="copy" id="c"><p class="eyebrow">Training in simulation</p><h2>Different robots.<br> Different cameras.<br> <em>Different physics.</em></h2><p class="desc">10 robot embodiments &nbsp;·&nbsp; 13,890 scenes</p></section>
+  <section class="copy" id="a"><h1>Can a policy trained in simulation do this <em>on a real robot?</em></h1></section>
+  <section class="copy" id="b"><p class="eyebrow">The challenge</p><h2><span>A grasp that works here</span> <span>can <em>fail elsewhere.</em></span></h2><p class="desc">A policy trained in one simulator can struggle when the physics or camera angle changes.</p></section>
+  <section class="copy" id="c"><p class="eyebrow">Training in simulation</p><h2><span>Different robots.</span> <span>Different cameras.</span> <em>Different physics.</em></h2><p class="desc">10 robot embodiments &nbsp;·&nbsp; 13,890 scenes</p></section>
   <section class="copy" id="d"><p class="eyebrow">Online reinforcement learning</p><h2>Seven simulators. <em>One shared policy.</em></h2><p class="desc">RUA-R1 learned from task rewards without expert demonstrations.</p></section>
-  <section class="copy" id="test"><h2>Can it generalize to <em>new tasks and robots?</em></h2></section>
   <section class="copy" id="realWorld"><h2>The same policy. <em>No fine-tuning.</em></h2></section>
   <div id="gallery">
     <figure id="simPanel"><video id="sim" muted playsinline preload="none" src="media/intro/unseen.mp4"></video><figcaption>RoboUniverse<small>Unseen simulator</small></figcaption></figure>
     <figure id="lead"><video id="real" muted playsinline preload="auto" src="media/intro/twist.mp4" poster="media/intro/first.jpg"></video><span class="tag">10×</span><figcaption>Dual-arm Franka FR3</figcaption></figure>
-    <figure id="fr3"><video muted playsinline preload="none" src="media/intro/write-rua.mp4"></video><figcaption><span>Real robots</span><small>Single-arm Franka FR3</small></figcaption></figure>
+    <figure id="fr3"><video muted playsinline preload="none" src="media/intro/write-rua.mp4"></video><figcaption>Single-arm Franka FR3</figcaption></figure>
     <figure id="arx"><video muted playsinline preload="none" src="media/intro/drawer-block.mp4"></video><figcaption>Dual-arm ARX X5</figcaption></figure>
     <figure id="yam"><video muted playsinline preload="none" src="media/intro/sort-blocks.mp4"></video><figcaption>Single-arm YAM</figcaption></figure>
   </div>
   <footer>
-    <div class="progress"><span id="index">01</span><div id="steps"></div><span>06</span></div>
     <button id="scrollPrompt"></button>
     <div class="controls"><button type="button" id="prev" class="arrow" aria-label="Previous scene"><svg viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></svg></button><button type="button" id="next" class="arrow" aria-label="Next scene"></button></div>
   </footer>

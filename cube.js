@@ -10,7 +10,7 @@ const projectCubeTiles = (() => {
     'robodojo-06 maniskill-09 liberopro-04 robopaint-02 robotwin-03 libero-05 robouniverse-02 metaworld-06 robolab-10'
   ].flatMap(row => row.split(' ')).map(id => episodes.find(ep => ep.id === id));
 
-  const pane = $('#cube'), canvas = $('#cube canvas'), ctx = canvas.getContext('2d');
+  const pane = $('#cube'), canvas = $('#cube canvas'), screen = canvas.getContext('2d');
   const hint = $('#cube-hint');
   const paused = reduced || navigator.connection?.saveData === true;
   const still = new Image(), video = document.createElement('video');
@@ -95,7 +95,68 @@ const projectCubeTiles = (() => {
     return -1;
   }
 
-  function draw() {
+  // Both render targets use the same stickers, atlas, lighting and camera.
+  // Source crops match object-fit: cover as the five films become stickers.
+  function crop(ctx, image, sx, sy, sw, sh, x, y, w, h, fx=.5, fy=.5) {
+    const s = Math.min(sw/w,sh/h);
+    ctx.drawImage(image,sx+(sw-w*s)*fx,sy+(sh-h*s)*fy,w*s,h*s,x,y,w,h);
+  }
+  function filmTile(ctx,stage,id,x,y,w,h){
+    const cell=stage.live[id];
+    if(!cell||cell.v.readyState<2||stage.liveMix<=0)return;
+    const {v,fx,fy}=cell;
+    ctx.save();
+    ctx.globalAlpha*=stage.liveMix;
+    crop(ctx,v,0,0,v.videoWidth,v.videoHeight,x,y,w,h,fx,fy);
+    ctx.restore();
+  }
+  function frontGrid(stage,source){
+    const {ctx,x,y,width,height,split,material,gutter,phone}=stage;
+    // The simulator occupies the first column (row on a phone). As the five
+    // films contract, four new stickers fill the space along their edges.
+    const across=phone?height:width,down=phone?width:height;
+    const first=across*(stage.first*(1-split)+split/3);
+    const other=(across-first)/2;
+    const g=gutter*(1-material)+.088*(width/3)*material;
+    for(let id=0;id<9;id++){
+      const i=phone?Math.floor(id/3):id%3;
+      const j=phone?id%3:Math.floor(id/3);
+      const middle=i===0?down*(1-2*split/3):down*split/3;
+      const side=(down-middle)/2;
+      const du=i===0?first:other,dv=j===1?middle:side;
+      const u=-across/2+(i===0?first/2:first+(i-.5)*other);
+      const v=(j-1)*(middle+side)/2;
+      const px=x+(phone?v:u),py=y+(phone?u:v);
+      const w=phone?dv:du,h=phone?du:dv;
+      if(w<.5||h<.5)continue;
+      ctx.save();
+      ctx.translate(px,py);
+      ctx.save();
+      ctx.scale(w,h);
+      ctx.globalAlpha=material;
+      ctx.fillStyle='#30335d';ctx.strokeStyle='#252748';ctx.lineWidth=.014;
+      ctx.fill(shell);ctx.stroke(shell);
+      ctx.restore();
+      const W=w-g,H=h-g;
+      if(W>1&&H>1){
+        const r=Math.min(W,H)*((i?.06:.049)*(1-material)+material*.068/.912);
+        ctx.globalAlpha=stage.live[id]?1:Math.min(1,Math.min(W,H)/Math.max(2,width*.077));
+        ctx.beginPath();ctx.roundRect(-W/2,-H/2,W,H,r);
+        ctx.save();ctx.clip();
+        if(source)crop(ctx,source,id%9*tile+1,Math.floor(id/9)*tile+1,tile-2,tile-2,-W/2,-H/2,W,H);
+        filmTile(ctx,stage,id,-W/2,-H/2,W,H);
+        ctx.fillStyle='rgba(48,5,64,'+(.024*material)+')';ctx.fill();
+        ctx.restore();
+        if(material>0){
+          ctx.lineWidth=.004*width*material;
+          ctx.strokeStyle='rgba(201,211,255,'+(.59*material)+')';ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+  function draw(stage=null) {
+    const ctx=stage?stage.ctx:screen;
     const w = canvas.width, h = canvas.height;
     if (!w || !h) return;
     const frame = video.readyState >= 2 ? Math.floor(video.currentTime*fps) : -1;
@@ -104,11 +165,13 @@ const projectCubeTiles = (() => {
       lastFrame = frame;
     }
     const source = lastFrame >= 0 ? atlas.canvas : still.naturalWidth ? still : null;
-    const scale = Math.min(w,h)/5.25;
-    const az = yaw + .085*Math.sin(clock/3120);
-    const el = pitch + .028*Math.sin(clock/2200);
+    if(stage&&stage.tilt===0){frontGrid(stage,source);return}
+    const scale = stage?stage.width/3:Math.min(w,h)/5.25;
+    const az = stage ? stage.tilt*yaw : yaw + .085*Math.sin(clock/3120);
+    const el = stage ? stage.tilt*pitch : pitch + .028*Math.sin(clock/2200);
     const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
-    const centerY = h*(.5 + .004*Math.sin(clock/760));
+    const centerX = stage ? stage.x : w/2;
+    const centerY = stage ? stage.y : h*(.5 + .004*Math.sin(clock/760));
     const view = ([x,y,z]) => {
       const d = sa*x + ca*z;
       return [ca*x-sa*z, se*d-ce*y, ce*d+se*y];
@@ -128,28 +191,36 @@ const projectCubeTiles = (() => {
       const pos = project(block.pos);
       return {block, pos, project, moving, depth:pos[2] + (moving ? 8*Math.sign(axisDepth) : 0)};
     }).sort((a,b) => a.depth-b.depth);
-    ctx.resetTransform();
-    ctx.clearRect(0,0,w,h);
-    hits.length = 0;
+    if(!stage){
+      ctx.resetTransform();
+      ctx.clearRect(0,0,w,h);
+      hits.length = 0;
+    }
     for (const {block,pos,project,moving} of order) {
       for (const side of block.sides) {
         const n = project(side.normal);
         if (n[2] < .001) continue;
         const u = project(side.u), v = project(side.v);
-        const cx = w/2 + (pos[0]+.5*n[0])*scale, cy = centerY + (pos[1]+.5*n[1])*scale;
-        ctx.setTransform(scale*u[0],scale*u[1],scale*v[0],scale*v[1],cx,cy);
+        const cx = centerX + (pos[0]+.5*n[0])*scale, cy = centerY + (pos[1]+.5*n[1])*scale;
+        if(stage) ctx.setTransform(stage.rx*scale*u[0],stage.ry*scale*u[1],stage.rx*scale*v[0],stage.ry*scale*v[1],stage.rx*cx,stage.ry*cy);
+        else ctx.setTransform(scale*u[0],scale*u[1],scale*v[0],scale*v[1],cx,cy);
         ctx.fillStyle = n[1] < -.4 ? '#544561' : n[0] > .3 ? '#21192f' : '#342b42';
         ctx.strokeStyle = '#21162c';
         ctx.lineWidth = .014;
         ctx.fill(shell);
         ctx.stroke(shell);
+        if(stage && stage.cool>0){
+          ctx.fillStyle='rgba(48,51,93,'+stage.cool+')';
+          ctx.fill(shell);
+        }
         const id = side.id;
         if (id < 0) continue;
-        hits.push({id,u,v,cx,cy,scale});
+        if(!stage)hits.push({id,u,v,cx,cy,scale});
         if (source) {
           ctx.save();
           ctx.clip(sticker);
           ctx.drawImage(source,id%9*tile+1,Math.floor(id/9)*tile+1,tile-2,tile-2,-.456,-.456,.912,.912);
+          if(stage)filmTile(ctx,stage,id,-.456,-.456,.912,.912);
           ctx.restore();
         }
         ctx.fillStyle = n[1] < -.4 ? '#fffbff0f' : n[0] > .3 ? '#14092629' : '#30054006';
@@ -157,9 +228,12 @@ const projectCubeTiles = (() => {
         ctx.lineWidth = moving ? .012 + gleam*.017 : .012;
         ctx.strokeStyle = moving ? 'rgba(223,185,255,' + (.33 + gleam*.65) + ')' : '#ffffff54';
         ctx.stroke(sticker);
+        if(stage && stage.cool>0){
+          ctx.strokeStyle="rgba(192,210,255,"+(.394*stage.cool)+")";ctx.stroke(sticker);
+        }
       }
     }
-    if (cursor) {
+    if (!stage && cursor) {
       const id = pick(cursor.x,cursor.y);
       if (id !== hovered) {
         hovered = id;
@@ -299,7 +373,8 @@ const projectCubeTiles = (() => {
   };
 
   // Use the actual camera and sticker positions when the films fold into the hero.
-  return () => {
+  return stage => {
+    if(stage){draw(stage);return}
     draw();
     return hits.map(({cx,cy,u,v,scale}) => ({
       u, v,
