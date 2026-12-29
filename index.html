@@ -221,9 +221,9 @@
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
             <h2>Scaling RL across heterogeneous simulators improves generalization</h2>
             <div class="overview-copy">
-              <p class="intro">A <strong>robot-use agent (RUA)</strong> pairs a vision-language model with tools for observing a scene and controlling a robot. Asked to pick up a cup, the agent can request a camera view and move the gripper. If the gripper comes up empty, the agent can look again and adjust its grasp.</p>
-              <p class="intro">The agent can practice these skills by trial and error in simulation. With a fixed camera, it may learn to map positions in the image directly to positions on the table. That shortcut can work across many tasks and still fail when the camera moves, even if the cup stays put.</p>
-              <p class="intro">We used online reinforcement learning (RL) to train a single policy, <strong>RUA-R1</strong>, across seven simulators with different robot arms, viewpoints, and contact physics. It learned from its own attempts without expert demonstrations.</p>
+              <p class="intro">A <strong>robot-use agent (RUA)</strong> pairs a vision-language model with tools for observing a scene and controlling a robot. To pick up a cup, the agent can request a camera view, attempt a grasp, and use the next view to decide whether to lift the cup or try again.</p>
+              <p class="intro">Training on many tasks in a <strong>single simulator</strong> can reinforce shortcuts tied to its camera setup or physics. With a fixed camera, an agent may learn to grasp different objects by mapping image coordinates directly to points on the table. When the camera moves, it may reach for the wrong spot even if the cup stays put.</p>
+              <p class="intro"><strong>RUA-R1</strong> is our generalist robot-use agent. We used online reinforcement learning (RL) to train one policy across seven simulators with different robot arms, camera viewpoints, and contact physics. The policy learned from its own attempts without expert demonstrations.</p>
             </div>
           </div>
           <figure id="figure-1" class="paper-figure">
