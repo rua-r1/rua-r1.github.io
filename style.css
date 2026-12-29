@@ -1060,13 +1060,17 @@ table caption span {
   .experiment-summary .physical-data :is(th,td) { padding: 8px 4px; font-size: .875rem; overflow-wrap: anywhere }
 }
 .trial-results {
-  display: grid; gap: clamp(26px,3vw,40px);
-  margin-top: clamp(22px,3vw,38px); scroll-margin-top: 16px;
+  display: grid; gap: clamp(20px,2.2vw,28px);
+  margin-top: clamp(18px,2.2vw,28px); scroll-margin-top: 16px;
 }
-.trial-results > section { display: grid; gap: 12px; min-width: 0 }
+.trial-results > section { display: grid; gap: 10px; min-width: 0 }
 .trial-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(8px,1.35vw,20px) }
 .trial-clip { position: relative; border-radius: clamp(6px,.9vw,13px) }
-.trial-clip video { width: 100%; height: auto; aspect-ratio: 4/3; border-radius: inherit; background: var(--panel) }
+.trial-clip video {
+  width: 100%; height: auto; aspect-ratio: 8/5; object-fit: cover; object-position: center 40%;
+  border-radius: inherit; background: var(--panel); filter: brightness(1.15);
+}
+.trial-clip video:fullscreen { object-fit: contain; object-position: center; border-radius: 0; background: black }
 .trial-controls { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit }
 .trial-controls:focus-visible { outline-offset: -3px }
 .trial-outcome {
@@ -1076,7 +1080,7 @@ table caption span {
 }
 .trial-outcome.failed { color: #a13949 }
 .trial-outcome svg { width: 65%; height: 65%; stroke-width: 3 }
-.trial-row figcaption { margin-top: 8px; font-size: clamp(12px,1.1vw,15px); line-height: 1.4; font-weight: 550 }
+.trial-row figcaption { margin-top: 6px; font-size: clamp(12px,1.1vw,15px); line-height: 1.4; font-weight: 550 }
 .trial-row .highlight figcaption { color: var(--accent) }
 @media (max-width: 380px) {
   .trial-row figcaption { font-size: 11px }
