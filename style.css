@@ -525,7 +525,6 @@ figcaption { margin-top: 8px; font-size: 13px }
 .gallery-note a:hover { text-decoration-color: currentColor }
 .overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px) }
 #results .intro strong { font-variant-numeric: tabular-nums }
-.comparison-lead { margin-top: clamp(22px,3vw,38px) }
 #simulator-scaling { scroll-margin-top: 12px }
 .scale-layout {
   display: grid; grid-template-columns: minmax(0,1.8fr) minmax(308px,1fr);
