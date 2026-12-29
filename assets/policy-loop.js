@@ -207,22 +207,25 @@ function createPolicyLoop(canvas,paths) {
       uniform float reward;
       out vec4 frag;
 
-      // Soft overhead light and a muted reflection of the surrounding scene.
+      // A broad pearl highlight picks up the blue and lavender light on either side.
       void main() {
         vec3 n = normalize(N);
         vec3 view = normalize(vec3(0.,0.,${distance})-P);
         vec3 r = reflect(-view,n);
         float rim = pow(1.-abs(dot(n,view)),2.6);
         float key = .5+.5*dot(n,normalize(vec3(-.48,.84,.52)));
-        vec3 metal = mix(vec3(.171,.161,.25),vec3(.572,.57,.66),key);
+        float side = smoothstep(-1.45,1.45,P.x-.35*reward);
+        vec3 shadow = mix(vec3(.216,.151,.407),vec3(.102,.20,.411),side);
+        vec3 pearl = mix(vec3(.742,.713,.929),vec3(.62,.805,.945),side);
+        vec3 metal = mix(shadow,pearl,key);
         float horizon = r.y-.22*r.x+.064*P.x;
-        metal += vec3(.157,.16,.17)*smoothstep(-.12,.79,horizon);
+        metal = mix(metal,vec3(.917,.918,1.),.81*smoothstep(.01,.84,horizon));
         float band = horizon+.19;
-        metal -= vec3(.117,.118,.111)*exp(-6.*band*band);
-        metal += vec3(.084,.082,.095)*smoothstep(.36,.84,-horizon);
+        metal -= vec3(.167,.174,.12)*exp(-9.*band*band);
+        metal += vec3(.172,.147,.181)*smoothstep(.45,.97,-horizon);
         metal += vec3(.075,.077,.093)*smoothstep(.42,.99,-r.x);
-        vec3 edgeTint = mix(vec3(.565,.58,.72),vec3(.64,.59,.755),reward);
-        metal += .24*rim*edgeTint;
+        vec3 edgeTint = mix(vec3(.795,.687,1.),vec3(.51,.85,1.),side);
+        metal = mix(metal,edgeTint,.42*rim);
         float edge = abs(strip.x);
         float wall = 1.-smoothstep(.055,.13,edge);
         metal = mix(metal,metal*.68+edgeTint*.22,wall);
