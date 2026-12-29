@@ -890,7 +890,8 @@ table caption span {
 /* Pin model names while the score columns scroll on narrow screens. */
 .results-table { margin-top: 30px; scroll-margin-top: 20px }
 .table-tools, .column-controls { display: flex; align-items: center; gap: 8px }
-.table-tools { justify-content: space-between; margin-bottom: 14px }
+.table-tools { justify-content: flex-end }
+.column-controls { margin-bottom: 14px }
 .column-controls .round { width: 33px; height: 33px }
 .column-controls svg { width: 16px }
 .table-scroll { container-type: inline-size; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #c6adce transparent; border: 1px solid var(--line); border-radius: 15px }
@@ -938,7 +939,7 @@ table caption span {
 }
 @media (max-width: 840px) {
   .results-table { margin-top: 20px }
-  .table-tools { margin-bottom: 13px }
+  .column-controls { margin-bottom: 13px }
 }
 
 /* Section headings */
@@ -1341,7 +1342,7 @@ h3 { font-size: 22px }
 .chapter .intro { max-width: 58rem; margin: var(--intro-gap) 0 0 }
 .chapter :is(p, li, dd, figcaption) strong, .chapter .config-hint button { color: inherit; font-weight: 700 }
 .chapter :is(.method-demo figcaption, .analysis-grid figcaption, .grasp-pair figcaption span,
-             .robot-task-info p, .table-tools p, .data-view p, table caption span) {
+             .robot-task-info p, .data-view p, table caption span) {
   color: #000; font: 400 .875rem/1.5 var(--display); letter-spacing: normal;
 }
 .chapter pre { color: inherit }
