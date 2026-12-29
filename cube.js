@@ -11,9 +11,8 @@ const projectCubeTiles = (() => {
   ].flatMap(row => row.split(' ')).map(id => episodes.find(ep => ep.id === id));
 
   const pane = $('#cube'), canvas = $('#cube canvas'), ctx = canvas.getContext('2d');
-  const hint = $('#cube-hint'), prompt = hint.textContent;
-  const motion = $('#motion');
-  let paused = reduced || navigator.connection?.saveData === true;
+  const hint = $('#cube-hint');
+  const paused = reduced || navigator.connection?.saveData === true;
   const still = new Image(), video = document.createElement('video');
   video.loop = video.muted = video.playsInline = true;
   video.preload = 'none';
@@ -164,7 +163,7 @@ const projectCubeTiles = (() => {
       const id = pick(cursor.x,cursor.y);
       if (id !== hovered) {
         hovered = id;
-        hint.textContent = id < 0 ? prompt : title(clips[id]);
+        hint.textContent = id < 0 ? '' : title(clips[id]);
         canvas.style.cursor = id < 0 ? '' : 'pointer';
       }
       if (id >= 0) {
@@ -237,20 +236,13 @@ const projectCubeTiles = (() => {
   still.src = 'media/task-cube.webp';
   video.onloadeddata = refresh;
 
-  function setPaused(value) {
-    paused = value;
-    motion.title = paused ? 'Play cube' : 'Pause cube';
-    motion.setAttribute('aria-label', motion.title);
-    motion.innerHTML = icon(paused ? 'play' : 'pause');
-    sync();
-  }
+  sync();
+
   function openTile(id) {
     if (id < 0) return;
     clearHover();
     openViewer(clips, id, 'clips', canvas);
   }
-  motion.onclick = () => setPaused(!paused);
-  setPaused(paused);
 
   function point(e) {
     const r = canvas.getBoundingClientRect();
@@ -260,7 +252,7 @@ const projectCubeTiles = (() => {
     cursor = null;
     hovered = -1;
     canvas.style.cursor = '';
-    hint.textContent = prompt;
+    hint.textContent = '';
   }
   function aim(x,y) {
     yaw = x;

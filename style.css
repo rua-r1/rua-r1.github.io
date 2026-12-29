@@ -160,11 +160,10 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 #cube::before { content: ""; position: absolute; z-index: -1; width: 70%; height: 9%; left: 15%; bottom: -1%; background: radial-gradient(ellipse closest-side,#410a583b,transparent); filter: blur(4px) }
 #cube canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-tap-highlight-color: transparent }
 #cube canvas:active { cursor: grabbing }
-.task-cube figcaption { display: flex; align-items: center; justify-content: center; margin: 0; width: 100%; gap: 6px }
-#cube-hint { color: var(--muted); font-size: clamp(11px,.92vw,14px); text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
-.task-cube .round { color: var(--accent); width: 28px; height: 28px; border: 0; background: transparent }
-.task-cube .round:hover { background: var(--soft) }
-.task-cube .round svg { width: 14px; height: 14px }
+#cube-hint {
+  width: 100%; height: 28px; margin: 0; text-align: center; line-height: 28px;
+  color: var(--muted); font-size: clamp(11px,.92vw,14px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 @media (min-height: 860px) and (min-width: 840px) {
   .hero-lead { padding-bottom: 1.4dvh }
 }
@@ -557,7 +556,7 @@ body:has(#intro[open]) :is(header,#waves,.hero-copy,.task-cube figcaption) { opa
   body header .brand img { transition: transform .35s ease, filter .35s ease }
   body header .brand:is(:hover,:focus-visible) img { transform: translateY(-2px); filter: saturate(1.22) drop-shadow(0 3px 6px #7243ec38) }
   body:not(:has(#intro[open])) header { animation: fade .5s ease-out backwards }
-  body:not(:has(#intro[open])) :is(.hero-copy > *, .task-cube figcaption) { animation: arrive .65s cubic-bezier(.15,.7,.24,1) backwards }
+  body:not(:has(#intro[open])) .hero-copy > * { animation: arrive .65s cubic-bezier(.15,.7,.24,1) backwards }
   body:not(:has(#intro[open])) .hero-copy .subtitle { animation-delay: .08s }
   body:not(:has(#intro[open])) .hero-copy .resources { animation-delay: .16s }
   body:not(:has(#intro[open])) .hero-copy .byline { animation-delay: .22s }

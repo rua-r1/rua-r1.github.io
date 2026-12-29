@@ -9,15 +9,15 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=titanium-1">
+  <link rel="stylesheet" href="style.css?v=cube-hover-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=paper-12-zoom"></script>
   <script defer src="hardware.js?v=robot-category-only-1"></script>
   <script defer src="site.js?v=cube-intro-1"></script>
   <script defer src="method.js?v=paper-method-terms-1"></script>
-  <script defer src="cube.js?v=cube-intro-3"></script>
+  <script defer src="cube.js?v=cube-hover-1"></script>
   <script defer src="assets/policy-loop.js?v=titanium-sway-1"></script>
-  <script defer src="intro.js?v=titanium-1"></script>
+  <script defer src="intro.js?v=cube-hover-1"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -257,11 +257,7 @@
           <div id="cube">
             <canvas tabindex="0" role="button" aria-haspopup="dialog" aria-label="Simulation videos. Drag or use arrow keys to rotate the cube. Choose a tile, or press Enter for the center tile."></canvas>
           </div>
-          <figcaption>
-            <button id="replay-intro" class="round" aria-label="Replay intro" title="Replay intro"><svg aria-hidden="true"><use href="#restart"/></svg></button>
-            <span id="cube-hint">Drag to rotate · Select a tile to watch</span>
-            <button id="motion" class="round" aria-label="Pause cube"><svg aria-hidden="true"><use href="#pause"/></svg></button>
-          </figcaption>
+          <figcaption id="cube-hint"></figcaption>
         </figure>
       </div>
     </section>

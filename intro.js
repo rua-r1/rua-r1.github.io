@@ -125,7 +125,7 @@
     if (target === step || target < 0 || landing) return;
     if (target === scenes.length) return land();
     const forward = target > step;
-    intro.classList.toggle('opening',step === -1);
+    intro.classList.remove('opening');
     step = target;
     intro.dataset.step = step;
     intro.classList.toggle('network',step >= 3);
@@ -189,15 +189,6 @@
   next.onclick = () => show(step+1);
   back.onclick = () => show(step-1);
   marks.forEach((button,i) => button.onclick = () => show(i));
-  $('#replay-intro').onclick = () => {
-    step = -1;
-    lastStep = -1000;
-    lastWheel = travel = 0;
-    intro.showModal();
-    intro.focus({preventScroll:true});
-    show(0);
-    updateMotion();
-  };
   intro.addEventListener('close', () => {
     if (landing) {
       landing.cancel();
