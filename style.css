@@ -37,6 +37,8 @@ svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; s
 svg.small { width: 15px; height: 15px }
 .symbols { position: absolute; width: 0; height: 0 }
 h1, h2, h3, h4, p, pre, figure { margin: 0 }
+h1, h2, h3, h4, h5, h6,
+.subtitle, .method-features dt, .viewer-head > strong { color: var(--accent) }
 h1, h2, h3 { font-family: var(--display); line-height: 1.1; font-weight: 600; text-wrap: balance }
 ::selection { color: #fff; background: var(--accent) }
 .skip { position: fixed; z-index: 15; top: -100%; background: var(--bg); padding: 16px }
@@ -87,7 +89,7 @@ h1 img, .logo-flow { width: 100%; height: 100%; object-fit: contain }
 .logo-flow rect, .logo-flow use { opacity: 0 }
 .logo-flow use { stroke-dasharray: var(--tail) 2 }
 .stat { color: var(--accent) }
-.subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; color: var(--ink); text-wrap: balance; max-width: 26em }
+.subtitle { font: 560 clamp(18px,min(2.8vw,3.4dvh),36px)/1.2 var(--display); letter-spacing: -.038em; margin: .31em auto 0; text-wrap: balance; max-width: 26em }
 .actions, .upcoming { justify-content: center }
 @media (max-height: 940px) {
   .hero .resources { margin-top: 1.15dvh }
@@ -239,7 +241,7 @@ html.intro-done body:not(:has(#intro[open])) #waves{animation:drift 15s ease-in-
   content: ""; display: inline-block; width: 21px; height: 12px; flex: none;
   background: var(--accent); mask: url("assets/infinity.png") center / cover no-repeat;
 }
-h2 { color: var(--accent); font-size: clamp(40px,4vw,66px); letter-spacing: -.022em }
+h2 { font-size: clamp(40px,4vw,66px); letter-spacing: -.022em }
 h3 { font-size: 25px; letter-spacing: -.022em }
 .events p, #instruction { color: var(--muted); line-height: 1.7; text-wrap: pretty }
 /* Each heading spans a row above its feature list and interactive figure. */
@@ -1191,7 +1193,7 @@ table caption span {
 #paper-image:has(+ #region-info:not([hidden])) { overflow: hidden; touch-action: pan-y pinch-zoom }
 #region-info { width: 35%; max-width: 420px }
 #region-info .meta { color: var(--accent) }
-#region-info h3 { margin: 12px 0; font-size: clamp(24px,2.7vw,39px); color: var(--dark) }
+#region-info h3 { margin: 12px 0; font-size: clamp(24px,2.7vw,39px) }
 #region-info p { color: var(--muted); line-height: 1.7; text-wrap: pretty }
 @media (max-width: 840px), (max-height: 520px) {
   #region-info { display: none }
@@ -1342,10 +1344,10 @@ h3 { font-size: 22px }
   color: #000;
 }
 .chapter :is(h2, h3, h4) {
-  color: #000; font-family: var(--display); font-weight: 650; line-height: 1.2;
+  font-family: var(--display); font-weight: 650; line-height: 1.2;
   letter-spacing: -.022em; text-wrap: balance;
 }
-.chapter h2 { font-size: var(--chapter-size); color: var(--accent) }
+.chapter h2 { font-size: var(--chapter-size) }
 .chapter h3 { font-size: var(--section-size) }
 .chapter h4 { font-size: var(--detail-size) }
 
