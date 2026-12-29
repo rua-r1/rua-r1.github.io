@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=article-justified-1">
+  <link rel="stylesheet" href="style.css?v=overview-paragraph-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=paper-12-zoom"></script>
   <script defer src="hardware.js?v=robot-category-only-1"></script>
@@ -219,11 +219,7 @@
           <div>
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
             <h2>Scaling RL across heterogeneous simulators improves generalization</h2>
-            <div class="overview-copy">
-              <p class="intro">A <strong>robot-use agent (RUA)</strong> pairs a vision-language model with tools for observing a scene and controlling a robot.</p>
-              <p class="intro">Even after extensive training in one simulator, a policy may rely on that simulator’s physics and camera setup.</p>
-              <p class="intro">We used online RL to train a single policy, <strong>RUA-R1</strong>, across seven simulators without expert demonstrations.</p>
-            </div>
+            <p class="intro">A <strong>robot-use agent (RUA)</strong> pairs a vision-language model with tools for observing a scene and controlling a robot. An agent trained in one simulator can struggle when the physics or camera setup changes. To help it generalize, we used online reinforcement learning to train a single policy, <strong>RUA-R1</strong>, across seven simulators without expert demonstrations.</p>
           </div>
           <figure id="figure-1" class="paper-figure">
             <button class="expand" aria-haspopup="dialog" aria-label="Enlarge Overview of RUA-R1">

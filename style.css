@@ -1365,18 +1365,6 @@ h3 { font-size: 22px }
 :is(.btn, .round):where(:not(.hero *)):active { transform: none }
 figcaption { line-height: 1.55 }
 
-.overview-copy {
-  display: grid;
-  width: fit-content;
-  max-width: 100%;
-  gap: 14px;
-  margin-top: var(--intro-gap);
-}
-.overview-copy > p.intro { max-width: none; margin: 0 }
-@media (min-width: 60rem) {
-  .overview-copy > p.intro { text-align-last: justify }
-}
-
 /* Media. Flat frames, hairline borders and no depth effects. */
 #figure-1 .expand, .method-demo { box-shadow: none }
 .method-demo { border-radius: 12px }
