@@ -655,6 +655,33 @@
               </figure>
             </div>
           </section>
+          <section aria-labelledby="duck-trial-title">
+            <h4 id="duck-trial-title">Turn the cup upright and place the duck inside</h4>
+            <div class="trial-pair">
+              <figure>
+                <div class="trial-clip">
+                  <video controls muted playsinline preload="metadata" width="640" height="480" aria-labelledby="duck-trial-title duck-qwen-label" src="media/hardware/experiments/duck-qwen-4x.mp4"></video>
+                  <button type="button" class="trial-controls" aria-label="Show playback controls" aria-describedby="duck-trial-title duck-qwen-label" hidden></button>
+                  <span class="trial-outcome failed" role="img" aria-label="Failed trial" hidden><svg aria-hidden="true"><use href="#x"/></svg></span>
+                </div>
+                <figcaption style="--amount:0%">
+                  <span id="duck-qwen-label">Qwen3.8 (27B)</span>
+                  <span class="trial-rate">0% <small>(0/10)</small></span>
+                </figcaption>
+              </figure>
+              <figure class="highlight">
+                <div class="trial-clip">
+                  <video controls muted playsinline preload="metadata" width="640" height="480" aria-labelledby="duck-trial-title duck-rua-label" src="media/hardware/experiments/duck-rua-4x.mp4"></video>
+                  <button type="button" class="trial-controls" aria-label="Show playback controls" aria-describedby="duck-trial-title duck-rua-label" hidden></button>
+                  <span class="trial-outcome" role="img" aria-label="Successful trial" hidden><svg aria-hidden="true"><use href="#tick"/></svg></span>
+                </div>
+                <figcaption style="--amount:60%">
+                  <span id="duck-rua-label">RUA-R1</span>
+                  <span class="trial-rate">60% <small>(6/10)</small></span>
+                </figcaption>
+              </figure>
+            </div>
+          </section>
         </div>
       </div>
     </section>
