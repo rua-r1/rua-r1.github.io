@@ -504,6 +504,35 @@
             </table>
           </div>
         </div>
+        <section id="transfer-tests" class="sub-lead" aria-labelledby="transfer-heading">
+          <h3 id="transfer-heading">Zero-shot generalization</h3>
+          <div class="transfer-grid">
+            <article>
+              <h4>Transfer to an unseen simulator</h4>
+              <p><strong>RoboUniverse</strong> was held out of training. When Stage 2 added dual-arm tasks in two other simulators, dual-arm success on RoboUniverse rose from <strong>12% to 17%</strong>. Single-arm success stayed at 36%.</p>
+              <div class="transfer-clips">
+                <button data-episode="robouniverse-01" aria-haspopup="dialog" aria-label="Watch the Franka arm turn a stove knob in RoboUniverse">
+                  <video src="media/clips/robouniverse-01.mp4" poster="media/stills/robouniverse-01.webp" width="640" height="360" muted playsinline loop preload="none" aria-hidden="true"></video>
+                  <span><svg aria-hidden="true"><use href="#play"/></svg>Turn a stove knob<small>Single-arm Franka</small></span>
+                </button>
+                <button data-episode="robouniverse-07" aria-haspopup="dialog" aria-label="Watch the dual-arm AgileX Piper fold a shirt in RoboUniverse">
+                  <video src="media/clips/robouniverse-07.mp4" poster="media/stills/robouniverse-07.webp" width="640" height="480" muted playsinline loop preload="none" aria-hidden="true"></video>
+                  <span><svg aria-hidden="true"><use href="#play"/></svg>Fold a shirt<small>Dual-arm AgileX Piper</small></span>
+                </button>
+              </div>
+            </article>
+            <article>
+              <h4 id="figure-5">Robustness to unseen task variations</h4>
+              <p>We used standard LIBERO tasks for training and reserved <strong class="model">LIBERO-PRO</strong> for testing. Without fine-tuning, <span class="model">RUA-R1</span> succeeded in <strong class="model">at least 81% of trials</strong> for each of the four types of change.</p>
+              <dl class="bar-list" aria-label="RUA-R1 zero-shot success rates on LIBERO-PRO by type of change">
+                <div style="--amount:81%"><dt>Object appearance</dt><dd>81.0%</dd></div>
+                <div style="--amount:83%"><dt>Object position</dt><dd>83.0%</dd></div>
+                <div style="--amount:90%"><dt>Instruction wording</dt><dd>90.0%</dd></div>
+                <div style="--amount:81.1%"><dt>Task goal</dt><dd>81.1%</dd></div>
+              </dl>
+            </article>
+          </div>
+        </section>
         <section id="simulator-scaling" class="sub-lead" aria-labelledby="simulator-scaling-heading">
           <h3 id="simulator-scaling-heading">Heterogeneous simulator scaling</h3>
           <p class="intro">With five simulators, the policy reached 85% training success on LIBERO after <strong>24.7k LIBERO episodes</strong>, compared with 57.3k when trained on LIBERO alone. In Stage 2, we expanded training to seven simulators and introduced frontier difficulty sampling. RUA-R1 reached <strong>90.7% success on matched LIBERO-PRO tasks</strong>. Its success rate dropped by 2.7 percentage points from LIBERO to LIBERO-PRO, compared with an 8.2-point drop for the single-simulator policy.</p>
@@ -560,35 +589,6 @@
             </div>
           </div>
         </dialog>
-        <section id="transfer-tests" class="sub-lead" aria-labelledby="transfer-heading">
-          <h3 id="transfer-heading">Zero-shot generalization</h3>
-          <div class="transfer-grid">
-            <article>
-              <h4>Transfer to an unseen simulator</h4>
-              <p><strong>RoboUniverse</strong> was held out of training. When Stage 2 added dual-arm tasks in two other simulators, dual-arm success on RoboUniverse rose from <strong>12% to 17%</strong>. Single-arm success stayed at 36%.</p>
-              <div class="transfer-clips">
-                <button data-episode="robouniverse-01" aria-haspopup="dialog" aria-label="Watch the Franka arm turn a stove knob in RoboUniverse">
-                  <video src="media/clips/robouniverse-01.mp4" poster="media/stills/robouniverse-01.webp" width="640" height="360" muted playsinline loop preload="none" aria-hidden="true"></video>
-                  <span><svg aria-hidden="true"><use href="#play"/></svg>Turn a stove knob<small>Single-arm Franka</small></span>
-                </button>
-                <button data-episode="robouniverse-07" aria-haspopup="dialog" aria-label="Watch the dual-arm AgileX Piper fold a shirt in RoboUniverse">
-                  <video src="media/clips/robouniverse-07.mp4" poster="media/stills/robouniverse-07.webp" width="640" height="480" muted playsinline loop preload="none" aria-hidden="true"></video>
-                  <span><svg aria-hidden="true"><use href="#play"/></svg>Fold a shirt<small>Dual-arm AgileX Piper</small></span>
-                </button>
-              </div>
-            </article>
-            <article>
-              <h4 id="figure-5">Robustness to unseen task variations</h4>
-              <p>We used standard LIBERO tasks for training and reserved <strong class="model">LIBERO-PRO</strong> for testing. Without fine-tuning, <span class="model">RUA-R1</span> succeeded in <strong class="model">at least 81% of trials</strong> for each of the four types of change.</p>
-              <dl class="bar-list" aria-label="RUA-R1 zero-shot success rates on LIBERO-PRO by type of change">
-                <div style="--amount:81%"><dt>Object appearance</dt><dd>81.0%</dd></div>
-                <div style="--amount:83%"><dt>Object position</dt><dd>83.0%</dd></div>
-                <div style="--amount:90%"><dt>Instruction wording</dt><dd>90.0%</dd></div>
-                <div style="--amount:81.1%"><dt>Task goal</dt><dd>81.1%</dd></div>
-              </dl>
-            </article>
-          </div>
-        </section>
       </div>
     </section>
 
