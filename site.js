@@ -111,14 +111,14 @@ for (const clip of $$('.trial-clip')) {
   video.addEventListener('play', () => { outcome.hidden = true; });
 }
 
-// Start paired recordings together and resume only the ones that were playing.
+// Start each group of recordings together and resume only the ones that were playing.
 if (!reduced && !navigator.connection?.saveData) {
-  for (const pair of $$('.transfer-clips, .trial-pair')) {
-    const clips = Array.from(pair.querySelectorAll('video'));
+  for (const group of $$('.transfer-clips, .trial-row')) {
+    const clips = Array.from(group.querySelectorAll('video'));
     let resume = clips;
     let inView = false, active = false;
-    const syncPair = () => {
-      const fullscreen = pair.contains(document.fullscreenElement) || clips.some(clip => clip.webkitDisplayingFullscreen);
+    const syncGroup = () => {
+      const fullscreen = group.contains(document.fullscreenElement) || clips.some(clip => clip.webkitDisplayingFullscreen);
       const play = (inView || fullscreen) && !document.hidden && !$('dialog[open]');
       if (play === active) return;
       active = play;
@@ -131,10 +131,10 @@ if (!reduced && !navigator.connection?.saveData) {
     };
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
-      syncPair();
-    }, { rootMargin: '-64px 0px 0px' }).observe(pair);
-    document.addEventListener('fullscreenchange', syncPair);
-    cycleChecks.push(syncPair);
+      syncGroup();
+    }, { rootMargin: '-64px 0px 0px' }).observe(group);
+    document.addEventListener('fullscreenchange', syncGroup);
+    cycleChecks.push(syncGroup);
   }
 }
 
