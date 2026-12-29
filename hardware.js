@@ -208,7 +208,7 @@
     });
   }
 
-  function selectCategory(index) {
+  function selectCategory(index, direction = 0) {
     if (category === index) return;
     endDrag();
     if (deck.contains(document.activeElement)) stage.focus({preventScroll: true});
@@ -219,6 +219,7 @@
     $('#robot-category-index').textContent = 'Category ' + String(index + 1).padStart(2, '0') + ' / ' + skills.length;
     const layer = document.createElement('div');
     layer.className = 'robot-layer';
+    if (direction) layer.dataset.enter = direction > 0 ? 'below' : 'above';
     layer.append(...cards.map(card => card.element));
     deck.append(layer);
     // Move the player before removing its old layer. Posters load independently.
@@ -228,7 +229,7 @@
   }
 
   function stepCategory(direction) {
-    selectCategory(wrap(category + direction, skills.length));
+    selectCategory(wrap(category + direction, skills.length), direction);
   }
 
   // Only explicit category bookmarks should reposition the page.
@@ -286,9 +287,13 @@
   };
   stage.onkeydown = event => {
     if (event.target === recording || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    const step = event.target.closest('.robot-category-controls') ? stepCategory : stepTask;
-    step(event.key === 'ArrowLeft' ? -1 : 1);
+    switch (event.key) {
+      case 'ArrowUp': stepCategory(-1); break;
+      case 'ArrowDown': stepCategory(1); break;
+      case 'ArrowLeft': stepTask(-1); break;
+      case 'ArrowRight': stepTask(1); break;
+      default: return;
+    }
     event.preventDefault();
   };
 
