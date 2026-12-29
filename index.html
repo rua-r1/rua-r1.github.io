@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=simulator-scaling-2">
+  <link rel="stylesheet" href="style.css?v=matched-gap-1">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=paper-12-zoom"></script>
   <script defer src="hardware.js?v=robot-category-only-1"></script>
-  <script defer src="site.js?v=table17-1"></script>
+  <script defer src="site.js?v=matched-gap-1"></script>
   <script defer src="method.js?v=paper-method-terms-1"></script>
   <script defer src="cube.js?v=cube-hover-1"></script>
   <script defer src="assets/policy-loop.js?v=pearl-titanium-1"></script>
@@ -534,17 +534,50 @@
           </div>
         </section>
         <section id="simulator-scaling" class="sub-lead" aria-labelledby="simulator-scaling-heading">
-          <h3 id="simulator-scaling-heading">Heterogeneous simulator scaling</h3>
-          <p class="intro">With five simulators, the policy reached 85% training success on LIBERO after <strong>24.7k LIBERO episodes</strong>, compared with 57.3k when trained on LIBERO alone. In Stage 2, we expanded training to seven simulators and introduced frontier difficulty sampling. RUA-R1 reached <strong>90.7% success on matched LIBERO-PRO tasks</strong>. Its success rate dropped by 2.7 percentage points from LIBERO to LIBERO-PRO, compared with an 8.2-point drop for the single-simulator policy.</p>
-          <figure class="paper-figure scaling-figure">
-            <div class="scaling-scroll" tabindex="0" role="region" aria-label="Simulator scaling plots">
-              <button type="button" class="expand" aria-haspopup="dialog" aria-label="Enlarge Figure 5. Heterogeneous simulator scaling">
-                <img loading="lazy" src="assets/figures/scaling.png?v=paper-12" width="2485" height="865" alt="The matched success-rate gaps for one, two, five and seven training simulators are −8.2, −6.7, −5.8 and −2.7 percentage points. The other panels plot LIBERO training success against RL updates and cumulative LIBERO episodes.">
-              </button>
+          <div id="scaling" class="study-panel">
+            <div class="scale-layout">
+              <div class="scale-evidence">
+                <h3 id="simulator-scaling-heading">Heterogeneous simulator scaling</h3>
+                <p class="intro" id="scale-key">As training expanded from one simulator to seven, the success rate gap between LIBERO and its modified tasks in LIBERO-PRO narrowed from <strong>8.2 to 2.7 percentage points</strong>.</p>
+                <figure class="chart-area" aria-labelledby="simulator-scaling-heading" aria-describedby="scale-caption">
+                  <div class="scale-plot">
+                    <span class="axis-label axis-y">Success rate gap (pp)</span>
+                    <div id="curve" role="group" aria-label="Success rate gap by number of training simulators. Select a point for details." aria-describedby="scale-caption">
+                      <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+                        <rect class="above-parity" y="-6" width="600" height="46"/>
+                        <path d="M0 0H600 M0 80H600 M0 120H600 M0 160H600 M0 200H600 M0 240H600" class="grid-lines" vector-effect="non-scaling-stroke"/>
+                        <path d="M0 40H600" class="zero-line" vector-effect="non-scaling-stroke"/>
+                        <path id="trend" vector-effect="non-scaling-stroke"/>
+                      </svg>
+                      <div class="parity">Parity</div>
+                    </div>
+                    <span class="axis-label axis-x">Number of training simulators</span>
+                  </div>
+                  <figcaption id="scale-caption">We compare 150 original LIBERO trials with 590 LIBERO-PRO trials on matched Spatial, Object and Goal tasks. Points below zero indicate lower success on the modified tasks.</figcaption>
+                </figure>
+              </div>
+              <div class="scale-details">
+                <div class="scale-summary" aria-live="polite" aria-atomic="true">
+                  <div class="scale-metric">
+                    <h4>Success rate gap</h4>
+                    <div class="stat"><b id="scale-score"></b><span>pp</span></div>
+                    <p id="scale-training"></p>
+                  </div>
+                  <dl id="scale-delta" aria-label="Success rates on matched tasks">
+                    <div><dt>LIBERO-PRO <span>Modified</span></dt><dd id="scale-ood"></dd></div>
+                    <div><dt>LIBERO <span>Original</span></dt><dd id="scale-id"></dd></div>
+                  </dl>
+                  <p class="gap-formula">Gap (pp) = LIBERO-PRO − LIBERO</p>
+                  <p class="gap-rounding">Rates and gaps are rounded separately.</p>
+                  <p id="scale-context"></p>
+                </div>
+                <div class="cycle-slot">
+                  <a class="table-link" href="#table-4" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#data-icon"/></svg>All training runs and scores</a>
+                </div>
+              </div>
             </div>
-            <figcaption><span>Figure 5. Panel (a) compares the Spatial, Object, and Goal tasks shared by LIBERO and LIBERO-PRO. The five-simulator point uses the checkpoint at 104 updates.</span></figcaption>
-          </figure>
-          <a class="table-link" href="#table-4" aria-haspopup="dialog">View scores and training setup<svg aria-hidden="true"><use href="#data-icon"/></svg></a>
+            <div class="sim-mix" role="group" aria-label="Training simulators. Select one to watch its rollouts."></div>
+          </div>
         </section>
         <dialog class="data-view" id="scaling-tables" aria-labelledby="scaling-tables-title">
           <div class="viewer-head">
@@ -563,12 +596,12 @@
                 <thead><tr><th scope="col">Simulators</th><th scope="col">Updates</th><th scope="col">LIBERO episodes</th><th scope="col">LIBERO (%)</th><th scope="col">LIBERO-PRO (%)</th><th scope="col">Gap (pp)</th></tr></thead>
                 <tbody>
                   <tr><th scope="row">0 (Base)</th><td>0</td><td>0</td><td>17.3</td><td>18.3</td><td>+1.0</td></tr>
-                  <tr><th scope="row">1</th><td>65</td><td>66.6k</td><td>93.3</td><td>85.1</td><td>−8.2</td></tr>
-                  <tr><th scope="row">2</th><td>65</td><td>42.5k</td><td>93.3</td><td>86.6</td><td>−6.7</td></tr>
+                  <tr data-simulators="libero" data-note="The policy trained only on LIBERO, with 66,600 episodes across 30 tasks."><th scope="row">1</th><td>65</td><td>66.6k</td><td>93.3</td><td>85.1</td><td>−8.2</td></tr>
+                  <tr data-simulators="libero robodojo" data-note="We added two RoboDojo tasks to LIBERO and kept the training budget at 65 updates."><th scope="row">2</th><td>65</td><td>42.5k</td><td>93.3</td><td>86.6</td><td>−6.7</td></tr>
                   <tr><th scope="row">5 (Stage&nbsp;1)</th><td>65</td><td>24.7k</td><td>92.7</td><td>84.9</td><td>−7.8</td></tr>
-                  <tr><th scope="row">5</th><td>104</td><td>39.3k</td><td>95.3</td><td>89.5</td><td>−5.8</td></tr>
+                  <tr data-simulators="libero robolab maniskill metaworld robopaint" data-note="At 104 updates, the policy had trained on 39,300 LIBERO episodes, close to the 42,500 in the two-simulator run."><th scope="row">5</th><td>104</td><td>39.3k</td><td>95.3</td><td>89.5</td><td>−5.8</td></tr>
                   <tr><th scope="row">5</th><td>130</td><td>49.1k</td><td>98.7</td><td>89.7</td><td>−9.0</td></tr>
-                  <tr><th scope="row">7 (Stage&nbsp;2)</th><td>200</td><td>69.3k<sup>*</sup></td><td>93.3</td><td>90.7</td><td>−2.7</td></tr>
+                  <tr data-simulators="libero robolab maniskill metaworld robopaint robotwin robodojo" data-note="Stage 2 added RoboTwin 2.0 and RoboDojo and prioritized tasks the policy could sometimes solve."><th scope="row">7 (Stage&nbsp;2)</th><td>200</td><td>69.3k<sup>*</sup></td><td>93.3</td><td>90.7</td><td>−2.7</td></tr>
                 </tbody>
               </table>
             </div>

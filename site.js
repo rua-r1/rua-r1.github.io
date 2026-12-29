@@ -280,6 +280,95 @@ function setupScoreTable() {
 }
 setupScoreTable();
 
+function setupSimulatorScaling() {
+  const curve = $('#curve');
+  const rows = $$('#table-4 tr[data-simulators]');
+  const yPosition = gap => (2 - gap) / 12;
+  // Figure 5(a) spaces the four configurations equally. Its five-simulator point is the 104-update run.
+  const runs = rows.map((row, index) => {
+    const gap = row.cells[5].textContent;
+    return {
+      simulators: row.dataset.simulators.split(' '), note: row.dataset.note,
+      updates: row.cells[1].textContent, original: row.cells[3].textContent,
+      modified: row.cells[4].textContent, gap,
+      x: 0.09 + 0.82 * index / (rows.length - 1), y: yPosition(Number(gap.replace('−', '-')))
+    };
+  });
+  const clipIds = ['libero-05', 'robolab-04', 'maniskill-04', 'metaworld-03', 'robopaint-02', 'robotwin-01', 'robodojo-03'];
+  const thumbnails = clipIds.map((id, index) => {
+    const episode = episodes.find(ep => ep.id === id);
+    const gallery = episodes.filter(ep => ep.env === episode.env);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = 'Watch ' + names[episode.env] + ' rollouts';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.style.setProperty('--delay', index * 48 + 'ms');
+    button.innerHTML = '<img src="' + poster(episode) + '" alt="" loading="lazy"><span>' + names[episode.env] + '</span>';
+    button.onclick = () => openViewer(gallery, gallery.indexOf(episode), 'clips', button);
+    $('.sim-mix').append(button);
+    return {button, env: episode.env};
+  });
+
+  for (const tick of [2, 0, -2, -4, -6, -8, -10]) {
+    const label = document.createElement('span');
+    label.textContent = String(tick).replace('-', '−');
+    label.style.top = yPosition(tick) * 100 + '%';
+    curve.append(label);
+  }
+  $('#trend').setAttribute('d', 'M' + runs.map(run => run.x * 600 + ',' + run.y * 240).join(' L'));
+  const marks = runs.map((run, index) => {
+    const count = run.simulators.length;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.style.left = run.x * 100 + '%';
+    button.setAttribute('aria-label', count + (count === 1 ? ' simulator, ' : ' simulators, ') + run.gap + ' percentage points');
+    const dot = document.createElement('i');
+    dot.style.top = run.y * 100 + '%';
+    dot.dataset.score = run.gap;
+    const label = document.createElement('span');
+    label.textContent = count + '-Sim';
+    button.append(dot, label);
+    button.onclick = () => selectRun(index);
+    button.onpointerenter = event => { if (event.pointerType === 'mouse') selectRun(index); };
+    button.onkeydown = event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      event.stopPropagation();
+      const next = wrap(index + (event.key === 'ArrowRight' ? 1 : -1), runs.length);
+      marks[next].click();
+      marks[next].focus();
+    };
+    curve.append(button);
+    return button;
+  });
+
+  function selectRun(index) {
+    const run = runs[index];
+    const count = run.simulators.length;
+    for (const {button, env} of thumbnails) {
+      const active = run.simulators.includes(env);
+      button.classList.toggle('used', active);
+      button.setAttribute('aria-label', button.title + (active ? ', used in this run' : ', held out of this run'));
+    }
+    marks.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    const score = $('#scale-score');
+    if (score.textContent !== run.gap && !reduced) {
+      score.animate([{opacity: .25, translate: '0 6px'}, {opacity: 1, translate: '0 0'}], {duration: 280});
+    }
+    score.textContent = run.gap;
+    $('#scale-training').textContent = count + (count === 1 ? ' simulator' : ' simulators') + ' · ' + run.updates + ' updates';
+    $('#scale-id').textContent = run.original + '%';
+    $('#scale-ood').textContent = run.modified + '%';
+    $('#scale-context').textContent = run.note;
+  }
+  selectRun(calm ? runs.length - 1 : 0);
+  if (!calm) {
+    const cycle = autoCycle($('#scaling'), $('.scale-layout'), 'training runs', 4000, marks, selectRun);
+    curve.addEventListener('click', () => cycle.pause());
+  }
+}
+setupSimulatorScaling();
+
 // Show a horizontal scrolling hint only when the visible table has more columns.
 // Adding the hint changes the observed height, so apply it on the next frame.
 const tableSizes = new ResizeObserver(entries => requestAnimationFrame(() => {
