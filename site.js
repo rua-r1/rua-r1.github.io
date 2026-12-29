@@ -87,7 +87,7 @@ for (const clip of $$('.trial-clip')) {
   const video = clip.querySelector('video');
   const button = clip.querySelector('.trial-controls');
   const outcome = clip.querySelector('.trial-outcome');
-  // These nine trial recordings are encoded at 4× speed.
+  // Trial recordings are encoded at 4× speed.
   video.defaultPlaybackRate = video.playbackRate = 2;
   video.controls = false;
   button.hidden = false;

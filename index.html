@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="assets/infinity.png">
   <link rel="preload" as="image" href="assets/rua-r1.png">
   <link rel="stylesheet" href="assets/fonts.css">
-  <link rel="stylesheet" href="style.css?v=category-vertical-1">
+  <link rel="stylesheet" href="style.css?v=marker-trials-v2">
   <script defer src="episodes.js"></script>
   <script defer src="shared.js?v=paper-12-zoom"></script>
   <script defer src="hardware.js?v=category-vertical-1"></script>
@@ -685,6 +685,35 @@
                   <span class="trial-outcome" role="img" aria-label="Successful trial" hidden><svg aria-hidden="true"><use href="#tick"/></svg></span>
                 </div>
                 <figcaption id="duck-rua-label">RUA-R1</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section aria-labelledby="markers-trial-title">
+            <h4 id="markers-trial-title">Drop both markers into the pen holder</h4>
+            <div class="trial-row trial-row-wide">
+              <figure>
+                <div class="trial-clip">
+                  <video controls muted playsinline preload="metadata" width="1280" height="720" aria-labelledby="markers-trial-title markers-qwen-label" src="media/hardware/experiments/markers-qwen-4x.mp4"></video>
+                  <button type="button" class="trial-controls" aria-label="Show playback controls" aria-describedby="markers-trial-title markers-qwen-label" hidden></button>
+                  <span class="trial-outcome failed" role="img" aria-label="Failed trial" hidden><svg aria-hidden="true"><use href="#x"/></svg></span>
+                </div>
+                <figcaption id="markers-qwen-label">Qwen3.8 (27B)</figcaption>
+              </figure>
+              <figure>
+                <div class="trial-clip">
+                  <video controls muted playsinline preload="metadata" width="1280" height="720" aria-labelledby="markers-trial-title markers-astra-label" src="media/hardware/experiments/markers-astra-4x.mp4"></video>
+                  <button type="button" class="trial-controls" aria-label="Show playback controls" aria-describedby="markers-trial-title markers-astra-label" hidden></button>
+                  <span class="trial-outcome failed" role="img" aria-label="Failed trial" hidden><svg aria-hidden="true"><use href="#x"/></svg></span>
+                </div>
+                <figcaption id="markers-astra-label">GPT-6 Astra</figcaption>
+              </figure>
+              <figure class="highlight">
+                <div class="trial-clip">
+                  <video controls muted playsinline preload="metadata" width="1280" height="720" aria-labelledby="markers-trial-title markers-rua-label" src="media/hardware/experiments/markers-rua-4x.mp4"></video>
+                  <button type="button" class="trial-controls" aria-label="Show playback controls" aria-describedby="markers-trial-title markers-rua-label" hidden></button>
+                  <span class="trial-outcome" role="img" aria-label="Successful trial" hidden><svg aria-hidden="true"><use href="#tick"/></svg></span>
+                </div>
+                <figcaption id="markers-rua-label">RUA-R1</figcaption>
               </figure>
             </div>
           </section>
