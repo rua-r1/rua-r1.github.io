@@ -864,6 +864,18 @@ figcaption { margin-top: 8px; font-size: 13px }
 .gallery-note a:hover { text-decoration-color: currentColor }
 .overview-lead { display: grid; grid-template-columns: minmax(0,1fr); gap: clamp(24px,2.4vw,36px) }
 #results .intro strong { font-variant-numeric: tabular-nums }
+#simulator-scaling { margin-top: clamp(22px,3vw,38px); scroll-margin-top: 12px }
+.scaling-figure { margin-top: clamp(16px,2vw,26px) }
+.scaling-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; scrollbar-width: thin }
+.scaling-figure .scaling-scroll .expand { border: 0; padding: clamp(10px,1.4vw,20px) }
+.scaling-scroll .expand:focus-visible { outline-offset: -3px }
+.chapter .scaling-figure figcaption {
+  max-width: none; margin: 12px 0 0; text-align: start; text-wrap: pretty;
+  color: inherit; font: 400 .875rem/1.5 var(--display);
+}
+@media (max-width: 700px) {
+  .scaling-scroll .expand { min-width: 54rem }
+}
 #figure-1 .expand { padding: clamp(8px,1vw,16px); box-shadow: 0 7px 23px #46005808 }
 .overview-map { display: block; position: relative }
 .overview-map svg {
