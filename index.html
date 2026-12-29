@@ -279,8 +279,9 @@
             <div class="label">01 &nbsp;/&nbsp; Overview</div>
             <h2>Scaling RL across heterogeneous simulators improves generalization</h2>
             <div class="overview-copy">
-              <p class="intro">Even a policy that performs well in its training simulator may generalize poorly to environments with different physics or camera settings.</p>
-              <p class="intro">To address this, we developed <strong>RUA-R1</strong>, a single policy trained jointly across seven heterogeneous simulators using online RL without expert demonstrations.</p>
+              <p class="intro">A <strong>robot-use agent (RUA)</strong> pairs a vision-language model with tools for observing a scene and controlling a robot. Asked to pick up a cup, the agent can request a camera view and move the gripper. If the gripper comes up empty, the agent can look again and adjust its grasp.</p>
+              <p class="intro">The agent can practice these skills by trial and error in simulation. With a fixed camera, it may learn to map positions in the image directly to positions on the table. That shortcut can work across many tasks and still fail when the camera moves, even if the cup stays put.</p>
+              <p class="intro">We used online reinforcement learning (RL) to train a single policy, <strong>RUA-R1</strong>, across seven simulators with different robot arms, viewpoints, and contact physics. It learned from its own attempts without expert demonstrations.</p>
             </div>
           </div>
           <figure id="figure-1" class="paper-figure">
