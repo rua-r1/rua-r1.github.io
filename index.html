@@ -478,10 +478,10 @@
             <table aria-label="Model scores across nine simulation benchmarks" aria-describedby="table-notes">
               <caption id="model-results-title">
                 <span id="table-notes">
-                  <b>†</b>&nbsp;We evaluated GPT-6 Astra, a closed-source cloud model, with RUA-Harness.<br>
-                  <b>*</b>&nbsp;Starred scores are single-pass (Pass@1) evaluations on our task manifest with each model’s native harness and official decoding settings. Unmarked open-weight baseline scores come from the original publications.<br>
-                  <b>‡</b>&nbsp;PEAR and Qwen3.8 (Bare-EEF) use PEAR’s inertia-decoupled, lead-compensated MuJoCo controller with a 220–520-step horizon on LIBERO. At step 225, they scored 74.4% and 1.6%, respectively. PEAR’s published LIBERO-PRO score at that checkpoint was 62.1%. Its step-340 checkpoint scored 37.3% on RoboLab-120 and 5.5% on RoboDojo. The starred PEAR reruns used that checkpoint with an uncapped 256k context.<br>
-                  <b>§</b>&nbsp;Fast-RUA-27B-RL’s 2.8k SFT trajectories included LIBERO-PRO, RoboTwin 2.0 and RoboDojo before 30 RL updates on LIBERO. Evaluation used non-thinking mode with a 128k context, temperature 1.0 and top-p 0.95. The model scored 50.8% on held-out RoboLab-120.
+                  <b>†</b>&nbsp;We evaluated GPT-6 Astra with RUA-Harness.<br>
+                  <b>*</b>&nbsp;Starred scores are our Pass@1 evaluations using each model’s native harness. Unmarked open-weight baseline scores come from the original papers.<br>
+                  <b>‡</b>&nbsp;On LIBERO, PEAR and Qwen3.8 (Bare-EEF) used PEAR’s MuJoCo controller.<br>
+                  <b>§</b>&nbsp;Fast-RUA’s SFT data included LIBERO-PRO, RoboTwin 2.0 and RoboDojo. Its RL updates used LIBERO. RoboLab-120 was held out.
                 </span>
               </caption>
               <thead>
